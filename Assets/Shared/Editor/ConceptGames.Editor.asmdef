@@ -1,0 +1,14 @@
+{
+    "name": "ConceptGames.Editor",
+    "rootNamespace": "ConceptGames.EditorTools",
+    "references": ["ConceptGames.Shared", "ConceptGames.Hub"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

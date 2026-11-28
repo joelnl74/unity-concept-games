@@ -1,0 +1,14 @@
+{
+    "name": "ConceptGames.Hub",
+    "rootNamespace": "ConceptGames.Hub",
+    "references": ["ConceptGames.Shared", "UnityEngine.UI"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,123 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace ConceptGames
+{
+    /// <summary>One entry in the hub. Add a line to <see cref="ConceptCatalog.Games"/> for each new concept.</summary>
+    public class ConceptInfo
+    {
+        public string Id;
+        public string Title;
+        public string Scene;              // scene name (file name without .unity)
+        public string ScenePath;          // where the editor setup creates it
+        public string BootstrapType;      // assembly-qualified component type added to the scene's root object
+        public string Pitch;              // one line for the card
+        public string Description;        // a few lines for the detail panel
+        public string Controls;
+        public string Status;             // e.g. "Playtest", "Idea", "Prototype"
+        public Color Accent = new Color(1f, 0.79f, 0.36f);
+    }
+
+    public static class ConceptCatalog
+    {
+        public const string HubScene = "Hub";
+        public const string HubScenePath = "Assets/Hub/Hub.unity";
+
+        public static readonly List<ConceptInfo> Games = new List<ConceptInfo>
+        {
+            new ConceptInfo
+            {
+                Id = "clean-the-flue",
+                Title = "Clean The Flue",
+                Scene = "CleanTheFlue",
+                ScenePath = "Assets/Games/CleanTheFlue/CleanTheFlue.unity",
+                BootstrapType = "CleanTheFlue.GameBootstrap, ConceptGames.CleanTheFlue",
+                Pitch = "Chimney sweep incremental: scrub soot, sell it by the sack, buy better brushes.",
+                Description =
+                    "One cutaway house with a soot-choked flue. Scrub the soot loose, sell it, and upgrade " +
+                    "your brushes until a rotary brush sweeps for you. Somewhere in the soot is Grandma's lost ring; " +
+                    "the draught gauge ticks faster as you get close.\n\n" +
+                    "Loop: sweep > collect > sell > upgrade. Win: 95% clean and the ring found.",
+                Controls = "Hold LMB: brush   Click sack / E: sell   1-5 or Tab: upgrades   Scroll: zoom   W/S: move",
+                Status = "Playtest",
+                Accent = new Color(1f, 0.62f, 0.28f)
+            },
+        };
+    }
+
+    /// <summary>A debug-panel button a game exposes.</summary>
+    public class DebugCommand
+    {
+        public readonly string Label;
+        public readonly Action Run;
+        public DebugCommand(string label, Action run) { Label = label; Run = run; }
+    }
+
+    /// <summary>Implemented by each concept game's root component so the shared pause and debug menus can drive it.</summary>
+    public interface IConceptGame
+    {
+        string Title { get; }
+        void OnPauseChanged(bool paused);
+        IReadOnlyList<DebugCommand> DebugCommands { get; }
+        string DebugStatus();
+        /// <summary>Esc was pressed: return true if the game closed one of its own screens (so the pause menu stays shut).</summary>
+        bool OnBack();
+    }
+
+    /// <summary>Scene flow, pause state and time scale shared by the hub and every game.</summary>
+    public static class ConceptRuntime
+    {
+        public static IConceptGame Current { get; private set; }
+        public static bool Paused { get; private set; }
+        public static float DebugTimeScale { get; private set; } = 1f;
+        public static event Action<bool> PauseChanged;
+
+        public static void Register(IConceptGame game)
+        {
+            Current = game;
+            ConceptServices.Ensure();
+        }
+
+        public static void Unregister(IConceptGame game)
+        {
+            if (Current == game) Current = null;
+        }
+
+        public static void SetPaused(bool paused)
+        {
+            if (Paused == paused) return;
+            Paused = paused;
+            Time.timeScale = paused ? 0f : DebugTimeScale;
+            AudioListener.pause = paused;
+            Current?.OnPauseChanged(paused);
+            PauseChanged?.Invoke(paused);
+        }
+
+        public static void SetDebugTimeScale(float scale)
+        {
+            DebugTimeScale = Mathf.Max(0.05f, scale);
+            if (!Paused) Time.timeScale = DebugTimeScale;
+        }
+
+        public static void LoadScene(string scene)
+        {
+            SetPaused(false);
+            SceneManager.LoadScene(scene);
+        }
+
+        public static void LoadGame(ConceptInfo info) => LoadScene(info.Scene);
+        public static void BackToHub() => LoadScene(ConceptCatalog.HubScene);
+        public static void ReloadCurrentScene() => LoadScene(SceneManager.GetActiveScene().name);
+
+        public static void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+    }
+}
