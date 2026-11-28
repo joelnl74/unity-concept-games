@@ -187,7 +187,7 @@ namespace CleanTheFlue
         {
             if (fireLight == null) return;
             float flicker = Mathf.PerlinNoise(Time.time * 7f, 0.3f) * 0.35f + Mathf.PerlinNoise(Time.time * 19f, 2.1f) * 0.15f;
-            fireLight.intensity = Mathf.Lerp(0.45f, 2.6f, clean) * (0.8f + flicker);
+            fireLight.intensity = Mathf.Lerp(0.45f, 2.6f, clean) * (0.8f + flicker) * Make.LightScale;
             fireLight.range = Mathf.Lerp(3.5f, 7.5f, clean);
         }
     }

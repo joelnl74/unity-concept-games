@@ -5,6 +5,9 @@ namespace CleanTheFlue
     /// <summary>Small helpers for building the scene out of primitives.</summary>
     public static class Make
     {
+        /// <summary>Point-light multiplier for the active pipeline.</summary>
+        public static float LightScale => ConceptGames.ConceptLook.IsUrp ? 3.2f : 1f;
+
         public static GameObject Prim(PrimitiveType type, string name, Transform parent, Vector3 position,
             Vector3 scale, Material mat, bool keepCollider = false)
         {
@@ -46,7 +49,8 @@ namespace CleanTheFlue
             var l = go.AddComponent<Light>();
             l.type = LightType.Point;
             l.color = color;
-            l.intensity = intensity;
+            // URP's inverse-square falloff is much steeper than Built-in's, so practical lights need more punch
+            l.intensity = intensity * LightScale;
             l.range = range;
             l.shadows = shadows ? LightShadows.Soft : LightShadows.None;
             return l;

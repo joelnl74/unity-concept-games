@@ -69,7 +69,7 @@ namespace CleanTheFlue
 
             // night mood: cool ambient and fog, warm practical lights inside
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.2f, 0.21f, 0.3f);
+            RenderSettings.ambientLight = new Color(0.27f, 0.27f, 0.34f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = 0.014f;
@@ -93,7 +93,8 @@ namespace CleanTheFlue
             moon.shadowStrength = 0.7f;
             moon.transform.rotation = Quaternion.Euler(38f, -28f, 0f);
             // soft key light from the viewer's side so black soot still reads
-            Make.PointLight("WorkLight", transform, new Vector3(0.5f, 6.5f, -1.5f), new Color(1f, 0.93f, 0.82f), 1.1f, 11f);
+            Make.PointLight("WorkLight", transform, new Vector3(0.5f, 6.5f, -1.5f), new Color(1f, 0.93f, 0.82f), 1.6f, 13f);
+            Make.PointLight("WorkLightLow", transform, new Vector3(-0.6f, 2.8f, -1.2f), new Color(1f, 0.88f, 0.75f), 1.1f, 9f);
 
             var layout = HouseBuilder.Build(transform);
 
@@ -142,10 +143,10 @@ namespace CleanTheFlue
             {
                 BloomIntensity = 1.3f, BloomThreshold = 0.95f, BloomScatter = 0.72f,
                 BloomTint = new Color(1f, 0.85f, 0.7f),
-                Exposure = 0.35f, Contrast = 14f, Saturation = 10f,
-                Vignette = 0.34f, VignetteColor = new Color(0.02f, 0.02f, 0.06f),
-                ShadowsTint = new Color(0.35f, 0.45f, 0.75f, 1f),
-                HighlightsTint = new Color(1f, 0.78f, 0.55f, 1f),
+                Exposure = 0.55f, Contrast = 12f, Saturation = 6f,
+                Vignette = 0.3f, VignetteColor = new Color(0.02f, 0.02f, 0.06f),
+                ShadowsTint = new Color(0.47f, 0.5f, 0.58f, 1f),
+                HighlightsTint = new Color(0.62f, 0.56f, 0.48f, 1f),
             });
             // the camera keeps the highest remaining soot in view unless the player moves it
             Rig.FollowHeight = () => Column.TopSootHeight();
