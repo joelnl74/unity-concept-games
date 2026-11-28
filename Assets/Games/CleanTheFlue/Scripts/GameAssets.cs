@@ -64,15 +64,14 @@ namespace CleanTheFlue
         public static Material Lit(Color color, string tex = null, float tileX = 1f, float tileY = 1f,
             float gloss = 0.12f, float metallic = 0f)
         {
-            var m = new Material(FindShader("Standard", "Legacy Shaders/Diffuse"));
+            var m = new Material(ConceptGames.ConceptLook.LitShader());
             m.color = color;
             if (tex != null)
             {
                 m.mainTexture = Tex(tex);
                 m.mainTextureScale = new Vector2(tileX, tileY);
             }
-            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", gloss);
-            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metallic);
+            ConceptGames.ConceptLook.SetSurface(m, gloss, metallic);
             m.enableInstancing = true;
             return m;
         }

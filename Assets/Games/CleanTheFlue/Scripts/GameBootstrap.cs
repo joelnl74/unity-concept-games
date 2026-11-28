@@ -99,10 +99,11 @@ namespace CleanTheFlue
 
             tierMats = new[]
             {
-                GameAssets.Lit(new Color(0.42f, 0.4f, 0.39f), "soot", 1, 1, 0.05f),
-                GameAssets.Lit(new Color(0.26f, 0.25f, 0.25f), "soot", 1, 1, 0.08f),
-                GameAssets.Lit(new Color(0.2f, 0.16f, 0.12f), "soot", 1, 1, 0.2f),
-                GameAssets.Lit(new Color(0.1f, 0.07f, 0.05f), "soot", 1, 1, 0.65f),
+                // four hardness tiers that read apart at a glance: ash grey, charcoal, brown cake, glossy tar
+                GameAssets.Lit(new Color(0.62f, 0.6f, 0.57f), "soot", 1, 1, 0.05f),
+                GameAssets.Lit(new Color(0.36f, 0.35f, 0.35f), "soot", 1, 1, 0.1f),
+                GameAssets.Lit(new Color(0.36f, 0.24f, 0.14f), "soot", 1, 1, 0.25f),
+                GameAssets.Lit(new Color(0.13f, 0.09f, 0.06f), "soot", 1, 1, 0.8f),
             };
             Column = Child<SootColumn>("SootColumn");
             Column.Build(layout.FlueMin, layout.FlueCols, layout.FlueRows, layout.FlueDepth, layout.Cell, tierMats,
@@ -135,6 +136,19 @@ namespace CleanTheFlue
 
             UI = Child<GameUI>("UI");
             UI.Init(this);
+
+            // night look: cool shadows, warm highlights, glow on lamps, windows and the fire
+            ConceptLook.Apply(Rig.Cam, transform, new LookSettings
+            {
+                BloomIntensity = 1.3f, BloomThreshold = 0.95f, BloomScatter = 0.72f,
+                BloomTint = new Color(1f, 0.85f, 0.7f),
+                Exposure = 0.35f, Contrast = 14f, Saturation = 10f,
+                Vignette = 0.34f, VignetteColor = new Color(0.02f, 0.02f, 0.06f),
+                ShadowsTint = new Color(0.35f, 0.45f, 0.75f, 1f),
+                HighlightsTint = new Color(1f, 0.78f, 0.55f, 1f),
+            });
+            // the camera keeps the highest remaining soot in view unless the player moves it
+            Rig.FollowHeight = () => Column.TopSootHeight();
 
             Economy.BecameFull += () =>
             {
@@ -232,7 +246,7 @@ namespace CleanTheFlue
             playStart = Time.time;
             UI.ShowTitle(false);
             Rig.InputEnabled = true;
-            Rig.FrameTo(5.0f, 9.5f); // dolly in on the chimney
+            Rig.FrameTo(Column.TopSootHeight() - 1.0f, 6.5f); // dolly in on the top of the soot
             Audio.Play("click", 0.6f);
             Toast("Hold the left mouse button on the soot to scrub it loose.", ToastKind.Info, 4.5f);
             Log.Event("start");

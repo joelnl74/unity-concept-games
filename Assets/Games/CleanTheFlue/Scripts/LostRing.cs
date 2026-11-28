@@ -35,8 +35,7 @@ namespace CleanTheFlue
             go.transform.SetParent(transform, false);
             go.AddComponent<MeshFilter>().sharedMesh = Make.Torus(0.055f, 0.018f);
             var gold = GameAssets.Emissive(new Color(1f, 0.78f, 0.3f), new Color(0.35f, 0.22f, 0.02f));
-            gold.SetFloat("_Metallic", 0.9f);
-            gold.SetFloat("_Glossiness", 0.85f);
+            ConceptGames.ConceptLook.SetSurface(gold, 0.85f, 0.9f);
             go.AddComponent<MeshRenderer>().sharedMaterial = gold;
             model = go.transform;
             // gem

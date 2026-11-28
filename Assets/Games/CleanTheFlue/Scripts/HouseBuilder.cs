@@ -50,17 +50,17 @@ namespace CleanTheFlue
             var rug = GameAssets.Lit(new Color(0.6f, 0.25f, 0.2f), "burlap", 3, 2, 0.02f);
             var neighbour = GameAssets.Lit(new Color(0.75f, 0.75f, 0.8f), "brick_neighbour", 1, 1, 0.05f);
             var darkRoof = GameAssets.Lit(new Color(0.35f, 0.37f, 0.45f), "roof_tiles", 1, 1, 0.2f);
-            var warmWindow = GameAssets.Emissive(Color.white, new Color(1f, 0.62f, 0.3f) * 1.2f, "window");
+            var warmWindow = GameAssets.Emissive(Color.white, new Color(1f, 0.62f, 0.3f) * 1.6f, "window");
             var nightWindow = GameAssets.Emissive(new Color(0.3f, 0.35f, 0.6f), new Color(0.06f, 0.08f, 0.2f), "window");
             var iron = GameAssets.Lit(new Color(0.12f, 0.12f, 0.13f), null, 1, 1, 0.4f, 0.6f);
-            var lampGlow = GameAssets.Emissive(new Color(1f, 0.9f, 0.7f), new Color(1f, 0.75f, 0.4f) * 2f);
+            var lampGlow = GameAssets.Emissive(new Color(1f, 0.9f, 0.7f), new Color(1f, 0.75f, 0.4f) * 3.5f);
             var terracotta = GameAssets.Lit(new Color(0.7f, 0.36f, 0.22f), null, 1, 1, 0.15f);
 
             // ---------------------------------------------------------------- sky, moon, ground
             var sky = Make.Prim(PrimitiveType.Quad, "Sky", house, new Vector3(0, 22, 70), new Vector3(190, 80, 1), GameAssets.Transparent("sky", Color.white)); // unfogged backdrop
             sky.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             Make.Prim(PrimitiveType.Sphere, "Moon", house, new Vector3(-24, 30, 64), Vector3.one * 5f,
-                GameAssets.Emissive(new Color(0.95f, 0.95f, 0.85f), new Color(0.9f, 0.88f, 0.75f)));
+                GameAssets.Emissive(new Color(0.95f, 0.95f, 0.85f), new Color(0.9f, 0.88f, 0.75f) * 1.8f));
             Make.BoxMinMax("Street", house, new Vector3(-60, -0.6f, -12), new Vector3(60, -0.02f, 60),
                 Make.Tiled(cobble, 120, 72, 2.5f));
 

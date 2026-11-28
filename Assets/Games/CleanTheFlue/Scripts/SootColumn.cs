@@ -144,6 +144,17 @@ namespace CleanTheFlue
             BlockBroken?.Invoke(b, pos);
         }
 
+        /// <summary>World height of the highest row that still holds soot (the flue bottom when empty).</summary>
+        public float TopSootHeight()
+        {
+            if (Remaining <= 0) return Min.y;
+            for (int y = H - 1; y >= 0; y--)
+                for (int x = 0; x < W; x++)
+                    for (int z = 0; z < D; z++)
+                        if (grid[x, y, z] != null) return Min.y + (y + 0.5f) * Cell;
+            return Min.y;
+        }
+
         // ------------------------------------------------------------------ debug helpers
         /// <summary>Breaks every cube in front of a slot (and its direct neighbours) so it becomes visible.</summary>
         public void ClearInFrontOf(Vector3Int slot)
