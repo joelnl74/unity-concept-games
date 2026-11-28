@@ -117,7 +117,7 @@ namespace CleanTheFlue
         {
             cursor.gameObject.SetActive(true);
             var toCam = (cam.transform.position - point).normalized;
-            cursor.position = point + toCam * 0.12f;
+            cursor.position = point + toCam * 0.45f; // in front of the lumps so it isn't clipped
             cursor.rotation = Quaternion.LookRotation(-toCam, Vector3.up) * Quaternion.Euler(0, 0, spin);
             float wobble = scrubbing ? 1f + Mathf.Sin(Time.time * 40f) * 0.04f : 1f;
             cursor.localScale = Vector3.one * radius * 2.3f * wobble;

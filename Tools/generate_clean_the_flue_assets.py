@@ -150,9 +150,11 @@ def wood(size=256):
 
 
 def soot(size=256):
-    n = value_noise(size, size, 32, 5, 51)
-    speck = (rng.random((size, size)) > 0.985).astype(float)
-    gray = 0.55 + 0.45 * n + speck * 0.35
+    n = value_noise(size, size, 24, 5, 51)
+    soft = value_noise(size, size, 96, 3, 52)
+    speck = (rng.random((size, size)) > 0.993).astype(float)
+    # soft, velvety variation with a few faint glints - not gravel
+    gray = 0.72 + 0.18 * n + 0.1 * soft + speck * 0.12
     img = tint(gray, [255, 255, 255])
     save_rgb(img, "soot.png")
 

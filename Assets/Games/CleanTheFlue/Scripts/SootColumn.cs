@@ -71,13 +71,15 @@ namespace CleanTheFlue
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 go.name = "Soot";
                 go.transform.SetParent(transform, false);
-                go.transform.localPosition = CellCentre(x, y, z);
-                float jitter = 0.94f + (float)rnd.NextDouble() * 0.1f;
-                var scale = Vector3.one * cell * jitter;
+                // slightly oversized, jittered lumps so the mass reads as packed soot, not a tiled wall
+                go.transform.localPosition = CellCentre(x, y, z) + new Vector3(
+                    ((float)rnd.NextDouble() - 0.5f) * cell * 0.18f, ((float)rnd.NextDouble() - 0.5f) * cell * 0.18f, 0f);
+                float jitter = 1.0f + (float)rnd.NextDouble() * 0.16f;
+                var scale = new Vector3(jitter, jitter * (0.85f + (float)rnd.NextDouble() * 0.25f), jitter) * cell;
                 go.transform.localScale = scale;
                 go.transform.localRotation = Quaternion.Euler(
-                    ((float)rnd.NextDouble() - 0.5f) * 10f, ((float)rnd.NextDouble() - 0.5f) * 10f,
-                    ((float)rnd.NextDouble() - 0.5f) * 14f);
+                    ((float)rnd.NextDouble() - 0.5f) * 24f, ((float)rnd.NextDouble() - 0.5f) * 24f,
+                    ((float)rnd.NextDouble() - 0.5f) * 30f);
                 go.GetComponent<Renderer>().sharedMaterial = tierMaterials[(int)tier];
 
                 var block = new SootBlock

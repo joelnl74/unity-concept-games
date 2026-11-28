@@ -101,10 +101,10 @@ namespace CleanTheFlue
             tierMats = new[]
             {
                 // four hardness tiers that read apart at a glance: ash grey, charcoal, brown cake, glossy tar
-                GameAssets.Lit(new Color(0.62f, 0.6f, 0.57f), "soot", 1, 1, 0.05f),
-                GameAssets.Lit(new Color(0.36f, 0.35f, 0.35f), "soot", 1, 1, 0.1f),
-                GameAssets.Lit(new Color(0.36f, 0.24f, 0.14f), "soot", 1, 1, 0.25f),
-                GameAssets.Lit(new Color(0.13f, 0.09f, 0.06f), "soot", 1, 1, 0.8f),
+                GameAssets.Lit(new Color(0.44f, 0.43f, 0.42f), "soot", 1, 1, 0.04f),
+                GameAssets.Lit(new Color(0.27f, 0.26f, 0.26f), "soot", 1, 1, 0.08f),
+                GameAssets.Lit(new Color(0.31f, 0.2f, 0.12f), "soot", 1, 1, 0.3f),
+                GameAssets.Lit(new Color(0.1f, 0.07f, 0.05f), "soot", 1, 1, 0.85f),
             };
             Column = Child<SootColumn>("SootColumn");
             Column.Build(layout.FlueMin, layout.FlueCols, layout.FlueRows, layout.FlueDepth, layout.Cell, tierMats,
