@@ -177,8 +177,8 @@ namespace CleanTheFlue
             startText.text = "Start sweeping";
             startText.fontSize = 30;
             start.onClick.AddListener(() => game.StartGame());
-            var hubBtn = MakeButton("Hub", p, new Vector2(30, -30), new Vector2(150, 44), new Color(0.25f, 0.27f, 0.32f), out var hubText);
-            hubText.text = "< Hub";
+            var hubBtn = MakeButton("Hub", t, new Vector2(24, -24), new Vector2(170, 48), new Color(0.25f, 0.27f, 0.32f), out var hubText);
+            hubText.text = "< Back to hub";
             hubText.fontSize = 20;
             hubBtn.onClick.AddListener(ConceptRuntime.BackToHub);
             Label("Foot", p, "Hold left mouse to brush  -  all art and audio generated for this prototype", 17, Dim,
