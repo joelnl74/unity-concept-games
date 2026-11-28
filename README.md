@@ -5,6 +5,7 @@ One Unity project for testing game ideas quickly. It opens on a **hub**: a main 
 | Game | Concept | Status |
 |---|---|---|
 | [Clean The Flue](Docs/CleanTheFlue/README.md) | Chimney sweep incremental: scrub soot, sell it by the sack, buy better brushes, and find what's stuck in the flue. | Playtest |
+| [Clean The Flue: Rooftops](Docs/Rooftops/README.md) | First-person spin-off: walk the terrace roofs, sweep six flues, find lost things, and automate with rotary machines and a soot line of chutes and downpipes down to the merchant's cart. | Prototype |
 
 ## How to open it
 
@@ -45,6 +46,7 @@ Assets/
     Editor/            first-open setup and the "Concept Games" menu
   Games/
     CleanTheFlue/      Clean The Flue scripts, generated art/audio and scene
+    Rooftops/          the first-person spin-off (reuses Clean The Flue's art and audio)
 Docs/                  per-game READMEs and design docs
 Tools/                 asset generators
 ```

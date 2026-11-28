@@ -44,6 +44,24 @@ namespace ConceptGames
                 Status = "Playtest",
                 Accent = new Color(1f, 0.62f, 0.28f)
             },
+            new ConceptInfo
+            {
+                Id = "rooftops",
+                Title = "Clean The Flue: Rooftops",
+                Scene = "Rooftops",
+                ScenePath = "Assets/Games/Rooftops/Rooftops.unity",
+                BootstrapType = "CleanTheFlue.Rooftops.RooftopsGame, ConceptGames.Rooftops",
+                Pitch = "First-person spin-off: walk the terrace roofs, sweep six flues, automate with machines and a soot line.",
+                Description =
+                    "Six chimneys on Coal Row. Walk the roofs in first person, sweep each flue with extendable rods and dig out " +
+                    "twelve things people lost down them (the draught gauge ticks near them). Haul soot to the scaffold hopper, " +
+                    "buy longer rods and contracts for deeper flues, bolt rotary machines onto the stacks, then lay a soot line: " +
+                    "chutes down the slope, gutters along the eaves and a downpipe over the merchant's cart.\n\n" +
+                    "Loop: sweep > sell > upgrade > automate. Win: all six chimneys 90% swept.",
+                Controls = "WASD/mouse move   LMB sweep   E use   Tab upgrades   B build line (1/2, R, RMB)   F headlamp",
+                Status = "Prototype",
+                Accent = new Color(0.55f, 0.75f, 1f)
+            },
         };
     }
 

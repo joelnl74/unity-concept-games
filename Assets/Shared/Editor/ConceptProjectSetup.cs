@@ -22,7 +22,7 @@ namespace ConceptGames.EditorTools
         static readonly string[] RuntimeShaders =
         {
             "Standard", "Unlit/Texture", "Sprites/Default", "UI/Default",
-            "Legacy Shaders/Particles/Additive", "Legacy Shaders/Particles/Alpha Blended"
+            "Legacy Shaders/Particles/Additive", "Legacy Shaders/Particles/Alpha Blended", "Skybox/Panoramic"
         };
 
         static ConceptProjectSetup()
@@ -33,13 +33,22 @@ namespace ConceptGames.EditorTools
         static void AutoSetup()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-            if (SessionState.GetBool(DoneKey, false) && File.Exists(ConceptCatalog.HubScenePath)) return;
+            // re-run whenever a catalog scene is missing (e.g. a new concept was just pulled)
+            if (SessionState.GetBool(DoneKey, false) && AllScenesExist()) return;
             SessionState.SetBool(DoneKey, true);
             EnsureShadersIncluded();
             EnsureLegacyInput();
             bool hubMissing = !File.Exists(ConceptCatalog.HubScenePath);
             CreateMissingScenes();
             if (hubMissing) OpenScene(ConceptCatalog.HubScenePath);
+        }
+
+        static bool AllScenesExist()
+        {
+            if (!File.Exists(ConceptCatalog.HubScenePath)) return false;
+            foreach (var g in ConceptCatalog.Games)
+                if (!File.Exists(g.ScenePath)) return false;
+            return true;
         }
 
         [MenuItem("Concept Games/Open Hub", priority = 0)]
@@ -54,6 +63,14 @@ namespace ConceptGames.EditorTools
         {
             CreateMissingScenes();
             var info = ConceptCatalog.Games.Find(g => g.Id == "clean-the-flue");
+            if (info != null) OpenScene(info.ScenePath);
+        }
+
+        [MenuItem("Concept Games/Open Rooftops", priority = 21)]
+        static void OpenRooftops()
+        {
+            CreateMissingScenes();
+            var info = ConceptCatalog.Games.Find(g => g.Id == "rooftops");
             if (info != null) OpenScene(info.ScenePath);
         }
 

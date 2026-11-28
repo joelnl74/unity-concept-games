@@ -1,0 +1,14 @@
+{
+    "name": "ConceptGames.Rooftops",
+    "rootNamespace": "CleanTheFlue.Rooftops",
+    "references": ["ConceptGames.Shared", "ConceptGames.CleanTheFlue", "UnityEngine.UI"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
