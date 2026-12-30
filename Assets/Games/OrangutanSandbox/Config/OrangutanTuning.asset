@@ -68,3 +68,5 @@ MonoBehaviour:
   BlowThrustAir: 13
   BlowThrustGround: 9
   BlowThrustCart: 420
+  Climb: {fileID: 11400000, guid: bfbee13019123bb4ca4ca97c5c6acea8, type: 2}
+  ClimbPose: {fileID: 11400000, guid: e11d9670383cf0f4aa6291c67631257d, type: 2}

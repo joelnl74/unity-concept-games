@@ -37,8 +37,12 @@ namespace OrangutanSandbox.Tests
         public string WorstJoltAt { get; private set; }
         public string WorstJoltWhere { get; private set; }
         public int Jolts { get; private set; }              // frames with such a step over 0.3 m
+        public float BodyCover { get; private set; }        // share of the orangutan behind scenery, 0 to 1
+        public float Foreground { get; private set; }       // share of the picture taken up by scenery between lens and orangutan
+        public float Jolt { get; private set; }             // the same as WorstJolt, for this frame
         Vector3 lastEye, lastBody;
         Quaternion lastRot;
+        OrangutanPose pose;
 
         void LateUpdate()
         {
@@ -53,6 +57,8 @@ namespace OrangutanSandbox.Tests
             lostFor = BodyLost > lostBefore ? lostFor + Time.deltaTime : 0f;
             LongestLost = Mathf.Max(LongestLost, lostFor);
             float away = (cam.transform.position - Game.Ape.Centre).magnitude;
+            BodyCover = Cover(cam.transform);
+            Foreground = InFront(cam, away - 1f);
             Closest = Mathf.Min(Closest, away);
             if (away < 1.5f)
             {
@@ -62,6 +68,7 @@ namespace OrangutanSandbox.Tests
             if (Time.deltaTime > 0f) WorstTurn = Mathf.Max(WorstTurn, Quaternion.Angle(lastRot, cam.transform.rotation) / Time.deltaTime);
             lastRot = cam.transform.rotation;
             float jolt = Mathf.Max(0f, (eye - lastEye).magnitude - (Game.Ape.Centre - lastBody).magnitude);
+            Jolt = lastEye == default ? 0f : jolt;
             if (lastEye != default && jolt > 0.3f) Jolts++;
             if (lastEye != default && jolt > WorstJolt) { WorstJolt = jolt; WorstJoltWhere = lastEye + " > " + eye + " body " + Game.Ape.Centre; WorstJoltAt = Game.Ape.State + " " + Game.Ape.Hold?.Name + " +" + Game.Ape.StateTime.ToString("0.00") + "s"; }
             lastEye = eye;
@@ -72,6 +79,37 @@ namespace OrangutanSandbox.Tests
         }
 
         public void ResetTurn() { WorstTurn = WorstJolt = 0f; Jolts = 0; WorstJoltAt = null; lastEye = default; lastRot = Game.Cam.Cam.transform.rotation; }
+
+        /// <summary>Eleven points spread over the body as it is drawn: how many of them are behind something?</summary>
+        float Cover(Transform cam)
+        {
+            if (pose == null) pose = Game.Ape.GetComponent<OrangutanPose>();
+            var up = Vector3.ProjectOnPlane(pose.BodyUp, cam.forward).normalized;
+            if (up.sqrMagnitude < 0.5f) up = cam.up;
+            var across = Vector3.Cross(up, cam.forward);
+            int hidden = 0, all = 0;
+            for (int y = -2; y <= 2; y++)
+                for (int x = -1; x <= 1; x++)
+                {
+                    if (x != 0 && Mathf.Abs(y) == 2) continue;
+                    all++;
+                    if (Physics.Linecast(cam.position, Game.Ape.Centre + up * y * 0.26f + across * x * 0.24f, Layers.World, QueryTriggerInteraction.Ignore)) hidden++;
+                }
+            return hidden / (float)all;
+        }
+
+        static float InFront(Camera cam, float range)
+        {
+            const int Across = 16, High = 9;
+            int hits = 0;
+            for (int y = 0; y < High; y++)
+                for (int x = 0; x < Across; x++)
+                {
+                    var ray = cam.ViewportPointToRay(new Vector3((x + 0.5f) / Across, (y + 0.5f) / High, 0f));
+                    if (Physics.Raycast(ray, range, Layers.World, QueryTriggerInteraction.Ignore)) hits++;
+                }
+            return hits / (float)(Across * High);
+        }
 
         void Measure(Camera cam)
         {

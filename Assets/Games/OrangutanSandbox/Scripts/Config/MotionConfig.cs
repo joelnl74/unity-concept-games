@@ -63,7 +63,7 @@ namespace OrangutanSandbox
         [SerializeField, Range(-0.15f, 0.2f)] private float fourHandAhead = 0.03f;
 
         [Header("Resting on all fours")]
-        [Tooltip("Seconds on all fours before the orangutan rises to scratch its head: the first time, and every time after that.")]
+        [Tooltip("Seconds on all fours before the orangutan does something by itself: the first time, and about that long after every time.")]
         [SerializeField] private Vector2 restSeconds = new Vector2(4.6f, 10f);
         [Tooltip("Seconds to rise on two feet, and to go down again when nothing hurries.")]
         [SerializeField, Range(0.1f, 1f)] private float riseSeconds = 0.45f;
@@ -232,6 +232,51 @@ namespace OrangutanSandbox
         [Tooltip("Lean of the body in a jump per metre per second ahead (x), and the most it leans (y), degrees.")]
         [SerializeField] private Vector2 jumpLean = new Vector2(6.5f, 44f);
 
+        [Header("Life: idle moves, looking about and variety")]
+        [Tooltip("What it does by itself while it waits, for how long and how often.")]
+        [SerializeField] private IdleMove[] idleMoves =
+        {
+            new IdleMove(IdleAct.Scratch, 2.2f, 1f), new IdleMove(IdleAct.LookOut, 3.4f, 1.2f), new IdleMove(IdleAct.Stretch, 1.9f, 0.9f), new IdleMove(IdleAct.Sit, 10f, 3f),
+            new IdleMove(IdleAct.Shake, 0.9f, 1f), new IdleMove(IdleAct.ScratchSide, 2f, 1.3f), new IdleMove(IdleAct.Sniff, 2.6f, 1.1f),
+            new IdleMove(IdleAct.Wave, 1.7f, 0f), new IdleMove(IdleAct.Cheer, 1.9f, 0f), new IdleMove(IdleAct.Swat, 1.3f, 0f),
+        };
+        [Tooltip("Seconds of waiting before it may sit down.")]
+        [SerializeField, Range(0f, 120f)] private float sitAfterSeconds = 14f;
+        [Tooltip("Seconds to sit down, and to get up again when nothing hurries.")]
+        [SerializeField, Range(0.1f, 2f)] private float sitDownSeconds = 0.7f;
+        [Tooltip("Hip joints above the ground when it sits, metres.")]
+        [SerializeField, Range(0.05f, 0.4f)] private float seatHeight = 0.14f;
+        [Tooltip("Lean of the back while it sits, degrees from upright.")]
+        [SerializeField, Range(-20f, 40f)] private float seatPitch = -6f;
+        [Tooltip("Feet when it sits: beside the middle of the body (x) and ahead of the hips (y), metres.")]
+        [SerializeField] private Vector2 seatFeet = new Vector2(0.24f, 0.42f);
+        [Tooltip("Seconds it stands still with food in its hand before it nibbles at it.")]
+        [SerializeField, Range(0f, 20f)] private float nibbleAfterSeconds = 1.2f;
+        [Tooltip("It looks at people (x) and gulls (y) that are nearer than this, metres.")]
+        [SerializeField] private Vector2 watchRange = new Vector2(8f, 12f);
+        [Tooltip("Not at anybody further to the side than this, degrees.")]
+        [SerializeField, Range(10f, 150f)] private float watchAngle = 95f;
+        [Tooltip("Seconds that the player leaves the camera alone before the head looks at others by itself.")]
+        [SerializeField, Range(0f, 10f)] private float aimSeconds = 1.2f;
+        [Tooltip("It waves at people nearer than this, and at the other orangutan from half as far again, metres.")]
+        [SerializeField, Range(0f, 15f)] private float greetRange = 4.5f;
+        [Tooltip("It bats at a gull in the air nearer than this, metres.")]
+        [SerializeField, Range(0f, 15f)] private float swatRange = 7f;
+        [Tooltip("It sniffs at food nearer than this, metres.")]
+        [SerializeField, Range(0f, 6f)] private float foodRange = 2.2f;
+        [Tooltip("How far it rolls (x) and turns (y) to one side as it lands, degrees. Every landing is a little different.")]
+        [SerializeField] private Vector2 landTwist = new Vector2(7f, 8f);
+        [Tooltip("Share of the jumps without a hold in reach that are tucked or wide instead of long.")]
+        [SerializeField, Range(0f, 1f)] private float leapVariety = 0.45f;
+        [Tooltip("Share of the high releases that become a somersault.")]
+        [SerializeField, Range(0f, 1f)] private float flipChance = 0.5f;
+        [Tooltip("Slowest speed upwards for a somersault, metres per second.")]
+        [SerializeField, Range(0f, 15f)] private float flipFromSpeed = 4f;
+        [Tooltip("Seconds for a somersault. Only when it stays in the air for twice as long.")]
+        [SerializeField, Range(0.3f, 1.5f)] private float flipSeconds = 0.55f;
+        [Tooltip("Seconds on a hold before it dangles its legs and looks about.")]
+        [SerializeField, Range(0.5f, 20f)] private float dangleAfterSeconds = 2.2f;
+
         [Header("Carrying on three limbs")]
         [Tooltip("Where a small thing is held, from the right shoulder: right, up and ahead, metres.")]
         [SerializeField] private Vector3 carryPlace = new Vector3(0.20f, -0.15f, 0.27f);
@@ -339,5 +384,24 @@ namespace OrangutanSandbox
         public Vector3 CarryPlace => carryPlace;
         public float CarryHandSide => carryHandSide;
         public float CarryLean => carryLean;
+        public IdleMove[] IdleMoves => idleMoves;
+        public float SitAfterSeconds => sitAfterSeconds;
+        public float SitDownSeconds => sitDownSeconds;
+        public float SeatHeight => seatHeight;
+        public float SeatPitch => seatPitch;
+        public Vector2 SeatFeet => seatFeet;
+        public float NibbleAfterSeconds => nibbleAfterSeconds;
+        public Vector2 WatchRange => watchRange;
+        public float WatchAngle => watchAngle;
+        public float AimSeconds => aimSeconds;
+        public float GreetRange => greetRange;
+        public float SwatRange => swatRange;
+        public float FoodRange => foodRange;
+        public Vector2 LandTwist => landTwist;
+        public float LeapVariety => leapVariety;
+        public float FlipChance => flipChance;
+        public float FlipFromSpeed => flipFromSpeed;
+        public float FlipSeconds => flipSeconds;
+        public float DangleAfterSeconds => dangleAfterSeconds;
     }
 }

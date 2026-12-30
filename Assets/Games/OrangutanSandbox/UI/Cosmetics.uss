@@ -5,7 +5,11 @@
 .wear { width: 700px; max-width: 100%; max-height: 100%; padding: 26px 34px 28px 34px; border-width: 3px; border-color: rgb(42, 100, 110); border-radius: 34px; background-color: rgb(11, 46, 54); }
 .wear Label { flex-shrink: 0; margin: 0; padding: 0; color: rgb(255, 250, 236); -unity-text-align: middle-center; white-space: normal; }
 .wear .wear__title { font-size: var(--osb-text-xl); -unity-font-style: bold; }
-.wear .wear__slot { margin-top: 4px; font-size: var(--osb-text-m); -unity-font-style: bold; }
+.wear__tabs { flex-shrink: 0; flex-direction: row; margin-top: 8px; }
+.wear .wear__tab { flex-basis: 0; margin: 0 2px 0 2px; padding: 4px 2px 6px 2px; border-width: 3px; border-radius: 14px; border-color: rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0); color: var(--osb-head-soft); }
+.wear .wear__tab--on { background-color: rgb(34, 92, 103); color: rgb(255, 250, 236); -unity-font-style: bold; }
+.wear .wear__tab:focus { border-color: var(--osb-accent); }
+.wear .wear__count { margin-top: 8px; font-size: var(--osb-text-s); color: var(--osb-head-soft); }
 .wear .wear__source { margin-top: 14px; font-size: var(--osb-text-s); }
 .wear .wear__status { min-height: 40px; margin: 4px 0 10px 0; font-size: var(--osb-text-s); color: var(--osb-accent); }
 .wear__picture { align-self: center; flex-shrink: 1; width: 250px; height: 220px; margin-top: 12px; -unity-background-scale-mode: scale-to-fit; }
@@ -32,6 +36,8 @@
 .wear .wear__other:focus { border-color: var(--osb-accent); background-color: rgb(34, 92, 103); }
 
 .osb-high-contrast .wear { border-color: rgb(255, 255, 255); background-color: rgb(0, 0, 0); }
+.osb-high-contrast .wear .wear__tab { color: rgb(255, 255, 255); }
+.osb-high-contrast .wear .wear__tab--on { background-color: rgb(255, 255, 255); color: rgb(0, 0, 0); }
 .osb-high-contrast .tile__plate { border-color: rgb(255, 255, 255); background-color: rgb(0, 0, 0); }
 .osb-high-contrast .tile--on .tile__plate { border-color: var(--osb-accent); }
 .osb-high-contrast .tile:focus .tile__plate { background-color: rgb(70, 70, 70); }

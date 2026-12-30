@@ -105,7 +105,10 @@ def cap(c, name="HarborCap", parent=None):
         for i in range(0, rows + 1, 1 if off == 0 else 3):
             f = 1 - (1 - i / rows) ** 1.12
             grid.append([crown(t, height(edge_of(t)) + (.985 - height(edge_of(t))) * f, off, off < 0)[0] for t in angles])
+        first = len(b.f)
         sheet(b, grid, m, turn)
+        if turn:
+            b.lining(first)
     # the rolled edge: once round, up over the opening
     brim = []
     for t in angles:

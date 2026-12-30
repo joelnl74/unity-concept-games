@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2746308459ce0e34e9ff5cbf62de8598, type: 3}
+  m_Name: BlueSneakers
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticDefinition
+  id: feet.blue_sneakers
+  slot: 4
+  localizationKey: cosmetic.blue_sneakers
+  displayName: Blue Sneakers
+  sourceText: Earned by landing the cart stunt
+  icon: {fileID: 2800000, guid: cd8ce85dcecac8f448648006c46d4eda, type: 3}
+  wearablePrefab: {fileID: 5336779418548638839, guid: bf5915eafe93d4f4d8d3992dd6c13a57, type: 3}
+  position: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0}
+  scale: 1
+  hiddenParts:
+  - FootL
+  - FootR
+  otherPieces:
+  - prefab: {fileID: 5651861323719334114, guid: a6dc44dffbac11f438e68592d1faf482, type: 3}
+    socket: 4
+    position: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  builtInPart: 
+  canBeTipped: 0
+  tipPoint: {x: 0, y: 0, z: 0}

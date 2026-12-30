@@ -225,6 +225,186 @@ namespace OrangutanSandbox.Tests
             Assert.That(probe.Sight, Is.EqualTo(Sight.Clear).Or.EqualTo(Sight.None));
         }
 
+        /// <summary>What the player sees of the orangutan on the way over some holds.</summary>
+        class View
+        {
+            public int Frames, Half;                    // Half: frames in which at least half of the body is hidden
+            public float Cover, Front, LongestHalf, WorstJolt;
+            float halfFor;
+
+            public void Add(CameraProbe p)
+            {
+                Frames++;
+                Cover += p.BodyCover;
+                Front += p.Foreground;
+                WorstJolt = Mathf.Max(WorstJolt, p.Jolt);
+                if (p.BodyCover >= 0.5f) { Half++; halfFor += Time.deltaTime; } else halfFor = 0f;
+                LongestHalf = Mathf.Max(LongestHalf, halfFor);
+            }
+
+            public override string ToString() => Frames + " frames, hidden on average " + (Cover / Frames).ToString("P0") + ", at least half hidden in " + Half + " frames and " + LongestHalf.ToString("0.00")
+                + " s in one go, foreground " + (Front / Frames).ToString("P0") + ", largest jolt " + WorstJolt.ToString("0.00") + " m";
+        }
+
+        /// <summary>Swings on from one hold to another with W held down, and watches while it is at or flying to one of the holds in between.</summary>
+        IEnumerator Route(string from, string to, string watched, float wait, View view)
+        {
+            var ape = game.Ape;
+            ape.ExternalMove = Vector3.zero;
+            ape.HangFrom(game.Level.Grips.First(g => g.Name == from));
+            game.Cam.Yaw = 90f;
+            game.Cam.Pitch = 9f;
+            game.Cam.Snap();
+            yield return new WaitForSeconds(0.5f);
+            probe.EachFrame = p => { if (ape.Hold != null && ape.Hold.Name.StartsWith(watched)) view.Add(p); };
+            yield return Until(() =>
+            {
+                ape.ExternalMove = Ahead;
+                bool swinging = ape.State == ApeState.Swing && ape.StateTime > wait && (Vector3.Dot(ape.Velocity, Ahead) > 1.5f || ape.StateTime > wait + 1.5f);
+                if ((swinging || ape.State == ApeState.Air && ape.StateTime > 0.2f) && ape.Target != null) ape.PressTraverse();
+                return ape.State == ApeState.Swing && ape.Hold.Name == to;
+            }, 14f);
+            probe.EachFrame = null;
+            Assert.AreEqual(to, ape.Hold?.Name, "Never got from " + from + " to " + to);
+        }
+
+        /// <summary>Places where scenery stands between lens and orangutan: beams across the view, a railing along it.</summary>
+        [UnityTest]
+        public IEnumerator SceneryLeavesTheOrangutanInView([Values("pergola", "balcony", "balcony from the tree")] string place)
+        {
+            yield return Load();
+            var all = new View();
+            var log = new List<string>();
+            foreach (float wait in new[] { 0.12f, 0.35f, 0.6f, 0.9f, 1.4f })
+            {
+                var view = new View();
+                if (place == "pergola") yield return Route("alley_west", "roof_bakery_0", "pergola", wait, view);
+                else yield return Route(place == "balcony" ? "balcony_cafe_0" : "tree_4", "beam_books", "balcony_cafe", wait, view);
+                log.Add("let go after " + wait.ToString("0.00") + " s: " + view);
+                all.Frames += view.Frames; all.Half += view.Half; all.Cover += view.Cover; all.Front += view.Front;
+                all.LongestHalf = Mathf.Max(all.LongestHalf, view.LongestHalf); all.WorstJolt = Mathf.Max(all.WorstJolt, view.WorstJolt);
+            }
+            log.Add("ALL: " + all);
+            probe.Save("cover_" + place + ".txt", log);
+            // the beam it hangs from crosses the body on every swing, but only for an instant; so do the thin bars of the railing
+            float limit = place == "pergola" ? 0.16f : place == "balcony" ? 0.2f : 0.5f;
+            Assert.Less(all.LongestHalf, limit, "Scenery hid at least half of the orangutan for too long at the " + place + "\n" + string.Join("\n", log));
+            Assert.Less(all.WorstJolt, 0.5f, "The camera jumped at the " + place + "\n" + string.Join("\n", log));
+        }
+
+        /// <summary>Drops from the hoist into the cart at many moments. The camera has to come down past the beam without a jump.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator DropFromTheHoistIsSmooth([Values(6f, 9f, 12f)] float speed)
+        {
+            yield return Load();
+            var ape = game.Ape;
+            var cart = game.Cart;
+            var loop = game.Level.Loop;
+            var hoist = game.Level.Grips.First(g => g.Name == "hoist");
+            float below = loop.Closest(new Vector3(hoist.Position.x, 0f, hoist.Position.z), out _);
+            var log = new List<string>();
+            float worst = 0f;
+            int drops = 0, jumps = 0;
+            for (int i = 0; i < 16; i++)
+            {
+                float delay = i / 2 * 0.15f;
+                ape.ExternalMove = Vector3.zero;
+                ape.Teleport(game.Level.Roofs);      // out of the cart first
+                yield return new WaitForSeconds(0.2f);
+                ape.HangFrom(game.Level.Grips.First(g => g.Name == "roof_boathouse"));
+                game.Cam.Yaw = 60f + i % 4 * 20f;
+                game.Cam.Pitch = 9f;
+                game.Cam.Snap();
+                cart.SetOccupied(true, false);
+                cart.ResetNear(loop.At(below - speed * (i % 2 == 0 ? 3.1f : 3.6f)));
+                yield return null;
+                cart.Body.linearVelocity = cart.transform.forward * speed;
+                cart.SetOccupied(false, true);
+                float offered = -1f, inCart = 0f, most = 0f, end = Time.time + 9f;
+                bool dropped = false;
+                string at = null;
+                probe.EachFrame = p =>
+                {
+                    if (!dropped || p.Jolt <= most) return;
+                    most = p.Jolt;
+                    at = ape.State + " +" + ape.StateTime.ToString("0.00") + "s camera " + game.Cam.transform.position;
+                };
+                while (Time.time < end && inCart < 0.5f)
+                {
+                    ape.ExternalMove = Ahead;
+                    if (ape.State == ApeState.Swing && ape.Hold.Name == "roof_boathouse" && ape.StateTime > 0.35f && Vector3.Dot(ape.Velocity, Ahead) > 1.5f && ape.Target != null) ape.PressTraverse();
+                    if (!dropped && ape.State == ApeState.Swing && ape.Hold.Name == "hoist" && ape.CartTargeted)
+                    {
+                        if (offered < 0f) offered = Time.time;
+                        if (Time.time >= offered + delay) { ape.PressTraverse(); dropped = ape.ReachingCart; }
+                    }
+                    if (dropped && ape.State == ApeState.Cart) inCart += Time.deltaTime;
+                    yield return null;
+                }
+                probe.EachFrame = null;
+                if (dropped) { drops++; if (most > 0.5f) jumps++; }
+                worst = Mathf.Max(worst, most);
+                log.Add("drop " + delay.ToString("0.00") + " s after the offer: " + (dropped ? "largest jolt " + most.ToString("0.00") + " m at " + at : "no drop, offered " + (offered >= 0f)));
+            }
+            log.Add("ALL: " + drops + " drops, over 0.5 m in " + jumps + ", worst " + worst.ToString("0.00") + " m");
+            probe.Save("drops_" + speed + ".txt", log);
+            Assert.GreaterOrEqual(drops, 10, "Too few drops to judge\n" + string.Join("\n", log));
+            Assert.Less(worst, 0.5f, "The camera jumped past the beam\n" + string.Join("\n", log));
+        }
+
+        /// <summary>Leaps out of the driving cart to the awnings, at many moments. The camera ends up below them and may not lose the orangutan on the way.</summary>
+        [UnityTest]
+        public IEnumerator LeapFromTheCartStaysInView()
+        {
+            yield return Load();
+            var ape = game.Ape;
+            var cart = game.Cart;
+            var log = new List<string>();
+            float longest = 0f, worst = 0f;
+            int leaps = 0, rough = 0;
+            foreach (float speed in new[] { 8f, 9f, 10f, 12f })
+                foreach (string awning in new[] { "awning_books_0", "awning_bakery_0" })
+                foreach (float before in new[] { 4f, 3.25f, 2.5f, 1.75f, 1f })
+                {
+                    var hold = game.Level.Grips.First(g => g.Name == awning).Position;
+                    float x = hold.x - before;
+                    var loop = game.Level.Loop;
+                    ape.ExternalMove = Vector3.zero;
+                    ape.Teleport(game.Level.Roofs);
+                    yield return new WaitForSeconds(0.2f);
+                    cart.SetOccupied(true, false);
+                    cart.ResetNear(loop.At(loop.Closest(new Vector3(x - speed * 2f, 0f, hold.z - 3f), out _)));
+                    ape.Teleport(cart.SeatPosition + Vector3.up * 1.2f);
+                    yield return Until(() => ape.State == ApeState.Cart, 3f);
+                    game.Cam.Yaw = cart.transform.eulerAngles.y;
+                    game.Cam.Pitch = 13f;
+                    game.Cam.Snap();
+                    yield return Until(() => { cart.Drive(1f, 0f, false); cart.Body.linearVelocity = cart.transform.forward * speed; return cart.transform.position.x > x; }, 6f);
+                    float hiddenFor = 0f, most = 0f, jolt = 0f;
+                    if (ape.State != ApeState.Cart || ape.Target == null) { log.Add("speed " + speed + " from x " + x + ": nothing to leap to at " + cart.transform.position + " " + ape.State); continue; }
+                    string to = ape.Target.Name;
+                    ape.PressTraverse();
+                    probe.EachFrame = p =>
+                    {
+                        hiddenFor = p.BodyCover > 0.9f ? hiddenFor + Time.deltaTime : 0f;
+                        most = Mathf.Max(most, hiddenFor);
+                        jolt = Mathf.Max(jolt, p.Jolt);
+                    };
+                    yield return Until(() => { ape.ExternalMove = Ahead; return ape.State == ApeState.Swing && ape.StateTime > 0.5f; }, 3f);
+                    probe.EachFrame = null;
+                    leaps++;
+                    if (most > 0.15f || jolt > 0.5f) rough++;
+                    longest = Mathf.Max(longest, most);
+                    worst = Mathf.Max(worst, jolt);
+                    log.Add("speed " + speed + " from x " + x + " to " + to + ": out of sight for " + most.ToString("0.00") + " s, largest jolt " + jolt.ToString("0.00") + " m");
+                }
+            log.Add("ALL: " + leaps + " leaps, " + rough + " rough, out of sight for at most " + longest.ToString("0.00") + " s, largest jolt " + worst.ToString("0.00") + " m");
+            probe.Save("leaps.txt", log);
+            Assert.GreaterOrEqual(leaps, 20, "Too few leaps to judge\n" + string.Join("\n", log));
+            // where the cart is when it lets go differs a little every run, so a few may go wrong
+            Assert.LessOrEqual(rough, 5, "The camera jumped or lost the orangutan at the awnings\n" + string.Join("\n", log));
+        }
+
         /// <summary>Looks in every direction from places right beside walls and under roofs.</summary>
         [UnityTest]
         public IEnumerator CameraNeverEntersScenery()

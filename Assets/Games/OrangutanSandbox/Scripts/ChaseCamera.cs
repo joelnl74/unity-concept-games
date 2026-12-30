@@ -15,6 +15,7 @@ namespace OrangutanSandbox
 
         /// <summary>Free space kept around the camera. Larger than the distance to the corner of the near plane.</summary>
         public const float Radius = 0.25f;
+        const float HoldShare = 0.65f;      // while hanging, how much the camera follows the hold instead of the body
         const float Post = 0.25f;           // things thinner than twice this may pass between camera and orangutan
         const float Gap = 0.2f;             // extra space to a wall after stepping aside, so that a small turn does not touch it
 
@@ -34,12 +35,18 @@ namespace OrangutanSandbox
 
         SandboxGame game;
         Vector3 focus, focusVel;
-        float dist = 5f, side = 0.35f, mouseIdle, shake, ease, yawVel, pitchVel, detourAt;
+        float dist = 5f, side = 0.35f, mouseIdle, onWall, shake, ease, yawVel, pitchVel, detourAt;
         float squeezedFor, keptDist;        // seconds without room for the normal distance, and the distance before that
         Vector3 keptOffset, lastPos;
         Vector3 glide, glideVel, lastOffset;    // what is left of a sudden step, in view space, and last frame's offset from the focus
-        bool settled;
+        bool settled, tracking;
         float coveredFor;                   // seconds in which the smoothed position did not show the orangutan
+        Vector3 lastEye;                    // where the camera was last frame, without shake
+        float slidFor;                      // seconds spent going round something that is in the way
+        Vector3 aside;                      // the way round it, and how far it still has to go that way
+        float asideLeft;
+        Vector3 lastBody, restAt;           // where the orangutan has been on this hold lately, and how fast
+        float restSpeed, hiddenFor;
         Vector2 detour;                     // yaw and pitch added to see around something
         float shoulder = 1f;                // which side of the orangutan to look past: 1 right, -1 left
         float leadYaw;
@@ -79,7 +86,16 @@ namespace OrangutanSandbox
 
         public void Shake(float amount) { if (game.ShakeAllowed) shake = Mathf.Max(shake, amount); }
 
-        public void Snap() { focus = game.Ape.Centre; focusVel = Vector3.zero; yawVel = pitchVel = 0f; detour = Vector2.zero; glide = glideVel = Vector3.zero; settled = false; }
+        /// <summary>Straight to its place, after the orangutan was put somewhere else. Nothing of the old place may linger.</summary>
+        public void Snap()
+        {
+            focus = restAt = lastBody = game.Ape.Centre;
+            focusVel = glide = glideVel = Vector3.zero;
+            yawVel = pitchVel = hiddenFor = onWall = 0f;
+            restSpeed = 10f;
+            detour = Vector2.zero;
+            settled = tracking = Leading = false;
+        }
 
         /// <summary>Another orangutan became the one of this window.</summary>
         public void Follow()
@@ -103,19 +119,29 @@ namespace OrangutanSandbox
             bool flying = ape.State == ApeState.Swing || ape.State == ApeState.Reach || ape.State == ApeState.Air;
 
             // while hanging, follow the hold more than the body, so the view does not rock with every swing
-            var centre = ape.State == ApeState.Swing ? Vector3.Lerp(ape.Centre, ape.HoldPoint + Vector3.down * 0.85f, 0.65f) : ape.Centre;
+            var centre = ape.State == ApeState.Swing ? Vector3.Lerp(ape.Centre, ape.HoldPoint + Vector3.down * 0.85f, HoldShare) : ape.Centre;
             var goal = centre + Vector3.up * (driving ? config.FocusHeightDriving : config.FocusHeight);
             if (ape.State != ApeState.Swing) goal += Vector3.ClampMagnitude(flat * 0.05f, 0.6f);
+            onWall = Mathf.MoveTowards(onWall, ape.State == ApeState.Climb ? 1f : 0f, dt / 0.7f);
+            goal += Vector3.up * (config.ClimbFocusUp * Mathf.SmoothStep(0f, 1f, onWall));
             focus = Vector3.SmoothDamp(focus, goal, ref focusVel, driving ? 0.05f : flying ? 0.12f : 0.09f, 200f, dt);
-            if ((focus - goal).sqrMagnitude > 64f) { focus = goal; glide = glideVel = Vector3.zero; settled = false; }
+            if ((focus - goal).sqrMagnitude > 64f) { focus = goal; glide = glideVel = Vector3.zero; settled = tracking = false; }
 
             float wantDist = driving ? config.DistanceDriving + Mathf.Clamp(v.magnitude * config.DistancePerSpeed, 0f, 1f) : flying ? config.DistanceFlying : config.DistanceOnFoot;
+            wantDist = Mathf.Max(wantDist, Mathf.Lerp(wantDist, config.ClimbDistance, onWall));
+            bool swinging = ape.State == ApeState.Swing;
+            // measured, because pressed against a wall it has speed but does not move
+            restAt = swinging ? Vector3.Lerp(restAt, ape.Centre, Smooth(4f, dt)) : ape.Centre;
+            restSpeed = swinging ? Mathf.Lerp(restSpeed, Mathf.Min((ape.Centre - lastBody).magnitude / dt, 10f), Smooth(4f, dt)) : 10f;
+            lastBody = ape.Centre;
+            bool half = swinging && Hidden(lastEye, ape.Centre, transform.rotation) >= 0.5f;
+            hiddenFor = Mathf.Clamp(hiddenFor + (half ? dt : -0.3f * dt), 0f, swinging ? 0.5f : 0f);
             Turn(ape, flat, goal, driving, flying, wantDist, dt);
             side = Mathf.Lerp(side, driving ? 0f : flying ? config.ShoulderFlying * shoulder : ape.Carried != null ? config.ShoulderAiming : config.ShoulderOnFoot, Smooth(4f, dt));
 
             var rot = Quaternion.Euler(Pitch, Yaw, 0f);
             var body = Outside(ape.Centre, rot, out bool moved);
-            float clear = Reachable(body, focus, rot, side, wantDist, out var origin);
+            float clear = Reachable(body, ape.Centre, focus, rot, side, wantDist, out var origin);
             dist = clear < dist ? clear : Mathf.Lerp(dist, clear, Smooth(4f, dt));
             float at = PullIn(dist, origin, rot * Vector3.back);
             // on its way out it has to hop over the bar the orangutan hangs from, or it would stay stuck in front of it
@@ -137,7 +163,7 @@ namespace OrangutanSandbox
             }
             else { keptOffset = Quaternion.Inverse(rot) * (pos - focus); keptDist = dist; }
             lastPos = pos;
-            pos = Glide(pos, rot, ape.Centre, dt);
+            pos = lastEye = Glide(pos, rot, ape.Centre, dt);
 
             shake = game.ShakeAllowed ? Mathf.MoveTowards(shake, 0f, dt * config.ShakeDecay) : 0f;
             if (shake > 0f)
@@ -168,19 +194,83 @@ namespace OrangutanSandbox
             lastOffset = offset;
             settled = true;
             glide = Vector3.ClampMagnitude(Vector3.SmoothDamp(glide, Vector3.zero, ref glideVel, config.GlideTime, 60f, dt), 4f);
+            if (tracking && mouseIdle > 0f && GoRound(pos, rot, body, dt, out var round)) return round;
+            tracking = true;
             if (glide.sqrMagnitude < 0.0001f) return pos;
             // a post or a cart roof that covers it for a few frames is no reason to jump
-            bool covered = !Seen(pos + rot * glide, body, rot) && Seen(pos, body, rot);
-            coveredFor = covered ? coveredFor + dt : 0f;
+            coveredFor = Worse(pos + rot * glide, pos, body, rot) ? coveredFor + dt : 0f;
             for (float part = 1f; part > 0.05f; part -= 0.1f)
             {
                 var p = pos + rot * glide * part;
-                if (Touching(p) || Enclosed(p) || coveredFor > 0.15f && !Seen(p, body, rot)) continue;
+                if (Touching(p) || Enclosed(p) || coveredFor > config.LostTime && Worse(p, pos, body, rot)) continue;
                 if (part < 1f) { glide *= part; glideVel *= part; }
                 return p;
             }
             glide = glideVel = Vector3.zero;
             return pos;
+        }
+
+        /// <summary>
+        /// A beam or post across the way of the camera: slides round it instead of skipping to the other side. The way it falls
+        /// behind is made up by Glide. False when nothing is in the way, or when it has to skip after all.
+        /// </summary>
+        bool GoRound(Vector3 pos, Quaternion rot, Vector3 body, float dt, out Vector3 p)
+        {
+            var to = pos + rot * glide;
+            p = Slide(lastEye, to);
+            if ((p - to).sqrMagnitude < 0.0001f) { slidFor = asideLeft = 0f; return false; }
+            // straight on it would only be held up, so go to the nearest spot from which the way is free, and stay with that choice
+            if (asideLeft <= 0f) asideLeft = WayRound(lastEye, to, out aside);
+            if (asideLeft > 0f)
+            {
+                float step = Mathf.Min(asideLeft, 6f * dt);
+                p = Slide(lastEye, lastEye + aside * step);
+                asideLeft = (p - lastEye).magnitude < step * 0.3f ? 0f : asideLeft - step;
+            }
+            if (Touching(p) || Enclosed(p)) p = lastEye;      // slid off one thing and into the next: wait a frame
+            slidFor += dt;
+            coveredFor = Worse(p, pos, body, rot) ? coveredFor + dt : 0f;
+            if (slidFor > config.GoRoundTime || coveredFor > config.LostTime || (p - pos).sqrMagnitude > 9f || Touching(p) || Enclosed(p)) return false;
+            glide = Quaternion.Inverse(rot) * (p - pos);
+            glideVel = Vector3.ClampMagnitude(glideVel, 6f);
+            return true;
+        }
+
+        /// <summary>Is much more of the orangutan hidden from here than from the place where the camera wants to be?</summary>
+        static bool Worse(Vector3 here, Vector3 there, Vector3 body, Quaternion rot) => Hidden(here, body, rot) > Hidden(there, body, rot) + 0.4f;
+
+        /// <summary>Moves a ball the size of the camera and lets it slide along what it meets.</summary>
+        static Vector3 Slide(Vector3 from, Vector3 to)
+        {
+            const float gap = 0.02f;
+            for (int i = 0; i < 4; i++)
+            {
+                var left = to - from;
+                float len = left.magnitude;
+                if (len < 0.001f || !Physics.SphereCast(from, Radius, left / len, out var hit, len + gap, Layers.World, QueryTriggerInteraction.Ignore)) return to;
+                var off = (from + left / len * hit.distance - hit.point).normalized;
+                from = hit.point + off * (Radius + gap);
+                to = from + Vector3.ProjectOnPlane(to - from, off);
+            }
+            return from;
+        }
+
+        /// <summary>How far to the side the way past an obstacle is free. 0 when it is not, within the reach of the camera.</summary>
+        static float WayRound(Vector3 p, Vector3 to, out Vector3 side)
+        {
+            var way = to - p;
+            float len = way.magnitude;
+            side = Vector3.zero;
+            if (len < 0.05f) return 0f;
+            var turn = Quaternion.LookRotation(way);
+            for (float d = 0.1f; d <= 1.2f; d += 0.1f)
+                for (int i = 0; i < 8; i++)
+                {
+                    side = turn * Quaternion.Euler(0f, 0f, i * 45f) * Vector3.up;
+                    if (!Physics.SphereCast(p, Radius, side, out _, d, Layers.World, QueryTriggerInteraction.Ignore)
+                        && !Physics.SphereCast(p + side * d, Radius, way / len, out _, len + 0.3f, Layers.World, QueryTriggerInteraction.Ignore)) return d;
+                }
+            return 0f;
         }
 
         // ------------------------------------------------------------------ where to look
@@ -208,7 +298,11 @@ namespace OrangutanSandbox
                 if (!wasLeading) leadYaw = Yaw;
                 ease = Mathf.MoveTowards(ease, 1f, dt / 0.6f);
                 Leading = true;
-                var to = next - (ape.State == ApeState.Reach && ape.Hold != null && next != ape.HoldPoint ? OrangutanController.HangPoint(ape.HoldPoint) + Vector3.up * 0.5f : goal);
+                // choose the angle for the place where the orangutan hangs, not for every swing
+                bool hangs = ape.Hold != null && next != ape.HoldPoint;
+                var there = ape.Hold != null ? OrangutanController.HangPoint(ape.HoldPoint) : ape.Centre;
+                var middle = hangs ? there + Vector3.up * config.FocusHeight : goal;
+                var to = next - middle;
                 float across = new Vector2(to.x, to.z).magnitude;
                 if (across > 1.2f) leadYaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;      // straight above or below there is no direction
                 float yaw = leadYaw;
@@ -216,9 +310,7 @@ namespace OrangutanSandbox
                 if (Time.time >= detourAt) 
                 {
                     detourAt = Time.time + 0.1f;
-                    // choose the angle for the place where the orangutan hangs, not for every swing
-                    var there = ape.Hold != null ? OrangutanController.HangPoint(ape.HoldPoint) : ape.Centre;
-                    FindDetour(there, ape.State == ApeState.Reach && ape.Hold != null ? there + Vector3.up * 0.5f : goal, next, yaw, pitch, wantDist, across <= 1.2f);
+                    FindDetour(there, ape.Hold != null ? there + Vector3.up * config.FocusHeight : goal, next, yaw, pitch, wantDist, across <= 1.2f);
                 }
                 // hurry when the player cannot see it yet
                 var at = Cam.WorldToViewportPoint(next);
@@ -231,6 +323,15 @@ namespace OrangutanSandbox
 
             yawVel = pitchVel = 0f;
             detour = Vector2.zero;
+            if (ape.State == ApeState.Climb)
+            {
+                // the way up and the way round the trunk stay in the picture; it turns with the climber, not with every step
+                if (mouseIdle < config.ClimbDelay) return;
+                Yaw += Mathf.DeltaAngle(Yaw, ape.Facing) * Smooth(config.ClimbRate, dt);
+                float climbPitch = ape.IsAtTop ? config.ClimbPitch.y : ape.Velocity.y - ape.WallVelocity.y < -0.5f ? config.ClimbPitch.z : config.ClimbPitch.x;
+                Pitch = Mathf.Lerp(Pitch, climbPitch, Smooth(0.6f * config.ClimbRate, dt));
+                return;
+            }
             if (mouseIdle <= (driving ? config.DriftDelayDriving : config.DriftDelay) || flat.magnitude <= 2.5f || ape.State == ApeState.Swing) return;
             var dir = driving && Vector3.Dot(flat, game.Cart.transform.forward) > 0f ? game.Cart.transform.forward : flat;
             float off = Mathf.DeltaAngle(Yaw, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg);
@@ -260,7 +361,16 @@ namespace OrangutanSandbox
             float best = float.MaxValue, bestTilt = 0f;
             float bestSide = shoulder;
             var body = Outside(centre, Quaternion.Euler(pitch, yaw, 0f), out bool moved);
-            var swung = centre + Vector3.ProjectOnPlane(next - centre, Vector3.up).normalized * 0.75f + Vector3.up * 0.4f;
+            // once it hardly moves any more, or has been half hidden for a moment, only the place counts where it is now. That may
+            // be behind the railing it hangs from
+            float still = Mathf.Max(1f - Mathf.Clamp01(restSpeed / 1.5f), Mathf.InverseLerp(0.12f, 0.3f, hiddenFor));
+            // a wide swing goes up to the height of the hold on both sides, and over the top of it
+            var ahead = Vector3.ProjectOnPlane(next - centre, Vector3.up).normalized * 0.75f;
+            var swung = centre + ahead + Vector3.up * 0.4f;
+            Vector3 front = centre + ahead + Vector3.up * 0.8f, back = centre - ahead + Vector3.up * 0.8f, top = centre + Vector3.up * 1.6f;
+            Vector3 eye = default;
+            var turned = Quaternion.identity;
+            float Swung(Vector3 at) => Hidden(eye + (at - centre) * (1f - HoldShare), at, turned);      // the camera follows a part of the swing
             var pick = Vector2.zero;
             for (float s = shoulder, n = 0; n < 2; s = -s, n++)
             for (int k = 0; k < Detours.Length + (steep ? Turns.Length : 0); k++)
@@ -269,12 +379,12 @@ namespace OrangutanSandbox
                 float cost = (k < Detours.Length ? d.magnitude / 14f : 3f + d.magnitude / 90f) - (d == detour ? 0.8f : 0f) + (s == shoulder ? 0f : 3f);
                 if (cost >= best) continue;
                 float lean = 0f, room = 0f;
-                Vector3 eye = default, seen = default;
+                Vector3 seen = default;
                 for (int i = 0; i < 5; i++)
                 {
                     float p = Mathf.Clamp(pitch + d.y + lean, config.LeadPitch.x, config.LeadPitch.y);
                     var rot = Quaternion.Euler(p, yaw + d.x, 0f);
-                    room = PullIn(Reachable(body, goal, rot, config.ShoulderFlying * s, wantDist, out var origin), origin, rot * Vector3.back);
+                    room = PullIn(Reachable(body, centre, goal, rot, config.ShoulderFlying * s, wantDist, out var origin), origin, rot * Vector3.back);
                     room = Uncover(room, origin, rot, centre, moved);
                     eye = origin + rot * Vector3.back * room;
                     seen = Quaternion.Inverse(rot) * (next - eye);
@@ -288,8 +398,9 @@ namespace OrangutanSandbox
                 if (Enclosed(eye)) cost += 12f;
                 if (!Sees(eye, next)) cost += 10f;
                 if (Near(eye, next, centre, 0.42f) || Near(eye, next, centre + Vector3.up * 0.45f, 0.32f) || Near(eye, next, swung, 0.36f)) cost += 2.5f;
-                if (!Seen(eye, centre, Quaternion.Euler(pitch + d.y + lean, yaw + d.x, 0f))) cost += 2f;
-                if (cost < best) cost += Crowded(eye, Quaternion.Euler(pitch + d.y + lean, yaw + d.x, 0f)) * 5f;
+                turned = Quaternion.Euler(pitch + d.y + lean, yaw + d.x, 0f);
+                if (cost < best) cost += Mathf.Lerp((Hidden(eye, centre, turned) + Swung(front) + Swung(back) + Swung(top)) / 4f, Swung(restAt) * 2f, still) * config.HiddenWeight;
+                if (cost < best) cost += Crowded(eye, turned) * 5f;
                 if (cost < best) { best = cost; pick = d; bestTilt = lean; bestSide = s; }
             }
             detour = pick;
@@ -323,12 +434,17 @@ namespace OrangutanSandbox
         // ------------------------------------------------------------------ staying out of walls and roofs
         static bool Touching(Vector3 p) => Physics.CheckSphere(p, Radius, Layers.World, QueryTriggerInteraction.Ignore);
 
-        /// <summary>How far back the camera can go. Starts from the body and moves to the shoulder first.</summary>
-        static float Reachable(Vector3 centre, Vector3 focusPoint, Quaternion rot, float side, float want, out Vector3 origin)
+        /// <summary>
+        /// How far back the camera can go. Starts from a free spot at the body (centre) and moves to the shoulder first. A body
+        /// that leans on a railing has its free spot on one side of it; the shoulder may be on the other, as long as it sees the body.
+        /// </summary>
+        static float Reachable(Vector3 centre, Vector3 body, Vector3 focusPoint, Quaternion rot, float side, float want, out Vector3 origin)
         {
+            var shoulder = focusPoint + rot * Vector3.right * side;
             origin = Along(centre, focusPoint - centre);
             origin = Along(origin, rot * Vector3.right * side);
             if (Enclosed(origin)) origin = centre;
+            if ((origin - shoulder).sqrMagnitude > 0.01f && !Touching(shoulder) && Hidden(shoulder, body, rot) < 0.5f && !Enclosed(shoulder)) origin = shoulder;
             var back = rot * Vector3.back;
             float at = 0f, clear = want;
             for (int i = 0; i < 12 && at < want; i++)
@@ -377,6 +493,16 @@ namespace OrangutanSandbox
         {
             bool Shows(float x, float y) => !Physics.Linecast(eye, centre + rot * new Vector3(x, y, 0f), Layers.World, QueryTriggerInteraction.Ignore);
             return Shows(0f, 0f) || Shows(0f, 0.45f) || Shows(0f, -0.4f) || Shows(0.3f, 0.1f) || Shows(-0.3f, 0.1f);
+        }
+
+        static readonly Vector2[] Spots = { new Vector2(0f, 0f), new Vector2(0f, 0.5f), new Vector2(0f, -0.5f), new Vector2(0.26f, 0.22f), new Vector2(-0.26f, 0.22f), new Vector2(0.24f, -0.24f), new Vector2(-0.24f, -0.24f) };
+
+        /// <summary>Share of the orangutan behind scenery, 0 to 1.</summary>
+        static float Hidden(Vector3 eye, Vector3 centre, Quaternion rot)
+        {
+            int hidden = 0;
+            foreach (var s in Spots) if (Physics.Linecast(eye, centre + rot * s, Layers.World, QueryTriggerInteraction.Ignore)) hidden++;
+            return hidden / (float)Spots.Length;
         }
 
         /// <summary>Moves closer until some part of the orangutan can be seen, for example from above an awning to below it.</summary>

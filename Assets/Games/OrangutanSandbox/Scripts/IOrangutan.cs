@@ -39,6 +39,16 @@ namespace OrangutanSandbox
         Vector3 TargetPoint { get; }
         bool CartTargeted { get; }
         bool ReachingCart { get; }
+        /// <summary>While climbing: away from the wall, smoothed. What the wall is, is felt with casts.</summary>
+        Vector3 WallNormal { get; }
+        /// <summary>How fast that wall moves itself, m/s.</summary>
+        Vector3 WallVelocity { get; }
+        /// <summary>It pushes on up or sideways there, but something stops it.</summary>
+        bool IsHeldBack { get; }
+        /// <summary>Where the hands go on the way over a lip or a low obstacle.</summary>
+        Vector3 LedgePoint { get; }
+        /// <summary>0 to 1 through that.</summary>
+        float MoveShare { get; }
         Vector3 ReachPoint { get; }
         /// <summary>In the cart, beside the one who drives.</summary>
         bool RidesAlong { get; }

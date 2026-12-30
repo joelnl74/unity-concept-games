@@ -72,6 +72,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2373350371466274355}
+  - component: {fileID: 1211455844951633650}
   m_Layer: 0
   m_Name: StreetAwning16
   m_TagString: Untagged
@@ -96,6 +97,18 @@ Transform:
   - {fileID: 7798000934775019712}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1211455844951633650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5356440238127842565}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f03d018eb32befc46a19da687d357ec3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.NotClimbable
 --- !u!1 &9207986194456999033
 GameObject:
   m_ObjectHideFlags: 0

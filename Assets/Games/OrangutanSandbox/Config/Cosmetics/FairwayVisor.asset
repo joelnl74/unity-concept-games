@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2746308459ce0e34e9ff5cbf62de8598, type: 3}
+  m_Name: FairwayVisor
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticDefinition
+  id: head.fairway_visor
+  slot: 0
+  localizationKey: cosmetic.fairway_visor
+  displayName: Fairway Visor
+  sourceText: Earned with a full lap in the cart
+  icon: {fileID: 2800000, guid: 110e7e207dc043d4a96540a9fc3c0b13, type: 3}
+  wearablePrefab: {fileID: 2441002805770674041, guid: d8fecea66311bb343a50b2e1d07834c1, type: 3}
+  position: {x: 0, y: 0.004, z: -0.006}
+  rotation: {x: -12, y: 0, z: 0}
+  scale: 1
+  hiddenParts: []
+  otherPieces: []
+  builtInPart: 
+  canBeTipped: 1
+  tipPoint: {x: 0.158, y: -0.03, z: 0.18}
+  pushedUp: 8

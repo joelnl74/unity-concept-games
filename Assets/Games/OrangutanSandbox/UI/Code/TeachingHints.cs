@@ -42,7 +42,7 @@ namespace OrangutanSandbox
                 looked += Mathf.Abs(Mathf.DeltaAngle(lastYaw, yaw));
             }
             lastYaw = yaw;
-            grabbed |= ape.State == ApeState.Swing;
+            grabbed |= ape.State == ApeState.Swing || ape.State == ApeState.Climb;
             interacted |= ape.State == ApeState.Cart || ape.Carried != null;
             shownFor += seconds;
             while (IsRunning && (shownFor > patience || IsDone(hints[index].Action)))

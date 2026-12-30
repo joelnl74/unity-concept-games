@@ -45,6 +45,7 @@ namespace OrangutanSandbox.Tests
             updateMode = UpdateMode.GetValue(null);
             UpdateMode.SetValue(null, Enum.Parse(UpdateMode.PropertyType, "Always"));
             SceneManager.SetActiveScene(SceneManager.CreateScene("Menu" + Time.frameCount));
+            yield return LeaveTheTown();
             old = EventSystem.current;
             if (old != null) old.gameObject.SetActive(false);    // it would keep UI Toolkit from reading devices itself
             LogAssert.ignoreFailingMessages = true;     // a panel without a theme says so
@@ -68,6 +69,19 @@ namespace OrangutanSandbox.Tests
             yield return null;
             first.Focus();
             yield return null;
+        }
+
+        /// <summary>
+        /// An earlier test may have left a town running. It is a whole game with a menu of its own: when a controller is
+        /// removed it pauses, opens that menu and takes the focus back from the buttons here.
+        /// </summary>
+        static IEnumerator LeaveTheTown()
+        {
+            for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (scene.buildIndex >= 0) yield return SceneManager.UnloadSceneAsync(scene);      // not the one of the test runner
+            }
         }
 
         [UnityTearDown]

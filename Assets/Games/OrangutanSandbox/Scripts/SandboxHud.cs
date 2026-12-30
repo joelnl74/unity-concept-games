@@ -386,6 +386,8 @@ namespace OrangutanSandbox
             else hint.Fade(Time.time < hintUntil, FadeRate, dt);
         }
 
+        static string VerbFor(TraverseOffer offer) => offer == TraverseOffer.Climb ? "Climb" : offer == TraverseOffer.Vault ? "Vault" : "Climb up";
+
         void UpdatePrompt(Vector2 screen, Rect inside)
         {
             var action = HudAction.None;
@@ -396,6 +398,7 @@ namespace OrangutanSandbox
             {
                 bool mark = ape.MarksTarget;
                 if (mark && ape.CartTargeted) { action = HudAction.Traverse; verb = "Drop in"; at = game.Cart.SeatPosition + Vector3.up * 1.4f; isGrab = true; }
+                else if (mark && ape.Offer != TraverseOffer.None) { action = HudAction.Traverse; verb = VerbFor(ape.Offer); at = ape.OfferPoint; isGrab = true; }
                 else if (mark && ape.Target != null) { action = HudAction.Traverse; verb = ape.State == ApeState.Swing ? "Swing" : ape.State == ApeState.Cart ? "Leap" : "Grab"; at = ape.TargetPoint; isGrab = true; }
                 // the key asks the same question, so the prompt cannot name anything else
                 var use = ape.Interaction;
@@ -405,6 +408,7 @@ namespace OrangutanSandbox
                 else if (use == Interaction.GiveBack) { action = HudAction.Interact; verb = "Give it back"; at = ape.NearPerson.transform.position + Vector3.up * 1.9f; isGrab = false; }
                 else if (use == Interaction.PickUp && (ape.OnFeet || isParked)) { action = HudAction.Interact; verb = ape.NearProp.IsBlower ? "Leaf blower" : "Pick up"; at = ape.NearProp.Centre + Vector3.up * 0.25f; isGrab = false; }
                 if (game.PickupInReach is { } find) { action = HudAction.Interact; verb = "Take " + find.Item.DisplayName; at = find.Point + Vector3.up * 0.25f; isGrab = false; }
+                if (verb == null && ape.CanClimbDown) { action = HudAction.Drop; verb = "Climb down"; at = ape.DownPoint; isGrab = false; }
                 if (verb == null && ape.Carried != null) { action = HudAction.Use; verb = ape.Carried.IsBlower ? "Blow" : "Throw"; at = ape.Centre + Vector3.up * 1.15f; }
             }
             Vector2 p = default;

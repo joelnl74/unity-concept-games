@@ -66,6 +66,12 @@ namespace OrangutanSandbox.Coop
         public Vector3 ReachPoint => ReachingCart ? game.Cart.SeatAt(Seat).position + Vector3.up * 0.8f : Hold != null ? HoldPoint : transform.position + Vector3.up * 2f;
         public PropItem Carried { get; private set; }
         public bool Blowing => shown.Blowing && Carried != null && Carried.IsBlower;
+        public Vector3 WallNormal { get; private set; }
+        /// <summary>Of the thing it climbs on, as that moves in this window.</summary>
+        public Vector3 WallVelocity { get; private set; }
+        public bool IsHeldBack => shown.IsHeldBack;
+        public Vector3 LedgePoint => shown.HasLedgePoint ? shown.LedgePoint : Centre;
+        public float MoveShare { get; private set; }
         public OrangutanTuning Tuning => tuning;
 
         public void Foresee(float seconds, out Vector3 moved, out Vector3 velocity, out float facing)
@@ -147,6 +153,9 @@ namespace OrangutanSandbox.Coop
             }
             Hold = GripAt(shown.HoldIndex);
             Target = GripAt(shown.TargetIndex);
+            WallNormal = next.State == State ? Vector3.Slerp(shown.WallNormal, next.WallNormal, blend) : shown.WallNormal;
+            FollowMover(next, blend, ref position);
+            MoveShare = next.State == State ? Mathf.Lerp(shown.MoveShare, next.MoveShare, blend) : Mathf.Lerp(shown.MoveShare, next.State == ApeState.Climb ? 0f : 1f, blend);
             pose.ExternalStyle = Hold != null ? shown.GrabStyle : DefaultStyle;
             Velocity = Vector3.Lerp(shown.Velocity, next.Velocity, blend);
             lookYaw = Mathf.LerpAngle(shown.LookYaw, next.LookYaw, blend);
@@ -216,6 +225,26 @@ namespace OrangutanSandbox.Coop
                 if (near > 0f && Vector3.Angle(to, way) < tuning.BlowAngle)
                 {
                     person.Blow(way, near);
+                }
+            }
+        }
+
+        /// <summary>On something that moves, its place on that counts, or it would hang beside it.</summary>
+        private void FollowMover(in OrangutanSnapshot next, float blend, ref Vector3 position)
+        {
+            WallVelocity = Vector3.zero;
+            if (shown.Mover == 0u)
+            {
+                return;
+            }
+            foreach (ContactSupport support in game.Level.Movers)
+            {
+                if (support != null && OrangutanSnapshot.MoverId(support) == shown.Mover)
+                {
+                    Vector3 local = next.Mover == shown.Mover ? Vector3.Lerp(shown.OnMoverAt, next.OnMoverAt, blend) : shown.OnMoverAt;
+                    position = ContactSupport.ToWorld(support.transform, local);
+                    WallVelocity = support.VelocityAt(position);
+                    return;
                 }
             }
         }

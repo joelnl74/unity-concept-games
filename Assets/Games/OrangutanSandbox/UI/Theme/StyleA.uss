@@ -1,6 +1,8 @@
 /* Style A for every screen of the game: cream cards, dark teal plates, one yellow accent.
    Pixels at 1920x1080. Nothing that must be read is under 26 px. SandboxOptions.ApplyTo switches the classes. */
 :root {
+    /* Unity 6000.7.1f1: the new text generator now and then draws letters wrong or not at all. See TextDrawingTests. */
+    -unity-text-generator: standard;
     --osb-plate: rgba(9, 34, 40, 0.84);
     --osb-plate-text: rgb(255, 250, 236);
     --osb-plate-line: rgba(255, 250, 236, 0);

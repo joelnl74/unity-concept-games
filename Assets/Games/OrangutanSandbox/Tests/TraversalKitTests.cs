@@ -353,8 +353,9 @@ namespace OrangutanSandbox.Tests
         private class SpeedProbe : MonoBehaviour
         {
             public Grip Grip;
-            public Func<float, (Vector3 point, Vector3 velocity)> Expected;
-            public Action<float> Drive;
+            public Func<Vector3> Expected;
+            /// <summary>Gets the time as a double: after an hour a float is up to 0.1 ms off, and that is 1 % of a step.</summary>
+            public Action<double> Drive;
             public bool DrivesEachFrame;
             public float Worst, Fastest;
             public int Steps;
@@ -363,7 +364,7 @@ namespace OrangutanSandbox.Tests
             {
                 if (DrivesEachFrame)
                 {
-                    Drive?.Invoke(Time.time);
+                    Drive?.Invoke(Time.timeAsDouble);
                 }
             }
 
@@ -371,13 +372,13 @@ namespace OrangutanSandbox.Tests
             {
                 if (++Steps > 5)
                 {
-                    Vector3 speed = Grip.VelocityAt(Grip.Position), wanted = Expected(Time.fixedTime).velocity;
+                    Vector3 speed = Grip.VelocityAt(Grip.Position), wanted = Expected();
                     Worst = Mathf.Max(Worst, (speed - wanted).magnitude);
                     Fastest = Mathf.Max(Fastest, wanted.magnitude);
                 }
                 if (!DrivesEachFrame)
                 {
-                    Drive?.Invoke(Time.fixedTime);
+                    Drive?.Invoke(Time.fixedTimeAsDouble);
                 }
             }
         }
@@ -402,10 +403,10 @@ namespace OrangutanSandbox.Tests
             Support(thing, "mover", how == "animated" ? SupportMotion.Animated : SupportMotion.Rigidbody);
             Grip grip = Hold("Hold", Far + new Vector3(0f, 0f, 3f), thing.transform);
             var probe = Thing("Probe", Vector3.zero).AddComponent<SpeedProbe>();
-            float start = Time.fixedTime, startFrame = Time.time;
+            double start = Time.fixedTimeAsDouble, startFrame = Time.timeAsDouble;
             probe.Grip = grip;
             probe.DrivesEachFrame = how == "animated";
-            probe.Expected = t => (grip.Position, slide + Vector3.Cross(Vector3.up * (Turn * Mathf.Deg2Rad), grip.Position - thing.transform.position));
+            probe.Expected = () => slide + Vector3.Cross(Vector3.up * (Turn * Mathf.Deg2Rad), grip.Position - thing.transform.position);
             if (how == "dynamic")
             {
                 body.linearVelocity = slide;
@@ -413,11 +414,20 @@ namespace OrangutanSandbox.Tests
             }
             else if (how == "kinematic")
             {
-                probe.Drive = t => { body.MovePosition(Far + slide * (t - start)); body.MoveRotation(Quaternion.Euler(0f, Turn * (t - start), 0f)); };
+                probe.Drive = t =>
+                {
+                    float since = (float)(t - start);
+                    body.MovePosition(Far + slide * since);
+                    body.MoveRotation(Quaternion.Euler(0f, Turn * since, 0f));
+                };
             }
             else
             {
-                probe.Drive = t => thing.transform.SetPositionAndRotation(Far + slide * (t - startFrame), Quaternion.Euler(0f, Turn * (t - startFrame), 0f));
+                probe.Drive = t =>
+                {
+                    float since = (float)(t - startFrame);
+                    thing.transform.SetPositionAndRotation(Far + slide * since, Quaternion.Euler(0f, Turn * since, 0f));
+                };
             }
             yield return Until(() => probe.Steps > 60, 4f);
             Debug.Log("[Traversal] " + how + ": " + probe.Fastest.ToString("0.00") + " m/s, off by at most " + probe.Worst.ToString("0.000"));
@@ -438,11 +448,11 @@ namespace OrangutanSandbox.Tests
             game.Level.Collect();
             const float Speed = 2f;
             Vector3 from = body.position;
-            float start = Time.fixedTime;
+            double start = Time.fixedTimeAsDouble;
             var probe = Thing("Probe", Vector3.zero).AddComponent<SpeedProbe>();
             probe.Grip = bar;
-            probe.Expected = t => (default, Vector3.right * Speed);
-            probe.Drive = t => body.MovePosition(from + Vector3.right * (Speed * (t - start)));
+            probe.Expected = () => Vector3.right * Speed;
+            probe.Drive = t => body.MovePosition(from + Vector3.right * (Speed * (float)(t - start)));
             yield return null;
             yield return Until(() => ape.Target == bar, 1f);
             Assert.AreSame(bar, ape.Target);

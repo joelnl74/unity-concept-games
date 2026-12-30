@@ -157,6 +157,7 @@ namespace OrangutanSandbox
         {
             if (tumble) tumbleAt = Time.time;
             else slapAt = Time.time;
+            Wish(IdleAct.Shake);
             squashVel -= 7f;
         }
 
@@ -268,9 +269,13 @@ namespace OrangutanSandbox
                 case ApeState.Swing: PoseSwing(facing, fwd, v, k, kFast); break;
                 case ApeState.Cart: PoseCart(k, t); break;
                 case ApeState.Flop: PoseFlop(facing, k, t); break;
+                case ApeState.Climb: PoseClimb(k, t, dt); break;       // these three are in OrangutanPose.Climb.cs
+                case ApeState.Mantle: PoseMantle(facing, k, dt); break;
+                case ApeState.Vault: PoseVault(facing, k, dt); break;
             }
             Carry(k);
             DrawContacts(dt);
+            KeepHeadClear(dt);
             DrawEnds(dt);
         }
 
@@ -279,8 +284,11 @@ namespace OrangutanSandbox
             // moments with feedback of their own are left to it, so switching that off really shows the difference
             if (to == ApeState.Ground && from != ApeState.Flop && !ape.LandedHard) squashVel -= Mathf.Clamp(Mathf.Abs(smoothVel.y) * 0.45f, 0.4f, 5f);
             if (HasLimbEnds && !isOnGround) ReleaseAll(motion.StateChangeBlendSeconds);     // the gait lets go by itself
+            if (IsOffGround(to)) EnterClimbing(from, to);
+            else if (isClimbing) LeaveClimbing();
             if (HasLimbEnds && to == ApeState.Ground) dip = Mathf.Max(dip, Mathf.Clamp(-smoothVel.y * motion.LandDip, 0f, 0.14f));
             if (to == ApeState.Air && from == ApeState.Ground) squashVel += 2.2f;
+            if (to == ApeState.Air) ChooseLeap(from);
             if (to == ApeState.Reach && from != ApeState.Swing) squashVel += 2.4f;
             if (to == ApeState.Cart && from == ApeState.Ground) squashVel -= 3f;
             if (from == ApeState.Swing || from == ApeState.Reach) if (to != ApeState.Swing && to != ApeState.Reach) styledFor = null;
@@ -298,7 +306,7 @@ namespace OrangutanSandbox
             foreach (var dir in new[] { Vector3.right, Vector3.forward })
                 if (Physics.CheckSphere(spot + dir * 0.3f, 0.12f, Layers.World, QueryTriggerInteraction.Ignore) && Physics.CheckSphere(spot - dir * 0.3f, 0.12f, Layers.World, QueryTriggerInteraction.Ignore)) { holdAlong = dir; break; }
             bool Is(string n) => g.Name.StartsWith(n);
-            bool edge = Is("awning") || Is("balcony") || Is("cornice") || Is("back");
+            bool edge = g.Ledge || (g.Actions & GripActions.Mantle) != 0 || Is("awning") || Is("balcony");      // there is something to pull up onto
             bool thin = Is("lamp") || Is("tree") || Is("cedar") || Is("crane");
             bool fast = ape.Velocity.magnitude > 5.5f;
             int[] fits = thin ? new[] { OneArm, Splayed, Tucked }
@@ -333,10 +341,13 @@ namespace OrangutanSandbox
         void PoseAir(Quaternion facing, Vector3 fwd, Vector3 v, float k, float t)
         {
             visual.localPosition = Root;
-            Body(facing * Quaternion.Euler(motion == null ? 0f : Mathf.Clamp(Vector3.Dot(v, fwd) * motion.JumpLean.x, -10f, motion.JumpLean.y), 0f, 0f), k * 0.6f);
+            UpdateLeap(Time.deltaTime);
+            bool flips = flipFor >= 0f;
+            Body(facing * Quaternion.Euler((motion == null ? 0f : Mathf.Clamp(Vector3.Dot(v, fwd) * motion.JumpLean.x, -10f, motion.JumpLean.y)) + FlipAngle, 0f, 0f), flips ? Mathf.Clamp01(flipFor * 8f) : k * 0.6f);
             Torso(new Vector3(4f, 0f, 0f), k, Extra(false));
             // it looks where it is going, not at the ground
-            SetQ(head, Quaternion.Inverse(model.rotation) * facing * Quaternion.Euler(Mathf.Clamp(-v.y * 2f, -20f, 20f), 0f, 0f), k);
+            if (flips) Set(head, new Vector3(22f, 0f, 0f), k);
+            else SetQ(head, Quaternion.Inverse(model.rotation) * facing * Quaternion.Euler(Mathf.Clamp(-v.y * 2f, -20f, 20f), 0f, 0f), k);
             if (Within(missAt, MissTime)) { PoseMiss(facing, k, t); return; }
             float flail = v.y < -6f ? 1f : 0.25f;
             // a leap with some speed is long: one hand and the other knee lead, the rest trails. Falling, both arms go up
@@ -347,10 +358,13 @@ namespace OrangutanSandbox
                 float side = i == 0 ? -1f : 1f, w = Mathf.Sin(t * 15f + i * 2.4f) * flail;
                 bool leads = i == lead;
                 var place = Vector3.Lerp(Local(side * 0.62f, 1.12f + w * 0.26f, 0.15f + w * 0.1f), OnShoulder(i, leads ? new Vector3(0.12f, 0.36f, 0.50f) : new Vector3(0.26f, -0.10f, -0.54f)), leap);
+                var upper = Vector3.Lerp(new Vector3(-48f + side * 16f + w * 18f, 0f, side * 14f), new Vector3(leads ? 34f : -88f, 0f, side * 10f), leap);
+                var lower = Vector3.Lerp(new Vector3(18f + side * 18f + w * 14f, 0f, side * 8f), new Vector3(leads ? 58f : 4f, 0f, side * 6f), leap);
+                ShapeLeap(i, side, ref place, ref upper, ref lower);
                 ArmTo(i, place, k * 0.7f, Vector3.Lerp(new Vector3(side * 0.2f, -1f, -0.4f), new Vector3(side, -0.5f, leads ? -0.3f : 0.3f), leap));
                 isOpen[i] = true;
-                Set(thigh[i], Vector3.Lerp(new Vector3(-48f + side * 16f + w * 18f, 0f, side * 14f), new Vector3(leads ? 34f : -88f, 0f, side * 10f), leap), k);
-                Set(shin[i], Vector3.Lerp(new Vector3(18f + side * 18f + w * 14f, 0f, side * 8f), new Vector3(leads ? 58f : 4f, 0f, side * 6f), leap), k);
+                Set(thigh[i], upper, k);
+                Set(shin[i], lower, k);
             }
         }
 
@@ -456,7 +470,8 @@ namespace OrangutanSandbox
             float show = (1f - Ease(0.9f, 1.6f, ape.StateTime)) * (1f - top);       // the show ends when it just hangs there
             float ball = GrabStyle == Tucked ? show : 0f, split = GrabStyle == Splayed ? show : 0f, pike = both ? 1f - top : 0f;
             Torso(new Vector3(-along * 10f - 8f * (1f - top) * (1f - ball) + ball * 16f + top * 18f, both ? 0f : -side * 14f * (1f - top), 0f), k, Extra(false) * (1f - Mathf.Max(top, ball)));
-            Set(head, new Vector3(-10f + ball * 12f - top * 8f, both ? 0f : side * 10f * (1f - top), both ? 0f : -side * 10f * (1f - top)), k);
+            float dangle = Dangle(v.magnitude, top, Time.deltaTime), now = Time.time;
+            Set(head, new Vector3(-10f + ball * 12f - top * 8f + 14f * dangle, (both ? 0f : side * 10f * (1f - top)) + 38f * dangle * Mathf.Sin(now * 0.9f), both ? 0f : -side * 10f * (1f - top)), k);
             ArmTo(h, ape.HoldPoint, 1f, new Vector3(side, 0f, -0.3f), GrabStretch);
             HoldingStretch = stretch[h];
             HoldingHand = HandAt(h);
@@ -467,9 +482,10 @@ namespace OrangutanSandbox
                 next = Vector3.MoveTowards(upperArm[o].T.position, next, 0.66f);
                 next = Vector3.Lerp(next, Local(-side * 0.24f, 0.44f, 0.44f), ball);
                 next = Vector3.Lerp(next, Local(-side * 0.74f, 0.98f, -0.24f), split);
+                if (dangle > 0f && ScratchesHanging(now)) next = Vector3.Lerp(next, Local(-side * 0.10f, 0.58f + 0.05f * Mathf.Sin(now * 20f), 0.27f), dangle);
                 bool on = both || top > 0.3f;
                 ArmTo(o, on ? ape.HoldPoint + SecondHand(facing, o) : next, on ? kFast : k * 0.55f, new Vector3(-side, on ? 0f : -0.6f, on ? -0.3f : 0f), on ? SecondHandStretch : 1f);
-                isOpen[o] = !on && ball < 0.5f;
+                isOpen[o] = !on && ball < 0.5f && dangle < 0.5f;
             }
             // the legs trail while it goes fast, and come up in front as it slows down at the end of the arc
             float legs = along * 46f, kick = Mathf.Max(show, Ease(8f, 40f, angle)) * (1f - top);
@@ -478,6 +494,8 @@ namespace OrangutanSandbox
                 float s = i == 0 ? -1f : 1f, lag = i == h ? 10f : -12f;
                 var up1 = new Vector3(legs + lag - Mathf.Lerp(14f, 52f, kick), 0f, s * (10f + 5f * kick));
                 var low = new Vector3(legs * 1.35f + 2f * lag + Mathf.Lerp(18f, -8f, kick), 0f, s * 6f);
+                up1.x += dangle * DangleLeg(i, now);
+                low.x += dangle * DangleLeg(i, now - 0.25f);
                 up1 = Vector3.Lerp(up1, new Vector3(legs - 24f, 0f, s * 5f), pike);
                 low = Vector3.Lerp(low, new Vector3(legs * 1.2f - 6f, 0f, s * 3f), pike);
                 up1 = Vector3.Lerp(up1, new Vector3(-104f + legs * 0.3f, 0f, s * 10f), ball);
@@ -569,10 +587,11 @@ namespace OrangutanSandbox
             }
             else if (isOnGround)
             {
-                at = OnShoulder(h, motion.CarryPlace);
+                at = Vector3.Lerp(OnShoulder(h, motion.CarryPlace), OnHead(0.03f, -0.03f, 0.27f), Mathf.SmoothStep(0f, 1f, nibble));
                 rot = Quaternion.Slerp(CarryHand.rotation, Quaternion.Euler(0f, ape.Facing, 0f), k);       // not head down along the back
             }
             else at = Local(s * 0.36f, 0.86f, 0.36f);
+            if (ape.State == ApeState.Climb) at = CarryOnWall(h);
             ArmTo(h, heavy ? at + model.rotation * new Vector3(s * 0.2f, -0.12f, 0f) : at, k * 1.5f, new Vector3(s, -0.6f, -0.3f));
             CarryHand.SetPositionAndRotation(at, rot);
         }

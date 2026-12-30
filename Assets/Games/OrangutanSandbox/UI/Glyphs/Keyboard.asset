@@ -62,3 +62,7 @@ MonoBehaviour:
     text: Tab
     shape: 0
     picture: {fileID: 0}
+  - action: 13
+    text: Ctrl
+    shape: 0
+    picture: {fileID: 0}

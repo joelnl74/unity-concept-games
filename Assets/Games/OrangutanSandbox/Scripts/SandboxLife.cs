@@ -51,12 +51,12 @@ namespace OrangutanSandbox
         BoatRoute[] routes;
         Gull[] gulls;
         public GullFlock Flock { get; private set; }
+        /// <summary>All gulls, in the air or not.</summary>
+        public IReadOnlyList<Gull> Gulls => gulls;
         SandboxGame game;
         WaterSurface water;
         float puffAt, dropAt, ringAt, leapAt = 4f, leaping = -1f;
         Vector3 leapFrom, leapTo;
-
-        public IReadOnlyList<Gull> Gulls => gulls;
 
         public void Init(SandboxGame g)
         {

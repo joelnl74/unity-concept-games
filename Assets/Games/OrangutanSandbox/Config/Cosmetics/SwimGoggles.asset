@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2746308459ce0e34e9ff5cbf62de8598, type: 3}
+  m_Name: SwimGoggles
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticDefinition
+  id: eyes.swim_goggles
+  slot: 1
+  localizationKey: cosmetic.swim_goggles
+  displayName: Swim Goggles
+  sourceText: Found out on the dock
+  icon: {fileID: 2800000, guid: e2b44c7ac7bf0244c99425ec31c09e3f, type: 3}
+  wearablePrefab: {fileID: 5270116536813333452, guid: 6121ded85f9b2824eaf5fe24239b92e4, type: 3}
+  position: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0}
+  scale: 1
+  hiddenParts: []
+  otherPieces: []
+  builtInPart: 
+  canBeTipped: 0
+  tipPoint: {x: 0, y: 0, z: 0}

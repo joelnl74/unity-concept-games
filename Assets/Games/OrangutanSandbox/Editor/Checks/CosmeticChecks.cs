@@ -17,7 +17,12 @@ namespace OrangutanSandbox.EditorTools
                 {
                     found.Add(Finding.On(item, nameof(CosmeticDefinition), FindingSeverity.Error, "Id", "it has no ID, so it cannot be saved.", "give it one such as head.harbor_cap."));
                 }
-                if (item.WearablePrefab != null && item.WearablePrefab.GetComponentInChildren<Collider>(true) != null)
+                if (!item.IsBuiltIn && item.WearablePrefab == null && !string.IsNullOrWhiteSpace(item.Id) && item.Icon != null)
+                {
+                    found.Add(Finding.On(item, nameof(CosmeticDefinition), FindingSeverity.Error, "Wearable Prefab", "it has no model, so putting it on shows nothing.", "set the prefab, or the name of the part if it belongs to the body's own model."));
+                }
+                if (item.WearablePrefab != null && item.WearablePrefab.GetComponentInChildren<Collider>(true) != null
+                    || item.OtherPieces.Any(p => p.Prefab != null && p.Prefab.GetComponentInChildren<Collider>(true) != null))
                 {
                     found.Add(Finding.On(item, nameof(CosmeticDefinition), FindingSeverity.Error, "Wearable Prefab", "it has a collider, which would push the orangutan around.", "remove the collider from the prefab."));
                 }
@@ -28,6 +33,10 @@ namespace OrangutanSandbox.EditorTools
             }
             foreach (CosmeticCatalog catalog in configs.OfType<CosmeticCatalog>())
             {
+                foreach (CosmeticSlot slot in items.Select(i => i.Slot).Distinct().Where(s => catalog.Items.Any(i => i != null && i.Slot == s) && !catalog.Slots.Any(t => t.Slot == s)))
+                {
+                    found.Add(Finding.On(catalog, nameof(CosmeticCatalog), FindingSeverity.Error, "Slots", "there is no tab for " + slot + ", so what is worn there cannot be chosen.", "add one to the list."));
+                }
                 foreach (CosmeticDefinition item in items.Where(i => !catalog.Items.Contains(i)))
                 {
                     found.Add(Finding.On(item, nameof(CosmeticDefinition), FindingSeverity.Warning, "", "it is not in " + catalog.name + ", so nobody can wear it.", "add it at the end of the list there."));
@@ -35,7 +44,7 @@ namespace OrangutanSandbox.EditorTools
             }
         }
 
-        /// <summary>The places in the open scenes.</summary>
+        /// <summary>The places in the open scenes. Whatever is in the catalog can be got somewhere: found, earned, or there from the start.</summary>
         public static void CheckPlaces(List<Finding> found)
         {
             CosmeticPickup[] places = Object.FindObjectsByType<CosmeticPickup>(FindObjectsInactive.Include);
@@ -44,6 +53,17 @@ namespace OrangutanSandbox.EditorTools
                 foreach (CosmeticPickup place in same.Skip(string.IsNullOrWhiteSpace(same.Key) ? 0 : 1))
                 {
                     found.Add(Finding.On(place, FindingSeverity.Error, "Placement Id", "\"" + same.Key + "\" does not name one place.", "give every place an ID of its own, such as marina.shed.crate_02."));
+                }
+            }
+            CosmeticObjective[] objectives = Object.FindObjectsByType<CosmeticObjective>(FindObjectsInactive.Include);
+            foreach (PlayerCosmetics player in Object.FindObjectsByType<PlayerCosmetics>(FindObjectsInactive.Include))
+            {
+                foreach (CosmeticDefinition item in player.Catalog.Items.Where(i => i != null && !player.Catalog.IsStarter(i)))
+                {
+                    if (!places.Any(p => p.Item == item) && !objectives.Any(o => o.Item == item))
+                    {
+                        found.Add(Finding.On(player, FindingSeverity.Warning, "Catalog", item.DisplayName + " cannot be found or earned anywhere in this scene.", "place a CosmeticPickup or an objective for it."));
+                    }
                 }
             }
         }

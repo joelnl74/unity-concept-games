@@ -113,6 +113,13 @@ namespace OrangutanSandbox
             else game.Fx.Puff(point, config.CartImpact.Dust, config.CartImpact.DustSize);
         }
 
+        /// <summary>It wanted to climb, but what it carries takes both hands.</summary>
+        public void TooHeavy()
+        {
+            pose.ReactTooHeavy();
+            game.Audio.Play(config.MissedGrab.Sound, config.MissedGrab.Volume * 0.6f, Pitch);
+        }
+
         // ------------------------------------------------------------------ debug panel
         public IReadOnlyList<DebugToggleRow> Rows => rows ??= BuildRows();
 

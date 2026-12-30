@@ -58,11 +58,26 @@ namespace OrangutanSandbox
         public float RestPitch = 9f;
         public float RestPitchDriving = 13f;
 
+        [Tooltip("On a wall or trunk: seconds without looking around before the camera comes round behind the climber, and how strongly.")]
+        [Min(0f)] public float ClimbDelay = 0.6f;
+        [Min(0f)] public float ClimbRate = 1.9f;
+        [Tooltip("The angle it settles at on a wall, degrees (below zero looks up): going up, at an edge at the top, going down.")]
+        public Vector3 ClimbPitch = new Vector3(-9f, 9f, 16f);
+        [Tooltip("On a wall: how far the camera stands back, m, and how far above the climber it looks, m, so the way up is in the picture.")]
+        [Min(1f)] public float ClimbDistance = 4.8f;
+        public float ClimbFocusUp = 0.6f;
+
         [Header("Stepping around scenery")]
         [Tooltip("A sudden step is spread over about twice this many seconds.")]
         [Min(0.01f)] public float GlideTime = 0.13f;
         [Tooltip("Speed the camera may move against the orangutan without being smoothed, m/s.")]
         [Min(0f)] public float FreeStep = 2.5f;
+        [Tooltip("How far the camera turns to see more of the orangutan past beams and railings. At 5 it turns up to 70 degrees for one that would be completely hidden. 0 is not at all.")]
+        [Range(0f, 15f)] public float HiddenWeight = 5f;
+        [Tooltip("Longest time the camera slides round a beam or post in its way, seconds. After that it skips to the other side.")]
+        [Min(0f)] public float GoRoundTime = 0.6f;
+        [Tooltip("Longest time a smooth move may cost the sight of the orangutan, seconds. After that the camera skips to its place.")]
+        [Min(0f)] public float LostTime = 0.2f;
 
         [Header("Shake")]
         [Tooltip("How fast a shake dies down, m/s.")]

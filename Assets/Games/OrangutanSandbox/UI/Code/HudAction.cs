@@ -17,6 +17,7 @@ namespace OrangutanSandbox
         Submit,
         Back,
         Change,         // left and right on a setting
-        NextPage
+        NextPage,
+        Drop            // let go, climb down over an edge
     }
 }

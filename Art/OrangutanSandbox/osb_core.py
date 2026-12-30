@@ -315,7 +315,12 @@ class B:
 
     def __init__(self, seed=1):
         self.v, self.f, self.m, self.s, self.mats = [], [], [], [], []
+        self.inside = []
         self.r = random.Random(seed)
+
+    def lining(self, first, centre=(0, 0, 0)):
+        """The faces added since first are seen from within, such as the inside of a hat. make() would turn an open shell outward."""
+        self.inside.append((first, len(self.f), V(centre)))
 
     def mi(self, m):
         if m not in self.mats:
@@ -555,6 +560,11 @@ class B:
             bm = bmesh.new()
             bm.from_mesh(me)
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            bm.faces.ensure_lookup_table()
+            for first, end, centre in self.inside:
+                for f in bm.faces[first:end]:
+                    if f.normal.dot(f.calc_center_median() - centre) > 0:
+                        f.normal_flip()
             bm.to_mesh(me)
             bm.free()
         me.update()

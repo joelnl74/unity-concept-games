@@ -22,6 +22,7 @@ namespace OrangutanSandbox
     public partial class Townsperson : MonoBehaviour
     {
         const float SurpriseTime = 2.5f;
+        const float BesideGoal = 1.2f;      // m; closer to where they are going they squeeze past whoever stands there
 
         enum Step { GetUp, Breathe, Choose, Fetch, Lift, Carry, Place, Admire, GoHome }
 
@@ -678,12 +679,14 @@ namespace OrangutanSandbox
         Vector3 Steer(Vector3 to, float speed, float turn, float dt)
         {
             float want = YawTo(to);
-            if (!Free(want, to.magnitude))
+            // round an orangutan as well, unless they are after it or it stands where they are going
+            int others = Reaction == Reaction.Protest || to.magnitude < BesideGoal ? 0 : 1 << Layers.Ape;
+            if (!Free(want, to.magnitude, others))
             {
                 // keep going round the same side for a moment, or two chairs become a trap
                 float side = Time.time < asideUntil && turnAside < 0f ? -1f : 1f, found = 0f;
                 for (float a = 30f; a <= 120f && found == 0f; a += 30f)
-                    found = Free(want + a * side, 1f) ? a * side : Free(want - a * side, 1f) ? -a * side : 0f;
+                    found = Free(want + a * side, 1f, others) ? a * side : Free(want - a * side, 1f, others) ? -a * side : 0f;
                 if (found != 0f) { turnAside = found; asideUntil = Time.time + 1.2f; }
                 want += found;
             }
@@ -692,13 +695,13 @@ namespace OrangutanSandbox
             return Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * (speed * Mathf.Clamp01(1.3f - off / 60f));
         }
 
-        bool Free(float dir, float far)
+        bool Free(float dir, float far, int others)
         {
             var d = Quaternion.Euler(0f, dir, 0f) * Vector3.forward;
             var feet = transform.position - d * 0.1f;
             far = Mathf.Min(1f, far);
             // at the waist, and at the ankles for cones and buckets
-            if (Physics.SphereCast(feet + Vector3.up * 0.55f, 0.24f, d, out var hit, far, Layers.World | (1 << Layers.Prop) | (1 << Layers.Cart), QueryTriggerInteraction.Ignore) && !IsTarget(hit)) return false;
+            if (Physics.SphereCast(feet + Vector3.up * 0.55f, 0.24f, d, out var hit, far, Layers.World | (1 << Layers.Prop) | (1 << Layers.Cart) | others, QueryTriggerInteraction.Ignore) && !IsTarget(hit)) return false;
             if (Physics.SphereCast(feet + Vector3.up * 0.24f, 0.18f, d, out hit, far, 1 << Layers.Prop, QueryTriggerInteraction.Ignore) && !IsTarget(hit)) return false;
             return Physics.Raycast(feet + d * (far + 0.3f) + Vector3.up * 0.8f, Vector3.down, 1.6f, Layers.World, QueryTriggerInteraction.Ignore);     // not off the edge of the quay
         }

@@ -5,8 +5,9 @@ using UnityEngine.UIElements;
 namespace OrangutanSandbox
 {
     /// <summary>
-    /// The wardrobe: nothing and everything that is owned, two in a row. Moving to a tile shows it on the orangutan, Equip
-    /// keeps it. Only what was confirmed is saved, so going back always ends with what was worn before.
+    /// The wardrobe: a tab for each place on the body, and there nothing and everything that is owned, two in a row. Moving to
+    /// a tile shows it on the orangutan, Equip keeps it. Only what was confirmed is saved, so going back always ends with what
+    /// was worn before.
     /// </summary>
     public sealed class WardrobeScreen
     {
@@ -15,15 +16,20 @@ namespace OrangutanSandbox
         private const string Saved = "Saved", NotSaved = "That could not be saved. Nothing was changed.";
 
         private readonly PlayerCosmetics cosmetics;
-        private readonly CosmeticSlot slot = CosmeticSlot.Head;
+        private const string TabOn = "wear__tab--on";
+        private const string CountText = "{0} of {1} found";
+
         private readonly List<CosmeticTile> tiles = new();
+        private readonly List<Button> tabs = new();
         private readonly VisualElement grid;
         private readonly ScrollView scroll;
+        private readonly Label count;
         private readonly Label source;
         private readonly Label status;
         private readonly Button equip;
         private readonly Button back;
-        private int chosen;
+        private CosmeticSlot slot;
+        private int chosen, page;
 
         public WardrobeScreen(VisualElement root, PlayerCosmetics cosmetics, Action close)
         {
@@ -34,7 +40,8 @@ namespace OrangutanSandbox
             status = root.Q<Label>("wardrobeStatus");
             equip = root.Q<Button>("wardrobeEquip");
             back = root.Q<Button>("wardrobeBack");
-            root.Q<Label>("wardrobeSlot").text = slot.ToString();
+            count = root.Q<Label>("wardrobeCount");
+            MakeTabs(root.Q("wardrobeTabs"));
             equip.clicked += Confirm;
             back.clicked += close;
         }
@@ -43,14 +50,29 @@ namespace OrangutanSandbox
         public CosmeticTile Chosen => tiles[chosen];
 
         public string Status => status.text;
+        public CosmeticSlot Slot => slot;
 
         /// <summary>Starts with what was found last, once, and otherwise with what is worn.</summary>
         public void Open()
         {
-            Fill();
-            CosmeticDefinition first = cosmetics.Newest != null && cosmetics.Newest.Slot == slot ? cosmetics.Newest : cosmetics.Worn(slot);
+            CosmeticDefinition newest = cosmetics.Newest;
             cosmetics.SeenNewest();
-            Choose(tiles.FindIndex(tile => tile.Item == first));
+            for (int i = 0; newest != null && i < tabs.Count; i++)
+            {
+                if (cosmetics.Catalog.Slots[i].Slot == newest.Slot)
+                {
+                    page = i;
+                }
+            }
+            ShowPage(newest);
+        }
+
+        /// <summary>The next or previous place on the body. What was only tried on goes back. Returns where the focus goes.</summary>
+        public VisualElement Turn(int direction)
+        {
+            page = (page + direction + tabs.Count) % tabs.Count;
+            ShowPage(null);
+            return Chosen;
         }
 
         /// <summary>Shows what is worn and saved, whatever was tried on.</summary>
@@ -59,16 +81,29 @@ namespace OrangutanSandbox
         /// <summary>Where the focus goes from here. Going to a tile chooses it; the mouse only chooses with a click.</summary>
         public VisualElement Move(NavigationMoveEvent.Direction direction, VisualElement focused)
         {
+            if (direction == NavigationMoveEvent.Direction.Next || direction == NavigationMoveEvent.Direction.Previous)
+            {
+                return Turn(direction == NavigationMoveEvent.Direction.Next ? 1 : -1);
+            }
             int at = focused is CosmeticTile tile ? tiles.IndexOf(tile) : -1;
-            bool isForward = direction == NavigationMoveEvent.Direction.Right || direction == NavigationMoveEvent.Direction.Next;
-            bool isSideways = isForward || direction == NavigationMoveEvent.Direction.Left || direction == NavigationMoveEvent.Direction.Previous;
+            bool isForward = direction == NavigationMoveEvent.Direction.Right;
+            bool isSideways = isForward || direction == NavigationMoveEvent.Direction.Left;
+            if (focused is Button tab && tabs.Contains(tab))
+            {
+                if (isSideways)
+                {
+                    Turn(isForward ? 1 : -1);
+                    return tabs[page];
+                }
+                return direction == NavigationMoveEvent.Direction.Down ? Chosen : equip;
+            }
             if (at < 0)
             {
                 if (isSideways)
                 {
                     return focused == equip ? back : equip;
                 }
-                return Chosen;
+                return direction == NavigationMoveEvent.Direction.Down ? tabs[page] : Chosen;
             }
             int next = at + (isSideways ? 1 : Columns) * (isForward || direction == NavigationMoveEvent.Direction.Down ? 1 : -1);
             if (!isSideways && next >= tiles.Count && at / Columns < (tiles.Count - 1) / Columns)
@@ -77,18 +112,58 @@ namespace OrangutanSandbox
             }
             if (next < 0 || next >= tiles.Count)
             {
-                return isSideways ? focused : equip;
+                return isSideways ? focused : next < 0 ? tabs[page] : equip;
             }
             Choose(next);
             return tiles[next];
         }
 
+        private void MakeTabs(VisualElement row)
+        {
+            row.Clear();
+            for (int i = 0; i < cosmetics.Catalog.Slots.Count; i++)
+            {
+                int index = i;
+                Button tab = new() { name = "wardrobeTab" + i, text = cosmetics.Catalog.Slots[i].Title };
+                tab.AddToClassList("menu-item");
+                tab.AddToClassList("tab");
+                tab.AddToClassList("wear__tab");
+                tab.clicked += () =>
+                {
+                    page = index;
+                    ShowPage(null);
+                };
+                tabs.Add(tab);
+                row.Add(tab);
+            }
+        }
+
+        /// <summary>Starts with this item, or with what is worn there.</summary>
+        private void ShowPage(CosmeticDefinition first)
+        {
+            cosmetics.EndPreview();
+            slot = cosmetics.Catalog.Slots[page].Slot;
+            for (int i = 0; i < tabs.Count; i++)
+            {
+                tabs[i].EnableInClassList(TabOn, i == page);
+            }
+            Fill();
+            cosmetics.View.Open(slot);
+            CosmeticDefinition start = first != null && first.Slot == slot ? first : cosmetics.Worn(slot);
+            Choose(tiles.FindIndex(tile => tile.Item == start));
+        }
+
         private void Fill()
         {
-            int count = cosmetics.Owned.Count + 1;
+            int all = 0;
+            foreach (CosmeticDefinition item in cosmetics.Catalog.Items)
+            {
+                all += item != null && item.Slot == slot ? 1 : 0;
+            }
+            int last = cosmetics.Owned.Count + 1;
             tiles.Clear();
             grid.Clear();
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < last; i++)
             {
                 CosmeticDefinition item = i == 0 ? null : cosmetics.Owned[i - 1];
                 if (item != null && item.Slot != slot)
@@ -98,7 +173,7 @@ namespace OrangutanSandbox
                 CosmeticTile tile = new() { name = "tile" + tiles.Count };
                 if (item == null)
                 {
-                    tile.Fill(null, cosmetics.Catalog.BareName, cosmetics.Catalog.BareIcon);
+                    tile.Fill(null, cosmetics.Catalog.BareName, cosmetics.Catalog.BareIconOf(slot));
                 }
                 else
                 {
@@ -113,6 +188,7 @@ namespace OrangutanSandbox
                 tiles.Add(tile);
                 grid.Add(tile);
             }
+            count.text = string.Format(CountText, tiles.Count - 1, all);
             scroll.verticalScrollerVisibility = tiles.Count > Columns * RowsInView ? ScrollerVisibility.Auto : ScrollerVisibility.Hidden;
         }
 
@@ -121,7 +197,7 @@ namespace OrangutanSandbox
             chosen = index < 0 ? 0 : index;
             cosmetics.Preview(slot, Chosen.Item);
             status.text = "";
-            source.text = Chosen.Item != null ? Chosen.Item.SourceText : cosmetics.Catalog.BareText;
+            source.text = Chosen.Item != null ? Chosen.Item.SourceText : cosmetics.Catalog.BareTextOf(slot);
             scroll.ScrollTo(Chosen);
             Refresh();
         }

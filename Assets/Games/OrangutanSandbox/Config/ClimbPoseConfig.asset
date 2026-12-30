@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f692597f1bfdc84d8b6df6361a65d58, type: 3}
+  m_Name: ClimbPoseConfig
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.ClimbPoseConfig
+  strideUp: 0.7
+  strideSide: 0.54
+  stance: 0.56
+  hand: {x: 0.32, y: 0.85}
+  foot: {x: 0.37, y: -0.27}
+  footOut: 2.4
+  thickestPole: 0.13
+  restSplit: {x: 0.13, y: 0.15}
+  lift: {x: 0.13, y: 0.09}
+  handArrives: {x: 0.08, y: 0.15}
+  footArrives: {x: 0.18, y: 0.26}
+  restStep: 0.16
+  restDistance: 0.12
+  handStretch: 1.12
+  bodyOut: {x: 0.29, y: 0.35}
+  hipUp: 0.06
+  spineExtra: 0.09
+  bend: 12
+  sway: 0.075
+  sideLean: -4
+  roll: 9
+  yaw: 9
+  heave: 0.03
+  settleSeconds: 0.12
+  lookUp: 24
+  lookSide: 30
+  heldBack: {x: 0.05, y: 16}
+  carryPlace: {x: 0.36, y: 0.7, z: -0.2}
+  sideReach: 0.16
+  handInside: 0.3
+  sideRound: 0.1
+  sideElbow: 1.5
+  headRoom: {x: 0.28, y: 0.23}
+  headLean: 26
+  headSlide: 0.05
+  lipHandSide: 0.21
+  lipHandIn: 0.16
+  lipLetGo: 0.8
+  firstFoot: {x: 0.14, y: 0.5}
+  secondFoot: {x: 0.55, y: 0.92}
+  lipPitch: {x: 10, y: 84, z: 66}
+  vaultPitch: {x: 70, y: 72, z: 64}
+  vaultRoll: 20
+  vaultYaw: 16
+  vaultTuck: {x: 0.22, y: -0.04, z: 0.24}
+  vaultHand: {x: 0.55, y: -0.42}

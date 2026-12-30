@@ -62,3 +62,7 @@ MonoBehaviour:
     text: R1
     shape: 0
     picture: {fileID: 0}
+  - action: 13
+    text: B
+    shape: 0
+    picture: {fileID: 0}

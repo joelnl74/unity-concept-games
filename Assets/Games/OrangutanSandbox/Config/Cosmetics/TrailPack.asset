@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2746308459ce0e34e9ff5cbf62de8598, type: 3}
+  m_Name: TrailPack
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticDefinition
+  id: back.trail_pack
+  slot: 3
+  localizationKey: cosmetic.trail_pack
+  displayName: Trail Pack
+  sourceText: Earned by bringing the toolbox home
+  icon: {fileID: 2800000, guid: b51380b9fc662d443af1f0798f6065b6, type: 3}
+  wearablePrefab: {fileID: 953234282060706803, guid: 21f1b18bc0e19174eb96ffeaf73b5e27, type: 3}
+  position: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0}
+  scale: 1
+  hiddenParts: []
+  otherPieces: []
+  isHiddenInCart: 1
+  builtInPart: 
+  canBeTipped: 0
+  tipPoint: {x: 0, y: 0, z: 0}

@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 056cfc5c33e728d4db07122b9e43b02d, type: 3}
+  m_Name: ClimbConfig
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.ClimbConfig
+  reachOnFoot: 0.95
+  reachStanding: 0.75
+  reachInAir: 1.35
+  sureReach: 0.75
+  facingAngle: 38
+  airAngle: 62
+  leastHeight: 0.95
+  settleSeconds: 0.17
+  keepSpeed: 3
+  ignoreReleased: 0.45
+  releaseGuard: 0.14
+  upSpeed: 1.75
+  downSpeed: 2.1
+  sideSpeed: 1.55
+  pull: 13
+  oneHandShare: 0.62
+  heaveSpeed: 4
+  stickThreshold: 0.35
+  bodyGap: 0.37
+  topRoom: 0.85
+  footRoom: 0.5
+  heldBackAfter: 0.12
+  flattestWall: 0.55
+  mostOverhang: 0.5
+  stepOut: 0.65
+  stepIn: 0.6
+  stepAside: 0.8
+  turnSpeed: 330
+  settleSpeed: 6
+  stepSpeed: 2.6
+  largestSpeed: 7
+  edgeAbove: 1.15
+  edgeReach: 0.75
+  leastDrop: 1.6
+  downSeconds: 0.7
+  leap: {x: 4.4, y: 5.4, z: 3.6}
+  mantleSeconds: 0.5
+  mantlePerMetre: 0.12
+  mantleExitSpeed: 2.8
+  lookAgain: 0.2
+  mantleBelowSpeed: 4.5
+  mantleStillSpeed: 1.2
+  vaultHeight: {x: 0.28, y: 1.4}
+  vaultFromSpeed: 2.6
+  vaultAhead: {x: 0.55, y: 0.27}
+  vaultClearance: 0.42
+  vaultDrop: 2
+  vaultKeeps: 0.96
+  vaultHoldAngle: 32

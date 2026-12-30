@@ -10,7 +10,7 @@ namespace OrangutanSandbox.Coop
         [SerializeField, Range(2, 2), Tooltip("Players in one session, the host included. The town has two start places")]
         private int maxPlayers = 2;
         [SerializeField, Min(1), Tooltip("Raise this when windows of an older build can no longer play along. A different number is refused with a message")]
-        private int protocol = 2;
+        private int protocol = 3;
         [SerializeField, Range(10, 60), Tooltip("Network ticks per second. The same in both windows")]
         private int tickRate = 30;
 

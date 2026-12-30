@@ -11,6 +11,8 @@ namespace OrangutanSandbox
     public sealed class PlayerProfile
     {
         public const int CurrentVersion = 1;
+        /// <summary>Saved for a place where the player took off what everybody wears from the start.</summary>
+        public const string Nothing = "none";
 
         /// <summary>0 in a file from before there were versions.</summary>
         public int version;
@@ -32,7 +34,7 @@ namespace OrangutanSandbox
             return true;
         }
 
-        /// <summary>The ID worn there. Null for nothing.</summary>
+        /// <summary>The ID worn there. Null when nothing was ever chosen, <see cref="Nothing"/> when the place was left bare on purpose.</summary>
         public string WornAt(CosmeticSlot slot)
         {
             string name = slot.ToString();
@@ -46,7 +48,7 @@ namespace OrangutanSandbox
             return null;
         }
 
-        /// <summary>Null takes off what is worn there.</summary>
+        /// <summary>Null forgets what was chosen there.</summary>
         public void Wear(CosmeticSlot slot, string id)
         {
             string name = slot.ToString();

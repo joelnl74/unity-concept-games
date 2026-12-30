@@ -1,7 +1,10 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:osb="OrangutanSandbox">
     <ui:VisualElement name="wardrobe" class="wear">
         <ui:Label text="Wardrobe" class="wear__title" />
-        <ui:Label name="wardrobeSlot" text="Head" class="wear__slot" />
+        <ui:VisualElement name="wardrobeTabs" class="wear__tabs">
+            <ui:Button name="wardrobeTab0" text="Head" class="menu-item tab wear__tab" />
+        </ui:VisualElement>
+        <ui:Label name="wardrobeCount" text="1 of 5 found" class="wear__count" />
         <ui:ScrollView name="wardrobeScroll" class="wear__scroll" horizontal-scroller-visibility="Hidden" focusable="false">
             <ui:VisualElement name="wardrobeTiles" class="wear__tiles">
                 <osb:CosmeticTile name="tile0" title="None" />

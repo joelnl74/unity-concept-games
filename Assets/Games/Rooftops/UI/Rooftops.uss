@@ -11,7 +11,7 @@
 .hud__terrace { width: 520px; padding: 10px 18px 12px 18px; }
 .chimney { flex-direction: row; align-items: center; height: 34px; }
 .chimney__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chimney__finds { flex-shrink: 0; width: 76px; }
+.chimney__finds { flex-shrink: 0; width: 76px; white-space: nowrap; }
 .chimney__state { flex-shrink: 0; width: 104px; white-space: nowrap; }
 .chimney__machine { margin-left: 8px; padding: 0 8px; border-radius: 6px; font-size: 24px; -unity-font-style: bold; background-color: var(--cg-info); color: rgb(20, 20, 28); }
 .chimney__machine--full { background-color: var(--cg-bad); }

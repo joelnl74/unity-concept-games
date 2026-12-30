@@ -70,8 +70,9 @@ namespace OrangutanSandbox
             {
                 wardrobe.Open();
                 remembered[next] = wardrobe.Chosen;
+                return;     // the wardrobe opens the view for the place it shows
             }
-            game.Cosmetics.View.Open();
+            game.Cosmetics.View.Open(found.Item.Slot);
         }
     }
 }

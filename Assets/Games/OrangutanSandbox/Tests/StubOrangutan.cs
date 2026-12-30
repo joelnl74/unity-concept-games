@@ -25,6 +25,11 @@ namespace OrangutanSandbox.Tests
         public bool CartTargeted => false;
         public bool ReachingCart => false;
         public Vector3 ReachPoint => Centre;
+        public Vector3 WallNormal => Vector3.back;
+        public Vector3 WallVelocity => Vector3.zero;
+        public bool IsHeldBack => false;
+        public Vector3 LedgePoint => Centre;
+        public float MoveShare => 0f;
         public PropItem Carried => null;
         public bool Blowing => false;
         public OrangutanTuning Tuning => null;

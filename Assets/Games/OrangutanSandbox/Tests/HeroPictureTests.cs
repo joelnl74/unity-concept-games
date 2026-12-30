@@ -249,5 +249,150 @@ namespace OrangutanSandbox.Tests
                 yield return null;
             }
         }
+
+        [UnityTest]
+        public IEnumerator IdleMoves()
+        {
+            yield return Load();
+            var gull = new GameObject("Gull spot").transform;       // something to bat at
+            made.Add(gull.gameObject);
+            gull.position = Far + new Vector3(-1.2f, 2.2f, -1.6f);
+            foreach (IdleAct act in new[] { IdleAct.LookOut, IdleAct.Stretch, IdleAct.Sit, IdleAct.Shake, IdleAct.ScratchSide, IdleAct.Sniff, IdleAct.Wave, IdleAct.Cheer, IdleAct.Swat })
+            {
+                yield return Stand(Far);
+                pose.Play(act);
+                foreach (float at in act == IdleAct.Shake ? new[] { 0.35f, 0.42f } : act == IdleAct.Sit ? new[] { 1.6f, 4.0f } : new[] { 1.0f, 1.45f })
+                {
+                    while (pose.Act == act && Time.time - started(act) < at)
+                    {
+                        yield return null;
+                    }
+                    Front("idle_" + act + "_" + (int)(at * 100f), 0.68f, 23f);
+                    yield return null;
+                    Side("idle_" + act + "_" + (int)(at * 100f) + "_side", 0.68f, 23f);
+                    yield return null;
+                }
+            }
+        }
+
+        private IdleAct timed;
+        private float timedFrom;
+        private float started(IdleAct act)
+        {
+            if (timed != act)
+            {
+                timed = act;
+                timedFrom = Time.time;
+            }
+            return timedFrom;
+        }
+
+        [UnityTest]
+        public IEnumerator PlayfulLeapsAndNibbling()
+        {
+            yield return Load();
+            for (int style = 0; style < 4; style++)
+            {
+                yield return Stand(Far);
+                pose.ExternalLeap = style;
+                ape.ExternalMove = Vector3.back;
+                yield return StyleCapture.Wait(0.7f);
+                ape.PressTraverse();
+                for (int i = 0; i < 40; i++)
+                {
+                    yield return null;
+                    if (i % 8 == 6)
+                    {
+                        Side("leap" + style + "_" + i.ToString("00"), 0.6f, 21f);
+                    }
+                }
+            }
+            pose.ExternalLeap = -1;
+            PropItem fruit = game.Level.Props.First(p => p.Definition.Food && !p.Held);
+            yield return Stand(Far);
+            fruit.transform.position = ape.transform.position + Vector3.up * 0.5f + Vector3.back * 0.6f;
+            fruit.Body.position = fruit.transform.position;
+            Physics.SyncTransforms();
+            for (float end = Time.time + 1f; ape.NearProp == null && Time.time < end;)
+            {
+                yield return null;
+            }
+            ape.PressInteract();
+            yield return StyleCapture.Wait(2.6f);
+            Front("nibble", 0.5f, 17f);
+            yield return null;
+            Side("nibble_side");
+            yield return null;
+            yield return null;
+        }
+
+        private void InTown(string name, Vector3 from, float height, float view)
+        {
+            shutter.Due += () =>
+            {
+                Vector3 centre = ape.transform.position + Vector3.up * height;
+                StyleCapture.Frame(centre + Quaternion.Euler(0f, ape.Facing, 0f) * from, centre, view);
+                StyleCapture.Shot(name, 1200, 800, false);
+                StyleCapture.Release();
+            };
+        }
+
+        /// <summary>In the real town: greets somebody, laughs when they fall, sits down, hangs about and somersaults off a hold.</summary>
+        [UnityTest]
+        public IEnumerator AwakeInTown()
+        {
+            yield return Load();
+            Townsperson person = game.Nearest(new Vector3(-50f, 0f, 2f));
+            Vector3 ahead = Vector3.ProjectOnPlane(person.transform.forward, Vector3.up).normalized;
+            float towards = Quaternion.LookRotation(-ahead).eulerAngles.y;
+            ape.Teleport(person.transform.position + ahead * 2.6f + Vector3.up * 0.1f);
+            game.Cam.Yaw = towards;
+            game.Cam.Snap();
+            for (float end = Time.time + 9f; Time.time < end && pose.Act != IdleAct.Wave;)
+            {
+                facing.Invoke(ape, new object[] { towards });
+                yield return null;
+            }
+            yield return StyleCapture.Wait(0.95f);
+            InTown("town_1_wave", new Vector3(-4.0f, 0.9f, 3.4f), 0.7f, 42f);
+            for (float end = Time.time + 5f; Time.time < end && pose.Act != IdleAct.None;)
+            {
+                yield return null;
+            }
+            person.KnockOver(ahead * -4f + Vector3.up * 2f);
+            for (float end = Time.time + 4f; Time.time < end && pose.Act != IdleAct.Cheer;)
+            {
+                yield return null;
+            }
+            yield return StyleCapture.Wait(0.8f);
+            InTown("town_2_laugh", new Vector3(-4.0f, 0.9f, 3.4f), 0.7f, 42f);
+            yield return StyleCapture.Wait(3f);
+            pose.Play(IdleAct.Sit);
+            yield return StyleCapture.Wait(1.7f);
+            InTown("town_3_sit", new Vector3(1.8f, 0.6f, 2.8f), 0.5f, 36f);
+            yield return null;
+            Grip hold = game.Level.Grips.First(g => g.Name == "roof_bakery_0");
+            pose.ExternalStyle = 0;
+            ape.HangFrom(hold);
+            yield return StyleCapture.Wait(7f);
+            InTown("town_4_dangle", new Vector3(2.4f, 0.3f, 3.2f), 0.7f, 42f);
+            yield return null;
+            pose.ExternalLeap = 3;
+            for (float end = Time.time + 9f; Time.time < end && !(ape.Velocity.y > 4f && Mathf.Abs(ape.Velocity.x) > 3f);)
+            {
+                ape.ExternalMove = ape.Velocity.x < -0.1f ? Vector3.left : Vector3.right;
+                yield return null;
+            }
+            ape.PressTraverse();
+            for (int n = 0; n < 40; n++)
+            {
+                yield return null;
+                if (n % 8 == 4)
+                {
+                    InTown("town_5_flip_" + n.ToString("00"), new Vector3(5.5f, 0.6f, 1.2f), 0.6f, 38f);
+                }
+            }
+            yield return null;
+        }
     }
 }

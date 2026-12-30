@@ -19,6 +19,7 @@ namespace OrangutanSandbox.Coop
     ///   walk=yaw:seconds, jump       walk that way, press the traversal button (also lets go of a hold)
     ///   hang=cafe_awning_bar         hang from that hold; pump=seconds swings on it
     ///   ground                       wait until it stands
+    ///   climb=yaw:seconds            walk that way to a wall, take hold of it and climb up for so long; it stays there
     ///   look=yaw:pitch               turn the camera
     ///   stage=x:y:z:tx:ty:tz:fov     put the camera there; look gives it back
     ///   log=file.csv*3, logoff        write where everything is, every frame, with the wall clock; townsperson 3
@@ -46,7 +47,7 @@ namespace OrangutanSandbox.Coop
     {
         private static readonly string[] Verbs =
         {
-            "both", "alone", "start", "at", "go", "walk", "jump", "hang", "pump", "ground", "look", "stage", "log", "logoff", "uncap", "measure", "pause", "resume", "exit",
+            "both", "alone", "start", "at", "go", "walk", "jump", "hang", "pump", "climb", "ground", "look", "stage", "log", "logoff", "uncap", "measure", "pause", "resume", "exit",
             "sit", "out", "leap", "drive", "round", "dropin", "call", "cart", "take", "throw", "putdown", "blow", "watch", "visit", "push", "quiet", "stunt", "escort", "places", "snatch", "giveback", "hour", "hourspeed"
         };
         private const string TestBests = "concept.orangutan-sandbox.window-test.";
@@ -157,6 +158,19 @@ namespace OrangutanSandbox.Coop
                         ape.ExternalMove = ape.Velocity.x < -0.1f ? Vector3.left : Vector3.right;
                         yield return null;
                     }
+                    ape.ExternalMove = Vector3.zero;
+                    break;
+                case "climb":
+                    ape.ExternalMove = Quaternion.Euler(0f, Number(0), 0f) * Vector3.forward;
+                    while (ape.State != ApeState.Climb)
+                    {
+                        if (ape.State == ApeState.Ground && ape.Offer == TraverseOffer.Climb)
+                        {
+                            ape.PressTraverse();
+                        }
+                        yield return new WaitForFixedUpdate();
+                    }
+                    yield return new WaitForSeconds(Number(1));
                     ape.ExternalMove = Vector3.zero;
                     break;
                 case "ground":

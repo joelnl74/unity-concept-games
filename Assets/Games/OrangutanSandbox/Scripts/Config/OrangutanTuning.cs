@@ -134,5 +134,11 @@ namespace OrangutanSandbox
         [Min(0f)] public float BlowThrustGround = 9f;
         [Tooltip("Push back on the cart, N.")]
         [Min(0f)] public float BlowThrustCart = 420f;
+
+        [Header("Walls, trunks, lips and low obstacles")]
+        [Tooltip("How it moves on them.")]
+        public ClimbConfig Climb;
+        [Tooltip("How that looks.")]
+        public ClimbPoseConfig ClimbPose;
     }
 }

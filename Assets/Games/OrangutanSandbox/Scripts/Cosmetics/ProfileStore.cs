@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text;
+using System.Threading;
 using UnityEngine;
 
 namespace OrangutanSandbox
@@ -16,6 +17,9 @@ namespace OrangutanSandbox
         private const string BackupEnding = ".bak", NewEnding = ".tmp", BrokenEnding = ".broken", NewerEnding = ".newer";
         /// <summary>Start the game with -profile NAME to play with another save, such as for two windows on one computer.</summary>
         private const string Argument = "-profile";
+
+        /// <summary>Together well under a tenth of a second, and only when saving fails.</summary>
+        private const int Attempts = 5, PauseMilliseconds = 15;
 
         private static string folder;
 
@@ -155,7 +159,21 @@ namespace OrangutanSandbox
             }
         }
 
+        /// <summary>A virus scanner or a backup may hold the file for a moment right after the last save, so it tries a few times.</summary>
         private bool TryWrite(PlayerProfile profile)
+        {
+            for (int left = Attempts - 1; left > 0; left--)
+            {
+                if (TryWriteOnce(profile, false))
+                {
+                    return true;
+                }
+                Thread.Sleep(PauseMilliseconds);
+            }
+            return TryWriteOnce(profile, true);
+        }
+
+        private bool TryWriteOnce(PlayerProfile profile, bool isLast)
         {
             string fresh = file + NewEnding;
             try
@@ -182,7 +200,10 @@ namespace OrangutanSandbox
             }
             catch (Exception problem) when (IsDiskProblem(problem))
             {
-                Debug.LogWarning("The profile could not be saved: " + problem.Message);
+                if (isLast)
+                {
+                    Debug.LogWarning("The profile could not be saved: " + problem.Message);
+                }
                 return false;
             }
         }

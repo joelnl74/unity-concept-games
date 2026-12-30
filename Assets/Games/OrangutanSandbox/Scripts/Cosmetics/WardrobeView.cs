@@ -25,19 +25,24 @@ namespace OrangutanSandbox
         private float fieldOfView = 42f;
         [SerializeField, Range(0f, 1f), Tooltip("Time to get there and back, seconds. At once with Reduce motion.")]
         private float blendTime = 0.3f;
+        [SerializeField, Range(90f, 1440f), Tooltip("How fast it goes round to the back and to the front, degrees per second. At once with Reduce motion.")]
+        private float turnSpeed = 540f;
         [SerializeField, Range(0.05f, 0.5f), Tooltip("Free space kept around the camera, metres.")]
         private float radius = 0.25f;
 
         private Vector3 homePosition;
         private Quaternion homeRotation;
-        private float homeFieldOfView, yaw, room, share;
-        private bool isWanted;
+        private float homeFieldOfView, yaw, room, share, yawNow, roomNow;
+        private bool isWanted, isBehind;
 
         /// <summary>From Open until the camera is back where it was.</summary>
         public bool IsActive { get; private set; }
 
-        public void Open()
+        /// <summary>Shows the place where this is worn: from behind for a backpack and for shoes, which the arms hide in front, otherwise from the front.</summary>
+        public void Open(CosmeticSlot slot = CosmeticSlot.Head)
         {
+            bool wasActive = IsActive;
+            isBehind = slot == CosmeticSlot.Back || slot == CosmeticSlot.Feet;
             if (!IsActive)
             {
                 ChaseCamera chase = game.Cam;
@@ -57,6 +62,11 @@ namespace OrangutanSandbox
             }
             isWanted = true;
             ChooseSide();
+            if (!wasActive)
+            {
+                yawNow = yaw;
+                roomNow = room;
+            }
             Place();
         }
 
@@ -86,6 +96,10 @@ namespace OrangutanSandbox
             }
             float step = blendTime <= 0f || game.Options.ReduceMotion ? 1f : Time.unscaledDeltaTime / blendTime;
             share = Mathf.MoveTowards(share, isWanted ? 1f : 0f, step);
+            float left = Mathf.Abs(Mathf.DeltaAngle(yawNow, yaw));
+            float turned = game.Options.ReduceMotion || left < 0.01f ? 1f : Mathf.Min(1f, turnSpeed * Time.unscaledDeltaTime / left);
+            yawNow = Mathf.LerpAngle(yawNow, yaw, turned);
+            roomNow = Mathf.Lerp(roomNow, room, turned);
             if (!isWanted && share <= 0f)
             {
                 GiveBack();
@@ -110,7 +124,7 @@ namespace OrangutanSandbox
         {
             Camera camera = game.Cam.Cam;
             Vector3 middle = game.Ape.Centre;
-            Vector3 position = middle + Way(yaw) * room;
+            Vector3 position = middle + Way(yawNow) * roomNow;
             Quaternion ahead = Quaternion.LookRotation(middle + Vector3.up * lookAt - position);
             float half = Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad) * camera.aspect;
             Quaternion rotation = Quaternion.AngleAxis(-Mathf.Atan(half * side) * Mathf.Rad2Deg, Vector3.up) * ahead;
@@ -127,7 +141,7 @@ namespace OrangutanSandbox
             room = 0f;
             foreach (float off in Sides)
             {
-                float at = game.Ape.Facing + off;
+                float at = game.Ape.Facing + off + (isBehind ? 180f : 0f);
                 bool isBlocked = Physics.SphereCast(middle, radius, Way(at), out RaycastHit hit, distance, Layers.World, QueryTriggerInteraction.Ignore);
                 float free = isBlocked ? hit.distance : distance;
                 if (free > room + 0.1f)

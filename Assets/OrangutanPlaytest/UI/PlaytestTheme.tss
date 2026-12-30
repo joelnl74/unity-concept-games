@@ -1,1 +1,3 @@
 @import url("unity-theme://default");
+/* Unity 6000.7.1f1: the new text generator now and then draws letters wrong or not at all. See TextDrawingTests. */
+:root { -unity-text-generator: standard; }

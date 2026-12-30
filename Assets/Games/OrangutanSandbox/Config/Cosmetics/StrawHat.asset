@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2746308459ce0e34e9ff5cbf62de8598, type: 3}
+  m_Name: StrawHat
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticDefinition
+  id: head.straw_hat
+  slot: 0
+  localizationKey: cosmetic.straw_hat
+  displayName: Straw Hat
+  sourceText: Found on the scarecrow
+  icon: {fileID: 2800000, guid: c0eb847cdf7f8cf449a95aa8b6b52728, type: 3}
+  wearablePrefab: {fileID: 9037528170174745364, guid: ebbb82de40988d84494ddaa643932c9a, type: 3}
+  position: {x: 0, y: 0.02, z: -0.006}
+  rotation: {x: -12, y: 0, z: 0}
+  scale: 1
+  hiddenParts:
+  - HeadCrown
+  otherPieces: []
+  hasWideBrim: 1
+  pushedUp: 8
+  isHiddenInCart: 0
+  builtInPart: 
+  canBeTipped: 1
+  tipPoint: {x: 0.225, y: 0.005, z: 0.185}

@@ -106,15 +106,22 @@ namespace OrangutanSandbox
             spot.IsFree = hit.normal.y >= LevelNormal
                 && IsLevel(above + across, down, hit.point.y, mask)
                 && IsLevel(above - across, down, hit.point.y, mask)
-                && Fits(hit.point, body, mask);
+                && Fits(hit.point, body, hit.normal.y, mask);
             return spot;
         }
 
-        /// <summary>Whether the body fits with its feet here.</summary>
+        /// <summary>Whether the body fits with its feet here, inside the play area.</summary>
         public static bool Fits(Vector3 feet, BodySize body, int mask = Layers.World)
         {
-            Vector3 low = feet + Vector3.up * (body.Radius + Lift);
-            return !Physics.CheckCapsule(low, HighEnd(feet, body, Lift), body.Radius, mask, QueryTriggerInteraction.Ignore);
+            return Fits(feet, body, 1f, mask);
+        }
+
+        /// <summary>The same on a slope. The round end of the body stands higher there: it touches the slope beside its feet.</summary>
+        private static bool Fits(Vector3 feet, BodySize body, float normalY, int mask)
+        {
+            float lift = Mathf.Max(Lift, body.Radius / Mathf.Max(normalY, 0.5f) - body.Radius + 0.02f);
+            Vector3 low = feet + Vector3.up * (body.Radius + lift);
+            return !Physics.CheckCapsule(low, HighEnd(feet, body, lift), body.Radius, mask | (1 << Layers.PlayArea), QueryTriggerInteraction.Ignore);
         }
 
         private static void Measure(ref ObstacleInfo found, Vector3 over, BodySize body, int mask)

@@ -33,6 +33,8 @@ namespace OrangutanSandbox
         [SerializeField] Transform[] starts = new Transform[0];
 
         public readonly List<Grip> Grips = new List<Grip>();
+        /// <summary>Things with a lasting name that move and can carry an orangutan.</summary>
+        public readonly List<ContactSupport> Movers = new List<ContactSupport>();
         public readonly List<PropItem> Props = new List<PropItem>();
         public readonly List<Townsperson> People = new List<Townsperson>();
         public StreetChain[] Chains { get; private set; }
@@ -79,6 +81,8 @@ namespace OrangutanSandbox
         public void Collect()
         {
             GetComponentsInChildren(Grips);
+            GetComponentsInChildren(Movers);
+            Movers.RemoveAll(m => !m.CanMove);
             GetComponentsInChildren(Props);
             GetComponentsInChildren(People);
         }

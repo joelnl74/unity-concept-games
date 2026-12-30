@@ -40,4 +40,7 @@ MonoBehaviour:
   RestPitchDriving: 13
   GlideTime: 0.13
   FreeStep: 2.5
+  HiddenWeight: 5
+  GoRoundTime: 0.6
+  LostTime: 0.2
   ShakeDecay: 1.1

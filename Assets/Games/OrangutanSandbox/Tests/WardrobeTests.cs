@@ -238,7 +238,8 @@ namespace OrangutanSandbox.Tests
             stage.GiveAndWear();
             Transform cap = stage.Wearer.At(CosmeticSlot.Head).Visual;
             Transform socket = stage.Wearer.Pose.HeadSocket;
-            Vector3 place = cap.localPosition;
+            Vector3 edge = Vector3.forward * CosmeticWearer.FrontEdge;
+            Vector3 front = Quaternion.Inverse(stage.Cap.Rotation) * (edge - stage.Cap.Position);
             yield return stage.StandAt(Street, 90f);
             yield return Check("standing");
             Ape.HangFrom(Game.Level.Grips.First(g => g.Name == "pergola_0"));
@@ -260,7 +261,8 @@ namespace OrangutanSandbox.Tests
             {
                 yield return null;
                 Assert.IsTrue(cap != null && cap.parent == socket, when);
-                Assert.Less(Vector3.Distance(place, cap.localPosition), 0.0001f, when);
+                Assert.Less(Vector3.Distance(edge, cap.localPosition + cap.localRotation * front), 0.0001f, when + ": its front edge moved");
+                Assert.LessOrEqual(Quaternion.Angle(stage.Cap.Rotation, cap.localRotation), stage.Cap.PushedUp + 0.1f, when + ": the neck pushed it too far");
                 Assert.IsFalse(stage.Wearer.Pose.HeadCrown.enabled, when);
             }
         }

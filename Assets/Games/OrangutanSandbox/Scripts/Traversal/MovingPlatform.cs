@@ -16,19 +16,20 @@ namespace OrangutanSandbox
         private Rigidbody body;
         private Vector3 home;
         private Quaternion homeTurn;
-        private float startedAt;
+        private double startedAt;       // a float loses its last digits after an hour of play, and the speed of the holds would jitter
 
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
             home = transform.position;
             homeTurn = transform.rotation;
-            startedAt = Time.fixedTime;
+            startedAt = Time.fixedTimeAsDouble;
         }
 
         private void FixedUpdate()
         {
-            float swing = Mathf.Sin((Time.fixedTime - startedAt) * 2f * Mathf.PI / periodSeconds);
+            float share = (float)((Time.fixedTimeAsDouble - startedAt) / periodSeconds % 1.0);
+            float swing = Mathf.Sin(share * 2f * Mathf.PI);
             body.MovePosition(home + homeTurn * travel * swing);
             body.MoveRotation(homeTurn * Quaternion.Euler(0f, turnDegrees * swing, 0f));
         }

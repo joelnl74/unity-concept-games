@@ -223,7 +223,7 @@ namespace OrangutanSandbox
             wasAt = at;
         }
 
-        static int Now(ApeState s) => s == ApeState.Cart ? InCart : s == ApeState.Swing ? OnHold : s == ApeState.Ground || s == ApeState.Flop ? Foot : InAir;
+        static int Now(ApeState s) => s == ApeState.Cart ? InCart : s == ApeState.Swing || s == ApeState.Climb ? OnHold : s == ApeState.Ground || s == ApeState.Flop || s == ApeState.Vault ? Foot : InAir;
 
         void CountTime(float dt)
         {

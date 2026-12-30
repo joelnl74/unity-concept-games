@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2746308459ce0e34e9ff5cbf62de8598, type: 3}
+  m_Name: ReadingGlasses
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticDefinition
+  id: eyes.reading_glasses
+  slot: 1
+  localizationKey: cosmetic.reading_glasses
+  displayName: Reading Glasses
+  sourceText: Found on the roof of the bookshop
+  icon: {fileID: 2800000, guid: 1f7e9d5a0625e04408b7acfd78fbdc1a, type: 3}
+  wearablePrefab: {fileID: 2409552860430861938, guid: 42bb38345eb634549b75e42cfed2d7d2, type: 3}
+  position: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0}
+  scale: 1
+  hiddenParts: []
+  otherPieces: []
+  builtInPart: 
+  canBeTipped: 0
+  tipPoint: {x: 0, y: 0, z: 0}

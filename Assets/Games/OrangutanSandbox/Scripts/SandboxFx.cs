@@ -113,10 +113,11 @@ namespace OrangutanSandbox
         {
             var bay = SandboxGame.Instance.Level.Water;
             p.y = bay.Height(p.x, p.z);
-            Sheet(p, config.Crown.Size);
+            Sheet(p + Vector3.up * 0.15f, config.Crown.Size);        // clear of the next wave, which would cut it off in a straight line
             var d = config.SplashDrops;
             Drops(p, Vector3.up * d.Rise, d.Count, d.Size, d.Spread, d.Color, p.y);
             var m = config.Mist;
+            cloud.SetFloat(FloorId, p.y);
             Clouds(Mist, p + Vector3.up * 0.55f, Vector3.up * 0.3f, m.Count, m.Size * 0.75f, m.Spread * 0.7f, m.Color);     // foam round its foot
             Clouds(Mist, p + Vector3.up * 0.5f, Vector3.up * m.Rise, m.Count, m.Size, m.Spread, m.Color);
             bay.Ring(p, 1.5f);

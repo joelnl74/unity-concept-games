@@ -121,12 +121,22 @@ namespace OrangutanSandbox.Tests
                 if (trouble.Length > 400) break;
                 yield return null;
             }
+            // now and then somebody brushes against their own box and puts it back within 15 s: let them finish. No waiting for a chain reaction
+            float tidy = Time.time + 20f;
+            while (Time.time < tidy && game.Level.Props.Any(p => p.Moved && p.Chain == null)) yield return null;
             Time.timeScale = 1f;
             Debug.Log("[TownTest] strolled " + string.Join(", ", far.Select(f => f.ToString("0.0"))));
             Assert.IsEmpty(trouble);
             foreach (var f in far) { Assert.Greater(f, 1f, "Someone never moves"); Assert.Less(f, 15f, "Someone wandered off"); }
-            var spoiled = game.Level.Props.Where(p => p.Moved).Select(p => p.Type + " at " + p.transform.position + " belongs at " + p.Home + (p.Chain != null ? " (chain)" : "")).ToList();
+            var spoiled = game.Level.Props.Where(p => p.Moved).Select(p => p.Type + " at " + p.transform.position + " belongs at " + p.Home + (p.Chain != null ? " (chain)" : "") + WhatHappensTo(p)).ToList();
             Assert.IsEmpty(string.Join("\n", spoiled));
+        }
+
+        /// <summary>Whether somebody has it, whether it falls, and what the person beside it is doing.</summary>
+        string WhatHappensTo(PropItem p)
+        {
+            var near = game.Level.People.OrderBy(t => (t.transform.position - p.transform.position).sqrMagnitude).First();
+            return (p.Held ? ", held" : ", loose") + " at " + p.Body.linearVelocity.magnitude.ToString("0.0") + " m/s, " + near.name + " at " + near.transform.position + ": " + near.Describe();
         }
 
         /// <summary>Walks up to each of them in turn: they all notice and react.</summary>

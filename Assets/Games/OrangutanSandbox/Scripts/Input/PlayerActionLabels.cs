@@ -96,6 +96,7 @@ namespace OrangutanSandbox
             HudAction.Back => InputNames.Cancel,
             HudAction.Change => InputNames.Navigate,
             HudAction.NextPage => InputNames.NextPage,
+            HudAction.Drop => InputNames.Drop,
             _ => throw new ArgumentOutOfRangeException(nameof(action), action, "No input action belongs to this prompt.")
         };
 

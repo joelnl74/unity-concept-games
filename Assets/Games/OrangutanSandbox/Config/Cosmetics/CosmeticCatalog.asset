@@ -14,6 +14,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticCatalog
   items:
   - {fileID: 11400000, guid: b0e1b9dc8b1dbbc478ec1e1634427b73, type: 2}
+  - {fileID: 11400000, guid: 9842960f6a8f5094b80ce4f1d7f93175, type: 2}
+  - {fileID: 11400000, guid: 8a403378817830e49878269c430222cb, type: 2}
+  - {fileID: 11400000, guid: 4329569a929eb1e45a2f072bdba01c37, type: 2}
+  - {fileID: 11400000, guid: 68da2f413ba38ab4d9c10b37cfd616c3, type: 2}
+  - {fileID: 11400000, guid: 02e9a791f7655a2458495a368387aad8, type: 2}
+  - {fileID: 11400000, guid: 84d1c0efe5276e447acac8094176bf4b, type: 2}
+  - {fileID: 11400000, guid: b9ed2f431366dd244a62d684da00dd7f, type: 2}
+  - {fileID: 11400000, guid: 794939a24e2d06d468c67c46f750fafa, type: 2}
+  - {fileID: 11400000, guid: 582ed02295fc39c4c80e3f331901e971, type: 2}
+  starters:
+  - {fileID: 11400000, guid: 9842960f6a8f5094b80ce4f1d7f93175, type: 2}
+  slots:
+  - slot: 0
+    title: Head
+    bareIcon: {fileID: 2800000, guid: 6ebb8dd0b93961b43aed0923d36d398f, type: 3}
+    bareText: Just the fur
+  - slot: 1
+    title: Eyes
+    bareIcon: {fileID: 2800000, guid: 717f25c8b6682da4ead607e853c2e788, type: 3}
+    bareText: A clear look at the town
+  - slot: 2
+    title: Body
+    bareIcon: {fileID: 2800000, guid: fd1cb6e9ef510cf40bd2bfc7b0fe65cc, type: 3}
+    bareText: Just the fur
+  - slot: 3
+    title: Back
+    bareIcon: {fileID: 2800000, guid: e978a885dcd9ffb4d942511e4da1cd27, type: 3}
+    bareText: Nothing to carry
+  - slot: 4
+    title: Feet
+    bareIcon: {fileID: 2800000, guid: dfd6e8c72bf29d740b8b0e7057a4eb0d, type: 3}
+    bareText: Barefoot, as always
   bareIcon: {fileID: 2800000, guid: 6ebb8dd0b93961b43aed0923d36d398f, type: 3}
   bareName: None
   bareText: Just the fur

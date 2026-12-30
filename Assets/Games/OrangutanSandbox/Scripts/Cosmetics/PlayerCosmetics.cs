@@ -25,6 +25,9 @@ namespace OrangutanSandbox
         [SerializeField, Tooltip("Shown instead of the panel when a menu is open already. {0} is its name.")]
         private string foundText = "{0} found. It is in your wardrobe.";
 
+        [SerializeField, Tooltip("Shown when an objective gives something without the panel. {0} is its name.")]
+        private string earnedText = "{0} earned! Put it on in the wardrobe.";
+
         private readonly List<CosmeticDefinition> owned = new List<CosmeticDefinition>();
         private ProfileStore store;
         private OrangutanController dressed;
@@ -46,11 +49,30 @@ namespace OrangutanSandbox
         /// <summary>The player confirmed something else to wear, or null for nothing. Previews never come here. For the other players.</summary>
         public event Action<CosmeticSlot, CosmeticDefinition> WornChanged;
 
-        /// <summary>What was confirmed and saved. Null for nothing, and for an item this version does not know.</summary>
+        /// <summary>What was confirmed and saved, or what everybody wears from the start. Null for nothing, and for an item this version does not know.</summary>
         public CosmeticDefinition Worn(CosmeticSlot slot)
         {
-            CosmeticDefinition item = catalog.Find(store.Current.WornAt(slot));
-            return item != null && item.Slot == slot && store.Current.Owns(item.Id) ? item : null;
+            string saved = store.Current.WornAt(slot);
+            if (saved == null)
+            {
+                return catalog.StarterAt(slot);
+            }
+            CosmeticDefinition item = catalog.Find(saved);
+            return Owns(item) && item.Slot == slot ? item : null;
+        }
+
+        /// <summary>Found, earned, or there from the start.</summary>
+        public bool Owns(CosmeticDefinition item) => item != null && (catalog.IsStarter(item) || store.Current.Owns(item.Id));
+
+        /// <summary>
+        /// Something was earned. It is saved at once and only once, however often this is called. With the panel the player can
+        /// put it on right away; without it only a line appears, for moments that must not be interrupted. False when it could
+        /// not be saved.
+        /// </summary>
+        public bool Earn(CosmeticDefinition item, bool showsPanel)
+        {
+            Keep(item, showsPanel, earnedText);
+            return Owns(item);
         }
 
         /// <summary>What this orangutan could take right now. Null for nothing.</summary>
@@ -91,6 +113,7 @@ namespace OrangutanSandbox
         {
             if (wearer != null)
             {
+                wearer.IsTryingOn = true;
                 wearer.Show(slot, item);
             }
         }
@@ -102,21 +125,29 @@ namespace OrangutanSandbox
             {
                 Preview(slot, Worn(slot));
             }
+            if (wearer != null)
+            {
+                wearer.IsTryingOn = false;
+            }
         }
 
         /// <summary>Saves what is worn and shows it. Null takes it off. False when it could not be saved; what was confirmed before then stays.</summary>
         public bool Wear(CosmeticSlot slot, CosmeticDefinition item)
         {
-            if (item != null && !store.Current.Owns(item.Id))
+            if (item != null && !Owns(item))
             {
                 return false;
             }
-            if (!store.Commit(profile => profile.Wear(slot, item != null ? item.Id : null)))
+            string bare = catalog.StarterAt(slot) != null ? PlayerProfile.Nothing : null;
+            if (!store.Commit(profile => profile.Wear(slot, item != null ? item.Id : bare)))
             {
                 return false;
             }
-            Preview(slot, item);
-            if (item != null && dressed != null && dressed.TryGetComponent(out HatTip tip))
+            if (wearer != null)
+            {
+                wearer.Show(slot, item);
+            }
+            if (item != null && item.CanBeTipped && dressed != null && dressed.TryGetComponent(out HatTip tip))
             {
                 tip.Ask();
             }
@@ -176,14 +207,14 @@ namespace OrangutanSandbox
             owned.Clear();
             foreach (CosmeticDefinition item in catalog.Items)
             {
-                if (item != null && store.Current.Owns(item.Id))
+                if (Owns(item))
                 {
                     owned.Add(item);
                 }
             }
             foreach (CosmeticPickup pickup in CosmeticPickup.Placed)
             {
-                pickup.Show(pickup.Item != null && !store.Current.Owns(pickup.Item.Id));
+                pickup.Show(pickup.Item != null && !Owns(pickup.Item));
             }
         }
 
@@ -193,14 +224,14 @@ namespace OrangutanSandbox
             CosmeticPickup pickup = CosmeticPickup.Find(request.PlacementId);
             if (verdict == CollectVerdict.Granted && pickup != null)
             {
-                Keep(pickup.Item);
+                Keep(pickup.Item, true, foundText);
             }
         }
 
-        /// <summary>The item leaves its crate only once it is in the save. When that fails it stays, and the key can be pressed again.</summary>
-        private void Keep(CosmeticDefinition item)
+        /// <summary>An item leaves its place only once it is in the save. When that fails it stays, and the key can be pressed again.</summary>
+        private void Keep(CosmeticDefinition item, bool showsPanel, string line)
         {
-            if (store.Current.Owns(item.Id))
+            if (Owns(item))
             {
                 Refresh();
                 return;
@@ -213,9 +244,9 @@ namespace OrangutanSandbox
             Newest = item;
             Refresh();
             game.Audio.Play(FoundSound, FoundVolume, 0f);
-            if (game.Menus.IsOpen)
+            if (!showsPanel || game.Menus.IsOpen)
             {
-                game.Toast(string.Format(foundText, item.DisplayName), ToastKind.Unlock);
+                game.Toast(string.Format(line, item.DisplayName), ToastKind.Unlock);
                 return;
             }
             game.Menus.ShowFound(item);

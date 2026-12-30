@@ -192,6 +192,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3589636111776408047}
   - component: {fileID: 4436439982796464449}
+  - component: {fileID: 6107083827687053209}
   m_Layer: 0
   m_Name: CafeAwning
   m_TagString: Untagged
@@ -231,6 +232,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.ContactSupport
   placementId: 
   motion: 0
+--- !u!114 &6107083827687053209
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7433370820996302420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f03d018eb32befc46a19da687d357ec3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.NotClimbable
 --- !u!1 &7948664913348283336
 GameObject:
   m_ObjectHideFlags: 0

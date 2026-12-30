@@ -102,7 +102,11 @@ namespace OrangutanSandbox
             groundedFor = -smoothVel.y > RealFall ? 0f : motion.GatherSeconds;
             isMoving = isBraking = isBlocked = false;
             isBodyNew = true;
-            Rest(isFirst: true);
+            EndAct(isFirst: true);
+            if (-smoothVel.y > RealFall)
+            {
+                VaryLanding();
+            }
         }
 
         /// <summary>The feet push off: they stay behind for a moment while the body already leaves.</summary>
@@ -118,7 +122,10 @@ namespace OrangutanSandbox
             }
             // the other states draw the body round the middle of the capsule; go there from where it is now
             shift = visual.localPosition - Vector3.up * Pivot - trail;
-            isScratching = false;
+            EndAct(isFirst: true);
+            seated = nibble = 0f;
+            actLook = actTurn = Vector3.zero;
+            actRise = 0f;
         }
 
         // ------------------------------------------------------------------ every frame
@@ -451,6 +458,12 @@ namespace OrangutanSandbox
                 float wide = isAlone ? motion.CarryHandSide : Mathf.Lerp(motion.FourHandSide, motion.BoundSides.x, bound);
                 float shoulders = (RestSpine + motion.FourSpineExtra) * Mathf.Sin(motion.FourPitch * Mathf.Deg2Rad) - motion.FourHipBack;
                 return new Vector3(side * wide, 0f, shoulders + motion.FourHandAhead + motion.BoundHandAhead * bound - side * 0.04f * apart);
+            }
+            if (!isMoving && (seated > 0.5f || isActing && act == IdleAct.Sit))     // the feet step out before it sits down, and back once it is up
+            {
+                // standing its legs do not reach that far: it stretches them out when it sits, and draws them in before it gets up
+                bool isStretched = isActing && seated > 0.95f && actAge < motion.SitDownSeconds + actSeconds - DrawLegsIn;
+                return new Vector3(side * motion.SeatFeet.x, 0f, (isStretched ? motion.SeatFeet.y : Mathf.Min(motion.SeatFeet.y, FeetToSit)) - motion.FourHipBack);
             }
             return new Vector3(side * Mathf.Lerp(motion.FourFootSide, motion.BoundSides.y, bound), 0f, motion.FourFootAhead - motion.FourHipBack + side * 0.05f * apart);
         }

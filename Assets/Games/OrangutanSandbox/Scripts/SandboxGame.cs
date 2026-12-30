@@ -305,6 +305,7 @@ namespace OrangutanSandbox
             };
             foreach (var c in Level.Chains) list.Add(new DebugCommand("Reset " + c.Name + " chain", () => c.PutBack(this)));
             if (Day != null) DayDebug.Add(list, Day);
+            if (Cosmetics != null) CosmeticDebug.Add(list, this);
             return list;
         }
 

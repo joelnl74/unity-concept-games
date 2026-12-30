@@ -49,6 +49,26 @@ namespace OrangutanSandbox.EditorTools.Tests
         }
 
         [Test]
+        public void APlaceLeftBareOnPurposeIsNotTheSameAsOneNeverChosen()
+        {
+            Open().Commit(p => p.Wear(CosmeticSlot.Eyes, PlayerProfile.Nothing));
+            PlayerProfile again = Open().Current;
+            Assert.AreEqual(PlayerProfile.Nothing, again.WornAt(CosmeticSlot.Eyes));
+            Assert.IsNull(again.WornAt(CosmeticSlot.Back));
+        }
+
+        [Test]
+        public void AFileThatIsHeldForAMomentDoesNotStopSaving()
+        {
+            ProfileStore store = Open();
+            store.Commit(p => p.Add(Cap));
+            FileStream held = new FileStream(Main + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None);
+            System.Threading.Tasks.Task.Delay(20).ContinueWith(_ => held.Dispose());
+            Assert.IsTrue(store.Commit(p => p.Add(Other)));
+            CollectionAssert.AreEqual(new[] { Cap, Other }, Open().Current.owned);
+        }
+
+        [Test]
         public void AddingTwiceOwnsItOnce()
         {
             ProfileStore store = Open();

@@ -303,9 +303,28 @@ def glasses(b, hc):
     b.box(hc + V((0, -.191, .056)), (.036, .024, .022), "frame", 0, .008)
 
 
+def eyes(b, hc):
+    """Warm brown eyes under heavy, calm lids. They stay behind the lenses, so with glasses on nothing of them shows."""
+    for s in (-1, 1):
+        turn = Matrix.Translation(hc + V((s * .056, -.138, .046))) @ Matrix.Rotation(s * .16, 4, 'Z')
+        b.ball((0, 0, 0), (.0275, .0275, .0235), "white", 20, 14, 0, True, turn)
+        b.ball((-s * .002, -.0165, -.001), (.0165, .0125, .0165), "mouth", 18, 10, 0, True, turn)
+        b.ball((-s * .002, -.0225, -.001), (.0095, .0075, .0098), "eye", 14, 8, 0, True, turn)
+        b.ball((-s * .002 - .0045, -.0288, .0045), (.0026, .0016, .0026), "white", 8, 6, 0, True, turn)
+        n, rows = 20, 6                                             # lids: the upper one covers a good third of the eye, the lower one a rim
+        for up, low, rx, ry, rz in ((1, .30, .0312, .0312, .0272), (-1, .66, .0302, .0298, .0258)):
+            vs = []
+            for i in range(rows + 1):
+                h = low + (1 - low) * i / rows
+                r = math.sqrt(max(0, 1 - h * h))
+                vs += [(rx * r * math.cos(2 * math.pi * j / n), ry * r * math.sin(2 * math.pi * j / n), up * rz * h) for j in range(n)]
+            fs = [[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(rows) for j in range(n)] + [list(range(n))]
+            b.add(vs, fs, "skin_tan", True, turn @ Matrix.Rotation(s * -.10 * up, 4, 'Y'))
+
+
 def face(b, hc):
     """The face as in 04_Design/02_Hero: a big round muzzle that stands out in front, skin round the eyes with two soft brows above
-    the glasses, a small nose under the bridge, a long calm smile and round ears."""
+    the glasses, a small nose under the bridge, a long calm smile and round ears. The eyes are a part of their own, see eyes()."""
     from mathutils.bvhtree import BVHTree
     c = Soft((-.17, -.32, -.20), (.17, .03, .15), .006)
     d = c.egg((0, -.090, .040), (.120, .074, .082))
@@ -351,7 +370,6 @@ def face(b, hc):
             fs += [[k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i] for i in range(n)]
         fs += [list(range(n)), list(range((m - 1) * n, m * n))]
         b.add(vs, fs, "skin_tan", True, turn)
-    glasses(b, hc)
 
 
 def orangutan(c):
@@ -432,7 +450,8 @@ def orangutan(c):
 
 
 def head(c, root):
-    """Skull, face, ears and glasses with the side locks and the nape. Everything a cap would cover is a part of its own, HeadCrown."""
+    """Skull, face and ears with the side locks and the nape. What can be covered or taken off is a part of its own: HeadCrown is
+    everything under a cap, HeadGlasses the sunglasses, HeadEyes what is behind them."""
     hc = V((0, -.03, 1.0))
     b = B(5)
     b.ball(hc, (.150, .145, .160), "fur", 24, 16)
@@ -472,6 +491,11 @@ def head(c, root):
             p = hc + V((0, .004, .168)) + o * start
             free_lock(b, p, p + o * out * k + V((0, .012, rise * k + b.r.uniform(-.012, .015))), V((0, 0, 1)) + o * .25, w, .006, .006, curl)
     b.soften(b.make("HeadCrown", c, root, (0, 0, .89), recalc=False), SOFT)
+    for name, make in (("HeadGlasses", glasses), ("HeadEyes", eyes)):
+        b = B(7)
+        make(b, hc)
+        settle(b)
+        b.make(name, c, root, (0, 0, .89), recalc=False)
     empty("HeadSocket", hc + V((0, 0, .055)), c, root)               # middle of the skull at the line of a cap, up out of the crown
 
 

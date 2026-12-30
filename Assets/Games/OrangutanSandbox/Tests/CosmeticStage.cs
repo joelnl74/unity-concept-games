@@ -1,6 +1,7 @@
 using System.Collections;
 using System.IO;
 using ConceptGames;
+using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -19,6 +20,8 @@ namespace OrangutanSandbox.Tests
         public CosmeticPickup Crate => CosmeticPickup.Find(CapPlace);
         public CosmeticWearer Wearer => Ape.GetComponent<CosmeticWearer>();
         public VisualElement Menus => Game.Menus.GetComponent<UIDocument>().rootVisualElement;
+
+        public CosmeticDefinition Item(string id) => Cosmetics.Catalog.Find(id);
 
         /// <summary>A scene that somebody else loaded.</summary>
         public IEnumerator Use(SandboxGame game)
@@ -52,10 +55,8 @@ namespace OrangutanSandbox.Tests
 
         public static void Forget()
         {
-            if (Directory.Exists(ProfileStore.Folder))
-            {
-                Directory.Delete(ProfileStore.Folder, true);
-            }
+            Assert.IsTrue(TestProfiles.IsInUse, "The tests would delete the save of the player: " + ProfileStore.Folder);
+            TestProfiles.Clear();
         }
 
         /// <summary>Holds the file every save goes through first, so saving fails until this is disposed.</summary>
@@ -97,6 +98,19 @@ namespace OrangutanSandbox.Tests
         public void Give()
         {
             Cosmetics.Store.Commit(profile => profile.Add(CapId));
+            Cosmetics.Reload();
+        }
+
+        /// <summary>Owns everything there is.</summary>
+        public void GiveAll()
+        {
+            Cosmetics.Store.Commit(profile =>
+            {
+                foreach (CosmeticDefinition item in Cosmetics.Catalog.Items)
+                {
+                    profile.Add(item.Id);
+                }
+            });
             Cosmetics.Reload();
         }
 

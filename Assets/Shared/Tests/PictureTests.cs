@@ -38,6 +38,15 @@ namespace ConceptGames.Tests
 
         private static void Apply(PanelSettings panel) => typeof(PanelSettings).GetMethod("ApplyPanelSettings", Any).Invoke(panel, null);
 
+        /// <summary>The game may have changed a text or shown a label in this very frame. Unity gives it its size later in the frame, after the tests have run.</summary>
+        private static void LayOut()
+        {
+            foreach (var panel in new[] { Ui().panel, SharedUi().panel }.Distinct())
+            {
+                panel.GetType().GetMethod("ValidateLayout", Any).Invoke(panel, null);
+            }
+        }
+
         [SetUp]
         public void Forget() => problems.Clear();
 
@@ -50,6 +59,7 @@ namespace ConceptGames.Tests
                 cam.aspect = (float)width / height;
                 Panels().ForEach(p => p.targetTexture = target);
                 yield return Frames(4);
+                LayOut();
                 Check(name + suffix);
                 if (!string.IsNullOrEmpty(Folder) && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
                 {

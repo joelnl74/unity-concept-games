@@ -1,6 +1,8 @@
 /* The look the hub, both chimney games and the shared menus have in common: dark warm panels, gold headings, cream text.
    Pixels at 1920x1080. Nothing that must be read is under 26 px. Only the debug panel is smaller. */
 :root {
+    /* Unity 6000.7.1f1: the new text generator now and then draws letters wrong or not at all. See TextDrawingTests. */
+    -unity-text-generator: standard;
     --cg-panel: rgba(18, 15, 20, 0.88);
     --cg-panel-solid: rgba(23, 20, 26, 0.97);
     --cg-card: rgb(41, 33, 31);

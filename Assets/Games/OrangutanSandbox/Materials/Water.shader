@@ -156,6 +156,7 @@ Shader "OrangutanSandbox/Water"
                 slope += fine * _Choppy * lerp(0.40, 0.17, far);
 
                 float foam = 0;
+                float2 stir = 0;        // slope of the rings
                 for (k = 0; k < RINGS; k++)
                 {
                     float4 g = _WaterRings[k];
@@ -163,9 +164,10 @@ Shader "OrangutanSandbox/Water"
                     float2 d = p - g.xy;
                     float len = max(length(d), 0.01), off = len - 0.35 - g.z * 1.9;
                     float band = exp(-off * off * 3.2) * g.w * exp(-g.z * 0.9);
-                    slope += d / len * (cos(off * 6.5) * band * 0.75);
+                    stir += d / len * (cos(off * 6.5) * band * 0.75);
                     foam += band * saturate(1 - g.z * 0.8) * 0.9;
                 }
+                slope += stir;
                 for (k = 0; k < WAKES; k++)
                 {
                     float4 g = _WaterWakes[k], s = _WaterWakeSize[k];
@@ -185,7 +187,9 @@ Shader "OrangutanSandbox/Water"
                 float3 n = normalize(float3(-slope.x, 1, -slope.y));
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.w));
-                float fres = 0.02 + 0.98 * pow(1 - saturate(dot(n, view)), 5);
+                // A ring is so steep that its far side would turn into a hard-edged mirror of the quay: reflections follow it only a little.
+                float2 level = slope - stir * 0.85;
+                float fres = 0.02 + 0.98 * pow(1 - saturate(dot(normalize(float3(-level.x, 1, -level.y)), view)), 5);
                 float3 sky = reflect(-view, n);
                 sky.y = abs(sky.y) + 0.02;
 
@@ -217,13 +221,15 @@ Shader "OrangutanSandbox/Water"
                 // ---- what lies above
                 float3 env = GlossyEnvironmentReflection(sky, 0.10 + 0.15 * far, 1);
                 float jitter = InterleavedGradientNoise(i.pos.xy, 0);
-                float3 calm = normalize(float3(n.x * 0.55, n.y, n.z * 0.55));
+                float3 calm = normalize(float3(-level.x * 0.55, 1, -level.y * 0.55));
                 float3 mirror = reflect(-view, calm);
                 mirror.y = max(mirror.y, 0.03);
                 float4 hit = OnScreen(i.w, normalize(mirror), jitter);
                 env = lerp(env, hit.rgb, hit.a);
                 float shine = saturate(fres * _Reflect * lerp(1, 0.80, far) + 0.05 + hit.a * 0.16);
                 col = lerp(col, env, shine);
+                // light and shade on the rings instead: the side towards the sun or moon is brighter
+                col *= 1 + clamp(dot(stir, -sun.direction.xz) * 0.8, -0.12, 0.28);
 
                 // ---- sun
                 float3 h = normalize(sun.direction + view);

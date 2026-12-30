@@ -37,7 +37,7 @@ The hand is chosen automatically, and the free hand keeps carrying.
 - **In the air** it turns towards what Space would use next. In mid-flight it already turns towards the hold after the one being grabbed, so that one is in view when the hand closes.
 - **Otherwise** it drifts behind the direction of travel.
 
-It looks past one shoulder so the body does not cover the target, changes angle or shoulder when a wall is in the way, and opens from 60 to at most 68 degrees with speed. Posts and bars may pass in front of it; walls, roofs and awnings may not. When it has to step around scenery the move is spread over about a quarter of a second (`Glide`), and it avoids places where a sign or awning would fill the picture. On foot with something in hand it moves further to the side, so the body does not cover what you aim at.
+It looks past one shoulder so the body does not cover the target, changes angle or shoulder when a wall is in the way, and opens from 60 to at most 68 degrees with speed. Posts and bars may pass in front of it; walls, roofs and awnings may not. It picks the angle by how much of the orangutan scenery hides, over the whole swing or, once that has died down, where it hangs (`HiddenWeight`). A beam or post in its way is passed by sliding round it (`GoRound`); after `GoRoundTime`, or `LostTime` without a view of the orangutan, it skips to the other side. When it has to step around scenery the move is spread over about a quarter of a second (`Glide`), and it avoids places where a sign or awning would fill the picture. On foot with something in hand it moves further to the side, so the body does not cover what you aim at.
 
 `TargetHighlight` puts a white ring around the one hold Space would use, or around the cart. It shows faintly through scenery. No ring means Space only jumps, climbs or lets go, or that the ring would only be in the way (`OrangutanController.MarksTarget`): on foot with something in hand, and in a cart that is slow or already past the hold. Space still works then.
 
@@ -72,7 +72,7 @@ All of these are assets in `Config`. Edit them in Play mode: most changes apply 
 |---|---|
 | `OrangutanTuning` | Running, jumping, reach, swinging, throwing, leaf blower |
 | `GolfCartConfig` | Speed, steering, grip, righting itself, rolling on by itself, slowing down for the end of the stunt |
-| `ChaseCameraConfig` | Mouse, distance, field of view, turning by itself |
+| `ChaseCameraConfig` | Mouse, distance, field of view, turning by itself, getting past scenery |
 | `TownspersonConfig` | Senses, patience, walking speeds. `TownspersonConfigChatty` is for friends, who stay near each other |
 | `Characters/<Name>` | How likely someone is to look, wave, step aside, nudge, clutch, take a selfie or film |
 | `MischiefConfig` | Walking by, pictures, what knocks a camera away, fetching, snatching and the chase |
@@ -163,7 +163,7 @@ All particles are drawn by four VFX graphs in `Vfx`. `Prefabs/Fx` holds one of e
 - **Clouds and splashes** are flipbooks with six baked light directions (`osb_fx_puff_p/_n`, `osb_fx_splash_p/_n`), so they follow the sun, lamps and night. These pictures are data: keep **sRGB** off.
 - **Stones, chips, crumbs, leaves and feathers** are lit meshes from `FxShapes.fbx`. They bounce off what the camera sees, so one that falls behind something can drop through the ground there.
 - **Sort** is off on every output. With it on, see-through particles were not drawn at all in our tests (Unity 6000.5.2, VFX Graph 17.5).
-- **A new effect:** copy a system in one of the graphs, give it a new event name, and add a method to `SandboxFx`. Every system reads `position`, `velocity`, `size`, `color`, `alpha`, `spread` (how fast a burst flies apart, m/s) and `spawnCount`. `Drop` also reads `floorY`, the height where drops vanish.
+- **A new effect:** copy a system in one of the graphs, give it a new event name, and add a method to `SandboxFx`. Every system reads `position`, `velocity`, `size`, `color`, `alpha`, `spread` (how fast a burst flies apart, m/s) and `spawnCount`. `Drop` and `Mist` also read `floorY`, the height of the water: drops vanish there, spray stays above it.
 - **Ready for tools that are not in the game yet:** `SandboxFx.Extinguish`, `Hose` and `Saw`. Nothing calls them.
 - **Weaker devices:** VFX Graph needs compute shaders and storage buffers. PC and consoles have them; WebGL 2, OpenGL ES and old phones do not, and there none of the particles show. The game itself goes on: sounds, camera shake, the light of a camera flash and the rings on the water do not depend on the graphs. A version for such devices needs a replacement for these, most important first: the splash (`Splash`, `Drop`), dust at grabs and landings (`Dust`), air out of the leaf blower (`Gust`), the star of a camera flash (`Glint`), then the rest, which is decoration.
 - **Two players:** effects follow what each game already sees. Nothing about them is sent, so single particles differ between the two screens.
@@ -174,6 +174,16 @@ All particles are drawn by four VFX graphs in `Vfx`. `Prefabs/Fx` holds one of e
 ### Hanging poses
 
 `OrangutanPose` picks one of four ways to hang for every hold when the leap starts: one arm, both hands, knees tucked or legs splayed. Ledges and rails never get the splayed one, and lamps and branches are never taken with both hands; at low speed bars are not splayed either. The same way never comes twice in a row. When a big swing carries the body over the hold it is drawn crouching on top, because following the arm would stand it on its head. All of this is looks only.
+
+### What he does by himself
+
+`OrangutanPose.Life.cs` makes the orangutan look awake. It is looks only: nothing changes the game, and any input ends it at once.
+
+- **Waiting:** after a few seconds he scratches his head or ribs, looks out over the town, stretches, sniffs the ground or shakes his fur; after a longer wait he sits down. Never the same twice in a row. On slopes and close to walls he only does what works on all fours.
+- **Noticing:** while the player leaves the camera alone, his head follows people, gulls, fruit and the other orangutan. He waves at who is near, laughs when somebody falls over and bats at a gull that flies up. With fruit in his hand he nibbles at it when he stands still; it is never used up.
+- **Moving:** jumps without a hold in reach are long, tucked or wide, and a fast release can become a somersault. With a hold in reach he always stretches out for it, so the player can see that. Landings lean a little to one side, and after a hard one he shakes himself. When he hangs still he dangles his legs.
+
+Everything can be set in `Config/MotionConfig.asset` under *Life*. `Idle Moves` holds how long each move takes and how often it is chosen; a chance of 0 means only as a reaction.
 
 ### Look and light
 
@@ -252,15 +262,47 @@ Three arrangements of ordinary props on Main Street, below **World > Chains** in
 - Props go to sleep once they have all but stopped (`PropItem.Settle`).
 - The gaps between props matter. Run `StreetChainTests` after moving one; it logs a `[Chain]` line per run.
 
+## Things to wear
+
+Pause > **Wardrobe** shows the orangutan beside five tabs: Head, Eyes, Body, Back and Feet. Each tab lists None and what the player owns. Moving to a tile tries it on, **Equip** keeps it. Tabs change with the shoulder buttons, Tab, or a click. Nothing that is worn changes how the orangutan moves.
+
+| Item | Tab | How to get it |
+|---|---|---|
+| Sunglasses | Eyes | There from the start. Choose None to take them off |
+| Harbor Cap | Head | Lies on the crate by the marina shed |
+| Straw Hat | Head | On the scarecrow in the garden behind the shops |
+| Hard Hat | Head | At the free end of the marina crane's arm |
+| Reading Glasses | Eyes | On a stack of books on the roof of the bookshop |
+| Swim Goggles | Eyes | On the towel at the end of the pier |
+| Fairway Visor | Head | Drive one full lap in the cart, then park by the red flag near the start |
+| Market Apron | Body | Put three apples or bananas in the basket on the pavement in front of the chandlery (the shop with the ship's wheel) |
+| Trail Pack | Back | Bring the red toolbox from the roof of the Outfitter to the bench at the treehouse |
+| Blue Sneakers | Feet | Land the signature stunt |
+
+- **Where it is set up:** items are `CosmeticDefinition` assets in `Config/Cosmetics`, listed in `CosmeticCatalog` with the tabs and the starters. The places are prefabs in `Prefabs/Cosmetics`, laid out below `WearSpots` in the scene. Move them there.
+- **A new item to find:** make a definition, add it at the end of the catalog, and place a `CosmeticPickup`. No code.
+- **A new item to earn:** place a `DeliveryObjective`, `LapObjective` or `StuntObjective` and set its item, text and amounts in the Inspector. Another kind of job is a small class that derives from `CosmeticObjective`.
+- **On the body:** `CosmeticWearer` puts pieces on the sockets of `Orangutan.prefab` (head, chest, pelvis, both feet). The sunglasses are the part `HeadGlasses` of the model itself, so an orangutan that is told nothing wears them.
+- **Wide brims:** a hat with **Has Wide Brim**, such as the straw hat, keeps the orangutan from holding a hand above its eyes, which would go through the brim.
+- **Hats and the neck:** on all fours and over an edge the head tips far back, into the neck and the pack. **Pushed Up** on the hat is how many degrees its back then goes up, about the front edge; the angles it starts and ends at are on `CosmeticWearer`. Keep it small (8), or the bare head shows. In the model a hat needs a lining: faces between two `len(b.f)` and `b.lining(first)`. `WearableClimbTests` measures all of it.
+- **In the cart:** an item with **Is Hidden In Cart**, such as the pack, is put away while driving, because the seat would go through it. The wardrobe still shows it.
+- **Saving:** found, earned and worn items are saved at once, for each player separately. Saving tries again for a moment when something else holds the file. A job half done starts again when the scene reloads.
+- **Models:** `osb_wear.py` builds the clothes, the places and the wardrobe pictures. Each one is a model file of its own. The clothes are fitted to the coat with rays, so run `actors wear` after changing the body.
+- **Debug panel (F3):** "Go to the next thing to wear" and "Own everything to wear". The second one is saved in your own profile.
+
+Tests use a save of their own (`TestProfiles`), so yours is never touched. `WearablesTests` takes or earns every item where it is. The project check reports an item that has no model, no tab or no place in the town. With `OSB_SHOTS` set, `WearablePictureTests` writes pictures of the outfits.
+
 ## Tests
 
 **Window > General > Test Runner > PlayMode** has play-throughs of the stunt, the climb, the cart loop, the hill track, the job, props and people, and the hub button. Set the `OSB_SHOTS` environment variable to a folder to save screenshots.
 
-`SandboxCameraTests` plays the stunt holding only W and tapping Space, and hangs from every hold facing four ways. With `OSB_SHOTS` set it also writes `camera_run.txt` and `camera_survey.txt`, which list where the target is off screen or hidden. `camera_run.txt` ends with the largest camera jolt.
+`SandboxCameraTests` plays the stunt holding only W and tapping Space, and hangs from every hold facing four ways. With `OSB_SHOTS` set it also writes `camera_run.txt` and `camera_survey.txt`, which list where the target is off screen or hidden. `camera_run.txt` ends with the largest camera jolt. The same class plays the spots where scenery is in the way, and fails when the camera jumps or the orangutan stays hidden too long: the rooftop pergola and the second cafe balcony (`cover_*.txt`), 48 drops from the hoist (`drops_*.txt`) and a sweep of leaps from the driving cart to the awnings (`leaps.txt`).
 
 `StuntLoopTests` covers the results, the timing, the retry, the finish, the reasons for failing and the E key. It logs a `[Timing]` line: a player who lets go at the best moment against one who does so at the worst, both for one who uses the first pass of a swing and one who waits for the next. `TestBests` gives every test run its own bests, so yours are never touched.
 
 `SwingPoseTests` checks that the body is never drawn upside down, that the hand stays on the hold and that the ways to hang vary. With `OSB_SHOTS` it saves side views (`pose_<way>_<nn>.png`).
+
+`PoseClearanceTests` measures how far the arms go into the head on a wall, how far the legs go into a bench he vaults, and whether he really sits on the ground. Each case logs a `[Clear]` line. The numbers to tune are in `Config/ClimbPoseConfig.asset` under *Head and arms on a wall* and in `Config/MotionConfig.asset` under *Life*.
 
 `CartDrivingTests` measures the cart: run-up to the café, lap time, kerbs, walls, righting and what the empty cart does during the stunt. Each run logs a `[Cart]` line. The numbers to tune are in `GolfCartConfig`.
 

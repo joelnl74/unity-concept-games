@@ -84,6 +84,8 @@ namespace OrangutanSandbox
         [Header("Messages")]
         [TextArea] public string ControlsHint = "WASD move     Mouse look     Space jump / grab / swing     E drive / pick up     LMB throw / blow     R call cart";
         [Min(0f)] public float ControlsHintTime = 16f;
+        [Tooltip("Pressing the button at a wall with something that takes both hands. The key next to it puts it down.")]
+        public string TooHeavyText = "Too heavy to climb with. Put it down first.";
         public string CartDeliveredText = "Cart delivered to the nearest bit of road.";
         public string CartSunkText = "The harbour crew fished the cart out. Again.";
         [Tooltip("Shown once this many people have been knocked over.")]

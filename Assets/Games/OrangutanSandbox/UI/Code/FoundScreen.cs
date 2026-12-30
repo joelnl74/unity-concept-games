@@ -32,6 +32,9 @@ namespace OrangutanSandbox
             root.Q<Button>("foundKeep").clicked += close;
         }
 
+        /// <summary>What was found last.</summary>
+        public CosmeticDefinition Item => item;
+
         public void Fill(CosmeticDefinition found)
         {
             item = found;

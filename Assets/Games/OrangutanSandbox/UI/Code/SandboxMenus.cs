@@ -134,9 +134,14 @@ namespace OrangutanSandbox
             ConceptRuntime.SetPaused(false);
         }
 
-        /// <summary>Next or previous settings page: shoulder buttons, or Tab.</summary>
+        /// <summary>Next or previous page of the settings or the wardrobe: shoulder buttons, or Tab.</summary>
         public void TurnPage(int direction)
         {
+            if (Screen == MenuScreen.Wardrobe)
+            {
+                Focus(wardrobe.Turn(direction));
+                return;
+            }
             if (Screen != MenuScreen.Settings)
             {
                 return;
@@ -227,7 +232,8 @@ namespace OrangutanSandbox
             {
                 card.Value.style.display = card.Key == next ? DisplayStyle.Flex : DisplayStyle.None;
             }
-            changeHelp.style.display = pageHelp.style.display = next == MenuScreen.Settings ? DisplayStyle.Flex : DisplayStyle.None;
+            changeHelp.style.display = next == MenuScreen.Settings ? DisplayStyle.Flex : DisplayStyle.None;
+            pageHelp.style.display = next == MenuScreen.Settings || next == MenuScreen.Wardrobe ? DisplayStyle.Flex : DisplayStyle.None;
             backHelp.text = next == MenuScreen.Pause ? "Resume" : next == MenuScreen.Found ? "Keep for later" : "Back";
             if (next == MenuScreen.Settings)
             {

@@ -247,7 +247,9 @@ namespace OrangutanSandbox.Tests
             Assert.Greater(crown.Max(v => v.y), 0.12f, "The crown stands up from the head");
             Assert.Less(crown.Max(v => v.z), 0.20f, "The fringe hangs over the glasses");
             Assert.AreSame(head, PartNamed("HeadCrown").parent);
-            Assert.IsTrue(head.GetComponent<Renderer>().sharedMaterials.Any(m => m.name.Contains("shades")), "The glasses belong to the head");
+            Assert.AreSame(head, PartNamed("HeadGlasses").parent, "The glasses belong to the head");
+            Assert.IsTrue(PartNamed("HeadGlasses").GetComponent<Renderer>().sharedMaterials.Any(m => m.name.Contains("shades")));
+            Assert.IsFalse(head.GetComponent<Renderer>().sharedMaterials.Any(m => m.name.Contains("shades")), "The glasses cannot be taken off");
             Assert.IsFalse(pose.HeadCrown.sharedMaterials.Any(m => m.name.Contains("shades")));
         }
 

@@ -26,3 +26,4 @@ MonoBehaviour:
   - HeadCrown
   canBeTipped: 1
   tipPoint: {x: 0.158, y: -0.062, z: 0.165}
+  pushedUp: 8
