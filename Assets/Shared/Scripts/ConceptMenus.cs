@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
@@ -174,8 +175,9 @@ namespace ConceptGames
     /// </summary>
     public class DebugPanel : MonoBehaviour
     {
-        RectTransform panel, commandArea;
+        RectTransform panel, commandArea, togglePanel;
         Text statusText;
+        static readonly Color SwitchOn = new Color(0.2f, 0.46f, 0.3f), SwitchOff = new Color(0.32f, 0.17f, 0.16f);
         IConceptGame builtFor;
         float fps, fpsTimer;
         int frames;
@@ -207,10 +209,47 @@ namespace ConceptGames
             if (panel.gameObject.activeSelf) panel.SetAsLastSibling();
         }
 
+        void RebuildToggles()
+        {
+            if (togglePanel != null) Destroy(togglePanel.gameObject);
+            togglePanel = null;
+            if (!(builtFor is IDebugToggles source)) return;
+            var rows = source.DebugToggles;
+            togglePanel = UIKit.Box("Toggles", panel, new Vector2(442, 0), new Vector2(516, 70 + rows.Count * 48), new Color(0.03f, 0.05f, 0.06f, 0.93f));
+            UIKit.Label("Title", togglePanel, source.DebugTogglesTitle, 22, new Color(0.5f, 1f, 0.7f), new Vector2(18, -10), new Vector2(480, 36), TextAnchor.MiddleLeft, true);
+            var refresh = new List<System.Action>();
+            void Refresh() { foreach (var r in refresh) r(); }
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                float y = -56 - i * 48;
+                UIKit.Button("Row_" + row.Label, togglePanel, row.Label, new Vector2(18, y), new Vector2(156, 42), UIKit.ButtonCool, () =>
+                {
+                    bool any = false;
+                    foreach (var t in row.Toggles) any |= t.Get();
+                    foreach (var t in row.Toggles) t.Set(!any);
+                    Refresh();
+                }, 17);
+                for (int k = 0; k < row.Toggles.Length; k++)
+                {
+                    var t = row.Toggles[k];
+                    var b = UIKit.Button("Toggle_" + row.Label + "_" + t.Label, togglePanel, "", new Vector2(182 + k * 108, y), new Vector2(102, 42), SwitchOn,
+                        () => { t.Set(!t.Get()); Refresh(); }, 16);
+                    refresh.Add(() =>
+                    {
+                        UIKit.SetButtonText(b, t.Label + (t.Get() ? " on" : " off"));
+                        b.GetComponent<Image>().color = t.Get() ? SwitchOn : SwitchOff;
+                    });
+                }
+            }
+            Refresh();
+        }
+
         void RebuildCommands()
         {
             builtFor = ConceptRuntime.Current;
             for (int i = commandArea.childCount - 1; i >= 0; i--) Destroy(commandArea.GetChild(i).gameObject);
+            RebuildToggles();
             var cmds = builtFor?.DebugCommands;
             if (cmds == null) return;
             for (int i = 0; i < cmds.Count; i++)

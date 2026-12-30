@@ -13,6 +13,7 @@ namespace ConceptGames
         public string Scene;              // scene name (file name without .unity)
         public string ScenePath;          // where the editor setup creates it
         public string BootstrapType;      // assembly-qualified component type added to the scene's root object
+        public bool SceneIsAuthored;      // laid out by hand in the editor: the setup tool never creates or overwrites it
         public string Pitch;              // one line for the card
         public string Description;        // a few lines for the detail panel
         public string Controls;
@@ -69,6 +70,7 @@ namespace ConceptGames
                 Scene = "OrangutanSandbox",
                 ScenePath = "Assets/Games/OrangutanSandbox/OrangutanSandbox.unity",
                 BootstrapType = "OrangutanSandbox.SandboxGame, ConceptGames.OrangutanSandbox",
+                SceneIsAuthored = true,
                 Pitch = "Third-person physics playground: a mischievous orangutan, a golf cart and a waterfront town.",
                 Description =
                     "One block of a Pacific Northwest harbour town to climb, swing through and mess with. Drive the golf cart, " +
@@ -88,6 +90,30 @@ namespace ConceptGames
         public readonly string Label;
         public readonly Action Run;
         public DebugCommand(string label, Action run) { Label = label; Run = run; }
+    }
+
+    /// <summary>An on/off switch in the debug panel.</summary>
+    public class DebugToggle
+    {
+        public readonly string Label;
+        public readonly Func<bool> Get;
+        public readonly Action<bool> Set;
+        public DebugToggle(string label, Func<bool> get, Action<bool> set) { Label = label; Get = get; Set = set; }
+    }
+
+    /// <summary>A named row of switches. Clicking the name switches the whole row.</summary>
+    public class DebugToggleRow
+    {
+        public readonly string Label;
+        public readonly DebugToggle[] Toggles;
+        public DebugToggleRow(string label, params DebugToggle[] toggles) { Label = label; Toggles = toggles; }
+    }
+
+    /// <summary>Optional, next to <see cref="IConceptGame"/>: adds a second debug panel full of switches.</summary>
+    public interface IDebugToggles
+    {
+        string DebugTogglesTitle { get; }
+        IReadOnlyList<DebugToggleRow> DebugToggles { get; }
     }
 
     /// <summary>Implemented by each concept game's root component so the shared pause and debug menus can drive it.</summary>

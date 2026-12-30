@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using ConceptGames;
+using UnityEngine;
+
+namespace OrangutanSandbox
+{
+    public enum Moment { Grab, Release, CartLanding, HardLanding, MissedGrab, CartImpact }
+    public enum Feel { Body, Sound, Visual }
+
+    /// <summary>
+    /// Game feel for the six key moments. Each has one short body reaction, one sound with a slightly random pitch and one
+    /// particle burst or camera shake, and each of those can be switched off in the debug panel. Everything here is
+    /// fire-and-forget: the controller reports what happened and never waits for, or asks about, any of it.
+    /// </summary>
+    public class SandboxFeedback : MonoBehaviour
+    {
+        [SerializeField] FeedbackConfig config;
+
+        float Pitch => config.PitchVariation;
+
+        static readonly string[] Names = { "Grab", "Release", "Land in cart", "Hard landing", "Missed grab", "Cart impact" };
+        static readonly string[] Visuals = { "Dust", "Dust", "Dust", "Dust", "Dust", "Shake" };
+
+        SandboxGame game;
+        OrangutanPose pose;
+        readonly bool[,] on = new bool[6, 3];
+        readonly int[,] played = new int[6, 3];
+        List<DebugToggleRow> rows;
+
+        public void Init(SandboxGame g)
+        {
+            game = g;
+            pose = g.Ape.GetComponent<OrangutanPose>();
+            for (int m = 0; m < 6; m++) for (int f = 0; f < 3; f++) on[m, f] = true;
+        }
+
+        public bool IsOn(Moment m, Feel f) => on[(int)m, (int)f];
+        public void Set(Moment m, Feel f, bool value) => on[(int)m, (int)f] = value;
+        /// <summary>How often an effect has played, for the tests.</summary>
+        public int Played(Moment m, Feel f) => played[(int)m, (int)f];
+
+        bool Use(Moment m, Feel f)
+        {
+            if (!IsOn(m, f)) return false;
+            played[(int)m, (int)f]++;
+            return true;
+        }
+
+        // ------------------------------------------------------------------ the moments
+        public void Grab(Vector3 hand, Vector3 velocity, bool branch)
+        {
+            if (Use(Moment.Grab, Feel.Body)) pose.ReactGrab(velocity);
+            if (Use(Moment.Grab, Feel.Sound)) game.Audio.Play(branch ? config.Grab.OtherSound : config.Grab.Sound, config.Grab.Volume, Pitch);
+            if (Use(Moment.Grab, Feel.Visual)) { if (branch) game.Fx.Leaves(hand); else game.Fx.Puff(hand, config.Grab.Dust, config.Grab.DustSize); }
+        }
+
+        /// <summary>A well-timed release gets the bigger whoosh.</summary>
+        public void Release(Vector3 hand, Vector3 velocity, bool wellTimed)
+        {
+            if (Use(Moment.Release, Feel.Body)) pose.ReactRelease(velocity);
+            if (Use(Moment.Release, Feel.Sound)) game.Audio.Play(wellTimed ? config.Release.OtherSound : config.Release.Sound, config.Release.Volume, Pitch);
+            if (Use(Moment.Release, Feel.Visual)) game.Fx.Fling(hand, velocity, config.Release.Dust, config.Release.DustSize);
+        }
+
+        public void CartLanding(bool stunt)
+        {
+            if (Use(Moment.CartLanding, Feel.Body)) pose.ReactCartLanding();
+            if (Use(Moment.CartLanding, Feel.Sound)) game.Audio.PlayAt(config.CartLanding.Sound, game.Cart.transform.position, config.CartLanding.Volume, Pitch);
+            if (Use(Moment.CartLanding, Feel.Visual)) game.Fx.Ring(game.Cart.transform.position + Vector3.up * 0.15f, stunt ? config.StuntLandingDust : config.CartLanding.Dust, config.CartLanding.DustSize, 0.9f);
+        }
+
+        public void HardLanding(Vector3 ground, float impact, bool tumble)
+        {
+            if (Use(Moment.HardLanding, Feel.Body)) pose.ReactHardLanding(tumble);
+            if (Use(Moment.HardLanding, Feel.Sound)) game.Audio.PlayAt(config.HardLanding.Sound, ground, config.HardLanding.Volume * Mathf.Clamp(impact / 15f, 0.6f, 1f), Pitch);
+            if (Use(Moment.HardLanding, Feel.Visual)) game.Fx.Ring(ground, tumble ? config.TumbleDust : config.HardLanding.Dust, config.HardLanding.DustSize, 0.3f);
+        }
+
+        public void MissedGrab(Vector3 hand)
+        {
+            if (Use(Moment.MissedGrab, Feel.Body)) pose.ReactMiss();
+            if (Use(Moment.MissedGrab, Feel.Sound)) game.Audio.Play(config.MissedGrab.Sound, config.MissedGrab.Volume, Pitch);
+            if (Use(Moment.MissedGrab, Feel.Visual)) game.Fx.Puff(hand, config.MissedGrab.Dust, config.MissedGrab.DustSize);
+        }
+
+        /// <summary>Shakes the camera for the driver. An empty cart, or a player who turned shake off, gets dust instead.</summary>
+        public void CartImpact(Vector3 point, Vector3 thrown, float speed, bool driving)
+        {
+            float hard = Mathf.Clamp01(speed / config.HardestCrash);
+            if (driving && Use(Moment.CartImpact, Feel.Body)) pose.ReactCartImpact(thrown, hard);
+            if (Use(Moment.CartImpact, Feel.Sound)) game.Audio.PlayAt(config.CartImpact.Sound, point, config.CartImpact.Volume * hard, Pitch);
+            if (!Use(Moment.CartImpact, Feel.Visual)) return;
+            if (driving && ConceptSettings.ScreenShake) game.Cam.Shake(Mathf.Lerp(config.Shake.x, config.Shake.y, hard));
+            else game.Fx.Puff(point, config.CartImpact.Dust, config.CartImpact.DustSize);
+        }
+
+        // ------------------------------------------------------------------ debug panel
+        public IReadOnlyList<DebugToggleRow> Rows => rows ??= BuildRows();
+
+        List<DebugToggleRow> BuildRows()
+        {
+            var list = new List<DebugToggleRow>();
+            foreach (Moment m in Enum.GetValues(typeof(Moment)))
+            {
+                DebugToggle Switch(string label, Feel f) => new DebugToggle(label, () => IsOn(m, f), v => Set(m, f, v));
+                list.Add(new DebugToggleRow(Names[(int)m], Switch("Body", Feel.Body), Switch("Sound", Feel.Sound), Switch(Visuals[(int)m], Feel.Visual)));
+            }
+            return list;
+        }
+    }
+}

@@ -22,13 +22,13 @@ TEX = os.path.join(MODELS, "Textures")
 # ---------------------------------------------------------------- palette
 # name: (hex colour, roughness, metallic, emission strength, texture, metres per texture tile)
 PALETTE = {
-    "fur_a": ("E2540C", .85), "fur_b": ("CC4208", .85), "fur_c": ("EC6A18", .85), "fur_under": ("B23E08", .9),
-    "skin_tan": ("E3A56C", .7), "skin_dark": ("5A3427", .7), "belly": ("F08A42", .75),
+    "fur_a": ("F26A14", .9), "fur_b": ("EC5E0E", .9), "fur_c": ("F67620", .9), "fur_base": ("D9510C", .95), "fur_under": ("D4500E", .95),
+    "skin_tan": ("E3A56C", .7), "skin_dark": ("6E4336", .75), "sole": ("8A5A4A", .8), "belly": ("F08A42", .75),
     "shades": ("0E1014", .12), "mouth": ("7A3A2C", .8),
     "cart_green": ("3F7F35", .28), "cart_dark": ("23262A", .6), "cream": ("F4E6C6", .55), "tyre": ("2B2B2E", .9),
     "hub": ("C9CCD0", .35, .6), "lamp_white": ("FFF6D8", .2, 0, 1.2), "lamp_red": ("E8261C", .25, 0, .7),
     "steel": ("8C949C", .35, .7), "black_metal": ("2C3036", .5, .3), "grip": ("FFC02E", .45),
-    "awning_yellow": ("FFC22B", .8), "awning_blue": ("2C5FBF", .8), "awning_red": ("E4503E", .8), "white": ("FBF6EA", .75),
+    "awning_yellow": ("FFA51C", .8), "awning_blue": ("2C5FBF", .8), "awning_red": ("E4503E", .8), "white": ("FBF6EA", .75),
     "concrete": ("C9C4BC", .9, 0, 0, "concrete", 4), "concrete_dark": ("8E8A88", .9, 0, 0, "concrete_dark", 4),
     "cedar": ("B8733C", .8, 0, 0, "cedar", 2.4), "deck": ("A9793F", .85, 0, 0, "deck", 2.4),
     "brick": ("B98A6E", .9, 0, 0, "brick", 2.4), "timber": ("8A5A32", .85), "timber_light": ("C08A4C", .85),
@@ -36,15 +36,15 @@ PALETTE = {
     "curb": ("E6DCC8", .9), "paint": ("F7F2E2", .85), "paint_yellow": ("F7B92C", .85),
     "roof": ("A7A3A6", .95, 0, 0, "gravel", 4), "grass": ("6FA63A", .95, 0, 0, "grass", 9), "dirt": ("B58A56", .95, 0, 0, "dirt", 5),
     "sand": ("E9D3A0", .95), "rock": ("8D8A92", .95), "rock_dark": ("6E6C78", .95),
-    "leaf_a": ("5FA32A", .8), "leaf_b": ("7DBB34", .8), "leaf_c": ("47861F", .85), "leaf_dark": ("2F6420", .9),
-    "pine_a": ("2F7040", .9), "pine_b": ("3B8347", .9), "pine_c": ("245A38", .9), "bark": ("7B5233", .95),
+    "leaf_a": ("5FA32A", .8), "leaf_b": ("7DBB34", .8), "leaf_c": ("47861F", .85), "leaf_dark": ("3E7A26", .9),
+    "pine_a": ("3C7238", .9), "pine_b": ("4C883C", .9), "pine_c": ("2B5A36", .9), "bark": ("7B5233", .95),
     "flower_pink": ("F2719E", .7), "flower_yellow": ("FFD13B", .7), "flower_white": ("FFF3F0", .7),
     "glass_dark": ("39576E", .08, .1), "glass": ("BFE3EE", .05, 0, 0, None, 1, .16),
     "warm_wall": ("E9A95A", .8, 0, .25), "shop_blue": ("7FB6C9", .8, 0, .15), "shop_red": ("C96A52", .8, 0, .15),
     "banner_blue": ("1F5FAE", .75), "sign_dark": ("4A3A35", .7), "sign_red": ("8E3A2B", .7),
-    "water": ("2C93C6", .12, 0, 0, "water", 14), "hull_white": ("F6F4EE", .3), "hull_blue": ("245C9C", .3), "sail": ("EFE8D8", .8),
-    "hill_a": ("4F8C52", 1), "hill_b": ("5F9C74", 1), "mountain": ("7FA0C4", 1), "snow": ("F4F8FF", .9),
-    "cloud": ("FFFFFF", 1, 0, .35), "roof_red": ("B5574A", .9), "roof_grey": ("5F6B78", .9), "house_cream": ("EBDDC0", .9), "house_blue": ("9DB8C9", .9),
+    "water": ("2A8FA8", .12), "hull_white": ("F6F4EE", .3), "hull_blue": ("245C9C", .3), "sail": ("EFE8D8", .8),
+    "hill_a": ("41703A", 1), "hill_b": ("5F9C74", 1), "mountain": ("6F90BC", 1), "snow": ("F4F8FF", .9),
+    "cloud": ("FFFFFF", 1, 0, .3), "roof_red": ("B5574A", .9), "roof_grey": ("5F6B78", .9), "house_cream": ("EBDDC0", .9), "house_blue": ("9DB8C9", .9),
     "cone_orange": ("FF6A1C", .6), "plastic_blue": ("2F77D0", .4), "plastic_red": ("DD3B2E", .4), "plastic_yellow": ("FFC529", .35),
     "banana": ("FFD83A", .55), "apple": ("D92B26", .3), "crate": ("C6934F", .85), "cardboard": ("CFA068", .9),
     "skin_a": ("F0B58C", .7), "skin_b": ("9A613F", .7), "shirt_teal": ("2FA59A", .8), "shirt_yellow": ("F5B62D", .8), "shirt_pink": ("EE6E8E", .8),
@@ -164,20 +164,90 @@ def make_textures():
     g = noise(n, 5, 31)[..., None]
     g2 = noise(n, 40, 32, 2)[..., None]
     save_tex("grass", (hexv("5B9433") * (1 - g) + hexv("8FC04A") * g) * (.9 + .2 * g2))
-    # stylised water: bright cell edges over a blue gradient
-    pts = r.random((46, 2)) * n
-    d = np.stack([np.hypot((np.abs(x - p[0]) + n / 2) % n - n / 2, (np.abs(y - p[1]) + n / 2) % n - n / 2) for p in pts])
+    make_water()
+    make_sky()
+
+
+def make_water(n=512):
+    """Data for Water.shader, not a picture: red and green are the slope of small waves, blue their height and alpha a net of
+    bright cells for foam and for light on the sand. Import it as linear. Tiles in both directions."""
+    r = np.random.default_rng(23)
+    f = np.fft.fftfreq(n, 1 / n)
+    kx, ky = np.meshgrid(f, f)
+    k = np.hypot(kx, ky)
+    wind = .35 + .65 * np.abs(np.cos(np.arctan2(ky, kx) - .6)) ** 2
+    amp = np.where((k > 1.5) & (k < 60), np.maximum(k, 1) ** -2.15 * np.exp(-(k / 34) ** 2) * wind, 0)
+    h = np.real(np.fft.ifft2(amp * np.exp(2j * math.pi * r.random((n, n)))))
+    h /= h.std()
+    h = h + .22 * (h * h - 1)                                               # sharper crests, flatter troughs
+    dy, dx = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / 2, (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2
+    s = max(dx.std(), dy.std()) * 6
+    y, x = np.mgrid[0:n, 0:n]
+    wx, wy = x + 9 * h, y + 9 * np.roll(h, n // 3, 1)                       # bend the net so it does not look like tiles
+    pts = r.random((40, 2)) * n
+    d = np.stack([np.hypot((np.abs(wx - p[0]) + n / 2) % n - n / 2, (np.abs(wy - p[1]) + n / 2) % n - n / 2) for p in pts])
     d = np.sort(np.partition(d, 1, axis=0)[:2], axis=0)
-    e = np.clip(1 - (d[1] - d[0]) / 9, 0, 1) ** 2 * .5 * noise(n, 4, 41)
-    w = noise(n, 4, 42)[..., None]
-    save_tex("water", hexv("1F80BD") * (1 - w) + hexv("3FB1D6") * w + e[..., None])
-    # sky: vertical gradient, equirectangular
-    h = 512
-    t = np.linspace(-1, 1, h)[:, None]
-    up = np.clip(t, 0, 1) ** .55
-    sky = hexv("CFEBFA") * (1 - up) + hexv("2C82E0") * up
-    sky = np.where(t < 0, hexv("BFE0EE"), sky)
-    save_tex("sky", np.repeat(sky[:, None, :], 1024, axis=1))
+    net = np.clip(1 - (d[1] - d[0]) / 15, 0, 1) ** 1.6
+    px = np.stack([.5 + dx / s, .5 + dy / s, .5 + h / 7, net], -1).astype(np.float32)
+    img = bpy.data.images.new("tmp", n, n, alpha=True)
+    img.colorspace_settings.name = 'Non-Color'
+    img.alpha_mode = 'CHANNEL_PACKED'
+    img.pixels.foreach_set(np.clip(px, 0, 1).ravel())
+    img.filepath_raw = os.path.join(TEX, "osb_water.png")
+    img.file_format = 'PNG'
+    img.save()
+    bpy.data.images.remove(img)
+
+
+# Where the sun stands, as in SandboxLight.cs: that file turns the light by (pitch, yaw, 0) in degrees.
+SUN_PITCH, SUN_YAW = 46, 42
+
+
+def make_sky(w=2048, h=1024):
+    """Equirectangular daylight sky: deep blue overhead, pale at the horizon, a warm glow round the sun, thin high
+    cloud and a low bank of flat-based cumulus. Row 0 is straight down."""
+    r = np.random.default_rng(17)
+    lat = (np.arange(h) + .5) / h * math.pi - math.pi / 2
+    lon = math.pi - (np.arange(w) + .5) / w * 2 * math.pi                 # Unity's panorama: u = 0.5 - atan2(z, x) / 2 pi
+    el = np.degrees(lat)[:, None]
+    stops = [(-90, "7FA9C4"), (-6, "A9CFE4"), (0, "D9EEF6"), (5, "BFE3F8"), (16, "82C1F2"), (38, "3F92E4"), (90, "1C62C4")]
+    base = np.stack([np.interp(el[:, 0], [q[0] for q in stops], [hexv(q[1])[k] for q in stops]) for k in range(3)], 1)
+    sky = np.repeat(base[:, None, :], w, axis=1)
+    # glow round the sun
+    p, y = math.radians(SUN_PITCH), math.radians(SUN_YAW)
+    sun = np.array([-math.sin(y) * math.cos(p), math.sin(p), -math.cos(y) * math.cos(p)])
+    d = np.cos(lat)[:, None] * (np.cos(lon)[None, :] * sun[0] + np.sin(lon)[None, :] * sun[2]) + np.sin(lat)[:, None] * sun[1]
+    ang = np.degrees(np.arccos(np.clip(d, -1, 1)))
+    glow = (.55 * np.exp(-ang / 9) + .22 * np.exp(-ang / 34))[..., None]
+    sky = sky + (hexv("FFF3D2") - sky) * np.clip(glow, 0, 1)
+    sky = np.where((ang < 1.6)[..., None], 1.0, sky)
+    # thin high cloud, stretched along the wind
+    n = noise(w, 3, 61, 5)
+    ys, xs = np.mgrid[0:h, 0:w]
+    streak = n[ys * 14 % w, xs]
+    veil = np.clip((streak - .53) * 4.2, 0, 1) * np.interp(el, [12, 26, 48, 70], [0, 1, 1, 0]) * .42
+    sky = sky + (1 - sky) * veil[..., None]
+    # cumulus: overlapping puffs on a flat base, white on top and blue-grey underneath
+    mask, tone = np.zeros((h, w)), np.zeros((h, w))
+    for i in range(18):
+        cu, base_el = (i + r.uniform(.1, .9)) / 18 * w, r.uniform(4, 15)
+        size = r.uniform(2.6, 5.4) * (.6 + base_el / 16)
+        by = (base_el + 90) / 180 * h
+        for j in range(16):
+            t = r.uniform(-1, 1)
+            rad = size * r.uniform(.28, .52) * (1.1 - .75 * abs(t)) / 180 * h
+            cx, cy = cu + t * size * 1.5 / 180 * h, by + rad * r.uniform(.1, .75) + (1 - abs(t)) * size * .22 / 180 * h
+            y0, y1 = int(max(by, cy - rad - 2)), int(cy + rad + 3)
+            yy, xx = np.mgrid[y0:y1, int(cx - rad - 2):int(cx + rad + 3)]
+            e = np.hypot(xx - cx, yy - cy) / rad
+            m = np.clip((1 - e) * rad / 1.6, 0, 1) * np.clip((yy - by) / 1.5, 0, 1)
+            lit = np.clip(.30 + .55 * (yy - by) / (size * .8 / 180 * h) + .30 * (yy - cy) / rad, 0, 1)
+            xx = xx % w
+            tone[yy, xx] = tone[yy, xx] * (1 - m) + lit * m
+            mask[yy, xx] = np.maximum(mask[yy, xx], m)
+    cloud = hexv("B4CFE8") * (1 - tone[..., None]) + hexv("FFFFFF") * tone[..., None]
+    sky = sky + (cloud - sky) * (mask * .93)[..., None]
+    save_tex("sky", sky + (r.random((h, w, 1)) - .5) / 255)                # the grain hides banding
 
 
 # ---------------------------------------------------------------- builder
@@ -312,6 +382,27 @@ class B:
         q = b + d * L * .4 + n * lift * .8
         vs = [b - s * W * .28, b + s * W * .28, q - s * W * .5, q + s * W * .5, b + n * W * .22, q + n * W * .2, b + d * L + n * lift * .55]
         self.add(vs, [[0, 2, 5, 4], [4, 5, 3, 1], [2, 6, 5], [5, 6, 3], [0, 1, 3, 2], [2, 3, 6], [0, 4, 1]], m)
+
+    def leaf(self, b, tip, n, W, lift, base, end, puff=.2):
+        """One large pointed fur leaf from b to tip: rounded across, smooth on top so it catches the light as a single
+        shape. The part under the next row is darker, which separates the layers without needing ambient occlusion."""
+        b, tip, n = V(b), V(tip), V(n).normalized()
+        d = tip - b
+        s = d.cross(n).normalized()
+        n = s.cross(d).normalized()
+        o = len(self.v)
+        for t, w in ((0, .34), (.30, .50), (.64, .40)):
+            c = b + d * t + n * lift * t ** 1.4
+            self.v += [c - s * W * w, c + n * W * puff * (w * 2), c + s * W * w]
+        self.v.append(tip + n * lift * .8)
+        for r, m in ((0, base), (1, end)):
+            i = o + r * 3
+            for q in ((i, i + 1, i + 4, i + 3), (i + 1, i + 2, i + 5, i + 4)):
+                self.f.append(list(q)); self.m.append(self.mi(m)); self.s.append(True)
+        i = o + 6
+        for q, m, sm in (((i, i + 1, i + 3), end, True), ((i + 1, i + 2, i + 3), end, True), ((o, o + 2, o + 1), base, False),
+                         ((o, o + 3, o + 5, o + 2), base, False), ((o + 3, i, i + 2, o + 5), base, False), ((i, i + 3, i + 2), base, False)):
+            self.f.append(list(q)); self.m.append(self.mi(m)); self.s.append(sm)
 
     def leaves(self, c, rad, count, mats, size=.35, core="leaf_dark", droop=.5):
         c = V(c)

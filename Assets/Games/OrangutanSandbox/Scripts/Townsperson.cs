@@ -1,210 +1,705 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace OrangutanSandbox
 {
-    /// <summary>A pedestrian who strolls, stares at the orangutan, runs from trouble, and tumbles when something hits them.</summary>
+    public enum TownState { Idle, Notice, React, Recover }
+    public enum Reaction { None, Startled, Dodge, Complain, Film, Tumble, Tidy }
+
+    /// <summary>
+    /// A pedestrian with eyes and ears. Idle > Notice > React > Recover, and round again.
+    /// They only know what they saw or heard, never chase, and always end by putting their corner of town back in
+    /// order, which sets up the next joke. Each reaction is one big pose, one turn of the head and one sound.
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
     public class Townsperson : MonoBehaviour
     {
-        enum Mood { Stroll, Stare, Flee, Tumble, GetUp }
+        enum Step { GetUp, Breathe, Choose, Fetch, Lift, Carry, Place, Admire, GoHome }
 
-        static readonly string[] Stares = { "Is that... an orangutan?", "Morning!", "Nice sunglasses.", "Honey, get the camera.", "Is that thing licensed?", "He seems relaxed." };
-        static readonly string[] Yelps = { "HEY!", "Not again!", "Watch it!", "My lunch!", "Who gave him that?!", "Every. Single. Day." };
-        static float lastLine;
+        [Tooltip("Senses, temper and walking speed.")]
+        [SerializeField] TownspersonConfig config;
+
+        [Header("Parts of the model")]
+        [Tooltip("Everything visible hangs under this, so a hop or a dive never moves the collider.")]
+        [SerializeField] Transform visual;
+        [SerializeField] Transform torso;
+        [SerializeField] Transform head;
+        [Tooltip("Left, then right.")]
+        [SerializeField] Transform[] arms = new Transform[2];
+        [Tooltip("Left, then right.")]
+        [SerializeField] Transform[] legs = new Transform[2];
+        [Tooltip("What they carry hangs on this.")]
+        [SerializeField] Transform hands;
+        [Tooltip("Shown while filming.")]
+        [SerializeField] Transform phone;
+        [SerializeField] Transform recLight;
+
+        public TownState State { get; private set; }
+        public Reaction Reaction { get; private set; }
+        public PropItem Carrying { get; private set; }
+        /// <summary>0 is unaware, 1 is certain. Shown in the debug panel.</summary>
+        public float Awareness { get; private set; }
+        public bool SeesApe { get; private set; }
+        public string LastSound { get; private set; }
+        public int SoundsPlayed { get; private set; }
+        public float StateTime => Time.time - stateAt;
+        public float HeadYaw => yaw + headYaw;
+        /// <summary>Tests: stand still and look this way while idle.</summary>
+        public float? Posted;
+
+        public bool Tumbling => State == TownState.React && Reaction == Reaction.Tumble;
 
         SandboxGame game;
         Rigidbody body;
-        Mood mood;
-        Transform torso, head;
-        readonly Transform[] arms = new Transform[2], legs = new Transform[2];
         readonly Quaternion[] rest = new Quaternion[6];
-        Vector3 home, goal, fleeFrom;
-        float moodAt, stride, yaw, wait;
-        Quaternion upFrom;
+        Vector3 home, goal;
+        float stride, yaw, wait, street;       // street: the way that faces the road from here
+        readonly List<PropItem> mine = new List<PropItem>();
+        readonly Dictionary<PropItem, float> skipUntil = new Dictionary<PropItem, float>();
 
-        public bool Tumbling => mood == Mood.Tumble;
+        Step step;
+        Reaction pending;
+        PropItem target;
+        Vector3 look, dodge, placeFrom;
+        Quaternion placeRot, upFrom;
+        float stateAt, stepAt, pendingAt, noticedFrom, lastSeen = -99f, lastHeard = -99f;
+        float startleAt = -99f, filmAt = -99f, complainAt = -99f, boredUntil, deafUntil, blownAt = -99f;
+        float headYaw, headPitch, scanAt, scanYaw, goalScan, pop = 9f, bestGap, gapAt, turnAside, asideUntil;
+        bool down;
 
+        // ------------------------------------------------------------------ setting up
         public void Init(SandboxGame g)
         {
             game = g;
-            SandboxLevel.Rig(transform);
+            body = GetComponent<Rigidbody>();
             home = goal = transform.position;
-            yaw = Random.value < 0.5f ? 90f : -90f;
-            wait = Random.Range(0f, 3f);
-            foreach (var t in GetComponentsInChildren<Transform>())
-            {
-                t.gameObject.layer = Layers.Person;
-                string part = SandboxLevel.BaseName(t);
-                if (part == "Torso") torso = t;
-                else if (part == "Head") head = t;
-                else if (part == "ArmL") arms[0] = t;
-                else if (part == "ArmR") arms[1] = t;
-                else if (part == "LegL") legs[0] = t;
-                else if (part == "LegR") legs[1] = t;
-            }
+            transform.rotation = Quaternion.identity;       // yaw is kept apart; everyone starts by facing the road
             rest[0] = torso.localRotation; rest[1] = head.localRotation;
             for (int i = 0; i < 2; i++) { rest[2 + i] = arms[i].localRotation; rest[4 + i] = legs[i].localRotation; }
-            var c = gameObject.AddComponent<CapsuleCollider>();
-            c.center = new Vector3(0f, 0.82f, 0f); c.height = 1.62f; c.radius = 0.24f;
-            body = gameObject.AddComponent<Rigidbody>();
-            body.mass = 35f;
-            body.interpolation = RigidbodyInterpolation.Interpolate;
-            body.constraints = RigidbodyConstraints.FreezeRotation;
-            body.angularDamping = 0.8f;
+            phone.gameObject.SetActive(false);
+            var loop = g.Level.Loop;
+            yaw = scanYaw = street = YawTo(loop.At(loop.Closest(home, out _)) - home);
+            wait = Random.Range(1f, 4f);
         }
 
-        void SetMood(Mood m) { mood = m; moodAt = Time.time; }
-
-        void Say(string[] lines, bool force = false)
+        /// <summary>
+        /// Everything that lives near their spot, except the chain reactions, which only the debug menu resets.
+        /// Read once the level has finished arranging its props.
+        /// </summary>
+        void Start()
         {
-            if (!force && Time.time - lastLine < 4f) return;
-            if (Time.time - lastLine < 0.7f) return;
-            lastLine = Time.time;
-            game.Hud.Speech(this, lines[Random.Range(0, lines.Length)]);
-            game.Audio.PlayAt(lines == Yelps ? "voice_yelp" : "voice_hm", transform.position + Vector3.up * 1.4f, 0.7f, 0.15f);
+            foreach (var p in game.Level.Props)
+                if (p != null && !p.IsBlower && p.Chain == null && Mathf.Abs(p.Home.y - home.y) < 1.5f && Flat(p.Home - home).magnitude < config.Patch && LivesNearest(p)) mine.Add(p);
         }
 
-        public void Scare(Vector3 from, float strength = 1f)
+        /// <summary>One caretaker per prop, so two people never pull at the same chair.</summary>
+        bool LivesNearest(PropItem p)
         {
-            if (mood == Mood.Tumble || mood == Mood.GetUp) return;
-            if (mood != Mood.Flee) Say(Yelps);
-            fleeFrom = from;
-            SetMood(Mood.Flee);
+            foreach (var other in game.Level.People)
+                if (other != this && Flat(p.Home - other.home).sqrMagnitude < Flat(p.Home - home).sqrMagnitude) return false;
+            return true;
+        }
+
+        public bool LooksAfter(PropItem p) => mine.Contains(p);
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+        static float YawTo(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+
+        // ------------------------------------------------------------------ changing state
+        void Enter(TownState s, Reaction r = Reaction.None)
+        {
+            State = s;
+            Reaction = r;
+            stateAt = Time.time;
+            pending = Reaction.None;
+            pop = 0f;
+        }
+
+        void Next(Step s)
+        {
+            step = s;
+            stepAt = Time.time;
+            bestGap = float.MaxValue;
+            gapAt = Time.time;
+            if (State == TownState.Recover) Reaction = s >= Step.Fetch && s <= Step.Admire ? Reaction.Tidy : Reaction.None;
+        }
+
+        void Sound(string clip, float volume = 0.85f)
+        {
+            LastSound = clip;
+            SoundsPlayed++;
+            game.Audio.PlayAt(clip, transform.position + Vector3.up * 1.4f, volume, 0.06f);
+        }
+
+        void Notice(Vector3 at, Reaction then = Reaction.None, float delay = 0f)
+        {
+            if (State != TownState.Notice)
+            {
+                Enter(TownState.Notice);
+                noticedFrom = Flat(game.Ape.Centre - transform.position).magnitude;
+                if (then == Reaction.None) Sound("voice_hm", 0.6f);
+            }
+            if (pending != Reaction.Dodge) look = at;
+            if (then == Reaction.None || pending == then || pending == Reaction.Dodge) return;     // nothing is more urgent than a cart
+            pending = then;
+            pendingAt = Time.time + delay;
+        }
+
+        void React(Reaction r)
+        {
+            if (Carrying != null) Drop(Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 2f, 1.5f));
+            target = null;
+            Enter(TownState.React, r);
+            switch (r)
+            {
+                case Reaction.Startled: startleAt = Time.time; Sound("folk_gasp"); break;
+                case Reaction.Dodge: dodge = DodgeWay(); Sound("folk_whoa"); break;
+                case Reaction.Complain: complainAt = Time.time; Sound("folk_grumble"); break;
+                case Reaction.Film: filmAt = Time.time; Sound("folk_film", 0.7f); break;
+                case Reaction.Tumble: Sound("folk_boing"); break;
+            }
+        }
+
+        void Recover(bool fallen = false)
+        {
+            boredUntil = Time.time + config.Bored;
+            Awareness = 0f;
+            Enter(TownState.Recover);
+            Next(fallen ? Step.GetUp : Step.Breathe);
+        }
+
+        /// <summary>Nothing to react to: carry on, and only follow the orangutan with their eyes for a while.</summary>
+        void Shrug()
+        {
+            boredUntil = Time.time + config.Bored;
+            Enter(TownState.Idle);
+        }
+
+        /// <summary>Steady enough to be surprised by something new.</summary>
+        bool CanBeSurprised => !down && !(State == TownState.React && (Reaction == Reaction.Tumble || Reaction == Reaction.Dodge || Reaction == Reaction.Startled))
+                               && Time.time - startleAt > config.StartleAgain;
+
+        // ------------------------------------------------------------------ what happens to them
+        public void Scare(Vector3 from)
+        {
+            if (CanBeSurprised) Notice(from, Reaction.Startled, 0.05f);
         }
 
         public void Blow(Vector3 dir, float k)
         {
-            if (mood == Mood.Tumble) return;
+            if (Tumbling || down) return;
+            blownAt = Time.time;
             body.linearVelocity += Vector3.ProjectOnPlane(dir, Vector3.up) * (k * 22f * Time.deltaTime);
-            if (mood != Mood.Flee) Scare(transform.position - dir * 3f);
+            Scare(transform.position - dir * 3f);
             if (k > 0.75f && Random.value < Time.deltaTime * 0.8f) KnockOver(dir * 4f + Vector3.up * 2f);
         }
 
+        /// <summary>A soft, bouncy roll. The only consequence is an untidy pavement.</summary>
         public void KnockOver(Vector3 v)
         {
-            if (mood == Mood.Tumble) return;
-            Say(Yelps, true);
-            SetMood(Mood.Tumble);
+            if (Tumbling || down) return;
+            React(Reaction.Tumble);
+            down = true;
+            v = Vector3.ClampMagnitude(v, config.KnockMax);
             body.constraints = RigidbodyConstraints.None;
-            body.linearVelocity = Vector3.ClampMagnitude(v, 9f);
-            body.angularVelocity = Vector3.Cross(Vector3.up, v.normalized) * Random.Range(4f, 7f) + Random.insideUnitSphere * 2f;
-            game.Fx.Puff(transform.position + Vector3.up * 0.5f, 5, 0.25f);
+            body.linearVelocity = v;
+            var way = Flat(v).sqrMagnitude > 0.1f ? Flat(v).normalized : transform.forward;
+            body.angularVelocity = Vector3.Cross(Vector3.up, way) * 6f;
+            game.Fx.Puff(transform.position + Vector3.up * 0.5f, 7, 0.28f);
             game.OnPersonKnocked();
         }
 
         void OnCollisionEnter(Collision c)
         {
-            if (game == null || c.rigidbody == null) return;
-            var v = c.relativeVelocity;
+            if (game == null || c.rigidbody == null || down) return;
+            float hit = c.relativeVelocity.magnitude;
+            var v = c.rigidbody.linearVelocity;
             int layer = c.gameObject.layer;
-            if (layer == Layers.Cart && v.magnitude > 2.5f) KnockOver(c.rigidbody.linearVelocity * 0.8f + Vector3.up * 3.5f);
-            else if (layer == Layers.Ape && v.magnitude > 7.5f) KnockOver(c.rigidbody.linearVelocity * 0.5f + Vector3.up * 2f);
-            else if (layer == Layers.Prop && v.magnitude > 5f)
-            {
-                if (c.rigidbody.mass > 2f) KnockOver(-v * 0f + c.rigidbody.linearVelocity * 0.5f + Vector3.up * 2.5f);
-                else Scare(c.GetContact(0).point);
-            }
+            if (layer == Layers.Cart && hit > config.KnockedByCart) KnockOver(v * 0.8f + Vector3.up * 3.5f);
+            else if (layer == Layers.Ape && hit > config.KnockedByApe) KnockOver(v * 0.5f + Vector3.up * 2f);
+            else if (layer == Layers.Prop && State == TownState.React && Reaction == Reaction.Dodge) return;      // they dived into it: it falls over, they do not
+            else if (layer == Layers.Prop && hit > config.KnockedByProp && c.rigidbody.mass > 2f) KnockOver(v * 0.5f + Vector3.up * 2.5f);
+            else if (layer == Layers.Ape || layer == Layers.Prop && hit > config.KnockedByProp) Scare(c.GetContact(0).point);
         }
 
+        /// <summary>A sound that carries this many metres.</summary>
+        public void Hear(Vector3 at, float reach)
+        {
+            float d = (at - transform.position).magnitude;
+            if (d > reach || Time.time < deafUntil || down) return;
+            lastHeard = Time.time;
+            if (reach > 5f && d < reach * 0.55f) Scare(at);         // a crash right behind them
+            else if (State == TownState.Idle || State == TownState.Notice && pending == Reaction.None) Notice(at);
+        }
+
+        // ------------------------------------------------------------------ senses
+        Vector3 Eye => transform.position + Vector3.up * 1.5f;
+
+        /// <summary>In front of the face, near enough, not overhead, and nothing solid in between.</summary>
+        public bool CanSee(Vector3 p)
+        {
+            var to = p - Eye;
+            var flat = Flat(to);
+            if (flat.magnitude > config.SightRange || Mathf.Atan2(to.y, flat.magnitude) * Mathf.Rad2Deg > config.LooksUp) return false;
+            if (flat.magnitude > 0.4f && Mathf.Abs(Mathf.DeltaAngle(HeadYaw, YawTo(flat))) > config.SightAngle) return false;
+            return !Physics.Linecast(Eye, p, Layers.World, QueryTriggerInteraction.Ignore);
+        }
+
+        void Sense(float dt)
+        {
+            var ape = game.Ape;
+            float d = (ape.Centre - transform.position).magnitude;
+            SeesApe = CanSee(ape.Centre) || CanSee(ape.Centre + Vector3.up * 0.45f);
+            bool steps = ape.State == ApeState.Ground && d < Flat(ape.Velocity).magnitude * config.StepNoise || ape.Blowing && d < config.BlowerNoise;
+            if (SeesApe) lastSeen = Time.time;
+            if (steps) lastHeard = Time.time;
+            float rate = SeesApe ? 1f / Mathf.Lerp(0.3f, 1.2f, Mathf.InverseLerp(2f, config.SightRange, d)) : steps ? 1f / 0.45f : -0.5f;
+            Awareness = Mathf.Clamp01(Awareness + rate * dt);
+        }
+
+        bool CartComing()
+        {
+            var cart = game.Cart;
+            var rel = transform.position - cart.transform.position;
+            var v = Flat(cart.Body.linearVelocity);
+            if (v.magnitude < 3f || Mathf.Abs(rel.y) > 1.5f) return false;
+            float t = Vector3.Dot(Flat(rel), v) / v.sqrMagnitude;
+            if (t < 0f || t > 1.1f || (Flat(rel) - v * t).magnitude > 1.35f) return false;
+            return rel.magnitude < 3.5f + v.magnitude * 0.35f || CanSee(cart.transform.position + Vector3.up * 0.8f);
+        }
+
+        Vector3 DodgeWay()
+        {
+            var v = Flat(game.Cart.Body.linearVelocity);
+            var side = Vector3.Cross(Vector3.up, v.sqrMagnitude > 0.1f ? v.normalized : transform.forward);
+            if (Vector3.Dot(side, transform.position - game.Cart.transform.position) < 0f) side = -side;
+            return Room(side) || !Room(-side) ? side : -side;
+        }
+
+        /// <summary>Space to land in, with ground under it: nobody dives into a shop window or the bay.</summary>
+        bool Room(Vector3 dir)
+        {
+            var from = transform.position + Vector3.up * 0.8f;
+            return !Physics.CapsuleCast(transform.position + Vector3.up * 0.42f, transform.position + Vector3.up * 1.2f, 0.22f, dir, out _, 2f, Layers.World | (1 << Layers.Prop), QueryTriggerInteraction.Ignore)
+                   && Physics.Raycast(from + dir * 2f, Vector3.down, 1.5f, Layers.World, QueryTriggerInteraction.Ignore);
+        }
+
+        bool Wronged()
+        {
+            if (!SeesApe || Time.time - complainAt < config.ComplainAgain) return false;
+            var held = game.Ape.Carried;
+            if (held != null) return mine.Contains(held);
+            foreach (var p in mine) if (!p.Held && p.Body.linearVelocity.sqrMagnitude > 4f && CanSee(p.Centre)) return true;
+            return false;
+        }
+
+        // ------------------------------------------------------------------ thinking
         void FixedUpdate()
         {
-            float dt = Time.fixedDeltaTime, age = Time.time - moodAt;
-            if (transform.position.y < -1.6f)
+            float dt = Time.fixedDeltaTime;
+            if (transform.position.y < -1.6f) { FallInBay(); return; }
+            Sense(dt);
+            bool busy = State == TownState.React && (Reaction == Reaction.Tumble || Reaction == Reaction.Dodge) || down;
+            if (!busy && pending != Reaction.Dodge && CartComing()) Notice(game.Cart.transform.position, Reaction.Dodge, 0.08f);
+
+            var walk = Vector3.zero;
+            float grip = 14f;
+            switch (State)
             {
-                game.Fx.Splash(transform.position);
-                game.Audio.PlayAt("splash", transform.position, 0.8f);
-                Stand(home + Vector3.up * 0.1f);
+                case TownState.Idle: walk = Idle(dt); break;
+                case TownState.Notice: DoNotice(dt); break;
+                case TownState.React: walk = DoReact(dt, ref grip); break;
+                case TownState.Recover: walk = DoRecover(dt); break;
+            }
+            if (Tumbling || down) return;
+            var v = body.linearVelocity;
+            if (Time.time - blownAt < 0.1f) grip = 3f;
+            var flat = Vector3.MoveTowards(Flat(v), walk, grip * dt);
+            body.linearVelocity = new Vector3(flat.x, StepUp(walk) ? Mathf.Max(v.y, 1.8f) : v.y, flat.z);
+            body.MoveRotation(Quaternion.Euler(0f, yaw, 0f));
+            stride += flat.magnitude * dt * 3.4f;
+        }
+
+        Vector3 Idle(float dt)
+        {
+            if (Awareness > 0.15f)
+            {
+                if (Time.time > boredUntil || Wronged()) { Notice(game.Ape.Centre); return Vector3.zero; }
+                look = game.Ape.Centre;
+            }
+            // something is out of place: an empty spot or the thing itself is enough to see
+            foreach (var p in mine)
+                if (Misplaced(p) && (CanSee(p.Centre) || CanSee(p.Home + Vector3.up * 0.3f))) { Notice(p.Centre, Reaction.Tidy, 0.7f); return Vector3.zero; }
+
+            if (Posted.HasValue) { yaw = Mathf.MoveTowardsAngle(yaw, Posted.Value, 240f * dt); return Vector3.zero; }
+            if (wait > 0f)
+            {
+                wait -= dt;
+                yaw = Mathf.MoveTowardsAngle(yaw, scanYaw, 120f * dt);
+                return Vector3.zero;
+            }
+            var to = Flat(goal - transform.position);
+            if (to.magnitude < 0.5f || Stuck(to.magnitude))
+            {
+                // stand a while with their back to something, then wander on: that is the player's chance
+                goal = home + new Vector3(Random.Range(-config.StrollRange, config.StrollRange), 0f, Random.Range(-0.4f, 0.4f));
+                wait = Random.Range(3f, 6f);
+                scanYaw = Random.Range(0, 4) * 90f + Random.Range(-20f, 20f);
+                bestGap = float.MaxValue;
+                return Vector3.zero;
+            }
+            return Steer(to, config.StrollSpeed, 240f, dt);
+        }
+
+        void DoNotice(float dt)
+        {
+            if (pending != Reaction.None)
+            {
+                if (pending == Reaction.Tidy) TurnTo(look, 160f, dt);
+                if (Time.time < pendingAt) return;
+                if (pending == Reaction.Tidy) { Recover(); Next(Step.Choose); }
+                else React(pending);
                 return;
             }
-            var ape = game.Ape;
-            var to = ape.Centre - transform.position;
-            to.y = 0f;
-            float near = to.magnitude;
-            float speed = 0f;
-            switch (mood)
+            if (SeesApe) look = game.Ape.Centre;
+            if (StateTime > 0.2f) TurnTo(look, 200f, dt);       // the head goes first, the body follows
+            if (Awareness >= 1f && SeesApe)
             {
-                case Mood.Stroll:
-                    if (near < 5.5f && ape.StateTime > 0f && Mathf.Abs(ape.Centre.y - transform.position.y) < 6f)
-                    {
-                        SetMood(Mood.Stare);
-                        Say(Stares);
-                        break;
-                    }
-                    if (wait > 0f) { wait -= dt; break; }
-                    var step = goal - transform.position;
-                    step.y = 0f;
-                    if (step.magnitude < 0.4f || age > 14f)
-                    {
-                        goal = home + new Vector3(Random.Range(-7f, 7f), 0f, Random.Range(-0.4f, 0.4f));
-                        wait = Random.Range(0.5f, 3f);
-                        moodAt = Time.time;
-                        break;
-                    }
-                    yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(step.x, step.z) * Mathf.Rad2Deg, 240f * dt);
-                    speed = 1.3f;
+                if (noticedFrom < config.TooClose && Time.time - startleAt > config.StartleAgain) React(Reaction.Startled);
+                else if (Wronged()) React(Reaction.Complain);
+                else if (Time.time - filmAt > config.FilmAgain) React(Reaction.Film);
+                else Shrug();
+            }
+            else if (StateTime > 1.4f && Time.time - Mathf.Max(lastSeen, lastHeard) > 0.9f) Shrug();        // must have been the wind
+        }
+
+        Vector3 DoReact(float dt, ref float grip)
+        {
+            float age = StateTime;
+            var ape = game.Ape;
+            switch (Reaction)
+            {
+                case Reaction.Startled:
+                    if (age > 1.1f && Time.time - blownAt > 0.3f) Recover();
                     break;
-                case Mood.Stare:
-                    yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, 200f * dt);
-                    bool charging = near < 2.6f && Vector3.Dot(ape.Velocity, -to.normalized) > 4.5f;
-                    var cartTo = game.Cart.transform.position - transform.position;
-                    bool cart = cartTo.magnitude < 6f && Vector3.Dot(game.Cart.Body.linearVelocity, -cartTo.normalized) > 5f;
-                    if (charging || cart) Scare(cart ? game.Cart.transform.position : ape.Centre);
-                    else if (near > 8.5f) SetMood(Mood.Stroll);
+                case Reaction.Dodge:
+                    look = game.Cart.transform.position;
+                    if (age > 0.95f) Recover();
+                    if (age < 0.40f) { grip = 90f; return dodge * config.DodgeSpeed; }
+                    grip = 22f;
                     break;
-                case Mood.Flee:
-                    var away = transform.position - fleeFrom;
-                    away.y = 0f;
-                    // run along the pavement rather than into the bay or a shop window
-                    var dir = new Vector3(Mathf.Abs(away.x) < 0.3f ? 1f : Mathf.Sign(away.x), 0f, Mathf.Clamp(away.z * 0.15f, -0.25f, 0.25f)).normalized;
-                    yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg, 720f * dt);
-                    speed = 4.6f;
-                    if (age > 2.4f) { goal = home; SetMood(Mood.Stroll); }
+                case Reaction.Complain:
+                    if (SeesApe) look = ape.Centre;
+                    TurnTo(look, 260f, dt);
+                    if (age > 2.4f) Recover();
                     break;
-                case Mood.Tumble:
-                    if (age > 2.6f && body.linearVelocity.magnitude < 1.2f || age > 6f) { upFrom = body.rotation; SetMood(Mood.GetUp); }
+                case Reaction.Film:
+                    if (Time.time - lastSeen < 0.5f) look = ape.Centre;
+                    TurnTo(look, 220f, dt);
+                    if (Wronged()) React(Reaction.Complain);
+                    else if (age > 5f || age > 1.5f && Time.time - lastSeen > 1.2f) Recover();
                     break;
-                case Mood.GetUp:
+                case Reaction.Tumble:
+                    if (age > 1.5f && body.linearVelocity.magnitude < 1.2f || age > 4f) { upFrom = body.rotation; Recover(true); }
+                    break;
+            }
+            return Vector3.zero;
+        }
+
+        // ------------------------------------------------------------------ recovering: tidy first, then go home
+        bool Misplaced(PropItem p) => p.Moved && p.Settled && !p.Afloat && !(skipUntil.TryGetValue(p, out float t) && Time.time < t)
+                                      && Mathf.Abs(p.Centre.y - transform.position.y) < 1.7f && Flat(p.Centre - home).magnitude < config.Patch + 8f;
+
+        PropItem NextToTidy()
+        {
+            PropItem pick = null;
+            float best = float.MaxValue;
+            foreach (var p in mine)
+            {
+                if (!Misplaced(p)) continue;
+                // from the ground up: furniture before the things that stand on it, the bottom of a stack first. Then whatever is closest
+                float score = Flat(p.Centre - transform.position).magnitude + 100f * Mathf.Round(Mathf.Max(0f, p.Home.y - home.y) / 0.3f);
+                if (score < best) { best = score; pick = p; }
+            }
+            return pick;
+        }
+
+        Vector3 DoRecover(float dt)
+        {
+            float age = Time.time - stepAt;
+            if (step != Step.GetUp && step != Step.Lift && step != Step.Place && Wronged()) { Notice(game.Ape.Centre, Reaction.Complain, 0.2f); return Vector3.zero; }
+            switch (step)
+            {
+                case Step.GetUp:
                     float t = Mathf.SmoothStep(0f, 1f, age / 0.7f);
                     body.angularVelocity = Vector3.zero;
                     body.MoveRotation(Quaternion.Slerp(upFrom, Quaternion.Euler(0f, yaw, 0f), t));
-                    if (age > 0.7f) { Stand(new Vector3(transform.position.x, transform.position.y + 0.02f, transform.position.z)); fleeFrom = ape.Centre; SetMood(Mood.Flee); }
+                    if (age > 0.7f) { StandUp(transform.position + Vector3.up * 0.02f); Next(Step.Breathe); }
                     break;
+                case Step.Breathe:
+                    if (age > 0.8f) Next(Step.Choose);
+                    break;
+                case Step.Choose:
+                    target = NextToTidy();
+                    Next(target != null ? Step.Fetch : Step.GoHome);
+                    break;
+                case Step.Fetch:
+                    if (target == null || target.Held || !target.Moved) { Next(Step.Choose); break; }
+                    look = target.Centre;
+                    var to = Flat(target.Centre - transform.position);
+                    if (to.magnitude < 0.6f + target.Reach && target.Settled) { TurnTo(look, 400f, dt); if (Facing(look, 25f) || age > 12f) Lift(); break; }
+                    if (Stuck(to.magnitude)) { GiveUp(target); break; }
+                    return Steer(to, config.FetchSpeed, 360f, dt);
+                case Step.Lift:
+                    if (age > 0.4f) Next(Step.Carry);
+                    break;
+                case Step.Carry:
+                    look = Carrying.Home + Vector3.up * 0.4f;
+                    var back = Flat(Carrying.Home - transform.position);
+                    if (back.magnitude < 0.75f + Carrying.Reach || back.magnitude < 2.2f && Stuck(back.magnitude))
+                    {
+                        placeFrom = Carrying.transform.position;
+                        placeRot = Carrying.transform.rotation;
+                        Next(Step.Place);
+                        break;
+                    }
+                    if (Stuck(back.magnitude)) { var p = Carrying; Drop(Vector3.zero); GiveUp(p); break; }
+                    return Steer(back, config.CarrySpeed, 300f, dt);
+                case Step.Place:
+                    look = Carrying.Home + Vector3.up * 0.2f;
+                    TurnTo(look, 300f, dt);
+                    float done = age / 0.5f;
+                    deafUntil = Time.time + 1f;
+                    Carrying.PutBack(placeFrom, placeRot, done);
+                    if (done < 1f) break;
+                    Carrying = null;
+                    Next(Step.Admire);
+                    break;
+                case Step.Admire:
+                    if (age > 0.8f) Next(Step.Choose);
+                    break;
+                case Step.GoHome:
+                    var way = Flat(home - transform.position);
+                    if (way.magnitude < 0.6f || age > 10f || Stuck(way.magnitude)) { goal = transform.position; wait = 3f; scanYaw = street; Enter(TownState.Idle); break; }
+                    look = home + Vector3.up * 1.4f;
+                    return Steer(way, config.HomeSpeed, 300f, dt);
             }
-            if (mood != Mood.Tumble && mood != Mood.GetUp)
-            {
-                var v = body.linearVelocity;
-                var want = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * speed;
-                var flat = Vector3.MoveTowards(new Vector3(v.x, 0f, v.z), want, 14f * dt);
-                body.linearVelocity = new Vector3(flat.x, v.y, flat.z);
-                body.MoveRotation(Quaternion.Euler(0f, yaw, 0f));
-            }
-            stride += new Vector2(body.linearVelocity.x, body.linearVelocity.z).magnitude * dt * 3.4f;
+            return Vector3.zero;
         }
 
-        void Stand(Vector3 p)
+        void Lift()
         {
+            Carrying = target;
+            target = null;
+            hands.localPosition = new Vector3(0f, 1.02f, 0.20f + Carrying.Reach);
+            Carrying.PickUp(hands);
+            Sound("folk_hum", 0.75f);
+            Next(Step.Lift);
+        }
+
+        void Drop(Vector3 v)
+        {
+            deafUntil = Time.time + 1.5f;       // not frightened by the clatter they made
+            Carrying.Release(hands.position, v);
+            Carrying = null;
+        }
+
+        void GiveUp(PropItem p)
+        {
+            skipUntil[p] = Time.time + 20f;
+            target = null;
+            Next(Step.Choose);
+        }
+
+        void StandUp(Vector3 p)
+        {
+            down = false;
             body.constraints = RigidbodyConstraints.FreezeRotation;
             body.linearVelocity = body.angularVelocity = Vector3.zero;
             body.position = p;
             body.rotation = Quaternion.Euler(0f, yaw, 0f);
-            SetMood(Mood.Stroll);
         }
 
+        void FallInBay()
+        {
+            game.Fx.Splash(transform.position);
+            game.Audio.PlayAt("splash", transform.position, 0.8f);
+            if (Carrying != null) Drop(Vector3.zero);
+            StandUp(home + Vector3.up * 0.1f);
+            Recover();
+        }
+
+        // ------------------------------------------------------------------ walking
+        void TurnTo(Vector3 p, float rate, float dt)
+        {
+            var to = Flat(p - transform.position);
+            if (to.sqrMagnitude > 0.05f) yaw = Mathf.MoveTowardsAngle(yaw, YawTo(to), rate * dt);
+        }
+
+        bool Facing(Vector3 p, float within) => Mathf.Abs(Mathf.DeltaAngle(yaw, YawTo(p - transform.position))) < within;
+
+        /// <summary>No closer than before for a few seconds.</summary>
+        bool Stuck(float gap)
+        {
+            if (gap < bestGap - 0.25f) { bestGap = gap; gapAt = Time.time; }
+            return Time.time - gapAt > 4f;
+        }
+
+        Vector3 Steer(Vector3 to, float speed, float turn, float dt)
+        {
+            float want = YawTo(to);
+            if (!Free(want, to.magnitude))
+            {
+                // keep going round the same side for a moment, or two chairs become a trap
+                float side = Time.time < asideUntil && turnAside < 0f ? -1f : 1f, found = 0f;
+                for (float a = 30f; a <= 120f && found == 0f; a += 30f)
+                    found = Free(want + a * side, 1f) ? a * side : Free(want - a * side, 1f) ? -a * side : 0f;
+                if (found != 0f) { turnAside = found; asideUntil = Time.time + 1.2f; }
+                want += found;
+            }
+            yaw = Mathf.MoveTowardsAngle(yaw, want, turn * dt);
+            float off = Mathf.Abs(Mathf.DeltaAngle(yaw, want));
+            return Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * (speed * Mathf.Clamp01(1.3f - off / 60f));
+        }
+
+        bool Free(float dir, float far)
+        {
+            var d = Quaternion.Euler(0f, dir, 0f) * Vector3.forward;
+            var feet = transform.position - d * 0.1f;
+            far = Mathf.Min(1f, far);
+            // at the waist, and at the ankles for cones and buckets
+            if (Physics.SphereCast(feet + Vector3.up * 0.55f, 0.24f, d, out var hit, far, Layers.World | (1 << Layers.Prop) | (1 << Layers.Cart), QueryTriggerInteraction.Ignore) && !IsTarget(hit)) return false;
+            if (Physics.SphereCast(feet + Vector3.up * 0.24f, 0.18f, d, out hit, far, 1 << Layers.Prop, QueryTriggerInteraction.Ignore) && !IsTarget(hit)) return false;
+            return Physics.Raycast(feet + d * (far + 0.3f) + Vector3.up * 0.8f, Vector3.down, 1.6f, Layers.World, QueryTriggerInteraction.Ignore);     // not off the edge of the quay
+        }
+
+        bool IsTarget(RaycastHit hit) => target != null && hit.rigidbody == target.Body;
+
+        /// <summary>A kerb in the way: low enough to step onto, with nothing above it.</summary>
+        bool StepUp(Vector3 walk)
+        {
+            if (walk.sqrMagnitude < 0.2f) return false;
+            var d = walk.normalized;
+            return Physics.Raycast(transform.position + Vector3.up * 0.04f, d, out var hit, 0.42f, Layers.World, QueryTriggerInteraction.Ignore) && hit.normal.y < 0.5f
+                   && !Physics.Raycast(transform.position + Vector3.up * 0.32f, d, 0.5f, Layers.World, QueryTriggerInteraction.Ignore);
+        }
+
+        // ------------------------------------------------------------------ acting: one pose, one turn of the head
         void Update()
         {
-            float v = new Vector2(body.linearVelocity.x, body.linearVelocity.z).magnitude;
-            float walk = Mathf.Clamp01(v / 1.3f), s = Mathf.Sin(stride), k = 1f - Mathf.Exp(-12f * Time.deltaTime);
-            bool panic = mood == Mood.Flee || mood == Mood.Tumble;
-            float wave = Mathf.Sin(Time.time * 18f);
-            torso.localRotation = Quaternion.Slerp(torso.localRotation, Quaternion.Euler(panic ? 12f : 2f, s * 5f * walk, 0f) * rest[0], k);
-            head.localRotation = Quaternion.Slerp(head.localRotation, Quaternion.Euler(mood == Mood.Stare ? -4f : 0f, Mathf.Sin(Time.time * 0.8f + home.x) * 10f, 0f) * rest[1], k);
+            float dt = Time.deltaTime, age = StateTime, k = 1f - Mathf.Exp(-20f * dt);
+            float walk = Mathf.Clamp01(Flat(body.linearVelocity).magnitude / config.StrollSpeed), s = Mathf.Sin(stride), w = Mathf.Sin(Time.time * 18f);
+            pop += dt;
+
+            // arms and legs are given for the right side and mirrored: x swings forward (negative), y turns in, z spreads out
+            Vector3 armL = new Vector3(-s * 30f * walk, 0f, 4f), armR = new Vector3(s * 30f * walk, 0f, 4f);
+            float spread = 0f, lean = 2f, hop = 0f, roll = 0f, tilt = 0f, swing = 28f;
+            var lift = Quaternion.identity;
+            bool filming = false, stare = State != TownState.Idle || Awareness > 0.15f;
+
+            if (State == TownState.Notice) lean = pending == Reaction.Tidy ? 10f : -3f;
+            else if (State == TownState.React)
+                switch (Reaction)
+                {
+                    case Reaction.Startled:     // a star jump
+                        armL = armR = new Vector3(0f, 0f, 135f + w * 5f);
+                        spread = 26f; lean = -14f;
+                        hop = 0.42f * Mathf.Sin(Mathf.Clamp01(age / 0.4f) * Mathf.PI);
+                        break;
+                    case Reaction.Dodge:        // a flat dive to the side, then up again
+                        float d = Mathf.Sin(Mathf.Clamp01(age / 0.6f) * Mathf.PI);
+                        armL = armR = new Vector3(0f, 0f, 168f);
+                        spread = 14f; lean = 0f; hop = 0.30f * d;
+                        lift = Quaternion.AngleAxis(68f * d, Quaternion.Euler(0f, -yaw, 0f) * Vector3.Cross(Vector3.up, dodge));
+                        break;
+                    case Reaction.Complain:     // a fist in the air, the other arm on the hip
+                        armR = new Vector3(-160f + w * 20f, 0f, 14f);
+                        armL = new Vector3(0f, 0f, 48f);
+                        spread = 12f; lean = 14f; tilt = w * 4f;
+                        hop = 0.04f * Mathf.Abs(Mathf.Sin(Time.time * 9f));
+                        break;
+                    case Reaction.Film:         // braced wide, both arms out, phone up
+                        armL = armR = new Vector3(-102f, 22f, 0f);
+                        spread = 24f; lean = 6f; tilt = 10f; filming = true;
+                        break;
+                    case Reaction.Tumble:
+                        armL = armR = new Vector3(-50f, 0f, 95f + w * 12f);
+                        spread = 34f; lean = 0f;
+                        break;
+                }
+            else if (State == TownState.Recover)
+                switch (step)
+                {
+                    case Step.Breathe:          // brush the dust off
+                        armL = new Vector3(-38f + w * 14f, 18f, 0f); armR = new Vector3(-38f - w * 14f, 18f, 0f);
+                        lean = 12f;
+                        break;
+                    case Step.Lift: case Step.Carry: case Step.Place:       // hugging it, leaning back, waddling
+                        armL = armR = new Vector3(-82f, 6f, 0f);
+                        lean = step == Step.Place ? 16f : step == Step.Lift ? 8f : -13f;
+                        roll = s * 6f * walk; tilt = step == Step.Carry ? 12f : 0f; spread = 8f;
+                        break;
+                    case Step.Admire:           // hands on hips
+                        armL = armR = new Vector3(0f, 0f, 48f);
+                        lean = -8f; spread = 10f; tilt = 10f;
+                        break;
+                    case Step.Fetch: lean = 9f; swing = 40f; break;
+                }
+
             for (int i = 0; i < 2; i++)
             {
                 float side = i == 0 ? -1f : 1f;
-                var arm = panic ? new Vector3(-168f + wave * side * 16f, 0f, side * 18f) : new Vector3(side * s * 30f * walk, 0f, side * 3f);
-                arms[i].localRotation = Quaternion.Slerp(arms[i].localRotation, Quaternion.Euler(arm) * rest[2 + i], k);
-                float swing = (panic ? 48f : 28f) * walk;
-                legs[i].localRotation = Quaternion.Slerp(legs[i].localRotation, Quaternion.Euler(-side * s * swing, 0f, mood == Mood.Tumble ? side * 20f : 0f) * rest[4 + i], k);
+                var a = i == 0 ? armL : armR;
+                arms[i].localRotation = Quaternion.Slerp(arms[i].localRotation, Quaternion.Euler(a.x, -side * a.y, side * a.z) * rest[2 + i], k);
+                legs[i].localRotation = Quaternion.Slerp(legs[i].localRotation, Quaternion.Euler(-side * s * swing * walk, 0f, side * spread) * rest[4 + i], k);
             }
+            torso.localRotation = Quaternion.Slerp(torso.localRotation, Quaternion.Euler(lean, s * 5f * walk, 0f) * rest[0], k);
+            // legs that spread also shorten; the squash at the start of every pose is what catches the eye
+            visual.localPosition = Vector3.up * (hop - 0.74f * (1f - Mathf.Cos(spread * Mathf.Deg2Rad)));
+            visual.localRotation = Quaternion.Slerp(visual.localRotation, lift * Quaternion.Euler(0f, 0f, roll), 1f - Mathf.Exp(-30f * dt));
+            float squash = State == TownState.React ? 0.16f * Mathf.Exp(-pop * 7f) * Mathf.Cos(pop * 22f) : 0f;
+            visual.localScale = new Vector3(1f - squash * 0.5f, 1f + squash, 1f - squash * 0.5f);
+
+            if (phone.gameObject.activeSelf != filming) phone.gameObject.SetActive(filming);
+            if (filming)
+            {
+                recLight.gameObject.SetActive(Mathf.Repeat(Time.time, 0.6f) < 0.35f);
+                phone.localRotation = Quaternion.Euler(-Mathf.Clamp(PitchTo(look), -20f, 35f), 0f, 0f);
+            }
+            TurnHead(stare && !Tumbling, tilt, dt);
+        }
+
+        float PitchTo(Vector3 p) { var to = p - Eye; return Mathf.Atan2(to.y, Mathf.Max(0.3f, Flat(to).magnitude)) * Mathf.Rad2Deg; }
+
+        void TurnHead(bool stare, float tilt, float dt)
+        {
+            float wantYaw, wantPitch = 0f, rate = 540f;
+            if (stare)
+            {
+                wantYaw = Mathf.Clamp(Mathf.DeltaAngle(yaw, YawTo(look - transform.position)), -80f, 80f);
+                wantPitch = Mathf.Clamp(-PitchTo(look), -35f, 40f);
+            }
+            else
+            {
+                // idle: a slow look around. Where the head points is where they can see
+                if (Time.time > scanAt) { scanAt = Time.time + Random.Range(1.2f, 2.6f); goalScan = Random.Range(-45f, 45f); }
+                wantYaw = Posted.HasValue || Tumbling ? 0f : goalScan;
+                rate = 90f;
+            }
+            headYaw = Mathf.MoveTowards(headYaw, wantYaw, rate * dt);
+            headPitch = Mathf.MoveTowards(headPitch, wantPitch, 300f * dt);
+            head.localRotation = Quaternion.Euler(headPitch - (State == TownState.React && Reaction != Reaction.Film ? 6f : 0f), headYaw, tilt) * rest[1];
+        }
+
+
+        public string Describe()
+        {
+            string s = State.ToString();
+            if (Reaction != Reaction.None) s += " / " + Reaction;
+            if (State == TownState.Recover) s += " (" + step + (Carrying != null ? " " + Carrying.Type : target != null ? " " + target.Type : "") + ")";
+            int n = 0;
+            foreach (var p in mine) if (p.Moved) n++;
+            return s + "   Aware " + Mathf.RoundToInt(Awareness * 100f) + "%" + (SeesApe ? " (sees you)" : "") + "   Out of place " + n + " of " + mine.Count;
         }
     }
 }

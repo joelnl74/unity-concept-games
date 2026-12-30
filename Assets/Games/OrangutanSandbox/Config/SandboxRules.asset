@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a870400ec68186e40bb236d49dd73417, type: 3}
+  m_Name: SandboxRules
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.SandboxRules
+  JobTitle: Valet Service
+  JobText: Return the golf cart
+  JobDoneBanner: VALET SERVICE
+  JobDoneText: Cart returned. Mostly in one piece.
+  ParkingRadius: 2.2
+  ParkedSpeed: 0.6
+  ParkedTime: 0.8
+  FreePlayTitle: Main Street Mayhem
+  FreePlayText: Cause chaos downtown
+  StuntBanner: CART > ROOFTOP > CART!
+  StuntMinHolds: 2
+  StuntMinSpeed: 2
+  StreetHeight: 3
+  SmoothLandingText: Smooth landing.
+  FinishRadius: 18
+  DropInTime: 0.8
+  ResultText: '{0} holds in {1:0.0} s'
+  FirstResultText: '     First result. Now beat it!'
+  BestTimeText: '     NEW BEST TIME, was {3:0.0} s     Most holds {2}'
+  BestHoldsText: '     NEW MOST HOLDS, was {2}     Best time {3:0.0} s'
+  BestBothText: '     NEW BEST TIME AND MOST HOLDS, was {3:0.0} s and {2}'
+  NoBestText: '     Best time {3:0.0} s     Most holds {2}'
+  FailedOnStreetText: Landed on the street.
+  FailedInBayText: Landed in the bay.
+  FailedTooFewText: Only {0} of {1} holds before the cart.
+  FailedTextTime: 3
+  RetryTime: 20
+  RetryHint: R     try the stunt again from the start
+  RetryPitch: 10
+  QuietLanding: 4
+  LandingNoise: 0.8
+  LandingNoiseMax: 10
+  ScaryLanding: 7
+  ScaryLandingRadius: 3.5
+  ControlsHint: WASD move     Mouse look     Space jump / grab / swing     E drive
+    / pick up     LMB throw / blow     R call cart
+  ControlsHintTime: 16
+  CartDeliveredText: Cart delivered to the nearest bit of road.
+  CartSunkText: The harbour crew fished the cart out. Again.
+  CouncilAfter: 3
+  CouncilText: The town council would like a word.
+  CallCartBehind: 5

@@ -1,0 +1,122 @@
+using UnityEngine;
+
+namespace OrangutanSandbox
+{
+    /// <summary>
+    /// Every number that shapes jumping, grabbing, swinging, throwing and the leaf blower. Select Config/OrangutanTuning and
+    /// edit it while the game runs: changes apply at once and, because this is an asset, they are kept when Play mode ends.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Orangutan Sandbox/Tuning", fileName = "OrangutanTuning")]
+    public class OrangutanTuning : ScriptableObject
+    {
+
+        [Header("On foot and in the air")]
+        [Min(1f)] public float Gravity = 17f;
+        [Min(0f)] public float RunSpeed = 6.6f;
+        [Min(0f)] public float JumpSpeed = 7.8f;
+        [Tooltip("Upward speed of the leap out of the cart, m/s.")]
+        [Min(0f)] public float CartLeapSpeed = 8.2f;
+        [Tooltip("Acceleration when starting to run and when stopping, m/s2.")]
+        [Min(0f)] public float RunPull = 42f;
+        [Min(0f)] public float StopPull = 30f;
+        [Tooltip("Steering in mid-air, m/s2.")]
+        [Min(0f)] public float AirControl = 15f;
+        [Tooltip("Share of the run speed left while carrying something heavier than 5 kg.")]
+        [Range(0f, 1f)] public float HeavyCarry = 0.8f;
+        [Tooltip("A press of Space this many seconds too early still counts.")]
+        [Range(0f, 0.5f)] public float PressBuffer = 0.16f;
+
+        [Header("Landing")]
+        [Tooltip("Landing speed that counts as hard, m/s. 10 is a fall of about 3 m.")]
+        [Min(0f)] public float HardImpact = 10f;
+        [Tooltip("A fall this deep, m, at the speed below, m/s, ends in a roll.")]
+        [Min(0f)] public float TumbleFall = 7.5f;
+        [Min(0f)] public float TumbleImpact = 13f;
+
+        [Header("How far away a hold can be, m")]
+        [Min(0f)] public float RangeOnFoot = 4.6f;
+        [Min(0f)] public float RangeAir = 7.5f;
+        [Min(0f)] public float RangeCart = 8.3f;
+        [Min(0f)] public float RangeSwing = 11.5f;
+
+        [Header("Flying to a hold")]
+        [Tooltip("Average flight speed from a standstill: on foot, or after a release at the end of a swing, m/s.")]
+        [Min(1f)] public float ReachSpeed = 9f;
+        [Tooltip("The same after a badly timed release, while swinging away from the next hold, m/s.")]
+        [Min(1f)] public float ReachSpeedBackswing = 5f;
+        [Tooltip("Average flight speed after a well timed release, m/s.")]
+        [Min(1f)] public float ReachSpeedTimed = 22f;
+        [Tooltip("A well timed flight rises as high as one at this speed, however fast it is. Higher is flatter, and too flat clips the edges of the roofs, m/s.")]
+        [Min(1f)] public float ArcSpeedTimed = 12.5f;
+        [Tooltip("No flight takes longer than this, s. A longer flight is a higher arc.")]
+        [Min(0.3f)] public float LongestFlight = 1.55f;
+        [Tooltip("Speed towards the next hold that counts as a perfectly timed release, m/s.")]
+        [Min(0.1f)] public float TimedReleaseSpeed = 5f;
+        [Tooltip("Speed away from the next hold that counts as a completely mistimed release, m/s.")]
+        [Min(0.1f)] public float BackswingSpeed = 2f;
+
+        [Header("Choosing a hold: favour grabs that keep speed")]
+        [Tooltip("Score for a hold where the arm would be square to the direction of travel. 0 ignores velocity. For scale: looking straight at a hold is worth 7.")]
+        [Range(0f, 15f)] public float PerpendicularWeight = 2f;
+        [Tooltip("Current speed at which that score counts in full, m/s. Slower than this it fades out, so standing jumps are not affected.")]
+        [Min(0.1f)] public float PerpendicularFullSpeed = 6f;
+
+        [Header("Giving speed back after a bad grab")]
+        [Tooltip("A grab that keeps less than this share of the speed gets some back.")]
+        [Range(0f, 1f)] public float KeepAtLeast = 0.9f;
+        [Tooltip("Share of the lost speed that is returned, along the swing.")]
+        [Range(0f, 1f)] public float ReturnShare = 0.5f;
+        [Tooltip("Never return more than this, m/s.")]
+        [Min(0f)] public float MaxReturn = 2.5f;
+
+        [Header("Arm")]
+        [Tooltip("Hold to torso while hanging, m.")]
+        [Range(0.6f, 1.3f)] public float ArmLength = 0.92f;
+        [Tooltip("The most the arm gives on an imperfect grab, m. 0 is a stiff arm.")]
+        [Range(0f, 0.4f)] public float MaxStretch = 0.16f;
+        [Tooltip("Stretch per m/s of speed that the arm had to stop, m.")]
+        [Range(0f, 0.1f)] public float StretchPerSpeed = 0.03f;
+        [Tooltip("How fast a stretched arm pulls back in, m/s.")]
+        [Min(0.05f)] public float StretchRecovery = 0.6f;
+
+        [Header("Swinging")]
+        [Tooltip("Top speed on a hold, m/s.")]
+        [Min(1f)] public float MaxSwingSpeed = 10.5f;
+        [Tooltip("Push from the stick, m/s2.")]
+        [Min(0f)] public float SwingPush = 13f;
+        [Tooltip("Speed lost per second while pushing.")]
+        [Range(0f, 2f)] public float DragPushing = 0.25f;
+        [Tooltip("Speed lost per second with the stick released.")]
+        [Range(0f, 2f)] public float DragIdle = 0.9f;
+        [Tooltip("Speed kept when bouncing off a wall. Speed along the wall is not touched.")]
+        [Range(0f, 1f)] public float WallBounce = 0.35f;
+
+        [Header("Letting go")]
+        [Tooltip("Share of the swing speed kept when just dropping (C or Ctrl).")]
+        [Range(0f, 1f)] public float DropKeeps = 0.6f;
+        [Tooltip("Share of the sideways speed kept when hopping off with nothing to grab.")]
+        [Range(0f, 1f)] public float HopKeeps = 0.8f;
+        [Tooltip("Upward speed of that hop, m/s. Enough to clear a parapet from the hold below it.")]
+        [Min(0f)] public float HopSpeed = 9.4f;
+
+        [Header("Throwing")]
+        [Tooltip("Speed of the lightest and of a 9 kg prop, m/s.")]
+        [Min(0f)] public float ThrowLight = 16f;
+        [Min(0f)] public float ThrowHeavy = 10f;
+        [Tooltip("How far above the middle of the picture a throw goes, m per m.")]
+        [Range(0f, 1f)] public float ThrowLift = 0.16f;
+
+        [Header("Leaf blower")]
+        [Tooltip("How far the wind reaches, m.")]
+        [Min(0.1f)] public float BlowRange = 8f;
+        [Tooltip("Half the width of the jet, degrees.")]
+        [Range(1f, 90f)] public float BlowAngle = 32f;
+        [Tooltip("Push on a prop right in front, m/s2.")]
+        [Min(0f)] public float BlowPush = 26f;
+        [Tooltip("Push back on the orangutan in the air and on foot, m/s2.")]
+        [Min(0f)] public float BlowThrustAir = 13f;
+        [Min(0f)] public float BlowThrustGround = 9f;
+        [Tooltip("Push back on the cart, N.")]
+        [Min(0f)] public float BlowThrustCart = 420f;
+    }
+}

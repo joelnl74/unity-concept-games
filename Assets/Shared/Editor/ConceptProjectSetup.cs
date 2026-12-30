@@ -9,8 +9,8 @@ using UnityEngine;
 namespace ConceptGames.EditorTools
 {
     /// <summary>
-    /// First-open setup for the concept-games project. The repo ships no scene files: this creates the Hub
-    /// scene and one scene per entry in <see cref="ConceptCatalog"/>, puts them in Build Settings (Hub first),
+    /// First-open setup for the concept-games project. This creates the Hub scene and one scene per entry in
+    /// <see cref="ConceptCatalog"/> that builds itself from code, puts them in Build Settings (Hub first),
     /// makes sure runtime-created shaders are included in builds, and opens the Hub.
     /// Re-run any time from the "Concept Games" menu.
     /// </summary>
@@ -87,7 +87,8 @@ namespace ConceptGames.EditorTools
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             CreateScene(ConceptCatalog.HubScenePath, "Hub", typeof(HubMenu));
-            foreach (var g in ConceptCatalog.Games) CreateGameScene(g);
+            foreach (var g in ConceptCatalog.Games)
+                if (!g.SceneIsAuthored) CreateGameScene(g);
             EnsureBuildSettings();
             EnsureShadersIncluded();
             OpenScene(ConceptCatalog.HubScenePath);
@@ -107,6 +108,11 @@ namespace ConceptGames.EditorTools
 
         static void CreateGameScene(ConceptInfo g)
         {
+            if (g.SceneIsAuthored)
+            {
+                Debug.LogError("[ConceptGames] " + g.ScenePath + " is missing. It is laid out by hand, so restore it from version control.");
+                return;
+            }
             var type = Type.GetType(g.BootstrapType);
             if (type == null)
             {

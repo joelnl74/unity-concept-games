@@ -83,7 +83,7 @@ namespace OrangutanSandbox.Tests
             Assert.Greater(game.Level.Grips.Count, 50);
             Assert.Greater(game.Level.Loop.Length, 300f);
             Assert.Greater(game.Level.Props.Count, 40);
-            Assert.AreEqual(10, game.Level.People.Count);
+            Assert.AreEqual(19, game.Level.People.Count);
             Assert.AreEqual(4, game.Cart.WheelsDown, "The cart does not rest on its wheels");
             Assert.AreEqual(ApeState.Ground, game.Ape.State);
             foreach (var r in game.GetComponentsInChildren<Renderer>())
@@ -150,7 +150,7 @@ namespace OrangutanSandbox.Tests
             Shot("landed");
             Assert.AreEqual(ApeState.Cart, ape.State, "Never made it back into the cart. Route:" + route);
             Assert.AreEqual(1, game.StuntsDone, "The stunt was not recognised. Route:" + route);
-            Assert.GreaterOrEqual(game.BestHolds, 4);
+            Assert.GreaterOrEqual(game.LastHolds, 4);
         }
 
         [UnityTest]
@@ -242,7 +242,7 @@ namespace OrangutanSandbox.Tests
             Shot("roof");
 
             // walk the last of the track and up the stairs
-            var house = game.Level.Mark("treehouse");
+            var house = game.Level.Treehouse;
             ape.ExternalMove = Vector3.zero;
             ape.Teleport(house + new Vector3(0f, 1.5f, 0f));
             game.Cam.Yaw = 165f;

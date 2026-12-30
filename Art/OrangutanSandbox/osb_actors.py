@@ -5,8 +5,9 @@ from osb_core import *
 FUR = ["fur_a", "fur_a", "fur_b", "fur_c"]
 
 
-def fur(b, profile, rows, L, W, lift, skip=None, axis=(0, 0), per=.8, jitter=.25):
-    """Overlapping tufts around a lathe profile [(z, rx, ry, cy)], bottom row first."""
+def fur(b, profile, rows, L, W, lift, skip=None, axis=(0, 0), per=.78, jitter=.10, start=0):
+    """Rows of large overlapping leaves around a lathe profile [(z, rx, ry, cy)], like roof tiles: each row starts half a
+    leaf further round and covers the base of the row below. Few and big, so the outline shows separate points."""
     zs = [p[0] for p in profile]
 
     def at(z):
@@ -14,24 +15,37 @@ def fur(b, profile, rows, L, W, lift, skip=None, axis=(0, 0), per=.8, jitter=.25
             if min(a[0], c[0]) <= z <= max(a[0], c[0]):
                 t = (z - a[0]) / (c[0] - a[0])
                 return [a[i] + (c[i] - a[i]) * t for i in range(1, 4)]
-        return profile[-1][1:]
+        return (profile[-1] if z > max(zs) else profile[0])[1:]
     lo, hi = min(zs), max(zs)
     for r in range(rows):
-        z = lo + (hi - lo) * (r + .55) / rows
+        z = lo + (hi - lo) * (r + 1) / rows
         rx, ry, cy = at(z)
-        n = max(5, int(math.pi * (rx + ry) / (W * per)))
+        wx, wy, _ = at(max(z - L * .5, lo))                      # count for the widest place the row covers
+        n = max(5, round(math.pi * (max(rx, wx) + max(ry, wy)) / (W * per)))
         for i in range(n):
-            t = 2 * math.pi * (i + .5 * (r % 2)) / n + b.r.uniform(-.1, .1)
+            t = 2 * math.pi * (i + .5 * (r % 2) + start) / n + b.r.uniform(-.04, .04)
             if skip and skip(t, z):
                 continue
-            nrm = V((math.cos(t) / rx, math.sin(t) / ry, 0)).normalized()
-            p = V((axis[0] + rx * math.cos(t), axis[1] + cy + ry * math.sin(t), z + b.r.uniform(-.01, .01)))
             k = 1 + b.r.uniform(-jitter, jitter)
-            zt = max(z - L * k, lo)                              # aim the tip along the surface below
-            rx2, ry2, cy2 = at(zt)
-            q = V((axis[0] + rx2 * math.cos(t), axis[1] + cy2 + ry2 * math.sin(t), z - L * k))
-            d = q - p + V((b.r.uniform(-.02, .02), b.r.uniform(-.02, .02), 0)) + nrm * .012
-            b.tuft(p - nrm * .008, d, nrm, L * k, W * k, lift * k, b.r.choice(FUR))
+            nrm = V((math.cos(t) / rx, math.sin(t) / ry, 0)).normalized()
+            p = V((axis[0] + rx * math.cos(t), axis[1] + cy + ry * math.sin(t), z)) - nrm * .006
+            tx, ty, tc = at(max(z - L * k, lo))                  # the tip follows the surface below, then stands off it
+            q = V((axis[0] + tx * math.cos(t), axis[1] + tc + ty * math.sin(t), z - L * k)) + nrm * lift * .35
+            b.leaf(p, q, nrm, W * k, lift, "fur_base", b.r.choice(FUR))
+
+
+def shoulder(b, c, r, side=0):
+    """Two rings of leaves over a shoulder ball, from its top down. On the torso (side = -1 or 1) the ring stays open towards the neck."""
+    c = V(c)
+    for el, n, L in ((-.05, 7, .150), (.75, 6, .150)):
+        for i in range(n):
+            t = 2 * math.pi * (i + (.5 if el > 0 else 0)) / n
+            nr = V((math.cos(el) * math.cos(t), math.cos(el) * math.sin(t), math.sin(el)))
+            if side and nr.x * side < -.35:
+                continue
+            down = V((math.sin(el) * math.cos(t), math.sin(el) * math.sin(t), -math.cos(el)))
+            p = c + nr * r * .97
+            b.leaf(p, p + (down - nr * .12) * L * b.r.uniform(.93, 1.08), nr, .105, .026, "fur_base", b.r.choice(FUR))
 
 
 def lathe(b, profile, m, n=14, axis=(0, 0)):
@@ -49,24 +63,27 @@ def lathe(b, profile, m, n=14, axis=(0, 0)):
 
 
 def orangutan(c):
+    """Broad shoulders, narrow waist, long limbs, big hands and feet: readable from behind while hanging."""
     root = empty("Orangutan", (0, 0, 0), c)
-    # torso: pear-shaped, belly forward (-Y)
+    # torso
     b = B(3)
-    prof = [(.31, .10, .10, 0), (.36, .20, .19, -.01), (.47, .255, .245, -.03), (.60, .25, .235, -.03), (.73, .235, .20, -.005), (.84, .20, .16, .02), (.92, .10, .10, .02)]
-    lathe(b, prof, "fur_under", 18)
-    b.ball((0, -.125, .53), (.185, .165, .185), "belly", 16, 12)
-    b.ball((0, -.286, .50), .011, "mouth", 6, 5)
+    prof = [(.38, .10, .09, 0), (.43, .165, .145, -.005), (.52, .190, .180, -.02), (.62, .205, .180, -.015), (.73, .235, .175, .005), (.82, .225, .150, .015), (.89, .13, .11, .015), (.93, .07, .07, .01)]
+    lathe(b, prof, "fur_under", 20)
+    b.ball((0, -.095, .57), (.150, .135, .165), "belly", 16, 12)
+    b.ball((0, -.229, .54), .011, "mouth", 6, 5)
 
     def belly(t, z):
-        front = math.cos(t + math.pi / 2)
-        return front > .74 and z < .69
-    fur(b, prof[1:], 10, .165, .10, .04, belly, per=.72)
-    for s in (-1, 1):     # shoulder capes
-        for i in range(9):
-            t = -1.9 + i * .48
-            n = V((s * .8 * abs(math.cos(t * .5)) + .1 * s, math.sin(t), .4)).normalized()
-            b.tuft(V((s * .19, .015, .85)) + n * .06, V((s * .5, math.sin(t) * .5, -.8)), n, .17, .11, .03, b.r.choice(FUR))
-    torso = b.make("Torso", c, root, (0, 0, .40))
+        return math.cos(t + math.pi / 2) > .72 and z < .74
+    fur(b, prof[:7], 6, .250, .135, .046, belly)
+    for s in (-1, 1):                                            # rounded shoulders fill the joint when an arm goes up
+        b.ball((s * .215, .005, .80), (.095, .090, .095), "fur_under", 14, 10)
+        shoulder(b, (s * .215, .005, .80), .095, s)
+    for i in range(9):                                           # collar over the shoulders and nape
+        t = 2 * math.pi * i / 9 + .17
+        n = V((math.cos(t), math.sin(t), .75)).normalized()
+        p = V((.085 * math.cos(t), .015 + .075 * math.sin(t), .925))
+        b.leaf(p, p + V((.165 * math.cos(t), .115 * math.sin(t), -.135)), n, .14, .030, "fur_base", b.r.choice(FUR))
+    b.make("Torso", c, root, (0, 0, .46))
     # head
     b = B(5)
     hc = V((0, -.03, 1.0))
@@ -84,56 +101,65 @@ def orangutan(c):
         b.box(hc + V((s * .062, -.178, .045)), (.112, .024, .072), "shades", s * .16, .012, -.10)
         b.box(hc + V((s * .137, -.085, .058)), (.014, .19, .018), "shades", -s * .06, .004)
     b.box(hc + V((0, -.186, .062)), (.05, .018, .018), "shades", 0, .005)
-    for row, (el, n, L) in enumerate([(-.55, 13, .13), (-.2, 14, .14), (.15, 14, .15), (.5, 12, .15), (.85, 9, .15), (1.2, 6, .15)]):
+    # hair falls from a whorl on the crown in four rings, lowest first
+    for row, (el, n, L) in enumerate(((-.25, 11, .150), (.15, 11, .165), (.60, 9, .165), (1.05, 6, .160))):
         for i in range(n):
-            t = 2 * math.pi * (i + .5 * (row % 2)) / n + b.r.uniform(-.1, .1)
+            t = 2 * math.pi * (i + .5 * (row % 2)) / n
             nr = V((math.cos(el) * math.cos(t), math.cos(el) * math.sin(t), math.sin(el)))
-            if nr.y < -.62 and el < .7:
+            if nr.y < -.50 and el < .9:
                 continue
-            p = hc + V((nr.x * .15, nr.y * .145, nr.z * .16))
-            if el < .3:                                         # cheeks and nape hang down
-                d, lift = V((nr.x * .45, nr.y * .45 + .1, -1)), .035
-            else:                                               # crown sweeps back and up
-                d, lift = V((nr.x * .7 + b.r.uniform(-.25, .25), .55 + nr.y * .5, .5)), .04
-            b.tuft(p, d, nr, L * b.r.uniform(.8, 1.2), .075, lift, b.r.choice(FUR))
-    for i in range(7):
-        a = -1 + i / 3
-        b.tuft(hc + V((a * .07, -.07 + abs(a) * .03, .145)), V((a * .6, -.05 + b.r.uniform(-.2, .3), 1)), V((0, -1, .3)), .13, .07, .02, b.r.choice(FUR))
+            p = hc + V((nr.x * .150, nr.y * .145, nr.z * .165))
+            down = V((math.sin(el) * math.cos(t), math.sin(el) * math.sin(t), -math.cos(el)))
+            if nr.y < -.3:                                       # the fringe is swept to the sides, clear of the glasses
+                down = (down + V((.5 if nr.x > 0 else -.5, .5, .35))).normalized()
+            k = b.r.uniform(.92, 1.10)
+            b.leaf(p - nr * .006, p + (down - nr * .10) * L * k, nr, .105 * k, .034, "fur_base", b.r.choice(FUR))
+    for i in range(6):                                           # tousled top
+        t = 2 * math.pi * i / 6 + .3
+        o = V((math.cos(t), math.sin(t), 0))
+        p = hc + V((0, .01, .155)) + o * .02
+        b.leaf(p, p + o * .100 + V((0, .015, -.008 + .022 * (i % 2))), V((0, 0, 1)) - o * .25, .080, .020, "fur_a", b.r.choice(FUR))
     b.make("Head", c, root, (0, 0, .89))
     # limbs
     for s, tag in ((1, "L"), (-1, "R")):
         sx = s * .245
         b = B(11 + s)
-        p = [(.50, .066, .066, 0), (.62, .076, .076, 0), (.76, .088, .085, 0), (.84, .06, .06, 0)]
-        lathe(b, p, "fur_under", 12, (sx, 0))
-        fur(b, p[:3], 5, .13, .085, .03, axis=(sx, 0))
-        ua = b.make("UpperArm" + tag, c, root, (sx, 0, .80))
+        p = [(.49, .058, .056, 0), (.60, .070, .068, 0), (.74, .084, .080, 0), (.82, .075, .072, 0), (.865, .035, .035, 0)]
+        lathe(b, p, "fur_under", 14, (sx, 0))
+        b.ball((sx, 0, .80), .086, "fur_under", 14, 10)
+        shoulder(b, (sx, 0, .80), .086)
+        fur(b, p, 5, .180, .092, .034, axis=(sx, 0))
+        b.make("UpperArm" + tag, c, root, (sx, 0, .80))
         b = B(21 + s)
-        p = [(.22, .050, .048, 0), (.32, .074, .070, 0), (.44, .076, .072, 0), (.53, .058, .058, 0)]
-        lathe(b, p, "fur_under", 12, (sx, 0))
-        fur(b, p, 6, .13, .085, .035, axis=(sx, 0))
-        b.ball((sx, -.004, .155), (.047, .052, .068), "skin_dark", 12, 8)
+        p = [(.20, .046, .044, 0), (.28, .070, .066, 0), (.40, .078, .074, 0), (.50, .066, .064, 0), (.54, .040, .040, 0)]
+        lathe(b, p, "fur_under", 14, (sx, 0))
+        fur(b, p, 5, .180, .092, .040, axis=(sx, 0))
+        b.ball((sx, -.004, .150), (.050, .064, .074), "skin_dark", 14, 10)
         for i in range(4):                                       # curled fingers
-            y = -.040 + i * .026
-            b.cyl((sx, y, .115), (sx - s * .012, y, .062), .0165, .0145, "skin_dark", 8)
-            b.cyl((sx - s * .012, y, .062), (sx - s * .043, y, .040), .0150, .012, "skin_dark", 8)
-            b.ball((sx - s * .012, y, .062), .0155, "skin_dark", 8, 6)
-        b.cyl((sx - s * .012, -.048, .155), (sx - s * .043, -.066, .10), .018, .013, "skin_dark", 8)
+            y = -.052 + i * .034
+            b.cyl((sx, y, .110), (sx - s * .012, y, .052), .0215, .0190, "skin_dark", 10)
+            b.cyl((sx - s * .012, y, .052), (sx - s * .052, y, .026), .0190, .015, "skin_dark", 10)
+            b.ball((sx - s * .012, y, .052), .0198, "skin_dark", 10, 7)
+            b.ball((sx - s * .052, y, .026), .0155, "skin_dark", 8, 6)
+        b.cyl((sx - s * .012, -.058, .155), (sx - s * .050, -.082, .095), .023, .017, "skin_dark", 10)
+        b.ball((sx - s * .050, -.082, .095), .0175, "skin_dark", 8, 6)
         b.make("Forearm" + tag, c, root, (sx, 0, .50))
         hx = s * .115
         b = B(31 + s)
-        p = [(.20, .070, .072, 0), (.29, .090, .090, 0), (.38, .098, .10, 0), (.44, .07, .07, 0)]
-        lathe(b, p, "fur_under", 12, (hx, 0))
-        fur(b, p[:3], 4, .11, .08, .028, axis=(hx, 0))
-        th = b.make("Thigh" + tag, c, root, (hx, 0, .39))
+        p = [(.23, .062, .064, 0), (.31, .080, .082, 0), (.42, .092, .094, 0), (.50, .060, .060, 0)]
+        lathe(b, p, "fur_under", 14, (hx, 0))
+        fur(b, p, 4, .185, .100, .036, axis=(hx, 0))
+        b.make("Thigh" + tag, c, root, (hx, 0, .45))
         b = B(41 + s)
-        p = [(.075, .046, .048, 0), (.14, .064, .066, 0), (.23, .060, .060, 0)]
-        lathe(b, p, "fur_under", 12, (hx, 0))
-        fur(b, p, 3, .10, .075, .03, axis=(hx, 0))
-        b.ball((hx, -.045, .037), (.056, .115, .037), "skin_dark", 14, 8)
+        p = [(.085, .044, .046, 0), (.15, .062, .064, 0), (.23, .064, .064, 0), (.285, .040, .040, 0)]
+        lathe(b, p, "fur_under", 14, (hx, 0))
+        fur(b, p, 3, .155, .088, .038, axis=(hx, 0))
+        b.ball((hx, -.055, .044), (.064, .130, .044), "skin_dark", 16, 10)
+        b.ball((hx, -.055, .030), (.056, .118, .034), "sole", 16, 10)
         for i in range(5):
-            b.ball((hx - s * .044 + s * i * .022, -.150 + i * .006, .026), (.0145, .030, .018), "skin_dark", 8, 6)
-        b.make("Shin" + tag, c, root, (hx, 0, .21))
+            r = .0225 if i == 0 else .0185
+            b.ball((hx - s * .050 + s * i * .026, -.182 + i * .009, .030), (r, .040, r * 1.1), "skin_dark", 10, 7)
+        b.make("Shin" + tag, c, root, (hx, 0, .245))
 
 
 def golf_cart(c):

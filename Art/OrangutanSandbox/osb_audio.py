@@ -80,6 +80,37 @@ def pluck(f, d=.6, bright=.5):
 def note(m): return 440 * 2 ** ((m - 69) / 12)
 
 
+def feedback():
+    """The game-feel moments. Kept apart from main() so that adding one does not change the noise in the other sounds."""
+    save("release", mix((.8 * sweep(900, 340, .05) * env(.05, .002, 4), 0), (band(noise(.24), 700, 3200) * np.sin(np.pi * T(.24) / .24) ** 2 * 3, .02)), .55)
+    save("cart_land", mix((sweep(120, 48, .24) * env(.24, .002, 5) * 1.3, 0), (.45 * sweep(520, 330, .13) * env(.13), .07), (.35 * sweep(360, 470, .12) * env(.12), .19),
+                          (.4 * band(noise(.16), 900, 3800) * env(.16) * 2, .01)), .8)
+    save("land_hard", mix((sweep(135, 38, .34) * env(.34, .002, 5) * 1.4, 0), (band(noise(.3), 180, 1400) * env(.3, .002, 7) * 1.6, 0), (voice(150, 235, .24, (420, 900), .2) * 1.1, .09)), .85)
+    # a swipe at thin air and a small slide whistle going down
+    slide = sweep(1150, 420, .34, 1.4) + .25 * sweep(2300, 840, .34, 1.4)
+    save("grab_miss", mix((band(noise(.16), 900, 4000) * np.sin(np.pi * T(.16) / .16) ** 2 * 2, 0), (.55 * slide * env(.34, .02, 1.5), .08)), .5)
+
+
+def props():
+    """One knock per prop type, so a chain reaction can be followed by ear. Own random numbers: the other sounds stay the same."""
+    r = np.random.default_rng(11)
+
+    def hiss(d, lo, hi, k=6, a=.002): return band(r.uniform(-1, 1, int(SR * d)), lo, hi) * env(d, a, k) * 4
+    def ring(d, *modes): return sum(g * np.sin(2 * np.pi * f * T(d)) * np.exp(-k * T(d)) for f, k, g in modes) * np.minimum(1, (d - T(d)) / .01)
+    save("hit_cone", mix((sweep(420, 170, .17, .5) * env(.17, .002, 4), 0), (.35 * sweep(300, 210, .1) * env(.1), .09), (.2 * hiss(.06, 600, 2500), 0)), .6)
+    save("hit_crate", mix((ring(.3, (205, 20, 1), (470, 30, .7), (890, 42, .4)), 0), (.4 * ring(.14, (540, 40, 1), (1010, 55, .5)), .06), (.3 * hiss(.08, 300, 2600), 0)), .75)
+    save("hit_box", mix((hiss(.2, 110, 620, 7), 0), (.8 * sweep(130, 80, .14) * env(.14), 0), (.3 * hiss(.1, 1500, 5000, 5, .01), .03)), .65)
+    save("hit_bucket", mix((ring(.34, (262, 13, 1), (655, 17, .7), (1180, 26, .35)), 0), (.35 * ring(.2, (300, 20, 1), (720, 25, .6)), .10)), .6)
+    save("hit_chair", mix((ring(.12, (640, 48, 1), (1420, 62, .7)), 0), (.8 * ring(.12, (770, 50, 1), (1650, 66, .6)), .055), (.4 * ring(.1, (590, 55, 1)), .13)), .6)
+    save("hit_table", mix((ring(.4, (98, 12, 1.2), (236, 18, .8), (410, 28, .3)), 0), (.25 * ring(.35, (2650, 14, 1), (4120, 20, .5)), .05), (.25 * hiss(.08, 200, 1500), 0)), .8)
+    save("hit_umbrella", mix((hiss(.34, 90, 480, 4, .03), 0), (.5 * hiss(.3, 900, 3800, 3, .05), .02), (.2 * ring(.3, (1240, 16, 1), (1930, 22, .7)), .05)), .7)
+    save("hit_banana", mix((hiss(.09, 700, 2800, 8), 0), (.9 * sweep(620, 210, .1, .6) * env(.1), .005)), .5)
+    save("hit_apple", mix((sweep(900, 560, .06) * env(.06, .001, 6), 0), (.25 * hiss(.05, 1800, 6000, 9), 0)), .5)
+    save("hit_bin", mix((ring(.8, (171, 6, 1), (437, 5, .8), (893, 7, .6), (1317, 9, .5), (2143, 12, .35)), 0), (.4 * hiss(.1, 800, 5000), 0)), .75)
+    save("hit_leafblower", mix((ring(.2, (350, 24, 1), (820, 34, .7)), 0), (.4 * hiss(.16, 500, 3000, 4), .03), (.3 * band(2 * ((T(.2) * 80) % 1) - 1, 150, 800) * env(.2, .02, 4) * 3, .06)), .65)
+    save("hit_sign", mix((hiss(.05, 400, 6000, 9, .001), 0), (ring(.18, (330, 26, 1), (1120, 40, .6)), 0), (.5 * hiss(.04, 500, 6000, 9, .001), .045)), .7)
+
+
 def main():
     save("jump", sweep(240, 620, .16, .6) * env(.16, .004, 3) + .25 * band(noise(.16), 600, 2500) * env(.16), .55)
     w = band(noise(.34), 500, 2200) * np.sin(np.pi * T(.34) / .34) ** 2
@@ -137,7 +168,39 @@ def main():
     y = x[:total].copy()
     y[:len(x) - total] += x[total:]      # tails wrap round
     save("music_loop", y, .6)
+    props()
+    feedback()
+
+
+def townsfolk():
+    """One sound per reaction, each with its own shape so they can be told apart without looking."""
+    save("folk_gasp", mix((.5 * band(noise(.12), 1500, 5000) * np.sin(np.pi * T(.12) / .12), 0), (voice(420, 900, .26, (900, 1900), .1), .09)), .65)
+    t = T(.62)
+    p = np.cumsum((560 - 330 * (t / .62) ** 1.4) * (1 + .03 * np.sin(2 * np.pi * 9 * t))) / SR
+    saw = 2 * (p % 1) - 1
+    save("folk_whoa", (band(saw, 350, 800) + .5 * band(saw, 800, 1700)) * np.sin(np.pi * t / .62) ** .5, .65)
+    words = [(230, 270, .13), (210, 190, .11), (260, 330, .16), (220, 200, .10), (240, 260, .12), (300, 190, .30)]
+    parts, at = [], 0
+    for i, (a, b, d) in enumerate(words):
+        parts.append((voice(a, b, d, ((520, 1000), (700, 1300), (420, 1700))[i % 3], .25), at))
+        at += d + .035
+    save("folk_grumble", mix(*parts), .6)
+    beep = lambda f, d: np.sin(2 * np.pi * f * T(d)) * env(d, .004, 2)
+    save("folk_film", mix((beep(988, .10), 0), (beep(1319, .20), .12)), .45)
+    tune = [(67, .20), (71, .20), (74, .28), (71, .18), (72, .20), (67, .42)]
+    parts, at = [], 0
+    for n, d in tune:
+        q = T(d)
+        f = note(n) * (1 + .008 * np.sin(2 * np.pi * 5.5 * q))
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        parts.append(((np.sin(ph) + .35 * np.sin(2 * ph) + .12 * np.sin(3 * ph)) * np.sin(np.pi * q / d) ** .5, at))
+        at += d * .97
+    save("folk_hum", mix(*parts), .5)
+    q = T(.7)
+    ph = 2 * np.pi * np.cumsum(190 + 130 * np.exp(-3 * q) * np.sin(2 * np.pi * 9 * q)) / SR
+    save("folk_boing", mix((.8 * (np.sin(ph) + .4 * np.sin(2 * ph)) * np.exp(-4.5 * q) * np.minimum(1, (.7 - q) / .02), .04), (voice(300, 210, .22, (600, 1100), .2), 0)), .65)
 
 
 if __name__ == "__main__":
     main()
+    townsfolk()
