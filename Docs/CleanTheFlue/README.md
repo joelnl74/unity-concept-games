@@ -31,6 +31,8 @@ Clean The Flue is one of the games in this repo's Unity project. Open the projec
 | `Esc` | Pause: settings, event log, restart, back to hub |
 | `F3` | Debug panel: coins, fill sack, max upgrades, reveal ring, clean %, time scale |
 
+With a controller: left stick aims the brush, `RT` or `A` scrubs and clicks, `X` sells, `Y` opens the talents, `LB`/`RB` zoom, the right stick moves the camera, `Menu` pauses, `View` shows the help. In menus `A` confirms and `B` goes back.
+
 The loop:
 1. **Sweep:** scrub cubes of soot until they break and fall to the hearth.
 2. **Collect:** the soot fills your sack. A full sack spills anything else you knock loose.
@@ -88,8 +90,8 @@ python Tools/generate_clean_the_flue_assets.py
 ## Technical notes
 
 - **Render pipeline:** the Built-in Render Pipeline with the Standard shader. Moving to URP is a later step.
-- **Input:** the classic Input Manager. If the project is set to the new Input System only, the setup script switches *Active Input Handling* to *Both* and asks for one editor restart.
-- **UI:** uGUI with legacy `Text`.
+- **Input:** the Input System. Keys and controller buttons are in `Input/FlueActions.inputactions`, speeds in `Input/FlueInputConfig.asset`.
+- **UI:** UI Toolkit. Layout and look are in `UI/` (UXML and USS), the shared look in `Assets/Shared/UI/Concept.uss`.
 - **Testing:** the scripts were compile-checked against Unity's reference assemblies, but the first full test run happens when you open the project. If something looks off, check the Console and open an issue.
 
 ## Credits and license

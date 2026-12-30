@@ -1,0 +1,14 @@
+{
+    "name": "ConceptGames.OrangutanPlaytest.Editor",
+    "rootNamespace": "Orangutan.Playtest.Editor",
+    "references": ["ConceptGames.OrangutanPlaytest"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

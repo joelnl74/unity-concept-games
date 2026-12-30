@@ -1,0 +1,35 @@
+/* Style A: cream card, dark teal header and text, yellow for the one thing to press first. */
+#overlay { flex-grow: 1; align-items: center; justify-content: center; }
+#card { width: 440px; border-radius: 22px; background-color: rgb(250, 243, 226); color: rgb(18, 58, 66); }
+
+.header { padding: 18px 28px 16px 28px; border-top-left-radius: 22px; border-top-right-radius: 22px; background-color: rgb(17, 66, 76); }
+.title { margin: 0; padding: 0; font-size: 34px; -unity-font-style: bold; color: rgb(255, 250, 236); }
+.subtitle { margin: 0; padding: 0; font-size: 15px; color: rgb(168, 218, 209); }
+.body { padding: 20px 28px 16px 28px; }
+
+.section { margin: 18px 0 4px 0; padding: 0; font-size: 16px; -unity-font-style: bold; }
+.hint { margin: 6px 0 0 0; padding: 0; font-size: 14px; color: rgb(78, 108, 110); -unity-text-align: middle-center; }
+.row { flex-direction: row; }
+.status { margin: 18px 0 0 0; padding: 12px 14px; min-height: 64px; border-radius: 12px; background-color: rgb(224, 236, 226); font-size: 15px; white-space: normal; -unity-text-align: middle-left; }
+.revision { margin: 10px 0 0 0; padding: 0; font-size: 12px; color: rgb(98, 124, 124); -unity-text-align: middle-center; }
+
+#card Button { flex-grow: 1; min-height: 42px; margin: 6px 0 0 0; border-width: 2px; border-color: rgb(17, 66, 76); border-radius: 12px; font-size: 16px; background-image: none; background-color: rgb(255, 252, 243); color: rgb(17, 66, 76); transition-property: background-color; transition-duration: 0.12s; }
+#card Button:hover { background-color: rgb(214, 234, 226); }
+#card Button:active { background-color: rgb(190, 218, 210); }
+#card Button:focus { border-color: rgb(236, 128, 34); }
+#card Button:disabled { opacity: 0.42; }
+#card Button.primary { min-height: 62px; margin-top: 0; border-color: rgb(226, 158, 12); font-size: 23px; -unity-font-style: bold; background-color: rgb(255, 199, 44); }
+#card Button.primary:hover { background-color: rgb(255, 214, 92); }
+#card Button.primary:active { background-color: rgb(244, 182, 22); }
+#card Button.primary:focus { border-color: rgb(236, 128, 34); }
+
+#card #hostLocal { flex-basis: 0; margin-right: 5px; }
+#card #joinLocal { flex-basis: 0; margin-left: 5px; }
+#card #join { flex-grow: 0; margin-left: 8px; padding-left: 14px; padding-right: 14px; }
+#invite { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 6px 0 0 0; font-size: 15px; }
+#invite > .unity-label { min-width: 48px; padding-top: 0; -unity-text-align: middle-left; color: rgb(18, 58, 66); }
+#invite > .unity-base-text-field__input { padding-left: 8px; border-width: 2px; border-color: rgb(150, 178, 174); border-radius: 12px; background-color: rgb(255, 252, 243); color: rgb(18, 58, 66); }
+#invite:disabled { opacity: 0.42; }
+
+/* The bay under the camera's plain sky, so the room needs no light and no models. */
+.bay { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background-color: rgb(43, 128, 173); border-top-width: 10px; border-top-color: rgb(74, 122, 84); }

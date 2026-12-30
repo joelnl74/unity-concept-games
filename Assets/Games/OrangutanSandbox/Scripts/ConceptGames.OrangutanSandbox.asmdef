@@ -1,7 +1,7 @@
 {
     "name": "ConceptGames.OrangutanSandbox",
     "rootNamespace": "OrangutanSandbox",
-    "references": ["ConceptGames.Shared", "UnityEngine.UI", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+    "references": ["ConceptGames.Shared", "Unity.InputSystem", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

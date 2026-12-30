@@ -1,0 +1,48 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:osb="OrangutanSandbox">
+    <ui:Style src="Menus.uss" />
+    <ui:VisualElement name="settings" class="card card--wide">
+        <ui:VisualElement class="card__head">
+            <ui:Label text="Settings" class="card__title" />
+        </ui:VisualElement>
+        <ui:VisualElement class="tabs">
+            <ui:Button name="soundTab" text="Sound" class="menu-item tab" />
+            <ui:Button name="displayTab" text="Display" class="menu-item tab" />
+            <ui:Button name="accessTab" text="Accessibility" class="menu-item tab" />
+            <ui:Button name="controlsTab" text="Controls" class="menu-item tab" />
+        </ui:VisualElement>
+        <ui:ScrollView name="settingsScroll" class="card__scroll" horizontal-scroller-visibility="Hidden" focusable="false">
+            <ui:VisualElement name="soundPage" class="page">
+                <osb:OptionRow name="master" label="Master volume" />
+                <osb:OptionRow name="music" label="Music" />
+                <osb:OptionRow name="sfx" label="Sound effects" />
+            </ui:VisualElement>
+            <ui:VisualElement name="displayPage" class="page">
+                <osb:OptionRow name="quality" label="Graphics quality" />
+                <osb:OptionRow name="fullscreen" label="Fullscreen" />
+                <osb:OptionRow name="edge" label="Space at the screen edge" />
+                <osb:OptionRow name="map" label="Map" />
+                <osb:OptionRow name="job" label="Current job" />
+            </ui:VisualElement>
+            <ui:VisualElement name="accessPage" class="page">
+                <osb:OptionRow name="text" label="Text size" />
+                <osb:OptionRow name="contrast" label="High contrast" />
+                <osb:OptionRow name="calm" label="Reduce motion" />
+                <osb:OptionRow name="shake" label="Screen shake" />
+            </ui:VisualElement>
+            <ui:VisualElement name="controlsPage" class="page">
+                <ui:Label name="controlsNote" text="The controls of the device you are using. They cannot be changed yet." class="note" />
+                <ui:VisualElement name="bindMove" class="menu-item binding" focusable="true"><ui:Label text="Move" class="option__name" /><osb:KeyChip action="Move" /></ui:VisualElement>
+                <ui:VisualElement name="bindLook" class="menu-item binding" focusable="true"><ui:Label text="Look around" class="option__name" /><osb:KeyChip action="Look" /></ui:VisualElement>
+                <ui:VisualElement name="bindTraverse" class="menu-item binding" focusable="true"><ui:Label text="Jump, grab, let go" class="option__name" /><osb:KeyChip action="Traverse" /></ui:VisualElement>
+                <ui:VisualElement name="bindInteract" class="menu-item binding" focusable="true"><ui:Label text="Drive, pick up, drop" class="option__name" /><osb:KeyChip action="Interact" /></ui:VisualElement>
+                <ui:VisualElement name="bindUse" class="menu-item binding" focusable="true"><ui:Label text="Throw, blow" class="option__name" /><osb:KeyChip action="Use" /></ui:VisualElement>
+                <ui:VisualElement name="bindHandbrake" class="menu-item binding" focusable="true"><ui:Label text="Handbrake" class="option__name" /><osb:KeyChip action="Handbrake" /></ui:VisualElement>
+                <ui:VisualElement name="bindCallCart" class="menu-item binding" focusable="true"><ui:Label text="Call the cart" class="option__name" /><osb:KeyChip action="CallCart" /></ui:VisualElement>
+                <ui:VisualElement name="bindPause" class="menu-item binding" focusable="true"><ui:Label text="Pause" class="option__name" /><osb:KeyChip action="Pause" /></ui:VisualElement>
+            </ui:VisualElement>
+        </ui:ScrollView>
+        <ui:VisualElement class="card__foot">
+            <ui:Button name="settingsBack" text="Back" class="menu-item button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

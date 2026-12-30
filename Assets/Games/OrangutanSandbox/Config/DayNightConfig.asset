@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bb6efc1547d6634186ef7c871f6af5e, type: 3}
+  m_Name: DayNightConfig
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.DayNightConfig
+  realMinutesPerDay: 24
+  startHour: 15
+  nightFrom: 20.5
+  nightTo: 5.5
+  nightRate: 2
+  duskFrom: 19
+  duskTo: 20.5
+  dawnFrom: 5.5
+  dawnTo: 6.7

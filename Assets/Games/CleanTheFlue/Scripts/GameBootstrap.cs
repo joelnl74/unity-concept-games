@@ -7,13 +7,16 @@ namespace CleanTheFlue
     public enum GamePhase { Title, Playing, Won }
 
     /// <summary>
-    /// Entry point for Clean The Flue. Lives on the "Game" object in CleanTheFlue.unity and builds the whole
-    /// game in code: house, soot, camera, lights, audio and UI. Plugs into the hub's shared pause menu,
+    /// Entry point for Clean The Flue. Lives on the "Game" object in CleanTheFlue.unity and builds the world in
+    /// code: house, soot, camera, lights and audio. The UI and the input are objects of the scene. Plugs into the hub's shared pause menu,
     /// settings, toasts and debug panel through <see cref="IConceptGame"/>.
     /// </summary>
     public class GameBootstrap : MonoBehaviour, IConceptGame
     {
         public const float CleanGoal = 0.95f;
+
+        [SerializeField, Tooltip("The UI object below this one.")] GameUI ui;
+        [SerializeField, Tooltip("The Input object below this one.")] FlueInput input;
 
         public GamePhase Phase { get; private set; } = GamePhase.Title;
         public Upgrades Upgrades { get; private set; }
@@ -23,15 +26,15 @@ namespace CleanTheFlue
         public BrushController Brush { get; private set; }
         public CameraRig Rig { get; private set; }
         public AudioDirector Audio { get; private set; }
-        public GameUI UI { get; private set; }
+        public GameUI UI => ui;
         public FireplaceFX FX { get; private set; }
         public AutoBrush Rotary { get; private set; }
         public SootSack Sack { get; private set; }
         public PlaytestLog Log { get; private set; }
-        public TalentScreen Talents => UI != null ? UI.Talents : null;
+        public TalentScreen Talents => ui.Talents;
 
         /// <summary>True when the player can't interact with the world (paused or a full-screen menu is up).</summary>
-        public bool InputBlocked => ConceptRuntime.Paused || (Talents != null && Talents.IsOpen);
+        public bool InputBlocked => ConceptRuntime.Paused || Talents.IsOpen || UI.WinOpen;
 
         Material[] tierMats;
         float puffCooldown;
@@ -60,6 +63,8 @@ namespace CleanTheFlue
             ConceptServices.Toasts.Show(text, kind, seconds);
         }
 
+        static string Keys(string text) => ConceptServices.Input.Fill(text);
+
         void BuildGame()
         {
             Application.targetFrameRate = 120;
@@ -81,7 +86,7 @@ namespace CleanTheFlue
             Economy = new Economy(Upgrades);
 
             Rig = Child<CameraRig>("CameraRig");
-            Rig.Init();
+            Rig.Init(input);
             Rig.InputEnabled = false;
 
             var moon = new GameObject("Moonlight").AddComponent<Light>();
@@ -124,7 +129,7 @@ namespace CleanTheFlue
             Ring.Init(Column, FX);
             Ring.OnRevealed += () =>
             {
-                Toast("Something glints in the soot... click it!", ToastKind.Reward, 4f);
+                Toast(Keys("Something glints in the soot... {Gameplay/Brush} to grab it!"), ToastKind.Reward, 4f);
                 Audio.Play("tick", 0.8f, 0f, 2f);
                 Log.Event("ring_revealed", Pct());
             };
@@ -133,10 +138,9 @@ namespace CleanTheFlue
             Rotary.Init(Column, Upgrades, layout.ChimneyTop);
 
             Brush = Child<BrushController>("Brush");
-            Brush.Init(this, Rig.Cam);
+            Brush.Init(this, Rig.Cam, input);
 
-            UI = Child<GameUI>("UI");
-            UI.Init(this);
+            UI.Init(this, input);
 
             // night look: cool shadows, warm highlights, glow on lamps, windows and the fire
             ConceptLook.Apply(Rig.Cam, transform, new LookSettings
@@ -156,7 +160,7 @@ namespace CleanTheFlue
                 Sack.IsFull = true;
                 if (!warnedFull)
                 {
-                    Toast("Your sack is full! Click it (or press E) to sell.", ToastKind.Warning, 3.5f);
+                    Toast(Keys("Your sack is full! {Shortcuts/Sell} to sell it."), ToastKind.Warning, 3.5f);
                     warnedFull = true;
                 }
                 Audio.Play("sack_full", 0.7f);
@@ -231,9 +235,14 @@ namespace CleanTheFlue
 
         public bool OnBack()
         {
-            if (Talents != null && Talents.IsOpen)
+            if (Talents.IsOpen)
             {
                 Talents.Close();
+                return true;
+            }
+            if (UI.WinOpen)
+            {
+                UI.HideWin();
                 return true;
             }
             return false;
@@ -249,7 +258,7 @@ namespace CleanTheFlue
             Rig.InputEnabled = true;
             Rig.FrameTo(Column.TopSootHeight() - 1.0f, 6.5f); // dolly in on the top of the soot
             Audio.Play("click", 0.6f);
-            Toast("Hold the left mouse button on the soot to scrub it loose.", ToastKind.Info, 4.5f);
+            Toast(Keys("Hold {Gameplay/Brush} on the soot to scrub it loose."), ToastKind.Info, 4.5f);
             Log.Event("start");
         }
 
@@ -272,7 +281,7 @@ namespace CleanTheFlue
             Sack.Punch();
             warnedFull = false;
             Audio.Play("coin", 0.8f, 0.05f);
-            UI.Float(Sack.transform.position + Vector3.up * 1.2f, "+$" + coins, UIKit.Gold, 40);
+            UI.Float(Sack.transform.position + Vector3.up * 1.2f, "+$" + coins, ConceptColours.Gold, 40);
             UI.PunchCoins();
             Log.Event("sell", coins + " coins");
         }
@@ -293,7 +302,7 @@ namespace CleanTheFlue
             Ring.Collect(Rig.Cam.transform);
             Economy.Grant(LostRing.Reward);
             Audio.Play("treasure", 0.9f);
-            UI.Float(Ring.WorldPos + Vector3.up * 0.3f, "Grandma's ring!  +$" + LostRing.Reward, UIKit.Gold, 38);
+            UI.Float(Ring.WorldPos + Vector3.up * 0.3f, "Grandma's ring!  +$" + LostRing.Reward, ConceptColours.Gold, 38);
             Toast("You found Grandma's lost ring!  +$" + LostRing.Reward, ToastKind.Reward, 4f);
             UI.PunchCoins();
             Rig.Shake(0.6f);
@@ -315,7 +324,7 @@ namespace CleanTheFlue
                 puffCooldown = 0.07f;
                 puffCounter = 0;
             }
-            if (!kept && Random.value < 0.15f) UI.Float(pos, "spilled!", UIKit.Bad, 24);
+            if (!kept && Random.value < 0.15f) UI.Float(pos, "spilled!", ConceptColours.Bad, 24);
         }
 
         // ------------------------------------------------------------------ per frame
@@ -354,21 +363,20 @@ namespace CleanTheFlue
 
         void HandleKeys()
         {
-            if (ConceptRuntime.Paused) return;
-            if (Phase == GamePhase.Title && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space))) StartGame();
-            if (Phase == GamePhase.Title) return;
-            if (Input.GetKeyDown(KeyCode.Tab)) Talents.Toggle();
-            if (Input.GetKeyDown(KeyCode.E)) SellSoot();
-            for (int i = 0; i < 5; i++)
-                if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i)) BuyUpgrade((UpgradeId)i);
-            if (Input.GetKeyDown(KeyCode.M)) Audio.ToggleMusic();
-            if (Input.GetKeyDown(KeyCode.F1)) UI.ToggleHelp();
+            bool started = Phase != GamePhase.Title;
+            input.Allow(started && !InputBlocked, started && !ConceptRuntime.Paused && !UI.WinOpen);
+            if (input.TalentsPressed) Talents.Toggle();
+            if (input.SellPressed) SellSoot();
+            int buy = input.BuyPressed;
+            if (buy >= 0) BuyUpgrade((UpgradeId)buy);
+            if (input.MusicPressed) Audio.ToggleMusic();
+            if (input.HelpPressed) UI.ToggleHelp();
         }
 
         void Win()
         {
             Phase = GamePhase.Won;
-            if (Talents != null) Talents.Close();
+            Talents.Close();
             float secs = Time.time - playStart;
             Audio.Play("victory", 0.8f);
             Log.Event("win", Mathf.RoundToInt(secs) + "s, earned " + Economy.TotalEarned);
@@ -377,9 +385,8 @@ namespace CleanTheFlue
                 "Coins earned:   $" + Economy.TotalEarned + "\n" +
                 "Upgrades bought:   " + Upgrades.TotalBought + " of 15\n" +
                 "Soot spilled from a full sack:   " + Mathf.RoundToInt(Economy.SpilledSoot) + "\n" +
-                "Grandma's ring:   returned\n\n" +
-                "Playtest log saved to:\n" + Log.FilePath;
-            UI.ShowWin(true, stats);
+                "Grandma's ring:   returned";
+            UI.ShowWin(stats, "Playtest log saved to:\n" + Log.FilePath);
         }
     }
 }

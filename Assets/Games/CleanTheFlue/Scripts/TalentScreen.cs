@@ -1,168 +1,187 @@
-using System.Collections.Generic;
 using ConceptGames;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace CleanTheFlue
 {
     /// <summary>
-    /// Full-screen talent tree (Tab). Three branches - Brushwork, Business, Machinery - with one row of
-    /// level nodes per upgrade. Some nodes are gated behind levels in other branches.
+    /// Full-screen talent tree. Three branches - Brushwork, Business, Machinery - with one row of level nodes per upgrade.
+    /// Some levels are gated behind levels in other branches. Keys and controller: the row in focus is the chosen one and
+    /// submit buys. The mouse chooses with a click, so passing over a row on the way to Buy changes nothing.
     /// </summary>
-    public class TalentScreen : MonoBehaviour
+    public class TalentScreen
     {
-        GameBootstrap game;
-        RectTransform layer;
-        Text coinsText, detailName, detailBody, detailCost, detailReq;
-        Button buyButton;
-        UpgradeId selectedId = UpgradeId.Brush;
-        public bool IsOpen => layer != null && layer.gameObject.activeSelf;
+        private const float RefreshInterval = 0.1f;
 
-        class Node
+        // rows by place on the screen: one array for each branch, from the top
+        private static readonly UpgradeId[][] Branches =
         {
-            public UpgradeId Id;
-            public int Level; // 1-based
-            public Image Bg, Ring;
-            public Text Roman, Cost;
-        }
-        readonly List<Node> nodes = new List<Node>();
-        readonly List<(UpgradeId id, int level, Image line)> links = new List<(UpgradeId, int, Image)>();
+            new[] { UpgradeId.Brush, UpgradeId.Bristles },
+            new[] { UpgradeId.Sack, UpgradeId.Merchant },
+            new[] { UpgradeId.Rotary }
+        };
 
-        static readonly string[] Roman = { "I", "II", "III", "IV", "V" };
+        private readonly GameBootstrap game;
+        private readonly MenuFocus menu;
+        private readonly TalentRow[] rows;
+        private readonly Label coins, detailName, detailBody, detailNeeds, detailCost;
+        private readonly Button buy, close;
+        private UpgradeId selected = UpgradeId.Brush;
+        private float untilRefresh;
 
-        public void Init(GameBootstrap game, Transform canvas)
+        public TalentScreen(VisualElement screen, GameBootstrap game)
         {
             this.game = game;
-            layer = UIKit.Layer("Talents", canvas, new Color(0.03f, 0.03f, 0.05f, 0.9f));
-            UIKit.Label("Title", layer, "SWEEP'S TALENTS", 56, UIKit.Gold, new Vector2(110, -50), new Vector2(900, 70), TextAnchor.MiddleLeft, true);
-            UIKit.Label("Sub", layer, "Click a node to inspect it. Tab or Esc to close.", 22, UIKit.Dim, new Vector2(114, -118), new Vector2(900, 30));
-            coinsText = UIKit.Label("Coins", layer, "", 40, UIKit.Gold, new Vector2(1310, -54), new Vector2(500, 60), TextAnchor.MiddleRight, true);
-
-            Branch("Brushwork", "How fast your own hands clear soot", new Vector2(110, -180), new[] { UpgradeId.Brush, UpgradeId.Bristles }, new Color(1f, 0.65f, 0.3f));
-            Branch("Business", "How much a sack of soot earns", new Vector2(680, -180), new[] { UpgradeId.Sack, UpgradeId.Merchant }, new Color(0.56f, 0.86f, 0.46f));
-            Branch("Machinery", "Sweeping without lifting a finger", new Vector2(1250, -180), new[] { UpgradeId.Rotary }, new Color(0.55f, 0.75f, 1f));
-
-            // detail / buy panel
-            var d = UIKit.Box("Detail", layer, new Vector2(110, -700), new Vector2(1700, 250), UIKit.PanelBg);
-            detailName = UIKit.Label("DName", d, "", 36, UIKit.Cream, new Vector2(40, -24), new Vector2(1000, 50), TextAnchor.MiddleLeft, true);
-            detailBody = UIKit.Label("DBody", d, "", 24, UIKit.Dim, new Vector2(40, -84), new Vector2(1100, 70), TextAnchor.UpperLeft);
-            detailReq = UIKit.Label("DReq", d, "", 22, UIKit.Bad, new Vector2(40, -170), new Vector2(1100, 40), TextAnchor.MiddleLeft, true);
-            detailCost = UIKit.Label("DCost", d, "", 44, UIKit.Gold, new Vector2(1200, -40), new Vector2(460, 60), TextAnchor.MiddleRight, true);
-            buyButton = UIKit.Button("Buy", d, "BUY", new Vector2(1360, -130), new Vector2(300, 78), UIKit.ButtonWarm,
-                () => game.BuyUpgrade(selectedId), 32);
-            UIKit.Button("Close", layer, "Close  [Tab]", new Vector2(1610, -980), new Vector2(200, 56), UIKit.ButtonCool, Close, 22);
-
-            layer.gameObject.SetActive(false);
+            coins = screen.Q<Label>("talentCoins");
+            detailName = screen.Q<Label>("detailName");
+            detailBody = screen.Q<Label>("detailBody");
+            detailNeeds = screen.Q<Label>("detailNeeds");
+            detailCost = screen.Q<Label>("detailCost");
+            buy = screen.Q<Button>("buy");
+            buy.clicked += Buy;
+            close = screen.Q<Button>("closeTalents");
+            close.clicked += Close;
+            rows = new TalentRow[game.Upgrades.Defs.Length];
+            for (int i = 0; i < rows.Length; i++)
+            {
+                var row = rows[i] = new TalentRow(screen.Q("talent" + i), game, (UpgradeId)i);
+                row.Item.RegisterCallback<ClickEvent>(_ => Select(row.Id));
+                row.Item.RegisterCallback<NavigationSubmitEvent>(_ =>
+                {
+                    Select(row.Id);
+                    Buy();
+                });
+            }
+            menu = new MenuFocus(screen, ConceptServices.Ensure().PressBack, Next);
+            menu.Moved += OnMoved;
         }
 
-        void Branch(string title, string blurb, Vector2 pos, UpgradeId[] ids, Color accent)
+        public bool IsOpen => menu.IsOpen;
+
+        public void Toggle()
         {
-            var p = UIKit.Box(title, layer, pos, new Vector2(540, 490), new Color(0.08f, 0.07f, 0.09f, 0.95f));
-            UIKit.Box("Accent", p, Vector2.zero, new Vector2(540, 8), accent);
-            UIKit.Label("BTitle", p, title.ToUpperInvariant(), 30, accent, new Vector2(30, -24), new Vector2(480, 40), TextAnchor.MiddleLeft, true);
-            UIKit.Label("BBlurb", p, blurb, 19, UIKit.Dim, new Vector2(30, -66), new Vector2(480, 28));
-            float y = -120;
-            foreach (var id in ids)
+            if (IsOpen)
             {
-                var def = game.Upgrades.Def(id);
-                UIKit.Label("UName", p, def.Name, 24, UIKit.Cream, new Vector2(30, y), new Vector2(480, 32), TextAnchor.MiddleLeft, true);
-                int levels = def.Costs.Length;
-                for (int lv = 1; lv <= levels; lv++)
-                {
-                    float x = 30 + (lv - 1) * 170;
-                    if (lv > 1)
-                    {
-                        var line = UIKit.Box("Link", p, new Vector2(x - 74, y - 92), new Vector2(74, 8), UIKit.CardOff);
-                        line.GetComponent<Image>().raycastTarget = false;
-                        links.Add((id, lv, line.GetComponent<Image>()));
-                    }
-                    nodes.Add(MakeNode(p, id, lv, new Vector2(x, y - 46)));
-                }
-                y -= 186;
+                Close();
+            }
+            else
+            {
+                Open();
             }
         }
-
-        Node MakeNode(Transform parent, UpgradeId id, int level, Vector2 pos)
-        {
-            var n = new Node { Id = id, Level = level };
-            var ring = UIKit.Box("Node", parent, pos, new Vector2(96, 96), UIKit.Dim);
-            n.Ring = ring.GetComponent<Image>();
-            var inner = UIKit.Box("Inner", ring, new Vector2(5, -5), new Vector2(86, 86), UIKit.Card);
-            n.Bg = inner.GetComponent<Image>();
-            n.Bg.raycastTarget = false;
-            n.Roman = UIKit.Label("Roman", inner, Roman[level - 1], 30, UIKit.Cream, new Vector2(0, -6), new Vector2(86, 44), TextAnchor.MiddleCenter, true);
-            n.Cost = UIKit.Label("Cost", inner, "", 17, UIKit.Dim, new Vector2(0, -50), new Vector2(86, 28), TextAnchor.MiddleCenter, true);
-            var btn = ring.gameObject.AddComponent<Button>();
-            btn.targetGraphic = n.Ring;
-            btn.onClick.AddListener(() => { selectedId = id; game.Audio.Play("click", 0.5f); });
-            return n;
-        }
-
-        public void Toggle() { if (IsOpen) Close(); else Open(); }
 
         public void Open()
         {
-            layer.gameObject.SetActive(true);
-            layer.SetAsLastSibling();
+            Refresh();
+            menu.Open(rows[(int)selected].Item);
             game.Audio.Play("click", 0.6f);
         }
 
-        public void Close()
+        public void Close() => menu.Close();
+
+        public void Tick()
         {
-            if (!IsOpen) return;
-            layer.gameObject.SetActive(false);
+            untilRefresh -= Time.unscaledDeltaTime;
+            if (IsOpen && untilRefresh <= 0f)
+            {
+                Refresh();
+            }
         }
 
-        void Update()
+        private void Buy()
         {
-            if (!IsOpen) return;
-            var up = game.Upgrades;
-            var eco = game.Economy;
-            coinsText.text = "$" + eco.Coins.ToString("N0");
+            game.BuyUpgrade(selected);
+            Refresh();
+        }
 
-            foreach (var n in nodes)
+        private void OnMoved(VisualElement item)
+        {
+            foreach (var row in rows)
             {
-                int have = up.Level(n.Id);
-                bool owned = have >= n.Level;
-                bool next = have == n.Level - 1;
-                bool gated = !up.RequirementsMet(n.Id, n.Level);
-                int cost = up.Def(n.Id).Costs[n.Level - 1];
-                bool afford = eco.Coins >= cost;
-                bool selected = n.Id == selectedId && (next || (owned && up.IsMaxed(n.Id) && n.Level == up.MaxLevel(n.Id)));
-
-                if (owned) { n.Bg.color = new Color(0.55f, 0.4f, 0.16f); n.Ring.color = UIKit.Gold; n.Cost.text = "owned"; n.Cost.color = UIKit.Cream; }
-                else if (next && !gated)
+                if (row.Item == item)
                 {
-                    n.Bg.color = UIKit.Card;
-                    float pulse = afford ? 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 5f) : 0.6f;
-                    n.Ring.color = afford ? new Color(1f, 0.9f, 0.7f) * pulse : UIKit.Dim * 0.8f;
-                    n.Cost.text = "$" + cost; n.Cost.color = afford ? UIKit.Gold : UIKit.Bad;
+                    Select(row.Id);
                 }
-                else
-                {
-                    n.Bg.color = UIKit.CardOff;
-                    n.Ring.color = new Color(0.3f, 0.29f, 0.28f);
-                    n.Cost.text = gated && next ? "locked" : "$" + cost;
-                    n.Cost.color = new Color(0.5f, 0.48f, 0.45f);
-                }
-                n.Roman.color = owned ? UIKit.Cream : next && !gated ? UIKit.Cream : new Color(0.55f, 0.52f, 0.5f);
-                if (selected) n.Ring.color = Color.Lerp(n.Ring.color, Color.white, 0.5f);
             }
-            foreach (var l in links)
-                l.line.color = up.Level(l.id) >= l.level ? UIKit.Gold : up.Level(l.id) == l.level - 1 ? UIKit.Dim : UIKit.CardOff;
+        }
 
-            // detail panel
-            var def = up.Def(selectedId);
-            bool maxed = up.IsMaxed(selectedId);
-            int nextLv = up.Level(selectedId) + 1;
-            detailName.text = def.Name + "   Lv " + up.Level(selectedId) + " / " + up.MaxLevel(selectedId);
-            detailBody.text = def.Blurb + ".\n" + (maxed
-                ? "Maxed out: " + def.Format(up.Value(selectedId))
-                : "Now " + def.Format(up.Value(selectedId)) + "   >   next " + def.Format(up.NextValue(selectedId)));
-            detailReq.text = maxed ? "" : up.MissingText(selectedId, nextLv);
-            detailCost.text = maxed ? "MAX" : "$" + up.NextCost(selectedId);
-            detailCost.color = maxed ? UIKit.Dim : eco.Coins >= up.NextCost(selectedId) ? UIKit.Gold : UIKit.Bad;
-            buyButton.interactable = !maxed && !up.IsLocked(selectedId) && eco.Coins >= up.NextCost(selectedId);
+        private void Select(UpgradeId id)
+        {
+            if (selected != id)
+            {
+                game.Audio.Play("click", 0.5f);
+            }
+            selected = id;
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            untilRefresh = RefreshInterval;
+            var upgrades = game.Upgrades;
+            coins.text = "$" + game.Economy.Coins.ToString("N0");
+            foreach (var row in rows)
+            {
+                row.Refresh(row.Id == selected);
+            }
+            var def = upgrades.Def(selected);
+            bool isMaxed = upgrades.IsMaxed(selected);
+            int level = upgrades.Level(selected), price = upgrades.NextCost(selected);
+            bool canPay = game.Economy.Coins >= price;
+            detailName.text = def.Name + "   Lv " + level + " / " + upgrades.MaxLevel(selected);
+            detailBody.text = def.Blurb + ".\n" + (isMaxed
+                ? "Maxed out: " + def.Format(upgrades.Value(selected))
+                : "Now " + def.Format(upgrades.Value(selected)) + "   >   next " + def.Format(upgrades.NextValue(selected)));
+            detailNeeds.text = isMaxed ? "" : upgrades.MissingText(selected, level + 1);
+            detailCost.text = isMaxed ? "MAX" : "$" + price;
+            detailCost.EnableInClassList("cg-dim", isMaxed);
+            detailCost.EnableInClassList("cg-bad", !isMaxed && !canPay);
+            buy.EnableInClassList("cg-button--off", isMaxed || upgrades.IsLocked(selected) || !canPay);
+        }
+
+        private VisualElement Next(VisualElement from, NavigationMoveEvent.Direction direction)
+        {
+            var chosen = rows[(int)selected].Item;
+            if (from == buy || from == close)
+            {
+                var other = from == buy ? close : buy;
+                return direction switch
+                {
+                    NavigationMoveEvent.Direction.Up => chosen,
+                    NavigationMoveEvent.Direction.Down => rows[(int)Branches[0][0]].Item,
+                    NavigationMoveEvent.Direction.Left or NavigationMoveEvent.Direction.Right => other,
+                    _ => null
+                };
+            }
+            for (int branch = 0; branch < Branches.Length; branch++)
+            {
+                for (int place = 0; place < Branches[branch].Length; place++)
+                {
+                    if (rows[(int)Branches[branch][place]].Item == from)
+                    {
+                        return NextOfRow(branch, place, direction);
+                    }
+                }
+            }
+            return null;
+        }
+
+        private VisualElement NextOfRow(int branch, int place, NavigationMoveEvent.Direction direction)
+        {
+            switch (direction)
+            {
+                case NavigationMoveEvent.Direction.Up:
+                    return place > 0 ? rows[(int)Branches[branch][place - 1]].Item : close;
+                case NavigationMoveEvent.Direction.Down:
+                    return place < Branches[branch].Length - 1 ? rows[(int)Branches[branch][place + 1]].Item : buy;
+                case NavigationMoveEvent.Direction.Left:
+                case NavigationMoveEvent.Direction.Right:
+                    int step = direction == NavigationMoveEvent.Direction.Right ? 1 : Branches.Length - 1;
+                    var there = Branches[(branch + step) % Branches.Length];
+                    return rows[(int)there[Mathf.Min(place, there.Length - 1)]].Item;
+                default:
+                    return null;
+            }
         }
     }
 }

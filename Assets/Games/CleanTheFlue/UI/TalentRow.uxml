@@ -1,0 +1,21 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="row" class="cg-item talent" focusable="true">
+        <ui:Label name="name" text="Upgrade" class="cg-strong" picking-mode="Ignore" />
+        <ui:VisualElement class="cg-row talent__nodes" picking-mode="Ignore">
+            <ui:VisualElement name="node1" class="talent__node" picking-mode="Ignore">
+                <ui:Label text="I" class="talent__roman" picking-mode="Ignore" />
+                <ui:Label name="cost" text="$15" class="talent__cost" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="link2" class="talent__link" picking-mode="Ignore" />
+            <ui:VisualElement name="node2" class="talent__node" picking-mode="Ignore">
+                <ui:Label text="II" class="talent__roman" picking-mode="Ignore" />
+                <ui:Label name="cost" text="$15" class="talent__cost" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="link3" class="talent__link" picking-mode="Ignore" />
+            <ui:VisualElement name="node3" class="talent__node" picking-mode="Ignore">
+                <ui:Label text="III" class="talent__roman" picking-mode="Ignore" />
+                <ui:Label name="cost" text="$15" class="talent__cost" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,42 @@
+/* Sizes are pixels at 1920x1080; the panel scales with the height of the screen. Colours and text sizes: Theme/StyleA.uss. */
+.hud { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
+.safe { position: absolute; left: 5%; top: 5%; right: 5%; bottom: 5%; }
+/* A point in the world. It has no size: its children hang around it, and only it moves. */
+.pin { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+
+.job { position: absolute; left: 0; top: 0; max-width: 50%; flex-direction: row; padding: 10px 22px 12px 14px; }
+.job__mark { width: 36px; height: 36px; margin: 2px 12px 0 0; flex-shrink: 0; --shape-line: var(--osb-accent); --shape-line-width: 5; }
+.job__words { flex-shrink: 1; }
+.job__title { font-size: var(--osb-text-m); -unity-font-style: bold; white-space: normal; }
+.job__text { font-size: var(--osb-text-s); white-space: normal; }
+
+.map { position: absolute; left: 0; bottom: 0; width: 200px; height: 200px; }
+.map__window { position: absolute; left: 2px; top: 2px; right: 2px; bottom: 2px; border-radius: 98px; overflow: hidden; align-items: center; justify-content: center; background-color: rgb(43, 128, 173); }
+.map__ring { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-width: 5px; border-radius: 100px; border-color: var(--osb-plate-text); }
+.map__picture { position: absolute; flex-shrink: 0; }
+.map__mark { position: absolute; --shape-line: rgb(20, 28, 30); }
+.map__ape { width: 38px; height: 42px; --shape-fill: var(--osb-accent); --shape-line-width: 3; }
+.map__cart { width: 18px; height: 18px; --shape-fill: rgb(88, 205, 88); --shape-line-width: 3; }
+.map__goal { width: 26px; height: 26px; --shape-fill: rgb(255, 255, 255); --shape-line-width: 3; }
+
+.toasts { position: absolute; right: 0; top: 0; width: 46%; align-items: flex-end; }
+.toast { flex-direction: row; align-items: center; max-width: 100%; margin-bottom: 8px; padding: 8px 22px 8px 10px; }
+.toast__text { flex-shrink: 1; font-size: var(--osb-text-s); white-space: normal; }
+
+.banner-row { position: absolute; left: 0; right: 0; top: 24%; align-items: center; }
+.banner { max-width: 90%; padding: 12px 36px 14px 36px; align-items: center; }
+.banner__title { font-size: var(--osb-text-xl); -unity-font-style: bold; color: var(--osb-accent); white-space: normal; -unity-text-align: middle-center; }
+.banner__text { font-size: var(--osb-text-s); white-space: pre-wrap; -unity-text-align: middle-center; }
+
+.hint-row { position: absolute; left: 220px; right: 220px; bottom: 0; align-items: center; }
+.hint { flex-direction: row; align-items: center; padding: 8px 22px 8px 10px; }
+.hint__text { flex-shrink: 1; font-size: var(--osb-text-s); white-space: normal; }
+
+.speech { position: absolute; left: 0; bottom: 22px; translate: -50% 0; max-width: 560px; padding: 10px 20px 11px 20px; border-radius: 18px; border-width: 2px; border-color: var(--osb-card-line); background-color: var(--osb-card); }
+.speech__text { width: auto; font-size: var(--osb-text-s); color: var(--osb-ink); white-space: normal; -unity-text-align: middle-center; }
+.speech__tail { position: absolute; left: 50%; bottom: -17px; width: 24px; height: 17px; margin-left: -12px; --shape-fill: var(--osb-card); }
+
+.prompt__line { position: absolute; left: 0; bottom: 0; width: 30px; height: 30px; --shape-line: var(--osb-plate-text); --shape-line-width: 3; }
+.prompt__point { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; --shape-fill: var(--osb-plate-text); --shape-line: rgb(17, 48, 55); --shape-line-width: 2; }
+.prompt__card { position: absolute; left: 24px; bottom: 22px; flex-direction: row; align-items: center; padding: 5px 20px 5px 7px; border-radius: 30px; border-color: var(--osb-plate-text); }
+.prompt__text { font-size: var(--osb-text-m); -unity-font-style: bold; }

@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="PartnerMarker.uss" />
+    <ui:VisualElement name="partnerLayer" picking-mode="Ignore">
+        <ui:VisualElement name="partner" picking-mode="Ignore">
+            <ui:VisualElement name="arrow" picking-mode="Ignore">
+                <ui:VisualElement class="arrow__line arrow__line--up" picking-mode="Ignore" />
+                <ui:VisualElement class="arrow__line arrow__line--down" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="plate" picking-mode="Ignore">
+                <ui:VisualElement name="badge" picking-mode="Ignore">
+                    <ui:VisualElement name="shape" picking-mode="Ignore" />
+                    <ui:Label name="number" text="2" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="name" text="Player 2" picking-mode="Ignore" />
+                <ui:Label name="distance" text="12 m" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,10 +1,9 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 namespace CleanTheFlue
 {
     /// <summary>
-    /// The player's hand brush: hold the left mouse button over the soot to scrub.
+    /// The player's hand brush: hold the brush button over the soot to scrub.
     /// Also handles clicking the sack and the ring, and drives the draught gauge (a "metal detector"
     /// that reads stronger as the brush nears the lost ring).
     /// </summary>
@@ -12,6 +11,7 @@ namespace CleanTheFlue
     {
         GameBootstrap game;
         Camera cam;
+        FlueInput input;
         Transform cursor;
         Material cursorMat;
         float spin;
@@ -23,8 +23,9 @@ namespace CleanTheFlue
         public bool HoveringRing { get; private set; }
         public float SecondsBrushing { get; private set; }
 
-        public void Init(GameBootstrap game, Camera cam)
+        public void Init(GameBootstrap game, Camera cam, FlueInput input)
         {
+            this.input = input;
             this.game = game;
             this.cam = cam;
             cursorMat = GameAssets.Transparent("brush_cursor", new Color(1f, 0.92f, 0.75f, 0.9f));
@@ -38,7 +39,7 @@ namespace CleanTheFlue
             HoveringSack = HoveringRing = false;
             OverWork = false;
             bool playing = game.Phase == GamePhase.Playing && !game.InputBlocked;
-            bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            bool overUI = !input.IsGamepad && game.UI.IsOnPanel(input.BrushPoint);
             if (!playing || overUI)
             {
                 cursor.gameObject.SetActive(false);
@@ -50,7 +51,7 @@ namespace CleanTheFlue
             var column = game.Column;
             float radius = game.Upgrades.Value(UpgradeId.Brush);
             float power = game.Upgrades.Value(UpgradeId.Bristles);
-            Ray ray = cam.ScreenPointToRay(Input.mousePosition);
+            Ray ray = cam.ScreenPointToRay(input.BrushPoint);
 
             Vector3 point;
             bool havePoint = false;
@@ -63,7 +64,7 @@ namespace CleanTheFlue
             if (HoveringSack || HoveringRing)
             {
                 point = hit.point;
-                if (Input.GetMouseButtonDown(0))
+                if (input.BrushPressed)
                 {
                     if (HoveringSack) game.SellSoot();
                     else game.CollectRing();
@@ -100,7 +101,7 @@ namespace CleanTheFlue
                 return;
             }
 
-            bool scrubbing = Input.GetMouseButton(0);
+            bool scrubbing = input.BrushHeld;
             int touched = 0;
             if (scrubbing)
             {

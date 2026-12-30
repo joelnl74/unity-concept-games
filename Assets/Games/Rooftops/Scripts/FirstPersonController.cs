@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CleanTheFlue.Rooftops
 {
-    /// <summary>Walk-and-look controller for the rooftops (CharacterController, legacy input axes).</summary>
+    /// <summary>Walk-and-look controller for the rooftops (CharacterController).</summary>
     [RequireComponent(typeof(CharacterController))]
     public class FirstPersonController : MonoBehaviour
     {
@@ -10,17 +10,18 @@ namespace CleanTheFlue.Rooftops
         public Light Headlamp { get; private set; }
         public bool InputEnabled;
         public float SpeedMult = 1f;
-        public float LookSensitivity = 2.2f;
         public bool Grounded => cc.isGrounded;
         public float Height => cc.height;
 
         CharacterController cc;
+        RooftopsInput input;
         float yaw, pitch, bob, verticalVel;
         Vector3 camBase = new Vector3(0f, 1.62f, 0f);
         const float WalkSpeed = 3.2f, RunMult = 1.6f, Gravity = -18f, JumpSpeed = 6.2f;
 
-        public void Init(Vector3 position, float startYaw)
+        public void Init(Vector3 position, float startYaw, RooftopsInput input)
         {
+            this.input = input;
             gameObject.layer = 2; // Ignore Raycast, so the brush ray never hits our own capsule
             cc = GetComponent<CharacterController>();
             cc.height = 1.8f;
@@ -80,12 +81,13 @@ namespace CleanTheFlue.Rooftops
             bool jump = false, run = false;
             if (InputEnabled)
             {
-                yaw += Input.GetAxisRaw("Mouse X") * LookSensitivity;
-                pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * LookSensitivity, -85f, 88f);
-                move = new Vector3(Input.GetAxisRaw("Horizontal"), 0f, Input.GetAxisRaw("Vertical"));
-                if (move.sqrMagnitude > 1f) move.Normalize();
-                jump = Input.GetKeyDown(KeyCode.Space);
-                run = Input.GetKey(KeyCode.LeftShift);
+                var look = input.Look;
+                yaw += look.x;
+                pitch = Mathf.Clamp(pitch - look.y, -85f, 88f);
+                var step = input.Move;
+                move = new Vector3(step.x, 0f, step.y);
+                jump = input.JumpPressed;
+                run = input.Running;
             }
             Apply();
 

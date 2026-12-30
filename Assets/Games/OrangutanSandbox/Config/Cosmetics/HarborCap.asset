@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2746308459ce0e34e9ff5cbf62de8598, type: 3}
+  m_Name: HarborCap
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticDefinition
+  id: head.harbor_cap
+  slot: 0
+  localizationKey: cosmetic.harbor_cap
+  displayName: Harbor Cap
+  sourceText: Found at the marina
+  icon: {fileID: 2800000, guid: e5330969448ff7b47903ec3221458205, type: 3}
+  wearablePrefab: {fileID: 7203386237116786134, guid: ab2351723ff75b24a87f4ad4cf8758ad, type: 3}
+  position: {x: 0, y: 0.022, z: -0.006}
+  rotation: {x: -12, y: 0, z: 0}
+  scale: 1
+  hiddenParts:
+  - HeadCrown
+  canBeTipped: 1
+  tipPoint: {x: 0.158, y: -0.062, z: 0.165}

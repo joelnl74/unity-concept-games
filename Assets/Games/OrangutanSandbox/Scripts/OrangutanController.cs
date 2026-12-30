@@ -1,36 +1,151 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace OrangutanSandbox
 {
     public enum ApeState { Ground, Air, Reach, Swing, Cart, Flop }
+    public enum Interaction { None, EnterCart, LeaveCart, PickUp, PutDown, Snatch, GiveBack }
 
     /// <summary>
     /// The orangutan. One traversal button (Space) does everything: jump, reach for a hold, let go towards the next one,
     /// or drop into the cart. The game picks the hold and the hand; momentum carries from one swing to the next.
     /// </summary>
-    public class OrangutanController : MonoBehaviour
+    [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider), typeof(OrangutanPose))]
+    public class OrangutanController : MonoBehaviour, IOrangutan
     {
-        const float Gravity = 17f, RunSpeed = 6.6f, JumpSpeed = 7.8f;
+        /// <summary>What one grab did to the speed: Before is the last step of flight, After the first step on the hold.</summary>
+        public struct GrabReport
+        {
+            public string Hold;
+            public float Before, After, Returned, Stretch;
+            public float Kept => After / Mathf.Max(Before, 0.01f);
+        }
+
         const float CentreHeight = 0.55f;    // torso height above the feet
-        const float ArmLength = 0.92f;       // hold to torso while hanging
+        const float CatchDistance = 0.45f;   // the hand closes this far before the hanging position
+        const float ReachHeight = 0.8f;      // the capsule is this short while flying to a hold
+        const float HeavyMass = 5f;          // kg; carried with both hands
+        const float SunkHeight = -1.35f;
+        const float GroundTurn = 620f;       // degrees per second
+        const float LeapTiming = 0.04f;      // a leap from the cart flies a little faster than a jump, but is no timed release
+
+        [SerializeField] OrangutanTuning tuning;
+        [SerializeField] AudioSource blower;
+        [SerializeField] PlayerInputReader input;
+
+        /// <summary>Tests swap in a copy, so they never write to the asset.</summary>
+        public OrangutanTuning Tuning { get => tuning; set => tuning = value; }
+        /// <summary>Who plays this one. Switched off when that is somebody at another machine.</summary>
+        public PlayerInputReader Input => input;
+        /// <summary>Everything visible hangs under this.</summary>
+        public Transform Visual => pose.Visual;
+        public int GrabCount { get; private set; }
+        public GrabReport LastGrab { get; private set; }
+        public float AverageKept { get; private set; }       // share of the speed kept, over every grab since the start
+        public float ArmStretch => State == ApeState.Swing ? Mathf.Max(0f, (swingPos - HoldPoint).magnitude - Tuning.ArmLength) : 0f;
 
         public ApeState State { get; private set; } = ApeState.Air;
         public Rigidbody Body { get; private set; }
-        public Grip Hold { get; private set; }
-        public Grip Target { get; private set; }          // the hold Space would go for right now
+        /// <summary>Null from the moment it is switched off or removed.</summary>
+        public Grip Hold
+        {
+            get => hold;
+            private set
+            {
+                if (ReferenceEquals(hold, value))
+                {
+                    return;
+                }
+                if (hold is not null)
+                {
+                    hold.Lost -= OnHoldLost;
+                }
+                hold = value;
+                if (hold is not null)
+                {
+                    hold.Lost += OnHoldLost;
+                }
+            }
+        }
+        /// <summary>Where the hand is or will be, in the world. On a long bar or a moving hold this is not Hold.Position.</summary>
+        public Vector3 HoldPoint => Hold != null ? Hold.ToWorld(holdLocal) : Centre;
+        /// <summary>How fast that point moves in the world, m/s. Zero on a building.</summary>
+        public Vector3 HoldVelocity => Hold != null ? Hold.VelocityAt(HoldPoint) : Vector3.zero;
+        public Grip Target { get => Grip.IsAlive(target) ? target : null; private set => target = value; }          // the hold Space would go for right now
+        /// <summary>The spot on the target that the hand would go for.</summary>
+        public Vector3 TargetPoint => Target != null ? target.ToWorld(targetLocal) : Centre;
         public bool CartTargeted { get; private set; }    // Space would drop into the cart
+        public Grip Upcoming { get => Grip.IsAlive(upcoming) ? upcoming : null; private set => upcoming = value; }        // in mid-flight: the hold Space will go for after the grab
+        public Vector3 UpcomingPoint => Upcoming != null ? upcoming.ToWorld(upcomingLocal) : Centre;
+        public bool UpcomingCart { get; private set; }
+
+        /// <summary>Finds the holds in reach. Another one has to give the same answers as LinearGripQuery.</summary>
+        public IGripQuery GripSearch { get; set; } = new LinearGripQuery();
+        /// <summary>The last question to it, and everything it found, with a reason for each rejection. Only read these.</summary>
+        public GripQuery LastQuery { get; private set; }
+        public List<GripCandidate> Candidates { get; } = new List<GripCandidate>(256);
+        public GripRegistry Registry { get; } = new GripRegistry();
+        /// <summary>For the overlay: also tests the path to holds that already lost, so that every reason is known.</summary>
+        public bool ExplainsAll { get; set; }
+        /// <summary>The room it needs to stand.</summary>
+        public BodySize Size => new BodySize(capsule.radius, standHeight);
+        /// <summary>Hands that could take the next hold. While hanging with something in the other hand, only the one that holds on now.</summary>
+        public HandMask FreeHands
+        {
+            get
+            {
+                if (Carried == null)
+                {
+                    return HandMask.Both;
+                }
+                bool isHanging = State == ApeState.Swing || State == ApeState.Reach || IsJustReleased;
+                return isHanging && HandSide > 0 ? HandMask.Right : HandMask.Left;     // on foot things are carried on the right
+            }
+        }
+        public bool ReachingCart => State == ApeState.Reach && reachCart;
+        /// <summary>
+        /// Whether the target is worth pointing out. Space works either way, but the marker would be in the way while
+        /// aiming or blowing something on foot, and in a cart that is parked or already past the hold.
+        /// </summary>
+        public bool MarksTarget
+        {
+            get
+            {
+                if (State == ApeState.Reach) return false;
+                if (State != ApeState.Cart) return CartTargeted || !(OnFeet && Carried != null);
+                var v = cart.Body.linearVelocity;
+                return Target != null && v.magnitude > 3f && Vector3.Dot(v, TargetPoint - Centre) > 0f;
+            }
+        }
         public PropItem Carried { get; private set; }
         public PropItem NearProp { get; private set; }
         public bool NearCart { get; private set; }
+        /// <summary>Somebody within reach who has something to take, or wants back what is being carried.</summary>
+        public Townsperson NearPerson { get; private set; }
+        /// <summary>What E does right now. The key and the prompt both go by this. The cart comes before a prop.</summary>
+        public Interaction Interaction
+        {
+            get
+            {
+                if (State == ApeState.Cart && NearProp == null) return Interaction.LeaveCart;
+                if (NearCart) return Interaction.EnterCart;
+                if (NearPerson != null) return Carried != null ? Interaction.GiveBack : Interaction.Snatch;
+                if (Carried != null) return Interaction.PutDown;
+                return NearProp != null ? Interaction.PickUp : Interaction.None;
+            }
+        }
         public float GroundedTime { get; private set; }
         public bool Blowing { get; private set; }
         public Vector3 Velocity => State == ApeState.Swing ? swingVel : State == ApeState.Cart ? cart.Body.linearVelocity : Body.linearVelocity;
         public Vector3 Centre => transform.position + Vector3.up * CentreHeight;
         public Vector3 MoveInput { get; private set; }
-        public Vector3 ReachPoint => reachCart ? cart.SeatPosition + Vector3.up * 0.8f : Hold != null ? Hold.Position : transform.position + Vector3.up * 2f;
+        public Vector3 ReachPoint => reachCart ? cart.SeatPosition + Vector3.up * 0.8f : Hold != null ? HoldPoint : transform.position + Vector3.up * 2f;
         public int HandSide { get; private set; } = 1;
         public float Facing { get; private set; }
         public float StateTime => Time.time - stateAt;
+        /// <summary>Standing, or sprawled after a big fall. Sprawling never holds back input: any of it gets the orangutan up.</summary>
+        public bool OnFeet => State == ApeState.Ground || State == ApeState.Flop;
+        public bool LandedHard { get; private set; }
 
         SandboxGame game;
         GolfCart cart;
@@ -39,38 +154,71 @@ namespace OrangutanSandbox
         float ledgeY;
         OrangutanPose pose;
         Vector3 swingVel, swingPos, groundNormal = Vector3.up;
-        float reachLeft, stateAt, jumpQueued = -1f, peakY, ungroundUntil, blowSound;
-        bool reachCart;
-        Grip lastHold;
-        AudioSource blower;
+        float reachLeft, stateAt, jumpQueued = -1f, peakY, ungroundUntil, blowSound, dropInUntil, reachGravity;
+        bool reachCart, pressedInAir;
+        bool leapt;             // out of the cart and not yet on a hold or the ground: one try at a grab, so a bad leap fails
+        float reachStuck, reachSpeed, lastFall;
+        Vector3 reachFrom;
+        Grip lastHold, hold, target, upcoming;
+        Vector3 holdLocal, targetLocal, upcomingLocal;      // on the hold, in its own space, so that they move along with it
+        Vector3 releasedAt;     // where the hand was on lastHold when it let go
+        Transform homeParent;
+        float standHeight;
+        GrabReport grab;
+        bool measuring;
+        float stretch, stretchSpeed;
+        Vector3 planned;        // velocity the current flight should arrive with
 
         // test hooks: the play mode test drives the same inputs a player would
         public bool ExternalInput;
         public Vector3 ExternalMove;
+        public bool ExternalBlow;
         public Vector3 AimForward => game.Cam.Forward;
 
-        public void Init(SandboxGame g, GolfCart c, Vector3 spawn)
+        /// <summary>It starts where it stands in the scene, facing the way it is turned there.</summary>
+        public void Init(SandboxGame g, GolfCart c)
         {
             game = g;
             cart = c;
-            transform.position = spawn;
-            gameObject.layer = Layers.Ape;
-            Body = gameObject.AddComponent<Rigidbody>();
-            Body.mass = 45f;
-            Body.useGravity = false;
-            Body.constraints = RigidbodyConstraints.FreezeRotation;
-            Body.interpolation = RigidbodyInterpolation.Interpolate;
-            Body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-            capsule = gameObject.AddComponent<CapsuleCollider>();
-            capsule.radius = 0.30f;
-            capsule.height = 1.16f;
-            capsule.center = new Vector3(0f, 0.58f, 0f);
-            capsule.sharedMaterial = new PhysicsMaterial("Ape") { dynamicFriction = 0f, staticFriction = 0f, frictionCombine = PhysicsMaterialCombine.Minimum };
-            pose = gameObject.AddComponent<OrangutanPose>();
+            homeParent = transform.parent;
+            Body = GetComponent<Rigidbody>();
+            capsule = GetComponent<CapsuleCollider>();
+            standHeight = capsule.height;
+            Facing = transform.eulerAngles.y;
+            transform.rotation = Quaternion.identity;       // from here on only the visible part turns
+            pose = GetComponent<OrangutanPose>();
             pose.Init(this, game);
-            blower = game.Audio.Loop("blower_loop", transform, 0f, 20f);
-            Facing = 90f;
-            peakY = spawn.y;
+            blower.volume = 0f;
+            peakY = transform.position.y;
+        }
+
+        void OnDestroy() => Hold = null;
+
+        /// <summary>The hold broke, folded away or was removed. Whoever hangs on it falls at once, with the speed they had.</summary>
+        void OnHoldLost(Grip lost)
+        {
+            if (Body == null)
+            {
+                Hold = null;    // the whole scene is closing
+                return;
+            }
+            leapt = false;      // it was not a bad leap, so another hold may still be caught
+            if (State == ApeState.Swing)
+            {
+                var v = swingVel;
+                Detach();
+                Body.linearVelocity = v;
+                return;
+            }
+            Hold = null;
+            if (State != ApeState.Reach)
+            {
+                return;
+            }
+            capsule.height = standHeight;
+            capsule.enabled = true;
+            climbingOver = false;
+            Enter(ApeState.Air);
         }
 
         void Enter(ApeState s)
@@ -79,15 +227,22 @@ namespace OrangutanSandbox
             stateAt = Time.time;
             if (s != ApeState.Ground) GroundedTime = 0f;
             peakY = transform.position.y;
+            lastFall = 0f;
         }
 
         // ------------------------------------------------------------------ input
         void Update()
         {
             if (!ExternalInput) ReadInput();
+            else Blowing = ExternalBlow && Carried != null && Carried.IsBlower;
             FindTargets();
             UpdateBlower();
-            if (jumpQueued > 0f && Time.time - jumpQueued < 0.16f) TryTraverse();
+            if (jumpQueued <= 0f) return;
+            if (Time.time - jumpQueued < Tuning.PressBuffer) { TryTraverse(); return; }
+            jumpQueued = -1f;
+            // pressed in mid-air with nothing in reach: a swipe at thin air, which costs nothing but dignity
+            if (pressedInAir && State == ApeState.Air && !climbingOver)
+                game.Feedback.MissedGrab(Centre + Quaternion.Euler(0f, Facing, 0f) * Vector3.forward * 0.7f + Vector3.up * 0.7f);
         }
 
         void ReadInput()
@@ -99,18 +254,19 @@ namespace OrangutanSandbox
                 if (State == ApeState.Cart) cart.Drive(0f, 0f, false);
                 return;
             }
-            var raw = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
-            raw = Vector2.ClampMagnitude(raw, 1f);
+            var now = input.Current;
+            var use = State == ApeState.Cart ? now.CartUse : now.Use;
             var f = Vector3.ProjectOnPlane(game.Cam.Forward, Vector3.up).normalized;
-            MoveInput = f * raw.y + Vector3.Cross(Vector3.up, f) * raw.x;
-            if (State == ApeState.Cart) cart.Drive(raw.y, raw.x, Input.GetKey(KeyCode.LeftShift));
-            if (Input.GetKeyDown(KeyCode.Space)) PressTraverse();
-            if (Input.GetKeyDown(KeyCode.LeftControl) || Input.GetKeyDown(KeyCode.C)) { if (State == ApeState.Swing) LetGo(false); }
-            if (Input.GetKeyDown(KeyCode.E)) PressInteract();
-            if (Input.GetKeyDown(KeyCode.R)) game.CallCart();
-            bool fire = Input.GetMouseButton(0);
-            Blowing = fire && Carried != null && Carried.IsBlower;
-            if (Input.GetMouseButtonDown(0) && Carried != null && !Carried.IsBlower) Throw();
+            MoveInput = f * now.Move.y + Vector3.Cross(Vector3.up, f) * now.Move.x;
+            if (State == ApeState.Cart) cart.Drive(now.Throttle, now.Steer, now.Handbrake);
+            if (now.Traverse) PressTraverse();
+            if (now.Drop && State == ApeState.Swing) LetGo(false);
+            if (now.Interact) PressInteract();
+            if (now.CallCart) game.CallCart();
+            bool holdsBlower = Carried != null && Carried.IsBlower;
+            Blowing = use.Held && holdsBlower;
+            if (use.Pressed && Carried != null && !holdsBlower) Throw();
+            input.SetContext(State == ApeState.Cart, holdsBlower);
         }
 
         void FixedUpdate()
@@ -125,7 +281,7 @@ namespace OrangutanSandbox
                 case ApeState.Swing: Swing(dt); break;
                 case ApeState.Flop: Flop(dt); break;
             }
-            if (State != ApeState.Cart && transform.position.y < -1.35f) FallInBay();
+            if (State != ApeState.Cart && transform.position.y < SunkHeight) FallInBay();
         }
 
         // ------------------------------------------------------------------ moving
@@ -143,16 +299,49 @@ namespace OrangutanSandbox
             GroundedTime += dt;
             groundNormal = hit.normal;
             var v = Body.linearVelocity;
-            float cap = Carried != null && Carried.Body.mass > 5f ? RunSpeed * 0.8f : RunSpeed;
+            float cap = RunLimit;
             var want = Vector3.ProjectOnPlane(MoveInput, groundNormal).normalized * (MoveInput.magnitude * cap);
             var flat = Vector3.ProjectOnPlane(v, groundNormal);
             // running starts quickly but a hard landing still slides
-            float rate = MoveInput.sqrMagnitude > 0.01f ? 42f : 30f;
+            float rate = MoveInput.sqrMagnitude > 0.01f ? Tuning.RunPull : Tuning.StopPull;
             if (flat.magnitude > cap + 0.5f) rate = 14f;
             flat = Vector3.MoveTowards(flat, want, rate * dt);
             float gap = hit.distance - 0.26f;
             Body.linearVelocity = flat - groundNormal * Mathf.Clamp(gap * 12f, -2f, 3f);
-            if (MoveInput.sqrMagnitude > 0.02f) Turn(MoveInput, dt, 620f);
+            // at a walk the round foot of the capsule sticks at a kerb that it runs over without noticing
+            if (MoveInput.sqrMagnitude > 0.01f && Vector3.Dot(v, MoveInput.normalized) < 0.6f * MoveInput.magnitude * cap && IsStepAhead(MoveInput.normalized))
+                Body.linearVelocity = flat + Vector3.up * Tuning.StepLift;
+            if (MoveInput.sqrMagnitude > 0.02f) Turn(MoveInput, dt, GroundTurn);
+        }
+
+        /// <summary>A low edge right in front of the feet with flat ground and room to stand behind it.</summary>
+        bool IsStepAhead(Vector3 way)
+        {
+            const float least = 0.03f;
+            var above = transform.position + way * (capsule.radius + 0.06f) + Vector3.up * (Tuning.StepHeight + least);
+            if (!Physics.Raycast(above, Vector3.down, out var hit, Tuning.StepHeight, Layers.World, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.9f) return false;
+            var low = new Vector3(above.x, hit.point.y + capsule.radius + least, above.z);
+            return !Physics.CheckCapsule(low, low + Vector3.up * (standHeight - 2f * capsule.radius), capsule.radius - least, Layers.World, QueryTriggerInteraction.Ignore);
+        }
+
+        /// <summary>Fastest it runs with what it carries, m/s.</summary>
+        public float RunLimit => CarriesHeavy ? Tuning.RunSpeed * Tuning.HeavyCarry : Tuning.RunSpeed;
+        /// <summary>Carries something that takes both hands.</summary>
+        public bool CarriesHeavy => Carried != null && Carried.Body.mass > HeavyMass;
+
+        /// <summary>
+        /// Where Walk will have brought it after some seconds with the stick held as it is, on level ground with nothing in the
+        /// way. The gait uses it to put hands and feet where the body is going to be; it changes nothing.
+        /// </summary>
+        public void Foresee(float seconds, out Vector3 moved, out Vector3 velocity, out float facing)
+        {
+            var from = Vector3.ProjectOnPlane(Body.linearVelocity, Vector3.up);
+            var want = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(MoveInput, Vector3.up), 1f) * RunLimit;
+            float rate = MoveInput.sqrMagnitude > 0.01f ? Tuning.RunPull : Tuning.StopPull;
+            float changing = Mathf.Min(seconds, (want - from).magnitude / Mathf.Max(rate, 0.01f));
+            velocity = Vector3.MoveTowards(from, want, rate * seconds);
+            moved = (from + velocity) * (0.5f * changing) + velocity * (seconds - changing);
+            facing = MoveInput.sqrMagnitude > 0.02f ? Mathf.MoveTowardsAngle(Facing, Mathf.Atan2(MoveInput.x, MoveInput.z) * Mathf.Rad2Deg, GroundTurn * seconds) : Facing;
         }
 
         void Fly(float dt)
@@ -161,7 +350,7 @@ namespace OrangutanSandbox
             peakY = Mathf.Max(peakY, transform.position.y);
             if (climbingOver)
             {
-                Body.linearVelocity = v + Vector3.down * (Gravity * dt);
+                Body.linearVelocity = v + Vector3.down * (Tuning.Gravity * dt);
                 if (transform.position.y < ledgeY && v.y > 0f) return;
                 climbingOver = false;
                 capsule.enabled = true;
@@ -170,20 +359,23 @@ namespace OrangutanSandbox
             var flat = new Vector3(v.x, 0f, v.z);
             if (MoveInput.sqrMagnitude > 0.01f)
             {
-                float speed = Mathf.Max(flat.magnitude, RunSpeed);
-                flat = Vector3.ClampMagnitude(flat + MoveInput * (15f * dt), speed);
+                float speed = Mathf.Max(flat.magnitude, Tuning.RunSpeed);
+                flat = Vector3.ClampMagnitude(flat + MoveInput * (Tuning.AirControl * dt), speed);
                 Turn(MoveInput, dt, 300f);
             }
             else flat *= 1f - 0.35f * dt;
-            v = new Vector3(flat.x, Mathf.Max(v.y - Gravity * dt, -26f), flat.z);
+            v = new Vector3(flat.x, Mathf.Max(v.y - Tuning.Gravity * dt, -26f), flat.z);
             Body.linearVelocity = v;
+            // in a fast fall the ground stops the body before this sees it, so the speed of the step before counts too
+            float impact = Mathf.Max(-v.y, lastFall);
+            lastFall = -v.y;
 
             // falling onto the cart always counts as getting in
-            if (v.y < 0.5f && StateTime > 0.25f && (cart.SeatPosition + Vector3.up * 0.5f - Centre).magnitude < 1.5f) { EnterCart(); return; }
+            if (game.MayUseCart && v.y < 0.5f && StateTime > 0.25f && (cart.SeatPosition + Vector3.up * 0.5f - Centre).magnitude < 1.5f) { EnterCart(); return; }
             if (CheckGround(out var hit))
             {
-                if (hit.collider.gameObject.layer == Layers.Cart) EnterCart();     // landed on the roof: slide into the seat
-                else Land(-v.y, hit);
+                if (game.MayUseCart && hit.collider.gameObject.layer == Layers.Cart) EnterCart();     // landed on the roof: slide into the seat
+                else Land(impact, hit);
             }
         }
 
@@ -193,24 +385,27 @@ namespace OrangutanSandbox
             Enter(ApeState.Ground);
             lastHold = null;
             game.OnApeLanded(impact);
-            if (impact > 4f)
+            bool tumble = fall > Tuning.TumbleFall && impact > Tuning.TumbleImpact;
+            leapt = false;
+            LandedHard = impact > Tuning.HardImpact;
+            if (LandedHard) game.Feedback.HardLanding(hit.point, impact, tumble);
+            else if (impact > 4f)
             {
-                game.Fx.Puff(hit.point, impact > 11f ? 9 : 4, 0.28f);
+                game.Fx.Puff(hit.point, 4, 0.28f);
                 game.Audio.PlayAt("land", transform.position, Mathf.Clamp01(impact / 14f));
             }
-            if (fall > 7.5f && impact > 13f)     // too high: comedy tumble, no damage
+            if (tumble)     // too high: comedy tumble, no damage
             {
                 Enter(ApeState.Flop);
-                game.Cam.Shake(0.4f);
-                game.Audio.Play("hoot_low", 0.8f);
                 if (Carried != null) DropCarried(Body.linearVelocity + Vector3.up * 4f + Random.insideUnitSphere * 3f);
             }
         }
 
         void Flop(float dt)
         {
+            if (MoveInput.sqrMagnitude > 0.01f) { Enter(ApeState.Ground); Walk(dt); return; }
             var v = Body.linearVelocity;
-            v = Vector3.MoveTowards(new Vector3(v.x, 0f, v.z), Vector3.zero, 7f * dt) + Vector3.up * (v.y - Gravity * dt);
+            v = Vector3.MoveTowards(new Vector3(v.x, 0f, v.z), Vector3.zero, 7f * dt) + Vector3.up * (v.y - Tuning.Gravity * dt);
             Body.linearVelocity = v;
             if (StateTime > 1.1f) Enter(ApeState.Air);
         }
@@ -225,6 +420,7 @@ namespace OrangutanSandbox
         public void PressTraverse()
         {
             jumpQueued = Time.time;
+            pressedInAir = State == ApeState.Air;
             TryTraverse();
         }
 
@@ -233,13 +429,14 @@ namespace OrangutanSandbox
             switch (State)
             {
                 case ApeState.Ground:
+                case ApeState.Flop:
                     jumpQueued = -1f;
-                    if (Target != null) StartReach(Target, 0f);
-                    else Jump(Vector3.up * JumpSpeed);
+                    if (Target != null) StartReach(Target, TargetPoint, 0f);
+                    else Jump(Vector3.up * Tuning.JumpSpeed);
                     break;
                 case ApeState.Air:
                     if (CartTargeted) { jumpQueued = -1f; StartReachCart(); }
-                    else if (Target != null) { jumpQueued = -1f; StartReach(Target, 0f); }
+                    else if (Target != null && !leapt) { jumpQueued = -1f; StartReach(Target, TargetPoint, 0f); }
                     break;
                 case ApeState.Swing:
                     if (StateTime < 0.10f) return;
@@ -249,10 +446,12 @@ namespace OrangutanSandbox
                 case ApeState.Cart:
                     jumpQueued = -1f;
                     var target = Target;
+                    var spot = TargetPoint;
                     var v = cart.Body.linearVelocity;
-                    LeaveCart(v + Vector3.up * 8.2f, true);
+                    LeaveCart(v + Vector3.up * Tuning.CartLeapSpeed, true);
+                    leapt = true;
                     game.OnLeapFromCart(v.magnitude);
-                    if (target != null) StartReach(target, 0.15f);
+                    if (target != null) StartReach(target, spot, LeapTiming);
                     break;
             }
         }
@@ -272,29 +471,30 @@ namespace OrangutanSandbox
         {
             var next = onward ? Target : null;
             bool toCart = onward && CartTargeted;
+            var spot = TargetPoint;
             lastHold = Hold;
+            releasedAt = HoldPoint;
             var v = swingVel;
-            bool over = next != null && Blocked(Centre + Vector3.up * 0.4f, next.Position);
+            // a wide swing can end against a wall or ledge: the way ahead is clear, so do not let the body snag on what it touches
+            bool over = next != null && (Blocked(Centre + Vector3.up * 0.4f, spot) || TouchesScenery());
+            // well-timed releases (already moving towards the next hold) fly faster
+            float timing = next != null ? Timing(v, releasedAt, spot) : 0f;
             Detach();
+            game.Feedback.Release(releasedAt, v, timing > 0.75f && !toCart);
             if (toCart) { StartReachCart(); return; }
             if (next != null)
             {
-                // well-timed releases (already moving towards the next hold) fly faster
-                var dir = (next.Position - lastHold.Position).normalized;
-                float timing = Mathf.Clamp01(Vector3.Dot(v, dir) / 6f);
-                StartReach(next, timing);
+                StartReach(next, spot, timing);
                 climbingOver = over;
                 capsule.enabled = !over;
-                if (timing > 0.75f) game.Audio.Play("whoosh_big", 0.6f, 0.08f);
                 return;
             }
-            if (!onward) { Body.linearVelocity = v * 0.6f; return; }
+            if (!onward) { Body.linearVelocity = v * Tuning.DropKeeps; return; }
             if (Mantle()) return;
             // nothing to grab: turn the swing into a hop, enough to clear a parapet from the hold below it
             var push = MoveInput.sqrMagnitude > 0.01f ? MoveInput * 3.6f : Vector3.zero;
-            var outV = new Vector3(v.x, 0f, v.z) * 0.8f + push;
-            Body.linearVelocity = outV + Vector3.up * Mathf.Max(9.4f, v.y * 1.1f);
-            game.Audio.Play("jump", 0.5f, 0.08f);
+            var outV = new Vector3(v.x, 0f, v.z) * Tuning.HopKeeps + push;
+            Body.linearVelocity = outV + Vector3.up * Mathf.Max(Tuning.HopSpeed, v.y * 1.1f);
         }
 
         /// <summary>From a hold under an edge, climbs onto the surface above it: over a cornice to the roof, or over a balcony rail.</summary>
@@ -303,18 +503,17 @@ namespace OrangutanSandbox
             var dir = MoveInput.sqrMagnitude > 0.01f ? MoveInput.normalized : Quaternion.Euler(0f, Facing, 0f) * Vector3.forward;
             for (float d = 1.0f; d < 1.9f; d += 0.4f)
             {
-                var top = lastHold.Position + dir * d + Vector3.up * 2.4f;
+                var top = releasedAt + dir * d + Vector3.up * 2.4f;
                 if (Physics.CheckSphere(top, 0.3f, Layers.World, QueryTriggerInteraction.Ignore)) continue;
                 if (!Physics.SphereCast(top, 0.25f, Vector3.down, out var hit, 3.2f, Layers.World, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.9f) continue;
                 var land = new Vector3(top.x, hit.point.y + 0.1f, top.z);
                 var to = land - transform.position;
-                float rise = Mathf.Max(to.y, 0f) + 0.55f, up = Mathf.Sqrt(2f * Gravity * rise);
-                float time = up / Gravity + Mathf.Sqrt(2f * (rise - to.y) / Gravity);
+                float rise = Mathf.Max(to.y, 0f) + 0.55f, up = Mathf.Sqrt(2f * Tuning.Gravity * rise);
+                float time = up / Tuning.Gravity + Mathf.Sqrt(2f * (rise - to.y) / Tuning.Gravity);
                 Body.linearVelocity = new Vector3(to.x / time, up, to.z / time);
                 climbingOver = true;
                 capsule.enabled = false;
                 ledgeY = land.y + 0.3f;
-                game.Audio.Play("jump", 0.5f, 0.08f);
                 return true;
             }
             return false;
@@ -329,19 +528,37 @@ namespace OrangutanSandbox
             Enter(ApeState.Air);
         }
 
-        void StartReach(Grip g, float boost)
+        void StartReach(Grip g, Vector3 point, float boost)
         {
-            var to = HangPoint(g) - Centre;
-            HandSide = Vector3.Dot(Vector3.Cross(Vector3.up, Quaternion.Euler(0f, Facing, 0f) * Vector3.forward), to) >= 0f ? 1 : -1;
-            if (lastHold != null) HandSide = pose.LastHand > 0 ? -1 : 1;     // brachiate: swap hands every hold
+            var to = HangPoint(point) - Centre;
+            HandSide = ChooseHand(g, to);
             Hold = g;
+            holdLocal = g.ToLocal(point);
             reachCart = false;
-            reachLeft = Mathf.Clamp(to.magnitude / Mathf.Lerp(9f, 12.5f, boost), 0.28f, 1.0f);
-            capsule.height = 0.8f;
+            var rules = ScoreRules;
+            reachLeft = GripRules.FlightTime(to.magnitude, boost, rules, out reachGravity);
+            planned = GripRules.ArcVelocity(to + HoldVelocity * reachLeft, reachLeft, 0f, reachGravity);
+            capsule.height = ReachHeight;
             climbingOver = false;
-            Enter(ApeState.Reach);
-            game.Audio.Play("whoosh", 0.45f, 0.1f);
+            BeginReach();
         }
+
+        /// <summary>Which hand takes the next hold: 1 is right, -1 left. A hand that carries something is never asked.</summary>
+        int ChooseHand(Grip g, Vector3 to)
+        {
+            var able = FreeHands & g.Hands;
+            if (able == HandMask.Left || able == HandMask.Right)
+            {
+                return able == HandMask.Right ? 1 : -1;
+            }
+            if (lastHold != null)
+            {
+                return pose.LastHand > 0 ? -1 : 1;     // brachiate: swap hands every hold
+            }
+            return Vector3.Dot(Vector3.Cross(Vector3.up, Quaternion.Euler(0f, Facing, 0f) * Vector3.forward), to) >= 0f ? 1 : -1;
+        }
+
+        bool IsJustReleased => lastHold != null && State == ApeState.Air && StateTime <= 0f;
 
         void StartReachCart()
         {
@@ -349,33 +566,53 @@ namespace OrangutanSandbox
             reachCart = true;
             var to = cart.SeatPosition + Vector3.up * CentreHeight - Centre;
             float drop = Mathf.Max(0f, -to.y);
-            reachLeft = Mathf.Clamp(Mathf.Max(to.magnitude / 10f, Mathf.Sqrt(2f * drop / Gravity) * 0.95f), 0.35f, 1.2f);
-            Enter(ApeState.Reach);
-            game.Audio.Play("whoosh", 0.5f, 0.1f);
+            reachGravity = Tuning.Gravity;
+            reachLeft = Mathf.Clamp(Mathf.Max(to.magnitude / 10f, Mathf.Sqrt(2f * drop / Tuning.Gravity) * 0.95f), 0.35f, 1.2f);
+            BeginReach();
         }
 
-        static Vector3 HangPoint(Grip g) => g.Position + Vector3.down * (ArmLength * 0.92f);
+        void BeginReach()
+        {
+            bool released = IsJustReleased;     // that has a sound of its own
+            reachStuck = reachSpeed = 0f;
+            Enter(ApeState.Reach);
+            if (!released) game.Audio.Play("whoosh", 0.45f, 0.1f);
+        }
+
+        /// <summary>Where the torso rests below a hold, or below the middle of a long one.</summary>
+        public static Vector3 HangPoint(Grip g) => HangPoint(g.Position);
+        /// <summary>Where the torso rests below a hand at this point.</summary>
+        public static Vector3 HangPoint(Vector3 hand) => hand + Vector3.down * (SandboxGame.Instance.Ape.Tuning.ArmLength * 0.92f);
+
 
         /// <summary>Flies a ballistic arc that is re-aimed every step, so it also works for the moving cart.</summary>
         void Reach(float dt)
         {
-            var goal = reachCart ? cart.SeatPosition + cart.Body.linearVelocity * reachLeft + Vector3.up * CentreHeight : HangPoint(Hold);
+            var goal = reachCart ? cart.SeatPosition + cart.Body.linearVelocity * reachLeft + Vector3.up * CentreHeight : HangPoint(HoldPoint) + HoldVelocity * Mathf.Max(0f, reachLeft);
             var to = goal - Centre;
             float t = Mathf.Max(reachLeft, dt);
-            Body.linearVelocity = to / t + Vector3.up * (0.5f * Gravity * t);
+            // moving much slower than it was told to: something is in the way, so do not wait for the arc to end
+            var at = Body.position;
+            reachStuck = reachSpeed > 1f && (at - reachFrom).magnitude < 0.35f * reachSpeed * dt ? reachStuck + dt : 0f;
+            reachFrom = at;
+            Body.linearVelocity = GripRules.ArcVelocity(to, t, t, reachGravity);
+            reachSpeed = Body.linearVelocity.magnitude;
             var flat = new Vector3(to.x, 0f, to.z);
             if (flat.sqrMagnitude > 0.05f) Turn(flat, dt, 540f);
             reachLeft -= dt;
-            // solid again once past the rail it was hanging from
-            if (climbingOver && (reachLeft < 0f || Centre.y > lastHold.Position.y + 0.5f)) { climbingOver = false; capsule.enabled = true; }
+            // solid again once past the rail it was hanging from, and not while still inside an edge: that would stop it dead
+            if (climbingOver && (reachLeft < 0f || Centre.y > releasedAt.y + 0.5f && !TouchesScenery())) { climbingOver = false; capsule.enabled = true; }
+            // the way was clear when it let go, so this is a post or an edge the body only brushes: slip past it
+            else if (reachStuck > 0.05f && lastHold != null && !climbingOver && TouchesScenery()) { reachStuck = 0f; climbingOver = true; capsule.enabled = false; }
             float dist = (reachCart ? cart.SeatPosition + Vector3.up * CentreHeight - Centre : to).magnitude;
-            if (dist < (reachCart ? 1.35f : 0.45f)) { Arrive(); return; }
-            if (reachLeft < -0.12f)
+            if (dist < (reachCart ? 1.35f : CatchDistance)) { Arrive(); return; }
+            if (reachLeft < -0.12f || reachStuck > 0.12f)
             {
                 if (dist < 1.4f) { Arrive(); return; }
+                game.Feedback.MissedGrab(Vector3.MoveTowards(Centre + Vector3.up * 0.4f, ReachPoint, 0.8f));
                 Hold = null;                        // something was in the way: a missed grab is part of the comedy
                 reachCart = false;
-                capsule.height = 1.16f;
+                capsule.height = standHeight;
                 Body.linearVelocity = Vector3.ClampMagnitude(Body.linearVelocity, 5f);
                 Enter(ApeState.Air);
             }
@@ -383,102 +620,259 @@ namespace OrangutanSandbox
 
         void Arrive()
         {
-            capsule.height = 1.16f;
+            capsule.height = standHeight;
             if (reachCart) { EnterCart(); return; }
-            swingVel = Vector3.ClampMagnitude(Body.linearVelocity, 10.5f);
             swingPos = Centre;
+            TakeHold(Body.linearVelocity);
             Body.linearVelocity = Vector3.zero;
             Body.isKinematic = true;
             capsule.enabled = false;
+            leapt = false;
             pose.LastHand = HandSide;
             Enter(ApeState.Swing);
-            game.OnGrab(Hold);
+            game.OnGrab(Hold, swingVel);
+        }
+
+        /// <summary>
+        /// Turns the flight into a swing. The arm can only keep speed that is square to it; when that costs too much, part of
+        /// the loss comes back along the swing and the arm gives a little.
+        /// </summary>
+        void TakeHold(Vector3 travel)
+        {
+            var arm = (swingPos - HoldPoint).normalized;
+            var carry = HoldVelocity;
+            // when the time is up, Reach only corrects the last bit of distance: after squeezing past an obstacle that can be
+            // anything from standstill to 60 m/s, so swing with the speed the flight was planned to arrive with
+            if (reachLeft < Time.fixedDeltaTime) travel = planned;
+            planned = Vector3.zero;
+            travel -= carry;        // what counts is the speed past the hold, and that may be moving itself
+            float before = travel.magnitude;
+            var along = Vector3.ProjectOnPlane(travel, arm);
+            float kept = along.magnitude, returned = 0f;
+            if (kept < before * Tuning.KeepAtLeast)
+            {
+                var dir = SwingDirection(along, travel, arm);
+                if (dir != Vector3.zero) returned = Mathf.Min((before - kept) * Tuning.ReturnShare, Tuning.MaxReturn);
+                along = dir == Vector3.zero ? along : dir * (kept + returned);
+            }
+            // the limit comes last: limiting the flight speed first would charge for the same loss twice
+            swingVel = Vector3.ClampMagnitude(along, Tuning.MaxSwingSpeed);
+            stretchSpeed = Mathf.Abs(Vector3.Dot(travel, arm));
+            stretch = Mathf.Min(stretchSpeed * Tuning.StretchPerSpeed, Tuning.MaxStretch);
+            grab = new GrabReport { Hold = Hold.Name, Before = before, Returned = Mathf.Max(0f, Mathf.Min(returned, swingVel.magnitude - kept)), Stretch = stretch };
+            swingVel += carry;
+            measuring = before > 0.5f;
+        }
+
+        /// <summary>Which way a grab swings. Arriving straight along the arm leaves no direction, so fall back on where the flight or the stick points.</summary>
+        Vector3 SwingDirection(Vector3 along, Vector3 travel, Vector3 arm)
+        {
+            if (along.sqrMagnitude > 0.25f) return along.normalized;
+            var flat = Vector3.ProjectOnPlane(new Vector3(travel.x, 0f, travel.z), arm);
+            if (flat.sqrMagnitude < 0.25f) flat = Vector3.ProjectOnPlane(MoveInput, arm);
+            return flat.sqrMagnitude > 0.01f ? flat.normalized : Vector3.zero;
+        }
+
+        void ReportGrab()
+        {
+            measuring = false;
+            grab.After = (swingVel - HoldVelocity).magnitude;
+            LastGrab = grab;
+            GrabCount++;
+            AverageKept += (grab.Kept - AverageKept) / GrabCount;
         }
 
         // ------------------------------------------------------------------ swinging
         void Swing(float dt)
         {
-            var pivot = Hold.Position;
-            swingVel += Vector3.down * (Gravity * dt);
+            // swingVel is a world velocity. The arc is worked out as seen from the hold, which is carried along by whatever it is on
+            var pivot = HoldPoint;
+            var carry = HoldVelocity;
+            swingVel += Vector3.down * (Tuning.Gravity * dt) - carry;
             var rope = (swingPos - pivot).normalized;
             if (MoveInput.sqrMagnitude > 0.01f)
             {
                 // pumping only helps along the arc, and fades near the top so it never becomes a motor
                 var push = Vector3.ProjectOnPlane(MoveInput, rope);
                 float low = Mathf.Clamp01(-rope.y + 0.25f);
-                swingVel += push * (13f * low * dt);
+                swingVel += push * (Tuning.SwingPush * low * dt);
                 Turn(MoveInput, dt, 260f);
             }
             if (Blowing) swingVel -= game.Cam.Forward * (9f * dt);
-            swingVel *= 1f - (MoveInput.sqrMagnitude > 0.01f ? 0.25f : 0.9f) * dt;
+            swingVel *= 1f - (MoveInput.sqrMagnitude > 0.01f ? Tuning.DragPushing : Tuning.DragIdle) * dt;
             var p = swingPos + swingVel * dt;
-            p = pivot + (p - pivot).normalized * Mathf.MoveTowards((swingPos - pivot).magnitude, ArmLength, 2.5f * dt);
-            swingVel = Vector3.ClampMagnitude(Vector3.ProjectOnPlane((p - swingPos) / dt, (p - pivot).normalized), 10.5f);
+            // the arm gives quickly, then pulls back in gently
+            float length = (swingPos - pivot).magnitude, reach = Tuning.ArmLength + stretch;
+            if (length >= reach - 0.01f) stretch = Mathf.MoveTowards(stretch, 0f, Tuning.StretchRecovery * dt);
+            p = pivot + (p - pivot).normalized * Mathf.MoveTowards(length, reach, (stretch > 0f ? Mathf.Max(2.5f, stretchSpeed) : 2.5f) * dt);
+            swingVel = Vector3.ClampMagnitude(Vector3.ProjectOnPlane((p - swingPos) / dt, (p - pivot).normalized), Tuning.MaxSwingSpeed);
 
             // do not swing through walls or the floor
             var step = p - swingPos;
             if (step.sqrMagnitude > 1e-6f && Physics.SphereCast(swingPos, 0.2f, step.normalized, out var hit, step.magnitude + 0.03f, Layers.World, QueryTriggerInteraction.Ignore)
                 && (hit.point - pivot).magnitude > 0.55f)
             {
-                if (Vector3.Dot(swingVel, hit.normal) < 0f) swingVel = Vector3.Reflect(swingVel, hit.normal) * 0.35f;
+                // only the speed into the wall is lost. The bounce stays square to the arm: anything else would be turned back
+                // into the wall by the next step, and leave the orangutan pinned there
+                var away = Vector3.ProjectOnPlane(hit.normal, (swingPos - pivot).normalized);
+                if (away.sqrMagnitude < 0.04f) swingVel *= -Tuning.WallBounce;
+                else
+                {
+                    away.Normalize();
+                    float into = Vector3.Dot(swingVel, away);
+                    if (into < 0f) swingVel -= away * (into * (1f + Tuning.WallBounce));
+                }
                 p = swingPos;
             }
-            swingPos = p;
-            Body.MovePosition(p - Vector3.up * CentreHeight);
+            swingVel += carry;
+            swingPos = p + carry * dt;
+            Body.MovePosition(swingPos - Vector3.up * CentreHeight);
+            if (measuring) ReportGrab();
         }
 
-        public Vector3 SwingUp => State == ApeState.Swing && Hold != null ? (Hold.Position - Centre).normalized : Vector3.up;
+        public Vector3 SwingUp => State == ApeState.Swing && Hold != null ? (HoldPoint - Centre).normalized : Vector3.up;
 
         // ------------------------------------------------------------------ choosing a hold
         void FindTargets()
         {
+            var before = Target ?? Upcoming;       // keeps the hold the camera was already showing in flight
             Target = null;
             CartTargeted = false;
+            Upcoming = null;
+            UpcomingCart = false;
             NearProp = null;
             NearCart = false;
-            if (State == ApeState.Reach || State == ApeState.Flop) return;
+            NearPerson = null;
 
-            float range = State == ApeState.Swing ? 11.5f : State == ApeState.Cart ? 9.5f : State == ApeState.Air ? 7.5f : 4.6f;
             var cam = Vector3.ProjectOnPlane(game.Cam.Forward, Vector3.up).normalized;
             var want = (cam + MoveInput * 0.8f).normalized;
-            var from = Centre + Vector3.up * 0.4f;
-            float best = float.MaxValue;
-            foreach (var g in game.Level.Grips)
+            if (State == ApeState.Reach)
             {
-                if (g == Hold || (g == lastHold && StateTime < 0.8f)) continue;
-                var to = g.Position - from;
-                float d = to.magnitude;
-                if (d > range || to.y > 6.2f || to.y < (State == ApeState.Swing ? -7f : -1.5f)) continue;
-                var flat = new Vector3(to.x, 0f, to.z);
-                float side = flat.magnitude < 0.8f ? 0.6f : Vector3.Dot(flat.normalized, want);
-                if (side < 0.15f) continue;
-                float ideal = State == ApeState.Swing ? 8f : State == ApeState.Cart ? 5f : 2.5f;
-                float score = Mathf.Abs(d - ideal) * 0.55f - side * 7f - Mathf.Clamp(to.y, -3f, 4f) * 0.45f + (g.Ledge ? 4f : 0f);
-                if (score >= best || !Clear(from, g.Position)) continue;
-                best = score;
-                Target = g;
+                // look one hold ahead, so the camera is already turning when the hand closes
+                if (reachCart) return;
+                var there = HangPoint(HoldPoint);
+                Upcoming = BestGrip(there, want, ApeState.Swing, Hold, lastHold, null, out upcomingLocal);
+                // the cart rolls on during the flight: judge by where it will be then
+                UpcomingCart = CartBelow(there - cart.Body.linearVelocity * (Mathf.Max(0f, reachLeft) + 0.2f), want, Upcoming, game.HoldsThisStunt + 1);
+                return;
             }
 
-            if (State != ApeState.Cart)
+            Target = BestGrip(Centre, want, State, Hold, StateTime < Tuning.IgnoreReleased ? lastHold : null, before, out targetLocal);
+            if ((State == ApeState.Swing || State == ApeState.Air) && StateTime > 0.12f) CartTargeted = KeepDropIn(CartBelow(Centre, want, Target, game.HoldsThisStunt));
+            NearCart = game.MayUseCart && OnFeet && (cart.SeatPosition - Centre).magnitude < 2.4f;
+            if (OnFeet || State == ApeState.Swing || State == ApeState.Cart) FindProp();
+            if (OnFeet && game.MayCarry) NearPerson = TownspersonThings.WithinReach(game.Level, this);
+        }
+
+        /// <summary>The best hold from here with a free path, and the spot on it in its own space.</summary>
+        Grip BestGrip(Vector3 centre, Vector3 want, ApeState state, Grip holding, Grip released, Grip current, out Vector3 local)
+        {
+            var query = AskFor(centre, want, state, holding, released, current);
+            LastQuery = query;
+            Registry.Refresh(game.Level.Grips);
+            GripSearch.SetGrips(Registry.Snapshots);
+            GripSearch.Find(query, Candidates);
+            Grip pick = null;
+            local = default;
+            // they come best first, so the first one with a free path is it
+            for (int i = 0; i < Candidates.Count && (pick == null || ExplainsAll); i++)
             {
-                var toCart = cart.SeatPosition - Centre;
-                var flat = new Vector3(toCart.x, 0f, toCart.z);
-                bool above = toCart.y < -0.6f;
-                if ((State == ApeState.Swing || State == ApeState.Air) && above && flat.magnitude < 7.5f && toCart.magnitude < 12.5f && StateTime > 0.12f
-                    && !Blocked(Centre, cart.SeatPosition + Vector3.up * 1.6f))
+                var c = Candidates[i];
+                if (c.Rejection != GripRejection.None)
                 {
-                    // over the street the cart wins, unless the player is clearly heading for another hold
-                    CartTargeted = Target == null || game.HoldsThisStunt >= 2 && flat.magnitude < 6f || Vector3.Dot(flat.normalized, want) > 0.55f && toCart.y > -5f;
+                    break;
                 }
-                NearCart = State == ApeState.Ground && toCart.magnitude < 2.4f;
+                var g = Registry.Find(c.Id);
+                c.IsPathTested = true;
+                if (g == null || !Clear(query.ShoulderNow, c.Point, state == ApeState.Swing ? holding : null))
+                {
+                    c.Rejection = GripRejection.Blocked;
+                }
+                else if (pick == null)
+                {
+                    pick = g;
+                    local = c.LocalPoint;
+                }
+                Candidates[i] = c;
             }
-            if (State == ApeState.Ground || State == ApeState.Swing || State == ApeState.Cart) FindProp();
+            return pick;
+        }
+
+        GripQuery AskFor(Vector3 centre, Vector3 want, ApeState state, Grip holding, Grip released, Grip current)
+        {
+            bool isSwinging = state == ApeState.Swing, isInCart = state == ApeState.Cart;
+            var from = centre + Vector3.up * 0.4f;
+            return new GripQuery
+            {
+                Tick = Mathf.RoundToInt(Time.fixedTime / Time.fixedDeltaTime),
+                ShoulderNow = from,
+                ShoulderSoon = from + Velocity * Tuning.LookAhead + want * Tuning.SpanLead,
+                BodyCentre = centre,
+                Velocity = Velocity,
+                Direction = want,
+                Reach = isSwinging ? Tuning.RangeSwing : isInCart ? Tuning.RangeCart : state == ApeState.Air ? Tuning.RangeAir : Tuning.RangeOnFoot,
+                IdealReach = isSwinging ? 8f : isInCart ? 5f : 2.5f,
+                MaxRise = 6.2f,
+                MaxDrop = isSwinging ? 7f : 1.5f,
+                FreeHands = FreeHands,
+                HasHeldItem = Carried != null,
+                NeededActions = GripActions.Hang,
+                IsFromCart = isInCart,
+                Holding = holding != null ? holding.Id : default,
+                HoldingPoint = holding != null ? HoldPoint : default,
+                OutgoingGuard = released != null ? released.Id : default,
+                CurrentTarget = current != null ? current.Id : default,
+                Rules = ScoreRules,
+            };
+        }
+
+        /// <summary>The numbers for ranking holds and for flying to them, so both use the same.</summary>
+        GripScoreRules ScoreRules => new GripScoreRules
+        {
+            PerpendicularWeight = Tuning.PerpendicularWeight,
+            PerpendicularFullSpeed = Tuning.PerpendicularFullSpeed,
+            OnwardWeight = Tuning.OnwardWeight,
+            KeepTarget = Tuning.KeepTarget,
+            ArmLength = Tuning.ArmLength,
+            HangDrop = Tuning.ArmLength * 0.92f,
+            CatchDistance = CatchDistance,
+            Gravity = Tuning.Gravity,
+            ReachSpeed = Tuning.ReachSpeed,
+            ReachSpeedTimed = Tuning.ReachSpeedTimed,
+            TimedReleaseSpeed = Tuning.TimedReleaseSpeed,
+            ReachSpeedBackswing = Tuning.ReachSpeedBackswing,
+            ArcSpeedTimed = Tuning.ArcSpeedTimed,
+            LongestFlight = Tuning.LongestFlight,
+            BackswingSpeed = Tuning.BackswingSpeed,
+            LeapTiming = State == ApeState.Cart ? LeapTiming : 0f,
+        };
+
+        /// <summary>How well a release is timed: 1 at full speed towards the next hold, 0 when hanging still, -1 when swinging away from it.</summary>
+        float Timing(Vector3 v, Vector3 from, Vector3 to) => GripRules.Timing(v, from, to, ScoreRules);
+
+        /// <summary>Whether Space would drop into the cart from here instead of going for the hold.</summary>
+        bool CartBelow(Vector3 centre, Vector3 want, Grip target, int holds)
+        {
+            if (!game.MayUseCart) return false;
+            var to = cart.SeatPosition - centre;
+            var flat = new Vector3(to.x, 0f, to.z);
+            if (to.y > -0.6f || flat.magnitude > 7.5f || to.magnitude > 12.5f || Blocked(centre, cart.SeatPosition + Vector3.up * 1.6f)) return false;
+            // over the street the cart wins, unless the player is clearly heading for another hold. At the end of the stunt it always does
+            return target == null || game.AtFinish(centre, holds) || holds >= 2 && flat.magnitude < 6f || Vector3.Dot(flat.normalized, want) > 0.55f && to.y > -5f;
+        }
+
+        /// <summary>At the end of the stunt an offer to drop in stays long enough to read and use it, also when the cart rolls on.</summary>
+        bool KeepDropIn(bool offered)
+        {
+            if (!game.AtFinish(Centre, game.HoldsThisStunt)) return offered;
+            if (offered && Time.time >= dropInUntil) dropInUntil = Time.time + game.Rules.DropInTime;
+            return offered || Time.time < dropInUntil;
         }
 
         void FindProp()
         {
-            if (Carried != null) return;
-            float best = State == ApeState.Ground ? 1.9f : 2.2f;
+            if (Carried != null || !game.MayCarry) return;
+            float best = OnFeet ? 1.9f : 2.2f;
             foreach (var p in game.Level.Props)
             {
                 if (p == null || p.Held) continue;
@@ -488,43 +882,70 @@ namespace OrangutanSandbox
         }
 
         /// <summary>A free path for the body, or one that first climbs over the hold being held (such as a balcony rail).</summary>
-        bool Clear(Vector3 from, Vector3 to) => !Blocked(from, to) || State == ApeState.Swing && !Blocked(Hold.Position + Vector3.up * 0.6f, to);
+        bool Clear(Vector3 from, Vector3 to, Grip hold) => !Blocked(from, to) || hold != null && !Blocked(HoldPoint + Vector3.up * 0.6f, to);
 
-        static bool Blocked(Vector3 a, Vector3 b)
+        bool TouchesScenery() => Physics.CheckSphere(Centre, 0.45f, Layers.World, QueryTriggerInteraction.Ignore);
+
+        /// <summary>Whether something solid is in the way of the body between two points. The hold at the end, and thin posts, do not count.</summary>
+        public static bool Blocked(Vector3 a, Vector3 b)
         {
-            var d = b - a;
-            float len = d.magnitude - 0.6f;      // the bar itself is solid
-            return len > 0.1f && Physics.SphereCast(a, 0.16f, d.normalized, out _, len, Layers.World, QueryTriggerInteraction.Ignore);
+            var dir = (b - a).normalized;
+            var right = Vector3.Cross(Vector3.up, dir).normalized;
+            for (int i = 0; i < 4; i++)
+            {
+                float len = (b - a).magnitude - 0.6f;      // the bar itself is solid
+                if (len <= 0.1f || !Physics.SphereCast(a, 0.16f, dir, out var hit, len, Layers.World, QueryTriggerInteraction.Ignore)) return false;
+                var from = hit.point - dir * 0.3f;
+                bool Solid(Vector3 off) => Physics.Raycast(from + off, dir, 0.8f, Layers.World, QueryTriggerInteraction.Ignore);
+                // coming in along a bar or cable touches it well before the hold: that is the hold itself, not an obstacle
+                bool ownBar = Mathf.Abs(hit.point.y - b.y) < 0.25f && (hit.point - b).magnitude < 4f && !Solid(Vector3.up * 0.35f) && !Solid(Vector3.down * 0.35f);
+                // a thin post is no obstacle either, the body slides past it
+                bool post = !Solid(right * 0.3f) && !Solid(right * -0.3f);
+                if (!ownBar && !post) return true;
+                a += dir * (hit.distance + 0.4f);
+            }
+            return true;
         }
 
         // ------------------------------------------------------------------ cart
         void EnterCart()
         {
-            bool stunt = State != ApeState.Ground;
+            bool airborne = !OnFeet;
             Body.linearVelocity = Vector3.zero;
             Body.isKinematic = true;
             Body.interpolation = RigidbodyInterpolation.None;
             capsule.enabled = false;
-            capsule.height = 1.16f;
+            capsule.height = standHeight;
             Hold = null;
             lastHold = null;
             reachCart = false;
             transform.SetParent(cart.transform, true);
             Enter(ApeState.Cart);
             cart.SetOccupied(true, false);
-            if (stunt)
+            bool stunt = game.OnEnterCart(airborne);
+            if (airborne)
             {
                 cart.Body.AddForceAtPosition(Vector3.down * 700f, cart.SeatPosition, ForceMode.Impulse);
-                game.Fx.Puff(cart.transform.position + Vector3.up * 0.2f, 6, 0.26f);
+                game.Feedback.CartLanding(stunt);
             }
-            game.Audio.PlayAt("cart_sit", cart.transform.position, 0.8f);
-            game.OnEnterCart(stunt);
+            else game.Audio.PlayAt("cart_sit", cart.transform.position, 0.8f);
+        }
+
+        /// <summary>Into the driver's seat from wherever it is, without counting as a landing. For another try at the stunt.</summary>
+        public void SitInCart()
+        {
+            Teleport(cart.SeatPosition);
+            climbingOver = leapt = false;
+            jumpQueued = -1f;
+            Enter(ApeState.Ground);
+            EnterCart();
         }
 
         public void LeaveCart(Vector3 velocity, bool keepRolling)
         {
             if (State != ApeState.Cart) return;
-            transform.SetParent(game.transform, true);
+            leapt = false;
+            transform.SetParent(homeParent, true);
             transform.rotation = Quaternion.identity;
             // start above the roof so the leap never snags on it
             var p = cart.transform.TransformPoint(keepRolling ? new Vector3(-0.24f, 1.72f, 0f) : new Vector3(-1.15f, 0.25f, 0f));
@@ -550,22 +971,44 @@ namespace OrangutanSandbox
         // ------------------------------------------------------------------ props and the leaf blower
         public void PressInteract()
         {
-            if (State == ApeState.Cart && NearProp == null) { if (Mathf.Abs(cart.Speed) < 30f) LeaveCart(cart.Body.linearVelocity * 0.6f, false); return; }
-            if (Carried != null && !NearCart) { DropCarried(Velocity + Quaternion.Euler(0f, Facing, 0f) * Vector3.forward * 1.2f); return; }
-            if (NearCart && (NearProp == null || (cart.SeatPosition - Centre).magnitude < (NearProp.Centre - Centre).magnitude + 0.4f)) { EnterCart(); return; }
-            if (NearProp == null) return;
-            Carried = NearProp;
-            Carried.PickUp(pose.CarryHand);
-            game.Audio.Play("pickup", 0.6f, 0.1f);
+            if (game.TryCollect(this)) return;
+            switch (Interaction)
+            {
+                case Interaction.LeaveCart: if (Mathf.Abs(cart.Speed) < 30f) LeaveCart(cart.Body.linearVelocity * 0.6f, false); break;
+                case Interaction.EnterCart: EnterCart(); break;
+                case Interaction.GiveBack:
+                    var returned = Carried;
+                    Carried = null;
+                    NearPerson.Things.TakeBack(returned.Belonging);
+                    break;
+                case Interaction.Snatch:
+                    Carried = NearPerson.Things.Snatch(NearPerson.Things.Loot, transform).Item;
+                    Carried.PickUp(pose.CarryHand);
+                    game.Audio.Play("pickup", 0.6f, 0.1f);
+                    break;
+                case Interaction.PutDown: DropCarried(Velocity + Quaternion.Euler(0f, Facing, 0f) * Vector3.forward * 1.2f); break;
+                case Interaction.PickUp:
+                    Carried = NearProp;
+                    Carried.PickUp(pose.CarryHand);
+                    game.Audio.Play("pickup", 0.6f, 0.1f);
+                    break;
+            }
         }
 
         public void Throw()
         {
-            var aim = (game.Cam.Forward + Vector3.up * 0.16f).normalized;
-            float power = Mathf.Lerp(16f, 10f, Mathf.Clamp01(Carried.Body.mass / 9f));
+            var aim = (game.Cam.Forward + Vector3.up * Tuning.ThrowLift).normalized;
+            float power = Mathf.Lerp(Tuning.ThrowLight, Tuning.ThrowHeavy, Mathf.Clamp01(Carried.Body.mass / 9f));
             game.Audio.Play("throw", 0.6f, 0.1f);
             pose.PlayThrow();
             DropCarried(aim * power + Velocity * 0.7f);
+        }
+
+        /// <summary>Lets go of a prop that is about to be moved elsewhere.</summary>
+        public void Forget(PropItem p)
+        {
+            if (Carried != p) return;
+            DropCarried(Vector3.zero);
         }
 
         void DropCarried(Vector3 v)
@@ -587,22 +1030,25 @@ namespace OrangutanSandbox
             var origin = Centre + Vector3.up * 0.2f;
             var dir = game.Cam.Forward;
             if (Random.value < Time.deltaTime * 40f) game.Fx.Gust(Carried.transform.position + dir * 0.7f, dir);
-            foreach (var c in Physics.OverlapSphere(origin + dir * 3.6f, 3.8f, (1 << Layers.Prop) | (1 << Layers.Person)))
+            foreach (var c in Physics.OverlapSphere(origin + dir * (Tuning.BlowRange * 0.45f), Tuning.BlowRange * 0.475f, (1 << Layers.Prop) | (1 << Layers.Person)))
             {
                 var rb = c.attachedRigidbody;
                 if (rb == null) continue;
                 var to = rb.worldCenterOfMass - origin;
-                if (Vector3.Angle(to, dir) > 32f) continue;
-                float k = 1f - Mathf.Clamp01(to.magnitude / 8f);
+                if (Vector3.Angle(to, dir) > Tuning.BlowAngle) continue;
+                float k = 1f - Mathf.Clamp01(to.magnitude / Tuning.BlowRange);
                 var person = rb.GetComponent<Townsperson>();
                 if (person != null) { person.Blow(dir, k); continue; }
                 if (rb.isKinematic) continue;
-                rb.AddForce((dir + Vector3.up * 0.22f) * (Mathf.Min(rb.mass, 4f) * 26f * k * Time.deltaTime), ForceMode.Impulse);
+                var push = (dir + Vector3.up * 0.22f) * (Mathf.Min(rb.mass, 4f) * Tuning.BlowPush * k * Time.deltaTime);
+                var item = rb.GetComponent<PropItem>();
+                if (item != null) item.Blow(push);
+                else rb.AddForce(push, ForceMode.Impulse);
             }
             // it pushes back: a wobble on foot, real thrust in the air, a tailwind in the cart
-            if (State == ApeState.Air) Body.linearVelocity -= dir * (13f * Time.deltaTime);
-            else if (State == ApeState.Ground) Body.linearVelocity -= Vector3.ProjectOnPlane(dir, groundNormal) * (9f * Time.deltaTime);
-            else if (State == ApeState.Cart) cart.Body.AddForce(-dir * (420f * Time.deltaTime), ForceMode.Impulse);
+            if (State == ApeState.Air) Body.linearVelocity -= dir * (Tuning.BlowThrustAir * Time.deltaTime);
+            else if (State == ApeState.Ground) Body.linearVelocity -= Vector3.ProjectOnPlane(dir, groundNormal) * (Tuning.BlowThrustGround * Time.deltaTime);
+            else if (State == ApeState.Cart) cart.Body.AddForce(-dir * (Tuning.BlowThrustCart * Time.deltaTime), ForceMode.Impulse);
         }
 
         void FallInBay()
@@ -613,18 +1059,31 @@ namespace OrangutanSandbox
             game.OnApeLanded(0f);
             Hold = null;
             reachCart = false;
-            var p = new Vector3(Mathf.Clamp(transform.position.x, -66f, 82f), 1.2f, -6.6f);
-            if (transform.position.x > 100f) p = new Vector3(108f, 1.2f, 30f);
+            var p = game.Level.NearestShore(transform.position);
             transform.position = p;
             Body.position = p;
             Body.linearVelocity = Vector3.up * 3f;
             Enter(ApeState.Air);
         }
 
+        /// <summary>Hangs from a hold straight away. For the camera survey in the tests.</summary>
+        public void HangFrom(Grip g) => HangFrom(g, g.Closest(g.Position));
+
+        public void HangFrom(Grip g, Vector3 point)
+        {
+            Teleport(HangPoint(point) - Vector3.up * CentreHeight);
+            Hold = g;
+            holdLocal = g.ToLocal(point);
+            lastHold = null;
+            reachCart = climbingOver = false;
+            Arrive();
+        }
+
         public void Teleport(Vector3 p)
         {
             if (State == ApeState.Cart) LeaveCart(Vector3.zero, false);
             if (State == ApeState.Swing) Detach();
+            planned = Vector3.zero;
             transform.position = p;
             Body.position = p;
             Body.linearVelocity = Vector3.zero;

@@ -11,7 +11,6 @@ namespace CleanTheFlue
     {
         static readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
         static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
-        static readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
 
         public static Texture2D Tex(string name)
         {
@@ -33,20 +32,6 @@ namespace CleanTheFlue
             if (c == null) Debug.LogWarning("[CleanTheFlue] Missing sound Resources/CleanTheFlue/Audio/" + name);
             clips[name] = c;
             return c;
-        }
-
-        public static Font Font => ConceptGames.UIKit.Font;
-
-        /// <summary>Sprite from a texture; a non-zero border makes it 9-sliceable.</summary>
-        public static Sprite SpriteOf(string texName, float border = 0f)
-        {
-            string key = texName + "|" + border;
-            if (sprites.TryGetValue(key, out var s) && s != null) return s;
-            var tex = Tex(texName);
-            s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0,
-                SpriteMeshType.FullRect, new Vector4(border, border, border, border));
-            sprites[key] = s;
-            return s;
         }
 
         public static Shader FindShader(params string[] names)

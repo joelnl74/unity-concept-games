@@ -120,14 +120,17 @@ def rail(b, a, c, z, posts=1.4, h=1.05, bars=4, top="timber_light", m="black_met
     b.box((mid.x, mid.y, z + h + .03), ((c - a).length + .1, .13, .07), top, rz, .02)
 
 
-def awning(b, x0, x1, y, z, out, drop, m, m2=None):
-    """Cloth slope with a valance and a steel front bar you can hang from."""
+def awning(b, cloth, hit, x0, x1, y, z, out, drop, m, m2=None):
+    """Cloth slope with a valance and a steel front bar you can hang from. The visible valance (cloth) hangs behind the bar,
+    clear of the orangutan's arm. Its collision (hit) stays under the bar: the choice of the next hold depends on it."""
     n = max(4, round((x1 - x0) / .75))
     for i in range(n):
         a, c = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
         mm = m if (i % 2 == 0 or not m2) else m2
         b.prism([(y, z), (y, z + .06), (y - out, z - drop + .06), (y - out, z - drop)], a, c, mm)
-        b.prism([(a, z - drop + .02), (c, z - drop + .02), (c, z - drop - .24), ((a + c) / 2, z - drop - .34), (a, z - drop - .24)], y - out - .025, y - out + .015, mm, 'y')
+        flap = [(a, z - drop + .02), (c, z - drop + .02), (c, z - drop - .24), ((a + c) / 2, z - drop - .34), (a, z - drop - .24)]
+        cloth.prism(flap, y - out + .045, y - out + .085, mm, 'y')
+        hit.prism(flap, y - out - .025, y - out + .015, mm, 'y')
     for x in (x0, x1):
         b.prism([(y, z), (y - out, z - drop), (y - out, z - drop - .2), (y, z - .25)], x - .02, x + .02, m)
         b.cyl((x, y, z - .95), (x, y - out, z - drop - .02), .03, None, "black_metal", 8)
@@ -136,7 +139,7 @@ def awning(b, x0, x1, y, z, out, drop, m, m2=None):
 
 def window(b, x, y, z, w, h, frame="black_metal", box=False):
     b.box((x, y - .02, z), (w + .22, .14, h + .22), frame, 0, .03)
-    b.box((x, y - .08, z), (w, .06, h), "glass_dark", 0, .01)
+    b.box((x, y - .08, z), (w, .06, h), pane(x, y, z), 0, .01)
     b.box((x, y - .12, z), (.05, .05, h), frame, 0, .01)
     b.box((x, y - .12, z + h * .18), (w, .05, .05), frame, 0, .01)
     b.box((x, y - .10, z - h / 2 - .14), (w + .4, .26, .08), "curb", 0, .02)
@@ -196,7 +199,13 @@ def shop(c, g, name, x0, x1, y0, depth, h, wall, upper, awn, awn2=None, inner="w
         b.box((cx, cy, h + .59), (sx, sy, .08), "curb", 0, .02)
     b.box((mid, y0 + depth / 2, h + .01), (w - .5, depth - .5, .06), "roof", 0, .005)
     if awn:
-        awning(b, x0 + .5, x1 - .5, y0 - .12, 3.72, 3.0, .72, awn, awn2)
+        cloth, hit = B(1), B(1)
+        own = b if name == "Cafe" else B(1)       # an object of its own: Street_Awning* and Cafe_Awning take its place
+        awning(own, cloth, hit, x0 + .5, x1 - .5, y0 - .12, 3.72, 3.0, .72, awn, awn2)
+        cloth.make("NC_Valance" + name, c)
+        hit.make("COL_Valance" + name, c)
+        if own is not b:
+            own.make("Shop_%s_Awning" % name, c)
     b.make("Shop_" + name, c)
     v = B(seed + 50)
     vines(v, x0 + .5, y0 - .05, h + .3, h * .62, 1.1)
@@ -240,6 +249,26 @@ def conifer(seed, h):
             vs.append((rr * math.cos(a), rr * math.sin(a), z - (.045 * h * (1 - t) if j % 2 == 0 else -.03 * h)))
         k = n * 2
         b.add(vs, [[0, 2 + j, 2 + (j + 1) % k] for j in range(k)] + [[1, 2 + (j + 1) % k, 2 + j] for j in range(k)], m)
+    return b
+
+
+def big_cedar(seed, h):
+    """Tall foreground conifer: drooping rows of the same big pointed leaves as the fur, on a dark core."""
+    b = B(seed)
+    b.cyl((0, 0, -.6), (0, 0, h * .7), .022 * h, .010 * h, "bark", 9)
+    tiers = 11
+    for i in range(tiers):
+        t = i / (tiers - 1)
+        z = h * (.20 + .74 * t)
+        R = h * .155 * (1 - t) ** .8 + .25
+        b.cyl((0, 0, z - R * .30), (0, 0, z + h * .085), R * .62, .03, "pine_c", 9, False)
+        n = max(6, 13 - i // 2)
+        for j in range(n):
+            a = 2 * math.pi * (j + .5 * (i % 2)) / n + b.r.uniform(-.1, .1)
+            d = V((math.cos(a), math.sin(a), 0))
+            r = R * b.r.uniform(.88, 1.14)
+            b.leaf(d * r * .12 + UP * (z + h * .035), d * r + UP * (z - r * .42), d * .45 + UP, r * .62, r * .10, "pine_a", b.r.choice(["pine_a", "pine_b", "pine_b"]), .12)
+    b.leaf((0, 0, h * .93), (0, 0, h * 1.02), (0, -1, 0), .5, 0, "pine_a", "pine_b")
     return b
 
 
@@ -300,31 +329,71 @@ def boat(seed, L, hull):
     return b
 
 
-def house(b, x, y, z, w, d, h, wall, roof):
+def house(b, x, y, z, w, d, h, wall, roof, detail=False):
+    """Gabled home. With detail it gets doors, a porch, shutters, trim and a chimney, and returns the chimney's top."""
     b.box((x, y, z + h / 2 - 1), (w, d, h + 2), wall, 0, .05)
     b.prism([(x - w / 2 - .4, z + h - .1), (x + w / 2 + .4, z + h - .1), (x, z + h + w * .36)], y - d / 2 - .4, y + d / 2 + .4, roof, 'y')
-    for i in (-1, 1):
-        b.box((x + i * w * .24, y - d / 2 - .02, z + h * .55), (w * .2, .1, h * .28), "white", 0, .02)
-        b.box((x + i * w * .24, y - d / 2 - .06, z + h * .55), (w * .16, .08, h * .23), "glass_dark", 0, .01)
+    if not detail:
+        for i in (-1, 1):
+            b.box((x + i * w * .24, y - d / 2 - .02, z + h * .55), (w * .2, .1, h * .28), "white", 0, .02)
+            b.box((x + i * w * .24, y - d / 2 - .06, z + h * .55), (w * .16, .08, h * .23), pane(x + i * w, y, z), 0, .01)
+        return None
+    seed = int(abs(x) * 7 + abs(y))
+    door, shut = ("plastic_red", "banner_blue", "cart_green", "awning_yellow")[seed % 4], ("banner_blue", "cart_green", "sign_red", "white")[seed % 4]
+    b.box((x, y, z + .15), (w + .16, d + .16, .5), "concrete_dark", 0, .04)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            b.box((x + sx * w / 2, y + sy * d / 2, z + h / 2), (.22, .22, h - .1), "white", 0, .02)
+        b.box((x + sx * (w / 2 + .36), y, z + h - .10), (.14, d + .9, .14), "white", 0, .03)            # gutters
+    rise = math.atan2(w * .36 + .1, w / 2 + .4)
+    for sy in (-1, 1):
+        yy = y + sy * (d / 2 + .42)
+        for sx in (-1, 1):                                                                                  # barge boards
+            b.box((x + sx * (w / 4 + .2), yy, z + h + w * .18 - .06), ((w / 2 + .4) / math.cos(rise), .10, .24), "white", 0, .02, 0, sx * rise)
+        yf = y + sy * d / 2
+        b.cyl((x, yf, z + h + w * .13), (x, yf + sy * .10, z + h + w * .13), w * .065, None, "white", 14)
+        b.cyl((x, yf + sy * .08, z + h + w * .13), (x, yf + sy * .13, z + h + w * .13), w * .048, None, "glass_dark", 14)
+        for i in (-1, 1):
+            wx = x + i * w * .30
+            b.box((wx, yf + sy * .04, z + h * .50), (1.42, .14, 1.62), "white", 0, .03)
+            b.box((wx, yf + sy * .10, z + h * .50), (1.16, .08, 1.36), pane(wx, yf, z), 0, .01)
+            b.box((wx, yf + sy * .14, z + h * .50), (.07, .05, 1.36), "white", 0, .01)
+            b.box((wx, yf + sy * .14, z + h * .54), (1.16, .05, .07), "white", 0, .01)
+            for s in (-1, 1):
+                b.box((wx + s * .93, yf + sy * .05, z + h * .50), (.36, .09, 1.56), shut, 0, .02)
+            b.box((wx, yf + sy * .24, z + h * .50 - .98), (1.5, .36, .26), "timber_light", 0, .03)
+            flowers(b, (wx, yf + sy * .24, z + h * .50 - .84), .70, .2, 9, .2)
+        b.box((x, yf + sy * .04, z + 1.30), (1.24, .14, 2.34), "white", 0, .03)
+        b.box((x, yf + sy * .10, z + 1.26), (1.0, .10, 2.16), door, 0, .03)
+        b.box((x, yf + sy * .16, z + 1.78), (.56, .04, .52), "glass_dark", 0, .01)
+        b.ball((x + .36, yf + sy * .19, z + 1.2), .06, "hub", 6, 5)
+        b.box((x, yf + sy * .62, z + .10), (2.5, 1.2, .24), "timber_light", 0, .03)
+        for s in (-1.08, 1.08):
+            b.box((x + s, yf + sy * 1.08, z + 1.35), (.12, .12, 2.4), "white", 0, .02)
+        b.prism([(x - 1.45, z + 2.55), (x + 1.45, z + 2.55), (x, z + 3.20)], yf, yf + sy * 1.35, roof, 'y')
+        b.box((x, yf + sy * .3, z + 2.44), (.22, .22, .2), "lamp_white", 0, .04)
+    for sx in (-1, 1):
+        for i in (-1, 1):
+            b.box((x + sx * (w / 2 + .04), y + i * d * .24, z + h * .50), (.14, 1.2, 1.4), "white", 0, .03)
+            b.box((x + sx * (w / 2 + .10), y + i * d * .24, z + h * .50), (.08, .96, 1.16), pane(x + sx, y + i, z), 0, .01)
+    cx = x + w * .24
+    top = z + h + w * .36 + .5
+    b.box((cx, y + d * .16, (z + h + top) / 2), (.7, .7, top - z - h), "brick", 0, .04)
+    b.box((cx, y + d * .16, top), (.86, .86, .16), "concrete_dark", 0, .03)
+    b.cyl((cx, y + d * .16, top), (cx, y + d * .16, top + .3), .16, None, "sign_dark", 10)
+    return cx, y + d * .16, top + .35
 
 
 # ---------------------------------------------------------------- the level
 def build():
     c = collection("Level")
     rng = random.Random(42)
+    import osb_world as W
     loop = rounded(X0, X1, Y0, Y1, RAD)
     closed = loop + [loop[0]]
 
     # --- ground surfaces (open meshes, already facing up)
-    g = B(1)
-    step = 3.0
-    xs = [-150 + step * i for i in range(int(290 / step) + 1)]
-    ys = [-10.4] + [-9 + step * i for i in range(int(160 / step) + 1)]
-    vs = [(x, y, ground(x, y) - .06) for y in ys for x in xs]
-    nx = len(xs)
-    fs = [[j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i] for j in range(len(ys) - 1) for i in range(nx - 1)]
-    g.add(vs, fs, "grass", True)
-    g.make("Terrain", c, recalc=False)
+    W.terrain(c)
     g = B(1)
     g.strip([(p.x, p.y, p.z) for p in TRAIL[2:]], 2.1, 0, "dirt", .03)
     g.make("TrailSurface", c, recalc=False)
@@ -356,7 +425,7 @@ def build():
     b.box((8, -7.15, -.05), (170, 6.05, .38), "deck", 0, .03)
     b.box((8, -10.3, -1.1), (170, .5, 2.4), "timber", 0, .05)
     for i in range(43):
-        b.cyl((-76 + i * 4, -10.4, -4), (-76 + i * 4, -10.4, .1), .22, None, "timber", 9)
+        b.cyl((-76 + i * 4, -10.4, -7), (-76 + i * 4, -10.4, .1), .22, None, "timber", 9)
     b.make("Promenade", c)
     p = B(4)
     for i in range(0, len(closed) - 1, 2):
@@ -373,14 +442,15 @@ def build():
     p.make("NC_RoadPaint", c)
 
     # --- shops. South faces look at the street; grips run west to east
-    glass = B(9)
+    glass, cafe_glass = B(9), B(9)               # the café is replaced by single pieces (osb_cafe.py), so its share can be switched off
     FY = 9.0
-    shop(c, glass, "Cafe", -46, -29, FY, 15, 7.8, "concrete", "cedar", "awning_yellow", None, "warm_wall", 11, False)
+    shop(c, cafe_glass, "Cafe", -46, -29, FY, 15, 7.8, "concrete", "cedar", "awning_yellow", None, "warm_wall", 11, False)
     shop(c, glass, "Books", -29, -13, FY + .6, 14, 8.8, "brick", "brick", "awning_blue", "white", "shop_red", 12)
     shop(c, glass, "Outfitter", -8, 9, FY, 16, 8.2, "concrete_dark", "cedar", "awning_yellow", None, "shop_blue", 13)
     shop(c, glass, "Bakery", 9, 26, FY + .8, 14, 9.4, "concrete", "concrete", "awning_red", "white", "warm_wall", 14)
     shop(c, glass, "Boathouse", 31, 48, FY, 15, 8.0, "concrete_dark", "cedar", "awning_blue", "white", "shop_blue", 15)
     glass.make("ShopGlass", c)
+    cafe_glass.make("ShopGlass_Cafe", c)
 
     grips = []
 
@@ -431,14 +501,18 @@ def build():
         bpy.data.meshes.remove(me)
 
     # rooftop route
-    b = B(21)
+    b = B(21)                                    # the first two are objects of their own: single pieces take their place
     b.box((-25, FY - .6, 8.35), (.24, 4.6, .24), "black_metal", 0, .03)        # sign beam over the pavement
     b.cyl((-25, FY - 2.75, 8.35), (-25, FY - 1.55, 8.35), .16, None, "grip", 12)
     b.cyl((-25, FY - 2.6, 8.4), (-25, FY + 1.4, 9.3), .03, None, "black_metal", 8)
+    b.make("RooftopRoute_SignBeam", c)
     grab("beam_books", -25, FY - 2.1, 8.25)
     rz = {"books": 8.84, "out": 8.24, "bake": 9.44, "boat": 8.04}
+    b = B(21)
     gantry(b, -17.5, 12, rz["books"], 11.7)
+    b.make("RooftopRoute_FrameBooks", c)
     grab("roof_books", -17.5, 12, 11.7)
+    b = B(21)
     b.cyl((-13.3, 12.6, 11.6), (-7.7, 12.6, 11.6), .05, None, "black_metal", 10)  # alley cable bar
     for x, z in ((-13.3, 8.9), (-7.7, 8.3)):
         b.box((x, 12.6, (z + 11.7) / 2), (.14, .14, 11.7 - z), "black_metal", 0, .02)
@@ -500,30 +574,36 @@ def build():
         pts = [V((x0 + (x1 - x0) * i / 8, y, z - .5 * math.sin(math.pi * i / 8))) for i in range(9)]
         b.pipe(pts, .012, "black_metal", 5)
         for q in pts[1:-1]:
-            b.ball(q - UP * .08, .07, "lamp_white", 7, 5)
+            b.ball(q - UP * .08, .07, "lamp_string", 7, 5)
     b.make("RooftopRoute", c)
 
-    # --- street furniture
+    # --- street furniture, one object per kind: single pieces (osb_street.py) take their place
     b = B(30)
     for x in (-58, -47.5, -27, -10.5, 9, 28.5, 50, 58):
         planter(b, x, 5.6 if x not in (-10.5, 28.5) else 7.5)
     for x in range(-60, 72, 12):
         planter(b, x + 4, -5.2, .14, 1.7, .7)
+    b.make("StreetFurniture_Planters", c)
+    b = B(30)
     for x in range(-62, 74, 4):
         if all(abs(x - k) > 3 for k in (-50, 20, 56)):
             b.box((x, -4.45, .55), (.26, .26, .85), "timber", 0, .05)
             b.box((x, -4.45, .92), (.28, .28, .07), "grip", 0, .02)
+    b.make("StreetFurniture_Bollards", c)
+    b = B(30)
     for x in range(-74, 94, 3):          # marina railing
         b.box((x, -9.7, .75), (.2, .2, 1.3), "timber_light", 0, .04)
     for z in (.62, 1.02, 1.36):
         b.box((8, -9.7, z), (168, .12, .13), "timber_light", 0, .03)
+    b.make("StreetFurniture_Railing", c)
+    b = B(30)
     for x in (-36, -4, 32, 64):          # benches
         for i in range(3):
             b.box((x, -8.35 + i * .16, .60), (2.0, .13, .05), "timber_light", 0, .015)
             b.box((x, -8.62, .78 + i * .14), (2.0, .04, .11), "timber_light", 0, .015)
         for s in (-.8, .8):
             b.box((x + s, -8.3, .36), (.07, .5, .46), "black_metal", 0, .02)
-    b.make("StreetFurniture", c)
+    b.make("StreetFurniture_Benches", c)
     b = B(31)
     for i, x in enumerate((-54, -32, -11, 13, 35, 62)):
         lamp(b, x, -4.9, 1)
@@ -539,7 +619,7 @@ def build():
         b.box((x, -24, -.75), (3, 27, .24), "deck", 0, .03)
         for y in (-13, -20, -27, -34):
             for s in (-1.4, 1.4):
-                b.cyl((x + s, y, -4), (x + s, y, .5), .16, None, "timber", 8)
+                b.cyl((x + s, y, -10), (x + s, y, .5), .16, None, "timber", 8)
         b.box((x, -11.3, -.4), (2.2, 3.4, .16), "deck", 0, .02, .30)
     b.make("Docks", c)
     for i, (x, y, L, hull, rz) in enumerate(((-34, -22, 9, "hull_white", 0), (-46, -27, 8, "hull_blue", 3.14), (8.5, -21, 9.5, "hull_blue", 0), (-4.5, -27, 8.5, "hull_white", 0),
@@ -572,17 +652,20 @@ def build():
 
     # --- behind the shops: homes, garden, back street
     b = B(50)
+    smoke = []
     for i, (x, w, wall, roof) in enumerate(((-52, 8, "house_cream", "roof_red"), (-38, 9, "house_blue", "roof_grey"), (-22, 8, "white", "roof_red"), (-4, 9, "house_cream", "roof_grey"),
                                             (14, 8, "shop_blue", "roof_red"), (32, 9, "house_cream", "roof_grey"), (52, 9, "house_blue", "roof_red"))):
-        house(b, x, 41, KERB, w, 7, 4.6, wall, roof)
+        smoke.append(house(b, x, 41, KERB, w, 7, 4.6, wall, roof, True))
     b.box((4, 41.6, .06), (124, 14.4, .26), "grass", 0, .05)
     for x in (-52, -38, -22, -4, 14, 32, 52):
         b.box((x + 1, 35.6, .10), (1.6, 4.4, .24), "paving", 0, .03)
     for x in range(-50, 68, 7):
         b.box((x, 33.6, .55), (5.4, .5, .9), "leaf_c", 0, .12)
     for i, x in enumerate((-60, -30, 4, 38, 66)):
-        house(b, x, 67 + (i % 2) * 2, ground(x, 66), 10, 8, 5, ("house_blue", "house_cream")[i % 2], ("roof_grey", "roof_red")[i % 2])
+        house(b, x, 67 + (i % 2) * 2, ground(x, 66), 10, 8, 5, ("house_blue", "house_cream")[i % 2], ("roof_grey", "roof_red")[i % 2], True)
     b.make("Houses", c)
+    for i in (0, 3, 5):
+        empty("MARK_smoke_%d" % i, smoke[i], c)
 
     # --- treehouse
     tx, ty = TREEHOUSE
@@ -674,6 +757,16 @@ def build():
         pine(x, y)
     for x, y in ((-10.5, 30), (28.5, 30), (-60, 30), (62, 32), (64, 22), (-61, 20), (57, 16), (72, 44), (-24, 30), (12, 30.5)):
         pine(x, y, rng.choice((0, 2)))
+    # tall cedars behind the shops and at the end of the street: the skyline above the roofs
+    cedars = [big_cedar(170 + i, h).make("NC_Cedar_%d" % i, c) for i, h in enumerate((29, 23))]
+    for i, (x, y) in enumerate(((-27, 29.5), (-17.5, 28.5), (-6, 30), (3.5, 28.5), (19, 29), (27.5, 27.5), (37, 29.5), (47.5, 28), (54, 21), (66, 8.2), (73, 10.5), (62, 15), (71, 21), (104, -6.6), (113, -7), (-34, 28.5), (-46, 29))):
+        k = i % 2
+        o = cedars[k] if i < 2 else bpy.data.objects.new("NC_Cedar_%d_%d" % (k, i), cedars[k].data)
+        if i >= 2:
+            c.objects.link(o)
+        s = .88 + .24 * ((i * 7) % 5) / 4
+        o.location, o.rotation_euler, o.scale = (x, y, KERB), (0, 0, i * 1.3), (s, s, s)
+        trunks.cyl((x, y, 0), (x, y, 5), .45, None, "bark", 7)
     trunks.make("COL_Trunks", c)
     trees = [street_tree(80 + i).make("NC_Tree_%d" % i, c) for i in range(3)]
     tr = B(78)
@@ -694,6 +787,9 @@ def build():
         x, y = spots[i]
         b.cyl((x, y - .1, 3.3), (x, y + 1.7, 3.85), .10, .05, "bark", 8)
         b.leaves((x, y + 1.9, 4.0), (.5, .5, .35), 22, LEAF, .4)
+    b.make("NC_BranchHolds_Street", c)
+    dice, b = b.r, B(79)
+    b.r = dice                                   # the same run of random numbers as before the split
     # big cedars with branch holds along the track
     for i, (x, y) in enumerate(((-75, 58.5), (-84.5, 70), (-73.5, 80), (-61, 91.5), (-50, 84))):
         z = ground(x, y)
@@ -711,59 +807,8 @@ def build():
         grab("cedar_%d" % i, h.x, h.y, h.z)
     b.make("NC_BranchHolds", c)
 
-    # --- far scenery
-    b = B(90)
-    b.add([(-700, -700, -1.55), (700, -700, -1.55), (700, -10.3, -1.55), (-700, -10.3, -1.55)], [[0, 1, 2, 3]], "water")
-    b.add([(121, -10.3, -1.55), (700, -10.3, -1.55), (700, 500, -1.55), (121, 500, -1.55)], [[0, 1, 2, 3]], "water")
-    b.make("NC_Water", c, recalc=False)
-    b = B(91)
-    b.box((8, -60, -4.5), (400, 100, 1), "sand", 0, .1)
-    b.make("Seabed", c)
-    b = B(92)
-
-    def ridge(x0, x1, y, h, m, seed, depth=60, n=36, snow=None):
-        r = random.Random(seed)
-        prev = None
-        for i in range(n + 1):
-            x = x0 + (x1 - x0) * i / n
-            t = i / n
-            hh = h * (.55 + .45 * math.sin(t * math.pi)) * (.75 + .3 * math.sin(t * 9 + seed) + r.uniform(-.06, .06))
-            if prev:
-                px, ph = prev
-                b.prism([(y - depth, -4), (y, ph), (y + depth, -4)], px, x, m) if abs(ph - hh) < .01 else b.add(
-                    [(px, y - depth, -4), (px, y, ph), (px, y + depth, -4), (x, y - depth, -4), (x, y, hh), (x, y + depth, -4)],
-                    [[0, 3, 4, 1], [1, 4, 5, 2], [0, 1, 2], [3, 5, 4], [0, 2, 5, 3]], m)
-            prev = (x, hh)
-    ridge(-330, 90, 215, 46, "hill_a", 3)
-    ridge(-420, 330, 300, 72, "hill_b", 5, 80)
-    ridge(170, 420, 60, 34, "hill_a", 8, 60)
-    ridge(-420, -190, 20, 42, "hill_a", 6, 90)
-    ridge(-300, 420, -420, 44, "hill_b", 9, 60)
-    for (x, y, R, h, sd) in ((330, 330, 170, 165, 1), (180, 420, 150, 110, 2), (-420, 380, 180, 120, 3), (420, -420, 190, 150, 4), (-60, -560, 170, 120, 5)):
-        r = random.Random(sd)
-        n = 14
-        rings = []
-        for k, (rr, hh) in enumerate(((1, -5), (.62, .34), (.36, .62), (.15, .86))):
-            rings.append([(x + R * rr * r.uniform(.86, 1.14) * math.cos(2 * math.pi * i / n), y + R * rr * r.uniform(.86, 1.14) * math.sin(2 * math.pi * i / n), hh if hh < 0 else h * hh * r.uniform(.9, 1.1)) for i in range(n)])
-        for k in range(3):
-            b.add(rings[k] + rings[k + 1], [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)], "snow" if k == 2 else "mountain")
-        b.add(rings[3] + [(x, y, h)], [[i, (i + 1) % n, n] for i in range(n)], "snow")
-    for i in range(46):
-        x, y = rng.uniform(-240, 70), rng.uniform(158, 185)
-        house(b, x, y, max(4, (215 - y) * -.62 + 38) * .8, 8, 7, 6, rng.choice(["house_cream", "white", "house_blue"]), rng.choice(["roof_red", "roof_grey"]))
-    b.make("NC_Backdrop", c, recalc=False)
-    # open shells above: make every backdrop face point away from the ground
-    b = B(93)
-    for i in range(15):
-        a = i * .42 + rng.uniform(-.1, .1)
-        R = rng.uniform(300, 430)
-        x, y, z = R * math.cos(a), R * math.sin(a), rng.uniform(95, 175)
-        s = rng.uniform(.8, 1.5)
-        for j in range(6):
-            t = (j - 2.5) / 2.5
-            b.ball((x - math.sin(a) * t * 34 * s, y + math.cos(a) * t * 34 * s, z + b.r.uniform(-2, 3)), V((15, 15, 11)) * s * (1.15 - .6 * abs(t)), "cloud", 14, 9)
-        b.ball((x, y, z - 5 * s), (30 * s, 30 * s, 5 * s), "cloud", 14, 7)
-    b.make("NC_Clouds", c)
+    # --- the country around, the bay, and what makes the town look lived in
+    trees = W.build(c, pines, placed)
 
     # --- gameplay markers
     for i, p in enumerate(loop):
@@ -782,10 +827,14 @@ def build():
     P += [("Sign", -33.5, 5.0), ("Sign", 4, 5.0), ("Sign", 29.5, 6), ("Umbrella", 3, 7.6), ("Table", 1, 7.4), ("Chair", 0, 7.4), ("Chair", 2, 7.4)]
     P += [("Apple", 16 + .25 * i, 6.4 + .2 * (i % 3), 0) for i in range(8)] + [("Banana", -41 + .3 * i, 7.35, .8) for i in range(3)] + [("Banana", 1, 7.4, .8), ("Banana", tx - 3, ty - 2.4, pz), ("Banana", -17.5, 14.5, 8.9), ("Banana", 13, 15.5, 9.5)]
     P += [("Chair", -40, 14, 7.85), ("Bucket", -2, 11.5, 8.3), ("Box", 18, 15, 9.5), ("Box", 18.5, 15.1, 9.5), ("Chair", tx + 2.5, ty - 2, pz), ("Bucket", tx - 7, ty + 4.5, tz)]
+    # boardwalk, along the railing: something to tidy for the three people who live there
+    P += [("Chair", -53.4, -8.7), ("Bucket", -52.3, -8.9), ("Crate", -51.1, -8.7)]                              # fishing spot
+    P += [("Table", 18.7, -8.6), ("Chair", 17.6, -8.6), ("Banana", 18.7, -8.6, .8)]                             # snack
+    P += [("Box", 67.5, -8.7), ("Box", 68.2, -8.6), ("Box", 67.8, -8.7, .5), ("Cone", 69.3, -8.6)]              # parcels
     for i, p in enumerate(P):
         empty("PROP_%s_%03d" % (p[0], i), (p[1], p[2], (p[3] if len(p) > 3 else KERB) + .03), c)
     for i, (k, x, y) in enumerate((("PersonA", -52, -6.8), ("PersonB", -24, -7), ("PersonC", -2, 6.6), ("PersonA", 18, -7.2), ("PersonC", 29, 6.4), ("PersonB", 42, -6.8), ("PersonA", 60, 6.4),
                                    ("PersonC", 66, -7), ("PersonB", -33, 6.2), ("PersonB", X1 + 14, 10))):
         empty("NPC_%s_%03d" % (k, i), (x, y, KERB + .03), c)
     export(c, "Level.fbx", True)
-    return {"grips": len(grips), "faces": sum(len(o.data.polygons) for o in c.objects if o.type == 'MESH'), "objects": len(c.objects), "pines": len(placed)}
+    return {"grips": len(grips), "faces": sum(len(o.data.polygons) for o in c.objects if o.type == 'MESH'), "objects": len(c.objects), "pines": len(placed), "far trees": trees}

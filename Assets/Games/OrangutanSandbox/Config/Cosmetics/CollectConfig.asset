@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 342ba7147b5e9bb45bbb5f7a34903908, type: 3}
+  m_Name: CollectConfig
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CollectConfig
+  range: 1.7
+  facingAngle: 70
+  settleTime: 0.1
+  hostSlack: 0.4
+  answerTime: 3

@@ -1,0 +1,77 @@
+using System.Linq;
+using NUnit.Framework;
+using Orangutan.Playtest.Editor;
+using UnityEditor;
+using UnityEditor.Build.Profile;
+using UnityEditor.SceneManagement;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace Orangutan.Playtest.Tests
+{
+    // The saved assets a slip in the Inspector could break. Nothing here repairs them.
+    public sealed class PlaytestSetupTests
+    {
+        private const string BootScene = "Assets/OrangutanPlaytest/OrangutanPlaytest.unity";
+        private const string GameScene = "Assets/Games/OrangutanSandbox/OrangutanSandbox.unity";
+
+        [Test]
+        public void TheSharedBuildListStillStartsWithTheHub()
+        {
+            var scenes = EditorBuildSettings.globalScenes.Where(s => s.enabled).Select(s => s.path).ToArray();
+            Assert.AreEqual("Assets/Hub/Hub.unity", scenes[0]);
+            CollectionAssert.Contains(scenes, GameScene);
+        }
+
+        [Test]
+        public void ThePlaytestProfileHasItsOwnTwoScenes()
+        {
+            string path = PlaytestBuild.ProfilePath(BuildTarget.StandaloneWindows64);
+            var profile = AssetDatabase.LoadAssetAtPath<BuildProfile>(path);
+            Assert.IsNotNull(profile, path);
+            Assert.IsTrue(profile.overrideGlobalScenes, path);
+            CollectionAssert.AreEqual(new[] { BootScene, GameScene }, profile.scenes.Where(s => s.enabled).Select(s => s.path));
+        }
+
+        [Test]
+        public void TheRoomIsWiredInTheScene()
+        {
+            var scene = EditorSceneManager.OpenPreviewScene(BootScene);
+            try
+            {
+                var roots = scene.GetRootGameObjects();
+                var panel = roots.Select(r => r.GetComponentInChildren<PlaytestPanel>(true)).Single(p => p != null);
+                Assert.IsTrue(panel.HasBindings, "PlaytestPanel has an empty field");
+                Assert.IsFalse(panel.RelayRequested, "Relay stays off until the cloud target is verified");
+                Assert.AreEqual(GameScene, panel.GetComponent<SoloEntry>().OfflineScenePath);
+                Assert.AreEqual(1, roots.Sum(r => r.GetComponentsInChildren<NetworkManager>(true).Length));
+                Assert.AreEqual(1, roots.Sum(r => r.GetComponentsInChildren<Camera>(true).Length));
+                Assert.AreEqual(1, roots.Sum(r => r.GetComponentsInChildren<AudioListener>(true).Length));
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
+
+        [Test]
+        public void TheCloudRoutingMenuCheckPasses()
+        {
+            CheckCloudRouting.Check();
+        }
+
+        [Test]
+        public void EverySavedCloudConfigIsSafeToBuild()
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:PlaytestCloudConfig"))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var config = AssetDatabase.LoadAssetAtPath<PlaytestCloudConfig>(path);
+                if (config.EnablePrivateRelay)
+                {
+                    Assert.IsNull(config.BlockReason(CloudProjectSettings.projectId), path);
+                }
+            }
+        }
+    }
+}

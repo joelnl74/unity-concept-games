@@ -1,0 +1,21 @@
+.hub { background-image: url("HubGradient.png"); -unity-background-scale-mode: stretch-to-fill; }
+.hub__title { font-size: 76px; }
+.hub__subtitle { font-size: 28px; margin-bottom: 26px; }
+.hub__body { flex-grow: 1; flex-shrink: 1; flex-direction: row; align-items: stretch; }
+.hub__games { width: 39%; margin-right: 36px; flex-shrink: 1; }
+.hub-card { margin-bottom: 12px; padding: 12px 20px 14px 30px; min-height: 124px; background-color: var(--cg-card); overflow: hidden; }
+.hub-card--selected { background-color: rgb(72, 52, 41); }
+.hub-card:focus { background-color: rgb(84, 62, 48); }
+.hub-card__accent { position: absolute; left: 0; top: 0; bottom: 0; width: 10px; }
+.hub-card__title { font-size: 34px; -unity-font-style: bold; }
+.hub-card__status { -unity-font-style: bold; }
+.hub__add { margin: 8px 0 0 30px; }
+.hub__detail { flex-grow: 1; flex-shrink: 1; flex-basis: 0; padding: 30px 40px; overflow: hidden; }
+.hub__accent { position: absolute; left: 0; top: 0; right: 0; height: 10px; }
+.hub__name { font-size: 46px; -unity-font-style: bold; }
+.hub__status { -unity-font-style: bold; }
+.hub__text { margin-top: 14px; font-size: 27px; }
+.hub__controls { margin: 4px 0 16px 0; }
+.hub__play { width: 320px; min-height: 76px; font-size: 36px; }
+.hub__foot { margin-top: 18px; }
+.hub__small { width: 200px; margin-right: 20px; }

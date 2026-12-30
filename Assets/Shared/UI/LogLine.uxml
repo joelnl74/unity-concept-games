@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="log-line">
+        <ui:Label name="sign" class="cg-kind" text="i" />
+        <ui:Label name="time" class="log-line__time cg-dim" text="00:00" />
+        <ui:Label name="text" class="cg-grow" text="Something happened" />
+    </ui:VisualElement>
+</ui:UXML>

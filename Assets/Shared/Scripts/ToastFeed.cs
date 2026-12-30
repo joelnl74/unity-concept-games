@@ -1,122 +1,173 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace ConceptGames
 {
     public enum ToastKind { Info, Good, Warning, Reward, Unlock }
 
     /// <summary>
-    /// Stacked event toasts (newest on top, up to four at once) plus a history log the pause and debug
-    /// menus can show. Call <c>ConceptServices.Toasts.Show("text", ToastKind.Good)</c> from any game.
+    /// Stacked event toasts (newest on top, up to four at once) plus a history log the pause menu shows. Call
+    /// <c>ConceptServices.Toasts.Show("text", ToastKind.Good)</c> from any game. The toasts are authored in Services.uxml
+    /// and used in turn.
     /// </summary>
-    public class ToastFeed : MonoBehaviour
+    public sealed class ToastFeed
     {
-        public struct Entry { public float Time; public string Text; public ToastKind Kind; }
+        public readonly struct Entry
+        {
+            public Entry(float time, string text, ToastKind kind)
+            {
+                Time = time;
+                Text = text;
+                Kind = kind;
+            }
 
-        const int MaxVisible = 4;
-        const float Height = 58f, Gap = 8f, Width = 760f;
-        RectTransform root;
-        readonly List<Item> live = new List<Item>();
-        readonly List<Entry> history = new List<Entry>();
+            public float Time { get; }
+            public string Text { get; }
+            public ToastKind Kind { get; }
+        }
+
+        private sealed class Slot
+        {
+            public VisualElement Root;
+            public Label Sign, Text;
+            public string KindClass;
+        }
+
+        private sealed class Item
+        {
+            public Slot Slot;
+            public float Age, Life, Y;
+            public bool IsPlaced;
+        }
+
+        private const int HistoryLength = 60;
+        private const float Gap = 8f, FadeIn = 0.18f, FadeOut = 0.35f, DropFrom = 30f, Follow = 14f;
+
+        private readonly VisualElement stack;
+        private readonly Stack<Slot> free = new();
+        private readonly List<Item> live = new();       // newest last
+        private readonly List<Entry> history = new();
+        private bool isCompact;
+
+        public ToastFeed(VisualElement stack)
+        {
+            this.stack = stack;
+            foreach (var e in stack.Children())
+            {
+                e.style.display = DisplayStyle.None;
+                free.Push(new Slot { Root = e, Sign = e.Q<Label>(className: "cg-kind"), Text = e.Q<Label>(className: "toast__text") });
+            }
+        }
+
         public IReadOnlyList<Entry> History => history;
+        public int Count => live.Count;
 
-        class Item
+        /// <summary>On while a menu fills the screen: only the newest toast, above the heading of the menu.</summary>
+        public bool IsCompact
         {
-            public RectTransform Rt;
-            public CanvasGroup Group;
-            public float Age, Life;
-            public float Y;
-        }
-
-        public void Init(Transform canvas)
-        {
-            root = UIKit.Layer("Toasts", canvas);
-            root.GetComponent<RectTransform>().SetAsLastSibling();
-        }
-
-        public static Color ColourOf(ToastKind kind)
-        {
-            switch (kind)
+            get => isCompact;
+            set
             {
-                case ToastKind.Good: return UIKit.Good;
-                case ToastKind.Warning: return UIKit.Bad;
-                case ToastKind.Reward: return UIKit.Gold;
-                case ToastKind.Unlock: return new Color(0.78f, 0.6f, 1f);
-                default: return UIKit.Info;
+                isCompact = value;
+                stack.EnableInClassList("toasts--compact", value);
             }
         }
 
-        static string GlyphOf(ToastKind kind)
+        public static string SignOf(ToastKind kind) => kind switch
         {
-            switch (kind)
-            {
-                case ToastKind.Good: return "+";
-                case ToastKind.Warning: return "!";
-                case ToastKind.Reward: return "$";
-                case ToastKind.Unlock: return "*";
-                default: return "i";
-            }
-        }
+            ToastKind.Good => "+",
+            ToastKind.Warning => "!",
+            ToastKind.Reward => "$",
+            ToastKind.Unlock => "*",
+            _ => "i"
+        };
+
+        public static string ClassOf(ToastKind kind) => kind switch
+        {
+            ToastKind.Good => "cg-kind--good",
+            ToastKind.Warning => "cg-kind--warning",
+            ToastKind.Reward => "cg-kind--reward",
+            ToastKind.Unlock => "cg-kind--unlock",
+            _ => "cg-kind--info"
+        };
 
         public void Show(string text, ToastKind kind = ToastKind.Info, float seconds = 3f)
         {
-            history.Add(new Entry { Time = UnityEngine.Time.unscaledTime, Text = text, Kind = kind });
-            if (history.Count > 60) history.RemoveAt(0);
-
-            // collapse an identical message that's already showing
-            if (live.Count > 0)
+            history.Add(new Entry(Time.unscaledTime, text, kind));
+            if (history.Count > HistoryLength)
+            {
+                history.RemoveAt(0);
+            }
+            if (live.Count > 0 && live[live.Count - 1].Slot.Text.text == text)
             {
                 var top = live[live.Count - 1];
-                var label = top.Rt.Find("Text").GetComponent<Text>();
-                if (label.text == text) { top.Age = 0f; top.Life = seconds; return; }
+                top.Age = Mathf.Min(top.Age, FadeIn);       // the same again: just keep it up longer
+                top.Life = seconds;
+                return;
             }
-
-            var col = ColourOf(kind);
-            var rt = UIKit.Panel("Toast", root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -118),
-                new Vector2(Width, Height), new Color(0.06f, 0.05f, 0.07f, 0.92f));
-            rt.GetComponent<Image>().raycastTarget = false;
-            var stripe = UIKit.Box("Stripe", rt, new Vector2(0, 0), new Vector2(10, Height), col);
-            stripe.GetComponent<Image>().raycastTarget = false;
-            var icon = UIKit.Box("Icon", rt, new Vector2(22, -11), new Vector2(36, 36), col);
-            icon.GetComponent<Image>().raycastTarget = false;
-            UIKit.Label("Glyph", icon, GlyphOf(kind), 24, new Color(0.08f, 0.06f, 0.05f), Vector2.zero, new Vector2(36, 36), TextAnchor.MiddleCenter, true);
-            var t = UIKit.Label("Text", rt, text, 23, UIKit.Cream, new Vector2(72, 0), new Vector2(Width - 90, Height), TextAnchor.MiddleLeft, true);
-            t.name = "Text";
-            var group = rt.gameObject.AddComponent<CanvasGroup>();
-            group.blocksRaycasts = false;
-            group.interactable = false;
-            group.alpha = 0f;
-            live.Add(new Item { Rt = rt, Group = group, Life = seconds, Y = 0f });
-            while (live.Count > MaxVisible)
+            if (free.Count == 0)
             {
-                Destroy(live[0].Rt.gameObject);
-                live.RemoveAt(0);
+                Remove(0);
+            }
+            var slot = free.Pop();
+            slot.Text.text = text;
+            slot.Sign.text = SignOf(kind);
+            if (slot.KindClass != null)
+            {
+                slot.Root.RemoveFromClassList(slot.KindClass);
+            }
+            slot.KindClass = ClassOf(kind);
+            slot.Root.AddToClassList(slot.KindClass);
+            slot.Root.style.opacity = 0f;
+            slot.Root.style.display = DisplayStyle.Flex;
+            live.Add(new Item { Slot = slot, Life = seconds });
+        }
+
+        /// <summary>Takes everything off the screen. The history stays.</summary>
+        public void Clear()
+        {
+            while (live.Count > 0)
+            {
+                Remove(0);
             }
         }
 
-        void Update()
+        public void Tick(float seconds)
         {
-            float dt = UnityEngine.Time.unscaledDeltaTime;
             for (int i = live.Count - 1; i >= 0; i--)
             {
-                var it = live[i];
-                it.Age += dt;
-                if (it.Age >= it.Life + 0.35f)
+                live[i].Age += seconds;
+                if (live[i].Age >= live[i].Life + FadeOut)
                 {
-                    Destroy(it.Rt.gameObject);
-                    live.RemoveAt(i);
-                    continue;
+                    Remove(i);
                 }
-                // newest at the top, older ones slide down
-                int slot = live.Count - 1 - i;
-                float targetY = -118f - slot * (Height + Gap);
-                it.Y = Mathf.Lerp(it.Y == 0f ? targetY + 30f : it.Y, targetY, 1f - Mathf.Exp(-14f * dt));
-                float fadeIn = Mathf.Clamp01(it.Age / 0.18f);
-                float fadeOut = 1f - Mathf.Clamp01((it.Age - it.Life) / 0.35f);
-                it.Group.alpha = fadeIn * fadeOut;
-                it.Rt.anchoredPosition = new Vector2(0f, it.Y);
             }
+            // newest at the top, older ones slide down
+            float y = 0f;
+            for (int i = live.Count - 1; i >= 0; i--)
+            {
+                var item = live[i];
+                float height = item.Slot.Root.layout.height;
+                if (float.IsNaN(height) || height <= 0f)
+                {
+                    continue;       // shown since the last frame, laid out in the next
+                }
+                item.Y = Mathf.Lerp(item.IsPlaced ? item.Y : y - DropFrom, y, 1f - Mathf.Exp(-Follow * seconds));
+                item.IsPlaced = true;
+                item.Slot.Root.style.top = item.Y;
+                bool isHidden = isCompact && i < live.Count - 1;
+                item.Slot.Root.style.opacity = isHidden ? 0f : Mathf.Clamp01(item.Age / FadeIn) * Mathf.Clamp01(1f - (item.Age - item.Life) / FadeOut);
+                y += height + Gap;
+            }
+        }
+
+        private void Remove(int index)
+        {
+            var slot = live[index].Slot;
+            live.RemoveAt(index);
+            slot.Root.style.display = DisplayStyle.None;
+            free.Push(slot);
         }
     }
 }

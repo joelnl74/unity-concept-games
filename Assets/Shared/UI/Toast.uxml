@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="toast" picking-mode="Ignore">
+        <ui:VisualElement class="toast__line" picking-mode="Ignore" />
+        <ui:Label class="cg-kind" text="i" picking-mode="Ignore" />
+        <ui:Label class="toast__text" text="Something happened" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

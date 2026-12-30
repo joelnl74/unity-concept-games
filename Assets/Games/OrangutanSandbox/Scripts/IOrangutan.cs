@@ -1,0 +1,48 @@
+using UnityEngine;
+
+namespace OrangutanSandbox
+{
+    /// <summary>
+    /// What everyone may read about an orangutan: the pose that draws it, people, gulls and the partner marker. The one played
+    /// in this window is an OrangutanController; the one of the other player only repeats what that player's window reports.
+    /// </summary>
+    public interface IOrangutan
+    {
+        Transform transform { get; }
+
+        ApeState State { get; }
+        /// <summary>Seconds since the state began.</summary>
+        float StateTime { get; }
+        Vector3 Centre { get; }
+        Vector3 Velocity { get; }
+        /// <summary>False while something else, such as a test, moves it.</summary>
+        bool enabled { get; }
+        /// <summary>Where its player wants to go, at most 1 long.</summary>
+        Vector3 MoveInput { get; }
+        /// <summary>Fastest it runs with what it carries, m/s.</summary>
+        float RunLimit { get; }
+        bool CarriesHeavy { get; }
+        /// <summary>Where it will be after some seconds if nothing changes. The gait puts hands and feet there.</summary>
+        void Foresee(float seconds, out Vector3 moved, out Vector3 velocity, out float facing);
+        /// <summary>Direction the body faces, degrees.</summary>
+        float Facing { get; }
+        /// <summary>Where its own player looks.</summary>
+        Vector3 AimForward { get; }
+        bool LandedHard { get; }
+
+        Grip Hold { get; }
+        Vector3 HoldPoint { get; }
+        /// <summary>1 is right, -1 left.</summary>
+        int HandSide { get; }
+        Vector3 SwingUp { get; }
+        Grip Target { get; }
+        Vector3 TargetPoint { get; }
+        bool CartTargeted { get; }
+        bool ReachingCart { get; }
+        Vector3 ReachPoint { get; }
+
+        PropItem Carried { get; }
+        bool Blowing { get; }
+        OrangutanTuning Tuning { get; }
+    }
+}

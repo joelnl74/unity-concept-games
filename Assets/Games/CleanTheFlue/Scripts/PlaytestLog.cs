@@ -19,6 +19,7 @@ namespace CleanTheFlue
         {
             startTime = Time.realtimeSinceStartup;
             FilePath = Path.Combine(Application.persistentDataPath, "playtest_log.csv");
+            if (Application.isBatchMode) return;    // tests are no playtest
             try
             {
                 if (!File.Exists(FilePath))
@@ -36,6 +37,7 @@ namespace CleanTheFlue
         {
             string line = string.Format("{0},{1:0.0},{2},\"{3}\"\n", sessionId, Elapsed, name, detail.Replace("\"", "'"));
             Debug.Log("[Playtest] " + name + " " + detail);
+            if (Application.isBatchMode) return;
             try { File.AppendAllText(FilePath, line, Encoding.UTF8); }
             catch (Exception) { /* logging must never break the game */ }
         }

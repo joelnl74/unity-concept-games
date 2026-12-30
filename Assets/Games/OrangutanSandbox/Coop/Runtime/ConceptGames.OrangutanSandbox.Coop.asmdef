@@ -1,0 +1,19 @@
+{
+    "name": "ConceptGames.OrangutanSandbox.Coop",
+    "rootNamespace": "OrangutanSandbox.Coop",
+    "references": [
+        "ConceptGames.Shared",
+        "ConceptGames.OrangutanSandbox",
+        "Unity.Netcode.Runtime",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

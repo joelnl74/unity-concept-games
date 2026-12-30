@@ -1,0 +1,83 @@
+.hud__top { flex-direction: row; align-items: flex-start; }
+.hud__left { width: 410px; flex-shrink: 0; }
+.hud__middle { flex-grow: 1; flex-shrink: 1; align-items: center; margin: 0 24px; }
+.hud__progress { width: 100%; max-width: 620px; padding: 10px 20px 16px 20px; }
+.hud__clean { background-color: rgb(217, 140, 64); }
+.hud__coin { width: 54px; height: 54px; margin-right: 14px; background-image: url("../Resources/CleanTheFlue/Textures/coin.png"); -unity-background-scale-mode: scale-to-fit; }
+.hud__coins { font-size: 50px; -unity-font-style: bold; color: var(--cg-gold); }
+.hud__bar { margin: 8px 0 12px 0; }
+.hud__sack { background-color: rgb(158, 128, 82); }
+.hud__sack--full { background-color: var(--cg-bad); }
+.hud__sell { border-width: 0; border-radius: 10px; justify-content: center; margin: 0; padding: 4px 12px; }
+.hud__sell .cg-key { margin-right: 6px; }
+.hud__job { margin-top: 14px; }
+
+.hud__shop { width: 440px; flex-shrink: 0; padding: 12px 14px; }
+.hud__shop-head { margin: 0 6px 6px 6px; }
+.hud__shop-head .unity-label { font-size: 26px; white-space: nowrap; }
+.hud__tree { min-height: 48px; margin: 0; padding: 2px 8px; border-width: 0; border-radius: 10px; }
+.hud__tree .cg-key { margin-right: 0; }
+.shop-card { flex-direction: column; align-items: stretch; margin: 4px 0; padding: 8px 12px; border-width: 0; border-radius: 12px; background-color: var(--cg-card); -unity-text-align: upper-left; }
+.shop-card:hover { background-color: rgb(66, 52, 46); }
+.shop-card:active { background-color: rgb(32, 26, 24); }
+.shop-card--off, .shop-card--off:hover { background-color: var(--cg-card-off); }
+.shop-card__key { margin-right: 2px; }
+.shop-card__name { font-size: 27px; -unity-font-style: bold; }
+.shop-card__cost { flex-shrink: 0; margin-left: 12px; }
+.shop-card__level { flex-shrink: 0; margin-left: 12px; }
+.shop-card__line { align-items: flex-start; margin-top: 2px; }
+
+.hud__space { flex-grow: 1; flex-shrink: 1; justify-content: flex-end; }
+.hud__help { position: absolute; left: 0; bottom: 0; width: 620px; }
+.hud__gauge { align-self: center; width: 620px; padding: 8px 20px 14px 20px; }
+.hud__keys { margin-top: 10px; }
+.hud__keys .cg-key__text { text-shadow: 0 2px 3px rgba(0, 0, 0, 0.9); }
+
+/* shown for a controller, where no mouse pointer says where the brush is */
+.brush-pointer { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-width: 4px; border-radius: 17px; border-color: var(--cg-gold); background-color: rgba(0, 0, 0, 0.35); }
+
+/* the newest toast has the strip above the heading */
+.talents { background-color: rgba(8, 8, 13, 0.98); }
+.talents__page { padding-top: 96px; }
+.talents__title { font-size: 52px; }
+.talents__branches { flex-direction: row; flex-grow: 1; flex-shrink: 1; margin: 16px 0; }
+.talents__branch { flex-grow: 1; flex-shrink: 1; flex-basis: 0; padding: 22px 16px 12px 16px; border-radius: 14px; background-color: rgb(22, 19, 25); overflow: hidden; }
+.talents__branch--middle { margin: 0 20px; }
+.talents__accent { position: absolute; left: 0; top: 0; right: 0; height: 8px; }
+.talents__accent--hands { background-color: rgb(255, 166, 77); }
+.talents__accent--trade { background-color: var(--cg-good); }
+.talents__accent--machine { background-color: var(--cg-info); }
+.talents__hands { color: rgb(255, 166, 77); }
+.talents__machine { color: var(--cg-info); }
+.talent { margin-top: 12px; padding: 10px 12px; }
+.talent:hover { background-color: rgba(255, 255, 255, 0.05); }
+.talent:focus { background-color: rgba(255, 201, 92, 0.14); }
+.talent--selected { background-color: rgba(255, 255, 255, 0.08); }
+.talent__nodes { margin-top: 8px; }
+.talent__node { width: 104px; height: 104px; flex-shrink: 0; align-items: center; justify-content: center; border-width: 5px; border-radius: 16px; border-color: rgb(77, 74, 71); background-color: var(--cg-card-off); }
+.talent__roman { font-size: 32px; -unity-font-style: bold; color: rgb(170, 162, 150); }
+.talent__cost { white-space: nowrap; -unity-font-style: bold; color: rgb(170, 162, 150); }
+.talent__node--next { border-color: rgb(150, 140, 124); background-color: var(--cg-card); }
+.talent__node--next .talent__roman { color: var(--cg-cream); }
+.talent__node--next .talent__cost { color: var(--cg-bad); }
+.talent__node--can { border-color: rgb(255, 230, 178); }
+.talent__node--can .talent__cost { color: var(--cg-gold); }
+.talent__node--owned { border-color: var(--cg-gold); background-color: rgb(140, 102, 41); }
+.talent__node--owned .talent__roman, .talent__node--owned .talent__cost { color: var(--cg-cream); }
+.talent__link { height: 8px; width: 56px; flex-shrink: 1; background-color: rgb(60, 57, 55); }
+.talent__link--on { background-color: var(--cg-gold); }
+.talents__detail { min-height: 160px; padding: 12px 28px; }
+.talents__name { font-size: 36px; -unity-font-style: bold; }
+.talents__price { margin: 0 28px; }
+.talents__buy { width: 240px; min-height: 76px; font-size: 34px; }
+.talents__close { width: 170px; min-height: 76px; margin-left: 14px; }
+
+.title { background-color: rgba(5, 5, 13, 0.5); }
+.title__card { width: 900px; padding: 34px 54px; }
+.title__name { font-size: 72px; }
+.title__text { margin-top: 20px; font-size: 28px; }
+.title__start { align-self: center; width: 380px; min-height: 76px; margin-top: 28px; font-size: 34px; }
+.title__hub { align-self: center; width: 380px; margin-bottom: 18px; }
+.win__stats { margin: 18px 0; font-size: 28px; }
+.win__log { white-space: normal; margin-bottom: 20px; }
+.win__middle { margin: 6px 14px; }

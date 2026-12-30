@@ -1,0 +1,147 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:cg="ConceptGames">
+    <ui:Template name="ShopCard" src="ShopCard.uxml" />
+    <ui:Template name="TalentRow" src="TalentRow.uxml" />
+    <ui:Style src="Flue.uss" />
+    <ui:VisualElement name="hud" class="cg-safe" picking-mode="Ignore">
+        <ui:VisualElement class="hud__top" picking-mode="Ignore">
+            <ui:VisualElement class="hud__left" picking-mode="Ignore">
+                <ui:VisualElement class="cg-panel">
+                    <ui:VisualElement class="cg-row">
+                        <ui:VisualElement class="hud__coin" />
+                        <ui:Label name="coins" text="0" class="hud__coins" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="cg-row">
+                        <ui:Label text="Soot sack" class="cg-dim cg-grow" />
+                        <ui:Label name="sackText" text="0 / 40" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="cg-bar hud__bar"><ui:VisualElement name="sackFill" class="cg-bar__fill hud__sack" /></ui:VisualElement>
+                    <ui:Button name="sell" class="cg-button cg-button--green cg-row hud__sell" focusable="false">
+                        <cg:KeyHint name="sellKey" action="Shortcuts/Sell" />
+                        <ui:Label name="sellText" text="Sack is empty" class="cg-strong" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:VisualElement class="cg-panel hud__job">
+                    <ui:Label text="Job: No. 14 Ashby Row" class="cg-strong cg-gold" />
+                    <ui:Label name="sweepGoal" text="[  ] Sweep the flue" />
+                    <ui:Label name="ringGoal" text="[  ] Find what's stuck" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="hud__middle" picking-mode="Ignore">
+                <ui:VisualElement class="cg-panel hud__progress">
+                    <ui:Label name="progressText" text="Flue 0% clean" class="cg-strong cg-centre" />
+                    <ui:VisualElement class="cg-bar"><ui:VisualElement name="progressFill" class="cg-bar__fill hud__clean" /></ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="cg-panel hud__shop">
+                <ui:VisualElement class="cg-row hud__shop-head">
+                    <ui:Label text="Sweep's shop" class="cg-strong cg-gold cg-grow" />
+                    <ui:Button name="openTalents" class="cg-button cg-row hud__tree" focusable="false">
+                        <cg:KeyHint action="Shortcuts/Talents" text="Talents" />
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:Instance name="card0" template="ShopCard" />
+                <ui:Instance name="card1" template="ShopCard" />
+                <ui:Instance name="card2" template="ShopCard" />
+                <ui:Instance name="card3" template="ShopCard" />
+                <ui:Instance name="card4" template="ShopCard" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="hud__space" picking-mode="Ignore">
+            <ui:VisualElement name="help" class="cg-panel hud__help">
+                <ui:Label text="How to sweep" class="cg-strong cg-gold" />
+                <cg:KeyText template="Hold {Gameplay/Brush} on the soot to scrub it loose." />
+                <ui:Label text="Soot fills your sack. A full sack spills." />
+                <cg:KeyText template="{Shortcuts/Sell} sells the sack. So does {Gameplay/Brush} on it." />
+                <ui:Label text="Tar is toughest: get stiffer bristles." />
+                <ui:Label text="The gauge ticks faster near something stuck." />
+                <cg:KeyText template="{Shortcuts/Music} music on or off" />
+                <cg:KeyText template="{Always/Pause} pause   {Shortcuts/Help} close this" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="cg-panel hud__gauge" picking-mode="Ignore">
+            <ui:Label name="gaugeText" text="Draught gauge" class="cg-centre" picking-mode="Ignore" />
+            <ui:VisualElement class="cg-bar" picking-mode="Ignore"><ui:VisualElement name="gaugeFill" class="cg-bar__fill" picking-mode="Ignore" /></ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="cg-keys hud__keys" picking-mode="Ignore">
+            <cg:KeyHint action="Gameplay/Brush" text="Hold to brush" />
+            <cg:KeyHint action="Gameplay/MoveBrush" text="Aim" />
+            <cg:KeyHint action="Gameplay/Zoom" text="Zoom" />
+            <cg:KeyHint action="Gameplay/ZoomHold" text="Zoom" />
+            <cg:KeyHint action="Gameplay/Pan" text="Move view" />
+            <cg:KeyHint action="Shortcuts/Help" text="Help" />
+            <cg:KeyHint action="Always/Pause" text="Pause" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="floats" class="cg-fill" picking-mode="Ignore">
+        <ui:VisualElement name="pointer" class="brush-pointer" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:VisualElement name="talents" class="cg-fill talents">
+        <ui:VisualElement class="cg-safe talents__page">
+            <ui:VisualElement class="cg-row">
+                <ui:Label text="SWEEP'S TALENTS" class="cg-title talents__title" />
+                <ui:Label name="talentCoins" text="$0" class="cg-heading cg-grow cg-right" />
+            </ui:VisualElement>
+            <ui:VisualElement class="talents__branches">
+                <ui:VisualElement class="talents__branch">
+                    <ui:VisualElement class="talents__accent talents__accent--hands" />
+                    <ui:Label text="BRUSHWORK" class="cg-strong talents__hands" />
+                    <ui:Label text="How fast your own hands clear soot" class="cg-dim" />
+                    <ui:Instance name="talent0" template="TalentRow" />
+                    <ui:Instance name="talent1" template="TalentRow" />
+                </ui:VisualElement>
+                <ui:VisualElement class="talents__branch talents__branch--middle">
+                    <ui:VisualElement class="talents__accent talents__accent--trade" />
+                    <ui:Label text="BUSINESS" class="cg-strong cg-good" />
+                    <ui:Label text="How much a sack of soot earns" class="cg-dim" />
+                    <ui:Instance name="talent2" template="TalentRow" />
+                    <ui:Instance name="talent3" template="TalentRow" />
+                </ui:VisualElement>
+                <ui:VisualElement class="talents__branch">
+                    <ui:VisualElement class="talents__accent talents__accent--machine" />
+                    <ui:Label text="MACHINERY" class="cg-strong talents__machine" />
+                    <ui:Label text="Sweeping without lifting a finger" class="cg-dim" />
+                    <ui:Instance name="talent4" template="TalentRow" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="cg-panel cg-row talents__detail">
+                <ui:VisualElement class="cg-grow">
+                    <ui:Label name="detailName" text="Upgrade   Lv 0 / 3" class="talents__name" />
+                    <ui:Label name="detailBody" text="What it does." class="cg-dim" />
+                    <ui:Label name="detailNeeds" text="Needs something" class="cg-bad" />
+                </ui:VisualElement>
+                <ui:Label name="detailCost" text="$15" class="cg-heading talents__price" />
+                <ui:Button name="buy" text="BUY" class="cg-item cg-button cg-button--warm talents__buy" />
+                <ui:Button name="closeTalents" text="Close" class="cg-item cg-button talents__close" />
+            </ui:VisualElement>
+            <ui:VisualElement class="cg-keys">
+                <cg:KeyHint action="UI/Navigate" text="Choose" />
+                <cg:KeyHint action="UI/Submit" text="Buy" />
+                <cg:KeyHint action="Shortcuts/Sell" text="Sell soot" />
+                <cg:KeyHint action="Shortcuts/Talents" text="Close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="title" class="cg-overlay title">
+        <ui:VisualElement class="cg-card title__card">
+            <ui:Label text="CLEAN THE FLUE" class="cg-title cg-centre title__name" />
+            <ui:Label text="a chimney sweep incremental - playtest build" class="cg-dim cg-centre" />
+            <ui:Label text="The flue at No. 14 Ashby Row is choked solid, the fire smokes into the parlour, and Grandma swears her ring fell down it in 1871." class="cg-centre title__text" />
+            <ui:Label text="Scrub the soot loose. Sell it by the sack. Buy better brushes. Sweep the flue clean and find what's stuck inside." class="cg-centre title__text" />
+            <ui:Button name="start" text="Start sweeping" class="cg-item cg-button cg-button--warm title__start" />
+            <ui:Button name="titleHub" text="Back to hub" class="cg-item cg-button title__hub" />
+            <cg:KeyText template="Hold {Gameplay/Brush} to brush" class="cg-dim cg-centre" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="win" class="cg-overlay title">
+        <ui:VisualElement class="cg-card title__card">
+            <ui:Label text="FLUE SWEPT!" class="cg-title cg-centre title__name" />
+            <ui:Label name="winStats" text="Stats" class="win__stats" />
+            <ui:Label name="winLog" text="Playtest log" class="cg-dim win__log" />
+            <ui:VisualElement class="cg-row win__buttons">
+                <ui:Button name="again" text="Sweep again" class="cg-item cg-button cg-button--warm cg-grow" />
+                <ui:Button name="winHub" text="Back to hub" class="cg-item cg-button cg-grow win__middle" />
+                <ui:Button name="keep" text="Look around" class="cg-item cg-button cg-grow" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:cg="ConceptGames">
+    <ui:Button name="buy" class="shop-card" focusable="false">
+        <ui:VisualElement class="cg-row" picking-mode="Ignore">
+            <cg:KeyHint name="key" action="Shortcuts/Buy1" class="shop-card__key" />
+            <ui:Label name="name" text="Upgrade" class="shop-card__name cg-grow" picking-mode="Ignore" />
+            <ui:Label name="cost" text="$15" class="shop-card__name shop-card__cost cg-gold" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:Label name="blurb" text="What it does" class="cg-dim" picking-mode="Ignore" />
+        <ui:VisualElement class="cg-row shop-card__line" picking-mode="Ignore">
+            <ui:Label name="info" text="22 cm > 32 cm" class="cg-dim cg-grow" picking-mode="Ignore" />
+            <ui:Label name="level" text="Lv 0/3" class="cg-dim shop-card__level" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:Button>
+</ui:UXML>

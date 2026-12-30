@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4edf621addfff44e8dffe091e0af937, type: 3}
+  m_Name: GullConfig
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.GullConfig
+  RunScare: 7.5
+  RunSpeed: 3
+  CartScare: 5
+  ThrowScare: 3.5
+  ThrowSpeed: 3.5
+  HitRadius: 0.55
+  Panic: 8
+  PanicDelay: 0.35
+  BurstSpeed: 9.5
+  BurstTime: 1.1
+  Agility: 16
+  Approach: 5
+  DiveSpeed: 11
+  LyingTime: 2.5
+  KeepAway: 2.6
+  NearPlayer: 40
+  Range: 60
+  StealAgain: 9
+  SnackEvery: {x: 35, y: 70}
+  SnackNearPlayer: 22
+  CarryTime: 7
+  EatTime: 3

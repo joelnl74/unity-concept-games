@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60b2127f764929143bde23e253f61e13, type: 3}
+  m_Name: TownLampsConfig
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.TownLampsConfig
+  groups:
+  - {fileID: 11400000, guid: f8e861f96ae34ac4a923ce29b92f1dc3, type: 2}
+  - {fileID: 11400000, guid: 5ad9d6ff156dc6c479b24c4116af43f6, type: 2}
+  - {fileID: 11400000, guid: eb5b58d4bab110649970a373390cbf55, type: 2}
+  - {fileID: 11400000, guid: e940f6916dd6df84db8f2e7b295beb97, type: 2}
+  - {fileID: 11400000, guid: 604ca6a768323fe4e86787be8d04158e, type: 2}
+  - {fileID: 11400000, guid: 24ac12756bb1f8349b0c9010067ba7be, type: 2}
+  - {fileID: 11400000, guid: 7c1580816e1a9b04ab7ceb4d90568715, type: 2}
+  - {fileID: 11400000, guid: 9d94e24937b456e4da501933072448bb, type: 2}
+  - {fileID: 11400000, guid: 70e02878a84d2f445a7a16da997d5935, type: 2}
+  mostLights: 16
+  ahead: 12
+  farthest: 60
+  fade: 12

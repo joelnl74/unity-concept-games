@@ -1,0 +1,14 @@
+{
+    "name": "ConceptGames.OrangutanPlaytest",
+    "rootNamespace": "Orangutan.Playtest",
+    "references": ["ConceptGames.Shared", "ConceptGames.OrangutanSandbox.Coop", "Unity.Netcode.Runtime", "Unity.Services.Core", "Unity.Services.Core.Environments", "Unity.Services.Authentication", "Unity.Services.Multiplayer"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

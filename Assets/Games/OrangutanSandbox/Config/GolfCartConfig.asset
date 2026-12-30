@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 936b63139e5b2f545b04ec60adf029f4, type: 3}
+  m_Name: GolfCartConfig
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.GolfCartConfig
+  TopSpeed: 13.5
+  ReverseSpeed: 4.5
+  Pull: 12.5
+  BrakePull: 14
+  SteerSlow: 34
+  SteerFast: 11
+  SteerRate: 130
+  FrontGrip: 1.6
+  RearGrip: 1
+  HandbrakeGrip: 0.45
+  SlideCatch: 7
+  WheelRadius: 0.235
+  RayTop: 0.55
+  Slack: 0.1
+  KerbHop: 2.4
+  RightingDelay: 0.25
+  RightingTime: 1.6
+  RightingHop: 3.6
+  SinkHeight: -1.2
+  CruiseMinStart: 2
+  PaceMemory: 5
+  CruiseTopSpeed: 13.5
+  CruisePull: 2.5
+  CatchUpPull: 6
+  CruiseBrake: 4.5
+  FinishSpeed: 4
+  FinishGap: 10
+  CruiseDrift: 2.2
+  CruiseTimeout: 75
+  CruiseGiveUp: 5
+  CrashSpeed: 3.5
+  NoisePerSpeed: 1.5
+  NoiseMax: 14
+  MotorIdleVolume: 0.1
+  MotorSpeedVolume: 0.22
+  MotorIdlePitch: 0.7
+  MotorSpeedPitch: 1.1

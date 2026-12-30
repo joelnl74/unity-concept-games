@@ -1,0 +1,77 @@
+/* Style A for every screen of the game: cream cards, dark teal plates, one yellow accent.
+   Pixels at 1920x1080. Nothing that must be read is under 26 px. SandboxOptions.ApplyTo switches the classes. */
+:root {
+    --osb-plate: rgba(9, 34, 40, 0.84);
+    --osb-plate-text: rgb(255, 250, 236);
+    --osb-plate-line: rgba(255, 250, 236, 0);
+    --osb-accent: rgb(255, 199, 44);
+    --osb-card: rgb(250, 243, 226);
+    --osb-card-line: rgb(17, 66, 76);
+    --osb-head: rgb(17, 66, 76);
+    --osb-head-soft: rgb(168, 218, 209);
+    --osb-ink: rgb(18, 58, 66);
+    --osb-ink-soft: rgb(66, 94, 97);
+    --osb-item: rgb(255, 252, 243);
+    --osb-item-line: rgb(122, 156, 152);
+    --osb-focus: rgb(17, 66, 76);
+    --osb-focus-text: rgb(255, 250, 236);
+    --osb-focus-line: rgb(255, 199, 44);
+    --osb-key: rgb(255, 250, 236);
+    --osb-key-text: rgb(14, 38, 44);
+    --osb-time: 0.14s;
+    --osb-text-s: 26px;
+    --osb-text-m: 30px;
+    --osb-text-l: 40px;
+    --osb-text-xl: 46px;
+    --osb-text-chip: 40px;
+}
+
+/* text size setting */
+.osb-text-110 { --osb-text-s: 29px; --osb-text-m: 33px; --osb-text-l: 44px; --osb-text-xl: 51px; --osb-text-chip: 44px; }
+.osb-text-120 { --osb-text-s: 31px; --osb-text-m: 36px; --osb-text-l: 48px; --osb-text-xl: 55px; --osb-text-chip: 48px; }
+.osb-text-130 { --osb-text-s: 34px; --osb-text-m: 39px; --osb-text-l: 52px; --osb-text-xl: 60px; --osb-text-chip: 52px; }
+.osb-text-140 { --osb-text-s: 36px; --osb-text-m: 42px; --osb-text-l: 56px; --osb-text-xl: 64px; --osb-text-chip: 56px; }
+.osb-text-150 { --osb-text-s: 39px; --osb-text-m: 45px; --osb-text-l: 60px; --osb-text-xl: 69px; --osb-text-chip: 60px; }
+
+/* high contrast setting: black and white, yellow for the focus */
+.osb-high-contrast {
+    --osb-plate: rgb(0, 0, 0);
+    --osb-plate-text: rgb(255, 255, 255);
+    --osb-plate-line: rgb(255, 255, 255);
+    --osb-accent: rgb(255, 224, 0);
+    --osb-card: rgb(0, 0, 0);
+    --osb-card-line: rgb(255, 255, 255);
+    --osb-head: rgb(0, 0, 0);
+    --osb-head-soft: rgb(255, 255, 255);
+    --osb-ink: rgb(255, 255, 255);
+    --osb-ink-soft: rgb(225, 225, 225);
+    --osb-item: rgb(0, 0, 0);
+    --osb-item-line: rgb(255, 255, 255);
+    --osb-focus: rgb(255, 224, 0);
+    --osb-focus-text: rgb(0, 0, 0);
+    --osb-focus-line: rgb(255, 255, 255);
+    --osb-key: rgb(255, 255, 255);
+    --osb-key-text: rgb(0, 0, 0);
+}
+
+/* reduce motion setting */
+.osb-calm { --osb-time: 0s; }
+
+.osb-plate { background-color: var(--osb-plate); border-width: 2px; border-color: var(--osb-plate-line); border-radius: 16px; color: var(--osb-plate-text); }
+.osb-plate Label { margin: 0; padding: 0; }
+
+/* one key or button: a keyboard key is square, a controller button is round */
+.osb-chip { flex-shrink: 0; align-items: center; justify-content: center; min-width: var(--osb-text-chip); height: var(--osb-text-chip); margin-right: 12px; border-radius: 9px; background-color: var(--osb-key); }
+.osb-chip--xbox, .osb-chip--playstation, .osb-chip--generic { border-radius: 30px; }
+.osb-chip--wide { padding: 0 12px; }
+.osb-chip__text { margin: 0; padding: 0; font-size: var(--osb-text-s); -unity-font-style: bold; color: var(--osb-key-text); -unity-text-align: middle-center; }
+.osb-chip__shape { width: 56%; height: 56%; --shape-line: var(--osb-key-text); --shape-line-width: 4; }
+.osb-chip__picture { width: 100%; height: 100%; -unity-background-scale-mode: scale-to-fit; }
+
+/* kind of message: colour and sign, never colour alone */
+.osb-kind { flex-shrink: 0; width: var(--osb-text-chip); height: var(--osb-text-chip); border-radius: 30px; font-size: var(--osb-text-s); -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(14, 38, 44); background-color: rgb(140, 196, 255); }
+.osb-plate .osb-kind { margin-right: 12px; }
+.osb-kind--good { background-color: rgb(143, 219, 117); }
+.osb-kind--warning { background-color: rgb(255, 150, 116); }
+.osb-kind--reward { background-color: rgb(255, 199, 44); }
+.osb-kind--unlock { background-color: rgb(206, 170, 255); }

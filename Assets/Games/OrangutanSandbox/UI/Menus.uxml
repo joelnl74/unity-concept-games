@@ -1,0 +1,61 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:osb="OrangutanSandbox">
+    <ui:Template name="Settings" src="Settings.uxml" />
+    <ui:Template name="Found" src="Found.uxml" />
+    <ui:Template name="Wardrobe" src="Wardrobe.uxml" />
+    <ui:Style src="Menus.uss" />
+    <ui:Style src="Cosmetics.uss" />
+    <ui:VisualElement name="overlay" class="overlay">
+        <ui:VisualElement name="safe" class="menu-safe">
+            <ui:VisualElement class="stage">
+                <ui:VisualElement name="pause" class="card">
+                    <ui:VisualElement class="card__head">
+                        <ui:Label text="Paused" class="card__title" />
+                        <ui:Label name="pauseGame" text="Orangutan Sandbox" class="card__subtitle" />
+                    </ui:VisualElement>
+                    <ui:ScrollView class="card__scroll" horizontal-scroller-visibility="Hidden" focusable="false">
+                        <ui:VisualElement class="page">
+                            <ui:Button name="resume" text="Resume" class="menu-item button" />
+                            <ui:Button name="openSettings" text="Settings" class="menu-item button" />
+                            <ui:Button name="openLog" text="Event log" class="menu-item button" />
+                            <ui:Button name="openWardrobe" text="Wardrobe" class="menu-item button" />
+                            <ui:Button name="restart" text="Restart this game" class="menu-item button" />
+                            <ui:Button name="hub" text="Back to hub" class="menu-item button" />
+                            <ui:Button name="quit" text="Quit" class="menu-item button" />
+                        </ui:VisualElement>
+                    </ui:ScrollView>
+                </ui:VisualElement>
+                <ui:Instance template="Settings" class="fill" picking-mode="Ignore" />
+                <ui:Instance template="Found" class="fill wear-place" picking-mode="Ignore" />
+                <ui:Instance template="Wardrobe" class="fill wear-place" picking-mode="Ignore" />
+                <ui:VisualElement name="log" class="card card--wide">
+                    <ui:VisualElement class="card__head">
+                        <ui:Label text="Event log" class="card__title" />
+                    </ui:VisualElement>
+                    <ui:ScrollView name="logScroll" class="card__scroll log" horizontal-scroller-visibility="Hidden" focusable="false" />
+                    <ui:VisualElement class="card__foot">
+                        <ui:Button name="logBack" text="Back" class="menu-item button" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="osb-plate help">
+                <osb:KeyChip action="Submit" /><ui:Label text="Select" class="help__text" />
+                <ui:VisualElement name="changeHelp" class="help__part"><osb:KeyChip action="Change" /><ui:Label text="Change" class="help__text" /></ui:VisualElement>
+                <ui:VisualElement name="pageHelp" class="help__part"><osb:KeyChip action="NextPage" /><ui:Label text="Next page" class="help__text" /></ui:VisualElement>
+                <osb:KeyChip action="Back" /><ui:Label name="backHelp" text="Back" class="help__text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="debug" class="debug">
+        <ui:VisualElement class="debug__column">
+            <ui:Label text="DEBUG  (F3)" class="debug__title" />
+            <ui:Label name="debugStatus" class="debug__status" />
+            <ui:Label text="Time scale" class="debug__label" />
+            <ui:VisualElement name="debugSpeeds" class="debug__row" />
+            <ui:VisualElement name="debugCommands" class="debug__commands" />
+        </ui:VisualElement>
+        <ui:VisualElement class="debug__column">
+            <ui:Label name="debugTogglesTitle" class="debug__title" />
+            <ui:VisualElement name="debugToggles" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

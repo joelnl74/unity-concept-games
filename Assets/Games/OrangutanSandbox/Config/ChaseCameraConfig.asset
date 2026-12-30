@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca3c183200cae194bb1403cddecbb88e, type: 3}
+  m_Name: ChaseCameraConfig
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.ChaseCameraConfig
+  MousePitch: {x: -38, y: 68}
+  MouseRest: 0.5
+  DistanceOnFoot: 3.9
+  DistanceFlying: 5
+  DistanceDriving: 5.6
+  DistancePerSpeed: 0.08
+  FocusHeight: 0.5
+  FocusHeightDriving: 0.85
+  ShoulderOnFoot: 0.35
+  ShoulderAiming: 1
+  ShoulderFlying: 1.3
+  FieldOfView: 60
+  SpeedWiden: 8
+  SpeedWidenRange: {x: 4, y: 12}
+  LeadPitch: {x: -60, y: 66}
+  DropPitch: 46
+  LeadTime: 0.17
+  LeadTurn: 220
+  LeadTimeInView: 0.3
+  LeadTurnInView: 140
+  DriftDelay: 1.4
+  DriftDelayDriving: 0.7
+  DriftRate: 0.9
+  DriftRateDriving: 2.4
+  RestPitch: 9
+  RestPitchDriving: 13
+  GlideTime: 0.13
+  FreeStep: 2.5
+  ShakeDecay: 1.1

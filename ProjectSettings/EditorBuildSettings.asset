@@ -17,4 +17,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Games/OrangutanSandbox/OrangutanSandbox.unity
     guid: e1214d0b55192cd4f90ef99a9550354c
-  m_configObjects: {}
+  - enabled: 1
+    path: Assets/OrangutanPlaytest/OrangutanPlaytest.unity
+    guid: 7f003a8d3b699be49ac5e95eefd6add6
+  m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: fc7ecf6d7b19bcd4f85b2c60bfcb163a, type: 3}

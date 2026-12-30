@@ -1,0 +1,3 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Button class="debug__button" text="Command" />
+</ui:UXML>

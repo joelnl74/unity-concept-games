@@ -34,9 +34,9 @@ namespace CleanTheFlue.Rooftops
                 Costs = new[] { 50, 200 }, Values = new[] { 0f, 2.5f, 5f }, Format = v => v <= 0 ? "none" : v.ToString("0.#") + " m range" },
             new RoofUpgradeDef { Id = RoofUpgrade.Boots, Name = "Roofer's boots", Blurb = "Move and climb faster",
                 Costs = new[] { 35, 140 }, Values = new[] { 1f, 1.2f, 1.4f }, Format = v => "x" + v.ToString("0.#") + " speed" },
-            new RoofUpgradeDef { Id = RoofUpgrade.Machines, Name = "Rotary machines", Blurb = "Install on a chimney (E) to sweep for you",
+            new RoofUpgradeDef { Id = RoofUpgrade.Machines, Name = "Rotary machines", Blurb = "Install on a chimney to sweep for you",
                 Costs = new[] { 180, 500, 1400 }, Values = new[] { 0f, 1f, 2f, 3f }, Format = v => Mathf.RoundToInt(v) + " machine" + (v == 1 ? "" : "s") },
-            new RoofUpgradeDef { Id = RoofUpgrade.Chute, Name = "Soot line", Blurb = "Lay chutes and downpipes (B) so machines ship bags to the cart",
+            new RoofUpgradeDef { Id = RoofUpgrade.Chute, Name = "Soot line", Blurb = "Lay chutes and downpipes so machines ship bags to the cart",
                 Costs = new[] { 250, 650, 1600 }, Values = new[] { 0f, 1f, 2f, 3f },
                 Format = v => v <= 0 ? "locked" : v < 2 ? "licence" : v < 3 ? "greased chutes" : "second cart" },
         };

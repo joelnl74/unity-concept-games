@@ -1,0 +1,19 @@
+/* Style A: dark teal plate, cream text. Player 1 is a yellow circle, Player 2 a mint diamond: shape, number and colour. 1920x1080 pixels. */
+#partnerLayer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+#partner { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+#plate { position: absolute; left: 0; top: 0; flex-direction: row; align-items: center; height: 52px; padding: 0 18px 0 8px; border-radius: 26px; background-color: rgba(9, 34, 40, 0.84); translate: -50% -50%; }
+#badge { width: 40px; height: 40px; margin-right: 10px; align-items: center; justify-content: center; flex-shrink: 0; }
+#shape { position: absolute; }
+.partner--one #shape { width: 38px; height: 38px; left: 1px; top: 1px; border-radius: 19px; background-color: rgb(255, 199, 44); }
+.partner--two #shape { width: 29px; height: 29px; left: 5px; top: 5px; border-radius: 4px; rotate: 45deg; background-color: rgb(143, 226, 205); }
+#number { margin: 0; padding: 0; font-size: 26px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(14, 38, 44); }
+#name { margin: 0; padding: 0; font-size: 27px; -unity-font-style: bold; color: rgb(255, 250, 236); white-space: nowrap; }
+#distance { margin: 0 0 0 12px; padding: 0; font-size: 27px; color: rgb(168, 218, 209); white-space: nowrap; }
+
+/* A chevron whose tip is at the middle and points right; the code moves and turns it. */
+#arrow { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.arrow__line { position: absolute; left: -20px; top: -4px; width: 20px; height: 8px; border-radius: 4px; background-color: rgb(255, 250, 236); transform-origin: right center; }
+.arrow__line--up { rotate: 42deg; }
+.arrow__line--down { rotate: -42deg; }
+.partner--away.partner--one .arrow__line { background-color: rgb(255, 199, 44); }
+.partner--away.partner--two .arrow__line { background-color: rgb(143, 226, 205); }

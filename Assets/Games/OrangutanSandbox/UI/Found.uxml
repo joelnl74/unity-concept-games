@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:osb="OrangutanSandbox">
+    <ui:VisualElement name="found" class="wear wear--found">
+        <ui:Label name="foundTitle" text="Harbor Cap found" class="wear__title" />
+        <ui:VisualElement name="foundIcon" class="wear__picture" />
+        <ui:Label name="foundSource" text="Found at the marina" class="wear__source" />
+        <ui:Label name="foundStatus" class="wear__status" />
+        <ui:VisualElement class="wear__column">
+            <ui:Button name="foundEquip" text="Equip now" class="menu-item button wear__main" />
+            <ui:Button name="foundKeep" text="Keep for later" class="menu-item button wear__other" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

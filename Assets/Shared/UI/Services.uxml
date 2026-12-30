@@ -1,0 +1,67 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:cg="ConceptGames">
+    <ui:Template name="Toast" src="Toast.uxml" />
+    <ui:Style src="Services.uss" />
+    <ui:VisualElement name="debug" class="debug">
+        <ui:Label text="Debug" class="debug__title" />
+        <ui:Label name="debugStatus" class="debug__status" />
+        <ui:VisualElement class="debug__row">
+            <ui:Label text="Speed" />
+            <ui:Button name="speed0" text="x0.25" class="debug__button" />
+            <ui:Button name="speed1" text="x1" class="debug__button" />
+            <ui:Button name="speed2" text="x2" class="debug__button" />
+            <ui:Button name="speed3" text="x4" class="debug__button" />
+            <ui:Button name="speed4" text="x8" class="debug__button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="debugCommands" class="debug__row" />
+        <cg:KeyText template="{Always/Debug} closes this" class="cg-dim" />
+    </ui:VisualElement>
+    <ui:VisualElement name="pause" class="cg-overlay">
+        <ui:VisualElement name="pauseCard" class="cg-card pause">
+            <ui:Label text="Paused" class="cg-heading cg-centre" />
+            <ui:Label name="pauseGame" text="Game" class="cg-dim cg-centre" style="margin-bottom: 14px;" />
+            <ui:Button name="resume" text="Resume" class="cg-item cg-button cg-button--warm" />
+            <ui:Button name="openSettings" text="Settings" class="cg-item cg-button" />
+            <ui:Button name="openLog" text="Event log" class="cg-item cg-button" />
+            <ui:Button name="restart" text="Restart this game" class="cg-item cg-button" />
+            <ui:Button name="hub" text="Back to hub" class="cg-item cg-button" />
+            <ui:Button name="quit" text="Quit" class="cg-item cg-button cg-button--red" />
+            <ui:VisualElement class="cg-keys">
+                <cg:KeyHint action="UI/Submit" text="Select" />
+                <cg:KeyHint action="UI/Cancel" text="Resume" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="settings" class="cg-overlay">
+        <ui:VisualElement class="cg-card settings">
+            <ui:Label text="Settings" class="cg-heading" style="margin-bottom: 14px;" />
+            <cg:SettingRow name="master" label="Master volume" />
+            <cg:SettingRow name="music" label="Music" />
+            <cg:SettingRow name="sfx" label="Sound effects" />
+            <cg:SettingRow name="quality" label="Graphics quality" />
+            <cg:SettingRow name="fullscreen" label="Fullscreen" />
+            <cg:SettingRow name="shake" label="Screen shake" />
+            <ui:Button name="settingsBack" text="Back" class="cg-item cg-button cg-button--warm" />
+            <ui:VisualElement class="cg-keys">
+                <cg:KeyHint action="UI/Navigate" text="Move, change" />
+                <cg:KeyHint action="UI/Cancel" text="Back" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="log" class="cg-overlay">
+        <ui:VisualElement class="cg-card log">
+            <ui:Label text="Event log" class="cg-heading" />
+            <ui:ScrollView name="logLines" class="log__lines" horizontal-scroller-visibility="Hidden" focusable="false" />
+            <ui:Button name="logBack" text="Back" class="cg-item cg-button cg-button--warm" />
+            <ui:VisualElement class="cg-keys">
+                <cg:KeyHint action="UI/Navigate" text="Scroll" />
+                <cg:KeyHint action="UI/Cancel" text="Back" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="toasts" class="toasts" picking-mode="Ignore">
+        <ui:Instance template="Toast" class="toast-slot" picking-mode="Ignore" />
+        <ui:Instance template="Toast" class="toast-slot" picking-mode="Ignore" />
+        <ui:Instance template="Toast" class="toast-slot" picking-mode="Ignore" />
+        <ui:Instance template="Toast" class="toast-slot" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

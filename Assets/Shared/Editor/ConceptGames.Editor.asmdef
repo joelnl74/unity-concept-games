@@ -1,7 +1,7 @@
 {
     "name": "ConceptGames.Editor",
     "rootNamespace": "ConceptGames.EditorTools",
-    "references": ["ConceptGames.Shared", "ConceptGames.Hub"],
+    "references": ["ConceptGames.Shared"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

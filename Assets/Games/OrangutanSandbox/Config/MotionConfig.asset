@@ -1,0 +1,149 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 526170d8ed0846a49aef29fe633dbf52, type: 3}
+  m_Name: MotionConfig
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.MotionConfig
+  plantBlendSeconds: 0.06
+  releaseBlendSeconds: 0.1
+  stateChangeBlendSeconds: 0.08
+  breakDistance: 0.6
+  limbSoftness: 0.018
+  stretchSoftness: 0.04
+  jointPlay: 0.02
+  knuckleLean: 15
+  gripLean: 14
+  relaxRate: 30
+  spineMaxExtra: 0.18
+  spineMaxBend: 35
+  spinePelvisGrowth: 0.5
+  spinePelvisShare: 0.5
+  spineAirExtra: 0.04
+  spineReachExtra: 0.07
+  fourSpineExtra: 0.18
+  fourPitch: 64
+  fourBend: 1
+  fourHipHeight: 0.412
+  fourHipBack: 0.26
+  fourHandSide: 0.25
+  fourHandAhead: 0.05
+  restSeconds: {x: 4.6, y: 10}
+  riseSeconds: 0.45
+  scratchSeconds: 2.2
+  dropSeconds: 0.13
+  uprightPitch: 5
+  uprightHipHeight: 0.43
+  uprightHipBack: 0.16
+  fourFootSide: 0.16
+  fourFootAhead: 0.035
+  stepSeconds: 0.17
+  stepDistance: 0.1
+  stepTurn: 30
+  walkReach: {x: 0.13, y: 0.03}
+  boundReach: {x: 0.17, y: 0.04}
+  gatherSeconds: 0.28
+  idleSway: 0.014
+  idleTurn: {x: 3, y: 4}
+  idleSeconds: 5
+  breathHeight: 0.006
+  walkSpeed: 1.3
+  walkCycleSeconds: 0.533
+  slowestCycleSeconds: 0.9
+  walkStance: 0.6
+  walkLift: {x: 0.12, y: 0.1}
+  walkSway: 0.025
+  walkYaw: 9
+  walkBob: 0.012
+  boundCycleSeconds: 0.3
+  boundFromSpeed: 2.3
+  walkFromSpeed: 1.8
+  gaitChangeSeconds: 0.16
+  boundLead: 0.11
+  boundFeetLand: 0.33
+  boundHandStance: 0.42
+  boundFootStance: 0.27
+  boundLift: {x: 0.16, y: 0.12}
+  boundTrail: {x: 0.32, y: 0.22}
+  boundSides: {x: 0.23, y: 0.12}
+  boundHandAhead: -0.06
+  boundLeast: 0.6
+  boundBody:
+  - Phase: 0
+    HipHeight: 0.48
+    HipBack: 0.3
+    Pitch: 80
+    Bend: 0
+    Extra: 0.16
+  - Phase: 0.2
+    HipHeight: 0.45
+    HipBack: 0.19
+    Pitch: 80
+    Bend: 18
+    Extra: 0.08
+  - Phase: 0.4
+    HipHeight: 0.37
+    HipBack: 0.12
+    Pitch: 64
+    Bend: 16
+    Extra: 0.05
+  - Phase: 0.58
+    HipHeight: 0.41
+    HipBack: 0.22
+    Pitch: 66
+    Bend: 4
+    Extra: 0.13
+  - Phase: 0.72
+    HipHeight: 0.49
+    HipBack: 0.3
+    Pitch: 76
+    Bend: 2
+    Extra: 0.18
+  - Phase: 0.86
+    HipHeight: 0.55
+    HipBack: 0.33
+    Pitch: 79
+    Bend: 2
+    Extra: 0.18
+  handTravel: 0.74
+  footTravel: 0.56
+  handOverreach: 1.08
+  footOverreach: 1.01
+  leastStance: 0.04
+  heelLift: 40
+  swingSoftness: 0.08
+  swingFold: {x: 0.7, y: 0.68}
+  followThrough: 0.6
+  startPhase: {x: 0.6, y: 0.5}
+  brakeBody: {x: 0.08, y: 0.07, z: -4}
+  brakeReach: 0.08
+  brakeStepSeconds: 0.06
+  turnLean: 13
+  turnLeanRate: 0.5
+  pivotRadius: 0.25
+  pivotTurn: 38
+  probeUp: 0.55
+  probeDown: 0.6
+  wallGap: 0.1
+  headRoom: 0.78
+  headRoomRise: 60
+  downhillRise: 0.18
+  groundSmoothSeconds: 0.06
+  stepDownSeconds: 0.22
+  landReachSeconds: 0.1
+  landBlendSeconds: 0.16
+  landDip: 0.016
+  landDipSeconds: 0.1
+  pushOffSeconds: 0.11
+  pushOffHandSeconds: 0.05
+  jumpLean: {x: 6.5, y: 44}
+  carryPlace: {x: 0.2, y: -0.15, z: 0.27}
+  carryHandSide: 0.13
+  carryLean: 5

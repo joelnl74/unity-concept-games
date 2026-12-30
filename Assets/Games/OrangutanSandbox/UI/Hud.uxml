@@ -1,0 +1,54 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:osb="OrangutanSandbox">
+    <ui:Style src="Hud.uss" />
+    <ui:VisualElement name="hud" class="hud">
+        <ui:VisualElement name="safe" class="safe">
+            <ui:VisualElement name="job" class="osb-plate job">
+                <osb:VectorShape kind="Diamond" class="job__mark" />
+                <ui:VisualElement class="job__words">
+                    <ui:Label name="jobTitle" text="Valet Service" class="job__title" />
+                    <ui:Label name="jobText" text="Return the golf cart" class="job__text" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="map" class="map">
+                <ui:VisualElement name="mapWindow" class="map__window">
+                    <ui:VisualElement name="mapPicture" class="map__picture" />
+                    <osb:VectorShape name="mapGoal" kind="Diamond" class="map__mark map__goal" />
+                    <osb:VectorShape name="mapCart" kind="Square" class="map__mark map__cart" />
+                    <osb:VectorShape name="mapApe" kind="Arrow" class="map__mark map__ape" />
+                </ui:VisualElement>
+                <ui:VisualElement class="map__ring" />
+            </ui:VisualElement>
+            <ui:VisualElement name="toasts" class="toasts">
+                <ui:VisualElement class="osb-plate toast"><ui:Label class="osb-kind" /><ui:Label class="toast__text" /></ui:VisualElement>
+                <ui:VisualElement class="osb-plate toast"><ui:Label class="osb-kind" /><ui:Label class="toast__text" /></ui:VisualElement>
+                <ui:VisualElement class="osb-plate toast"><ui:Label class="osb-kind" /><ui:Label class="toast__text" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="banner-row">
+                <ui:VisualElement name="banner" class="osb-plate banner">
+                    <ui:Label name="bannerTitle" text="CART &gt; ROOFTOP &gt; CART!" class="banner__title" />
+                    <ui:Label name="bannerText" text="4 holds in 6.2 s" class="banner__text" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="hint-row">
+                <ui:VisualElement name="hint" class="osb-plate hint">
+                    <osb:KeyChip name="hintKey" action="Move" />
+                    <ui:Label name="hintText" text="Move" class="hint__text" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="speech" class="pin">
+            <ui:VisualElement name="speechCard" class="speech">
+                <ui:Label name="speechText" text="Hey! That is my sandwich!" class="speech__text" />
+                <osb:VectorShape kind="Tail" class="speech__tail" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="prompt" class="pin">
+            <osb:VectorShape kind="Slash" class="prompt__line" />
+            <osb:VectorShape name="promptPoint" kind="Diamond" class="prompt__point" />
+            <ui:VisualElement name="promptCard" class="osb-plate prompt__card">
+                <osb:KeyChip name="promptKey" action="Traverse" />
+                <ui:Label name="promptText" text="Swing" class="prompt__text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,31 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:cg="ConceptGames">
+    <ui:Style src="Hub.uss" />
+    <ui:VisualElement name="hub" class="hub cg-fill">
+        <ui:VisualElement class="cg-safe">
+            <ui:Label text="CONCEPT GAMES" class="cg-title hub__title" />
+            <ui:Label text="Small prototypes to test game ideas. Pick one and play." class="cg-dim hub__subtitle" />
+            <ui:VisualElement class="hub__body">
+                <ui:VisualElement name="games" class="hub__games">
+                    <ui:VisualElement name="cards" />
+                    <ui:Label text="+ New concept: add an entry to ConceptCatalog.cs (see the README)" class="cg-dim hub__add" />
+                </ui:VisualElement>
+                <ui:VisualElement class="cg-panel hub__detail">
+                    <ui:VisualElement name="detailAccent" class="hub__accent" />
+                    <ui:Label name="detailTitle" text="Game" class="hub__name" />
+                    <ui:Label name="detailStatus" text="PROTOTYPE" class="hub__status" />
+                    <ui:Label name="detailBody" class="cg-grow hub__text" />
+                    <ui:Label text="CONTROLS" class="cg-dim hub__status" />
+                    <ui:Label name="detailControls" class="hub__controls" />
+                    <ui:Button name="play" text="PLAY" class="cg-item cg-button cg-button--warm hub__play" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="cg-row hub__foot">
+                <ui:Button name="openSettings" text="Settings" class="cg-item cg-button hub__small" />
+                <ui:Button name="quit" text="Quit" class="cg-item cg-button cg-button--red hub__small" />
+                <cg:KeyHint action="UI/Submit" text="Play" />
+                <cg:KeyHint action="Always/Pause" text="Pause in a game" />
+                <cg:KeyHint action="Always/Debug" text="Debug" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -3,8 +3,8 @@ using UnityEngine;
 namespace CleanTheFlue.Rooftops
 {
     /// <summary>
-    /// What the player does with the crosshair. Sweep mode: hold LMB to scrub soot within rod reach, click finds,
-    /// E to use the hopper, chimneys and machines. Build mode (B): lay chutes and downpipes for the soot line;
+    /// What the player does with the crosshair. Sweep mode: hold Use to scrub soot within rod reach or press it on finds,
+    /// Interact for the hopper, chimneys and machines. Build mode: lay chutes and downpipes for the soot line;
     /// drag to paint a line (each previous chute turns to point at the next cell).
     /// </summary>
     public class PlayerTool : MonoBehaviour
@@ -13,13 +13,17 @@ namespace CleanTheFlue.Rooftops
         public PieceKind Selected { get; private set; } = PieceKind.Chute;
         public Flow Dir { get; private set; } = Flow.Down;
         public string Prompt { get; private set; } = "";
+        /// <summary>Whose key stands in front of the prompt, for example "Gameplay/Interact". Null for none.</summary>
+        public string PromptAction { get; private set; }
         public string SubPrompt { get; private set; } = "";
         public bool Highlight { get; private set; }
         public float GaugeLevel { get; private set; }
         public bool Scrubbing { get; private set; }
         public float Reach => g.Upgrades.Value(RoofUpgrade.Rods) + 1.2f;
 
+        const string InteractAction = "Gameplay/Interact", UseAction = "Gameplay/Use";
         RooftopsGame g;
+        RooftopsInput input;
         Camera cam;
         Transform hand, rodVis, brushVis;
         float gaugeTimer;
@@ -27,8 +31,9 @@ namespace CleanTheFlue.Rooftops
         bool dragging;
         int lastC = -1, lastR = -1;
 
-        public void Init(RooftopsGame game, Camera camera)
+        public void Init(RooftopsGame game, Camera camera, RooftopsInput input)
         {
+            this.input = input;
             g = game;
             cam = camera;
             var wood = GameAssets.Lit(new Color(0.55f, 0.38f, 0.24f), "wood", 1, 1, 0.3f);
@@ -68,7 +73,7 @@ namespace CleanTheFlue.Rooftops
             if (BuildMode) { ExitBuild(); return; }
             if (!g.Line.Unlocked)
             {
-                RooftopsGame.Toast("Buy the Soot line licence in the upgrades (Tab) to lay chutes.", ConceptGames.ToastKind.Info);
+                RooftopsGame.Toast(Keys("Buy the Soot line licence in the upgrades ({Shortcuts/Upgrades}) to lay chutes."), ConceptGames.ToastKind.Info);
                 return;
             }
             BuildMode = true;
@@ -80,7 +85,7 @@ namespace CleanTheFlue.Rooftops
 
         void Update()
         {
-            Prompt = ""; SubPrompt = ""; Highlight = false; Scrubbing = false;
+            Prompt = ""; PromptAction = null; SubPrompt = ""; Highlight = false; Scrubbing = false;
             if (g.InputBlocked || g.Phase == RoofPhase.Title)
             {
                 g.Audio.SetBrush(0f, 1f);
@@ -89,8 +94,8 @@ namespace CleanTheFlue.Rooftops
                 if (BuildMode) g.Line.HideGhost();
                 return;
             }
-            if (Input.GetKeyDown(KeyCode.B)) ToggleBuild();
-            if (Input.GetKeyDown(KeyCode.F)) g.Player.Headlamp.enabled = !g.Player.Headlamp.enabled;
+            if (input.BuildPressed || BuildMode && input.LeavePressed) ToggleBuild();
+            if (input.HeadlampPressed) g.Player.Headlamp.enabled = !g.Player.Headlamp.enabled;
             hand.gameObject.SetActive(!BuildMode);
             if (BuildMode) UpdateBuild(); else UpdateSweep();
             UpdateGauge();
@@ -112,22 +117,23 @@ namespace CleanTheFlue.Rooftops
                 if (hopper != null && d <= 3.2f)
                 {
                     bool any = g.Economy.Sack > 0.5f;
-                    Prompt = any ? "E   Sell your sack   +$" + g.Economy.SackWorth : "Sell hopper (your sack is empty)";
+                    if (any) Ask(InteractAction, "Sell your sack   +$" + g.Economy.SackWorth);
+                    else Prompt = "Sell hopper (your sack is empty)";
                     SubPrompt = "$" + g.Economy.Price.ToString("0.##") + " per soot";
                     Highlight = any;
-                    if (any && Input.GetKeyDown(KeyCode.E)) g.SellSack();
+                    if (any && input.InteractPressed) g.SellSack();
                 }
                 else if (part != null && d <= 3.6f) InteractChimney(part);
                 else if (find != null && !find.Collected)
                 {
                     if (d <= Reach)
                     {
-                        Prompt = "Click   Grab the " + find.Title.ToLower();
+                        Ask(UseAction, "Grab the " + find.Title.ToLower());
                         SubPrompt = "Worth about $" + find.Value;
                         Highlight = true;
                         showRod = true;
                         ShowRod(hit, false);
-                        if (Input.GetMouseButtonDown(0)) g.CollectFind(find);
+                        if (input.UsePressed) g.CollectFind(find);
                     }
                     else Prompt = "Something glints down there, out of reach";
                 }
@@ -139,7 +145,7 @@ namespace CleanTheFlue.Rooftops
                     if (d > Reach)
                     {
                         Prompt = "Out of reach: your rods stretch " + g.Upgrades.Value(RoofUpgrade.Rods).ToString("0.0") + " m";
-                        SubPrompt = "Buy Extension rods (Tab) to sweep deeper";
+                        SubPrompt = Keys("Buy Extension rods ({Shortcuts/Upgrades}) to sweep deeper");
                     }
                     else if (g.Economy.SackFull)
                     {
@@ -152,13 +158,13 @@ namespace CleanTheFlue.Rooftops
                     {
                         Highlight = true;
                         showRod = true;
-                        Scrubbing = Input.GetMouseButton(0);
+                        Scrubbing = input.UseHeld;
                         if (Scrubbing)
                         {
                             float power = g.Upgrades.Value(RoofUpgrade.Bristles);
                             owner.Scrub(hit.point, g.Upgrades.Value(RoofUpgrade.Brush), power, Time.deltaTime, null);
                         }
-                        else Prompt = "Hold LMB   Sweep";
+                        else Ask(UseAction, "Hold to sweep");
                         ShowRod(hit, Scrubbing);
                     }
                 }
@@ -190,33 +196,33 @@ namespace CleanTheFlue.Rooftops
         void InteractChimney(ChimneyPart part)
         {
             var ch = part.Chimney;
-            bool e = Input.GetKeyDown(KeyCode.E);
+            bool e = input.InteractPressed;
             if (part.IsMachine && ch.Machine != null)
             {
                 var m = ch.Machine;
                 if (m.Bin > 0.5f)
                 {
-                    Prompt = "E   Empty the machine bin into your sack   (" + Mathf.RoundToInt(m.Bin) + " soot)";
+                    Ask(InteractAction, "Empty the machine bin into your sack   (" + Mathf.RoundToInt(m.Bin) + " soot)");
                     Highlight = true;
                     if (e) g.EmptyMachine(m);
                 }
                 else if (ch.Remaining == 0)
                 {
-                    Prompt = "E   Pick up the machine (this flue is clean)";
+                    Ask(InteractAction, "Pick up the machine (this flue is clean)");
                     Highlight = true;
                     if (e) g.PickUpMachine(m);
                 }
                 else Prompt = "Rotary machine, digging";
-                SubPrompt = m.Stalled ? "Bin full, so it has stalled. Lay a chute under its spout (B) or empty it."
+                SubPrompt = m.Stalled ? Keys("Bin full, so it has stalled. Lay a chute under its spout ({Gameplay/Build}) or empty it.")
                     : m.Connected ? "Spout feeds the soot line: bags ship themselves"
                     : g.Line.Unlocked ? "No chute under the spout yet: soot piles up in the bin"
-                    : "Bin fills up. Empty it by hand, or buy the Soot line (Tab).";
+                    : Keys("Bin fills up. Empty it by hand, or buy the Soot line ({Shortcuts/Upgrades}).");
                 return;
             }
             if (!ch.Unlocked)
             {
                 bool afford = g.Economy.Coins >= ch.ContractCost;
-                Prompt = "E   Take the contract for " + ch.Address + "   ($" + ch.ContractCost + ")";
+                Ask(InteractAction, "Take the contract for " + ch.Address + "   ($" + ch.ContractCost + ")");
                 SubPrompt = "Flue " + (ch.D * ch.Cell).ToString("0.0") + " m deep   soot worth x" + ch.ValueMult.ToString("0.#") +
                             (afford ? "" : "   (not enough coins)");
                 Highlight = afford;
@@ -228,24 +234,24 @@ namespace CleanTheFlue.Rooftops
             {
                 if (g.MachinesFree > 0)
                 {
-                    Prompt = "E   Install a rotary machine   (" + g.MachinesFree + " free)";
+                    Ask(InteractAction, "Install a rotary machine   (" + g.MachinesFree + " free)");
                     SubPrompt = ch.Address + "   " + Mathf.FloorToInt(ch.CleanFraction * 100f) + "% clean";
                     Highlight = true;
                     if (e) g.TryInstallMachine(ch);
                 }
                 else if (g.MachinesOwned > 0) SubPrompt = "All your machines are busy";
-                else SubPrompt = "Rotary machines (Tab) sweep a chimney for you";
+                else SubPrompt = Keys("Rotary machines ({Shortcuts/Upgrades}) sweep a chimney for you");
             }
         }
 
         // ------------------------------------------------------------------ build mode
         void UpdateBuild()
         {
-            if (Input.GetKeyDown(KeyCode.Alpha1)) Selected = PieceKind.Chute;
-            if (Input.GetKeyDown(KeyCode.Alpha2)) Selected = PieceKind.Downpipe;
-            if (Mathf.Abs(Input.mouseScrollDelta.y) > 0.01f) Selected = Selected == PieceKind.Chute ? PieceKind.Downpipe : PieceKind.Chute;
-            if (Input.GetKeyDown(KeyCode.R)) Dir = Dir == Flow.Down ? Flow.Right : Dir == Flow.Right ? Flow.Left : Flow.Down;
-            if (Input.GetMouseButtonUp(0)) dragging = false;
+            if (input.ChutePressed) Selected = PieceKind.Chute;
+            if (input.DownpipePressed) Selected = PieceKind.Downpipe;
+            if (input.OtherPiecePressed) Selected = Selected == PieceKind.Chute ? PieceKind.Downpipe : PieceKind.Chute;
+            if (input.RotatePressed) Dir = Dir == Flow.Down ? Flow.Right : Dir == Flow.Right ? Flow.Left : Flow.Down;
+            if (!input.UseHeld) dragging = false;
 
             var ray = new Ray(cam.transform.position, cam.transform.forward);
             if (!Physics.Raycast(ray, out var hit, 7.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
@@ -262,15 +268,15 @@ namespace CleanTheFlue.Rooftops
                 int refund = SootLine.CostOf(piece.Kind);
                 Prompt = piece.Kind == PieceKind.Chute ? "Chute, pointing " + DirName(piece.Dir) : "Downpipe" +
                          (g.World.CartUnder(piece.C) != null ? " (over the cart)" : " (no cart below!)");
-                SubPrompt = "RMB: remove (+$" + refund + ")" + (piece.Kind == PieceKind.Chute ? "   LMB: point it " + DirName(Dir) : "");
+                SubPrompt = Keys("{Build/Remove}: remove (+$" + refund + ")" + (piece.Kind == PieceKind.Chute ? "   {Gameplay/Use}: point it " + DirName(Dir) : ""));
                 Highlight = true;
-                if (Input.GetMouseButtonDown(1)) { g.Line.Remove(piece.C, piece.R); g.Audio.Play("click", 0.6f, 0.05f, 0.8f); return; }
-                if (Input.GetMouseButtonDown(0) && piece.Kind == PieceKind.Chute)
+                if (input.RemovePressed) { g.Line.Remove(piece.C, piece.R); g.Audio.Play("click", 0.6f, 0.05f, 0.8f); return; }
+                if (input.UsePressed && piece.Kind == PieceKind.Chute)
                 {
                     if (g.Line.Redirect(piece.C, piece.R, Dir)) g.Audio.Play("click", 0.5f, 0.05f, 1.2f);
                     dragging = true; lastC = piece.C; lastR = piece.R;
                 }
-                else if (dragging && Input.GetMouseButton(0)) DragTo(piece.C, piece.R, false);
+                else if (dragging && input.UseHeld) DragTo(piece.C, piece.R, false);
                 return;
             }
 
@@ -281,7 +287,7 @@ namespace CleanTheFlue.Rooftops
                 Prompt = "Chutes go on the street-side slope (the merchant is down there)";
                 return;
             }
-            if (dragging && Input.GetMouseButton(0) && (c != lastC || r != lastR))
+            if (dragging && input.UseHeld && (c != lastC || r != lastR))
             {
                 DragTo(c, r, true);
                 return;
@@ -289,9 +295,9 @@ namespace CleanTheFlue.Rooftops
             string reason = g.Line.CanPlace(Selected, c, r, Dir, out string warning);
             g.Line.ShowGhost(Selected, Dir, c, r, reason == null, warning != null);
             Prompt = (Selected == PieceKind.Chute ? "Chute, pointing " + DirName(Dir) : "Downpipe") + "   $" + SootLine.CostOf(Selected);
-            SubPrompt = reason ?? warning ?? (Selected == PieceKind.Chute ? "LMB place (drag to lay a line)   R: rotate" : "LMB place over a green cart zone");
+            SubPrompt = reason ?? warning ?? (Selected == PieceKind.Chute ? Keys("{Gameplay/Use} place (keep holding to lay a line)   {Build/Rotate} rotate") : Keys("{Gameplay/Use} place over a green cart zone"));
             Highlight = reason == null;
-            if (Input.GetMouseButtonDown(0) && reason == null && g.Line.Place(Selected, c, r, Dir))
+            if (input.UsePressed && reason == null && g.Line.Place(Selected, c, r, Dir))
             {
                 g.Audio.Play("click", 0.6f, 0.05f, 1f);
                 dragging = Selected == PieceKind.Chute;
@@ -317,6 +323,14 @@ namespace CleanTheFlue.Rooftops
             if (nd != Flow.Down) Dir = nd;
             lastC = c; lastR = r;
         }
+
+        void Ask(string action, string text)
+        {
+            PromptAction = action;
+            Prompt = text;
+        }
+
+        static string Keys(string text) => ConceptGames.ConceptServices.Input.Fill(text);
 
         static string DirName(Flow f) => f == Flow.Down ? "down-slope" : f == Flow.Right ? "right" : "left";
 

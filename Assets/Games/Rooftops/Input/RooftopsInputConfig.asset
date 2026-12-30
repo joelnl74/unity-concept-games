@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd992c649c339434282e0032da093e34, type: 3}
+  m_Name: RooftopsInputConfig
+  m_EditorClassIdentifier: ConceptGames.Rooftops::CleanTheFlue.Rooftops.RooftopsInputConfig
+  mouseDegreesPerCount: 0.11
+  lookStick:
+    innerDeadZone: 0.15
+    outerDeadZone: 0.95
+    curve: 1.8
+  stickYawSpeed: 210
+  stickPitchSpeed: 130
+  moveStick:
+    innerDeadZone: 0.18
+    outerDeadZone: 0.95
+    curve: 1.2

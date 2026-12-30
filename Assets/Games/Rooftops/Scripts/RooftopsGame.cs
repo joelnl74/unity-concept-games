@@ -8,13 +8,16 @@ namespace CleanTheFlue.Rooftops
 
     /// <summary>
     /// Entry point for Clean The Flue: Rooftops, a first-person spin-off. Lives on the "Game" object in Rooftops.unity
-    /// and builds everything in code. Loop: sweep flues > haul soot to the hopper > upgrade > take bigger contracts >
+    /// and builds the world in code; the UI and the input are objects of the scene. Loop: sweep flues > haul soot to the hopper > upgrade > take bigger contracts >
     /// automate with rotary machines and a soot line of chutes and downpipes that ship bags to the merchant's cart.
     /// </summary>
     public class RooftopsGame : MonoBehaviour, IConceptGame
     {
         public const float SweptGoal = 0.9f;
         public static RooftopsGame Instance { get; private set; }
+
+        [SerializeField, Tooltip("The UI object below this one.")] RooftopsUI ui;
+        [SerializeField, Tooltip("The Input object below this one.")] RooftopsInput input;
 
         public RoofPhase Phase { get; private set; } = RoofPhase.Title;
         public RoofUpgrades Upgrades { get; private set; }
@@ -23,7 +26,7 @@ namespace CleanTheFlue.Rooftops
         public SootLine Line { get; private set; }
         public FirstPersonController Player { get; private set; }
         public PlayerTool Tool { get; private set; }
-        public RooftopsUI UI { get; private set; }
+        public RooftopsUI UI => ui;
         public RoofFX FX { get; private set; }
         public AudioDirector Audio { get; private set; }
 
@@ -58,6 +61,8 @@ namespace CleanTheFlue.Rooftops
 
         public static void Toast(string text, ToastKind kind = ToastKind.Info, float seconds = 3f) =>
             ConceptServices.Toasts.Show(text, kind, seconds);
+
+        static string Keys(string text) => ConceptServices.Input.Fill(text);
 
         T Child<T>(string name) where T : Component
         {
@@ -115,7 +120,7 @@ namespace CleanTheFlue.Rooftops
             Line.Init(World, Upgrades, Economy);
             Line.Sold += (coins, at) =>
             {
-                UI.Popup(at, "+$" + coins, UIKit.Gold);
+                UI.Popup(at, "+$" + coins, ConceptColours.Gold);
                 float dist = Vector3.Distance(Player.transform.position, at);
                 Audio.Play("coin", Mathf.Clamp01(0.5f - dist * 0.02f), 0.08f, 1.15f);
                 FX.Puff(at + Vector3.up * 0.2f, 0.5f, 0.35f);
@@ -128,18 +133,17 @@ namespace CleanTheFlue.Rooftops
             Line.Lost += (at, why) =>
             {
                 FX.Burst(at);
-                UI.Popup(at, "LOST", UIKit.Bad);
+                UI.Popup(at, "LOST", ConceptColours.Bad);
                 if (Time.time - lostToastAt > 6f) { Toast(why, ToastKind.Warning, 4f); lostToastAt = Time.time; }
             };
 
             Player = Child<FirstPersonController>("Player");
-            Player.Init(World.SpawnPoint, World.SpawnYaw);
+            Player.Init(World.SpawnPoint, World.SpawnYaw, input);
             Player.InputEnabled = false;
 
             Tool = Child<PlayerTool>("Tool");
-            Tool.Init(this, Player.Cam);
+            Tool.Init(this, Player.Cam, input);
 
-            UI = Child<RooftopsUI>("UI");
             UI.Init(this);
             UI.ShowTitle(true);
 
@@ -196,18 +200,18 @@ namespace CleanTheFlue.Rooftops
 
         void Update()
         {
-            if (Phase == RoofPhase.Title && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space))) StartGame();
-            if (Phase != RoofPhase.Title && !ConceptRuntime.Paused && !UI.WinOpen && Input.GetKeyDown(KeyCode.Tab))
+            if (input.UpgradesPressed)
             {
                 UI.SetShop(!UI.ShopOpen);
                 if (UI.ShopOpen) Tool.ExitBuild();
             }
 
             bool play = !InputBlocked;
+            input.Allow(play, Tool.BuildMode, Phase != RoofPhase.Title && !ConceptRuntime.Paused && !UI.WinOpen);
             Player.InputEnabled = play;
             Player.SpeedMult = Upgrades.Value(RoofUpgrade.Boots);
             Cursor.lockState = play ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !play;
+            Cursor.visible = !play && !input.IsGamepad;
 
             if (Player.transform.position.y < 5.5f) Slipped();
 
@@ -266,7 +270,7 @@ namespace CleanTheFlue.Rooftops
             int coins = Economy.SellAll();
             if (coins <= 0) return;
             Audio.Play("coin", 0.8f, 0.05f);
-            UI.Popup(World.Hopper.position + Vector3.up * 0.8f, "+$" + coins, UIKit.Gold);
+            UI.Popup(World.Hopper.position + Vector3.up * 0.8f, "+$" + coins, ConceptColours.Gold);
             FX.Puff(World.Hopper.position + Vector3.up * 0.6f, 0.5f, 0.5f);
         }
 
@@ -281,10 +285,10 @@ namespace CleanTheFlue.Rooftops
             int lv = Upgrades.Level(id);
             Toast(Upgrades.Def(id).Name + " - level " + lv, ToastKind.Unlock);
             if (id == RoofUpgrade.Machines && lv == 1)
-                Toast("Machine ready: walk to a stack and press E to bolt it on.", ToastKind.Good, 4.5f);
+                Toast(Keys("Machine ready: walk to a stack and press {Gameplay/Interact} to bolt it on."), ToastKind.Good, 4.5f);
             if (id == RoofUpgrade.Chute)
             {
-                if (lv == 1) Toast("Soot line licence! Press B to lay chutes from a machine's spout down to the gutter over the cart.", ToastKind.Good, 6f);
+                if (lv == 1) Toast(Keys("Soot line licence! Press {Gameplay/Build} to lay chutes from a machine's spout down to the gutter over the cart."), ToastKind.Good, 6f);
                 if (lv == 2) Toast("Greased chutes: bags slide twice as fast.", ToastKind.Good, 4f);
                 if (lv == 3)
                 {
@@ -329,7 +333,7 @@ namespace CleanTheFlue.Rooftops
             Audio.Play("upgrade", 0.6f, 0f, 0.8f);
             Toast(Line.Unlocked
                     ? "Machine installed. Lay chutes from its spout (blue plate) down to the gutter over the cart."
-                    : "Machine installed. It digs into its bin; empty it with E, or buy the Soot line to ship bags.",
+                    : Keys("Machine installed. It digs into its bin; empty it with {Gameplay/Interact}, or buy the Soot line to ship bags."),
                 ToastKind.Good, 5f);
         }
 
@@ -338,7 +342,7 @@ namespace CleanTheFlue.Rooftops
             float taken = m.Empty(Economy);
             if (taken <= 0f) { Toast("Your sack is full.", ToastKind.Warning); return; }
             Audio.Play("sack_full", 0.4f, 0f, 1.3f);
-            UI.Popup(m.Chimney.Centre + Vector3.up * 0.6f, "+" + Mathf.RoundToInt(taken) + " soot", UIKit.Cream);
+            UI.Popup(m.Chimney.Centre + Vector3.up * 0.6f, "+" + Mathf.RoundToInt(taken) + " soot", ConceptColours.Cream);
         }
 
         public void PickUpMachine(RotaryMachine m)

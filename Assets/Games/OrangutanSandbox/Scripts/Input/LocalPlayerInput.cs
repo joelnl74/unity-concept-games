@@ -1,0 +1,118 @@
+using System;
+using ConceptGames;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace OrangutanSandbox
+{
+    /// <summary>
+    /// What the person at this machine does besides playing: pause and debug keys, menus that hold back the game's input, and a
+    /// controller that comes loose. One per machine, whatever the number of players.
+    /// </summary>
+    [DefaultExecutionOrder(-80)]        // after the reader, before the orangutan: a pause and a jump in one frame is a pause
+    public sealed class LocalPlayerInput : MonoBehaviour
+    {
+        [SerializeField] private SandboxGame game;
+        [SerializeField, Tooltip("The reader on the orangutan this person plays.")]
+        private PlayerInputReader player;
+        [SerializeField, Tooltip("Shown when the game pauses because the controller is gone.")]
+        private string controllerLostText = "Controller disconnected. Plug it back in, or go on with keyboard and mouse.";
+        [SerializeField, Min(1f), Tooltip("How long that stays, seconds.")]
+        private float controllerLostTime = 8f;
+
+        private PlayerActionLabels labels;
+        private ConceptServices services;
+
+        public PlayerInputReader Player => player;
+
+        /// <summary>For the HUD and menus of this person.</summary>
+        public PlayerActionLabels Labels => labels ??= new PlayerActionLabels(player);
+
+        /// <summary>Off in co-op: the other one plays on, so losing a controller only leaves this player's orangutan standing.</summary>
+        public bool IsSolo { get; set; } = true;
+
+        /// <summary>Why the game paused by itself. Null after the player did it, and once it goes on.</summary>
+        public string PauseReason { get; private set; }
+
+        /// <summary>The controller in use is gone. Carries the text to show.</summary>
+        public event Action<string> ControllerLost;
+
+        /// <summary>Next or previous page in a menu: 1 or -1.</summary>
+        public event Action<int> PageTurned;
+
+        /// <summary>This person plays another orangutan from now on. HUD and menus keep their labels, which follow along.</summary>
+        public void Follow(PlayerInputReader reader)
+        {
+            if (reader == player)
+            {
+                return;
+            }
+            if (isActiveAndEnabled)
+            {
+                player.ControllerLost -= OnControllerLost;
+                reader.ControllerLost += OnControllerLost;
+            }
+            Labels.Follow(reader);
+            if (TryGetComponent(out PlayerRumble rumble))
+            {
+                rumble.Follow(reader);
+            }
+            player = reader;
+        }
+
+        private void OnEnable()
+        {
+            services = ConceptServices.Ensure();
+            services.LeavesKeysToGame = true;
+            player.ControllerLost += OnControllerLost;
+            ConceptRuntime.PauseChanged += OnPauseChanged;
+        }
+
+        private void OnDisable()
+        {
+            services.LeavesKeysToGame = false;
+            player.ControllerLost -= OnControllerLost;
+            ConceptRuntime.PauseChanged -= OnPauseChanged;
+        }
+
+        private void OnDestroy() => labels?.Dispose();
+
+        private void Update()
+        {
+            var input = player.Current;
+            if (input.Pause)
+            {
+                services.PressBack();
+            }
+            if (input.Debug)
+            {
+                services.PressDebug();
+            }
+            if (input.Page != 0)
+            {
+                PageTurned?.Invoke(input.Page);
+            }
+            player.IsBlocked = game.InputBlocked;
+            Labels.IsDriving = game.Ape.State == ApeState.Cart;
+        }
+
+        private void OnControllerLost(InputDevice device)
+        {
+            if (IsSolo && !game.InputBlocked)
+            {
+                services.PressBack();
+                PauseReason = controllerLostText;
+            }
+            game.Toast(controllerLostText, ToastKind.Warning, controllerLostTime);
+            ControllerLost?.Invoke(controllerLostText);
+        }
+
+        private void OnPauseChanged(bool isPaused)
+        {
+            if (!isPaused)
+            {
+                PauseReason = null;
+            }
+        }
+    }
+}

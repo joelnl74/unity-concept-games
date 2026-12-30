@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b0e7c1f64d94a2f8c3a9d27e6b1f084, type: 3}
+  m_Name: OrangutanTuning
+  m_EditorClassIdentifier: 
+  Gravity: 17
+  RunSpeed: 6.6
+  JumpSpeed: 7.8
+  CartLeapSpeed: 8.2
+  RunPull: 42
+  StopPull: 30
+  StepHeight: 0.2
+  StepLift: 1.6
+  AirControl: 15
+  HeavyCarry: 0.8
+  PressBuffer: 0.16
+  HardImpact: 10
+  TumbleFall: 7.5
+  TumbleImpact: 13
+  RangeOnFoot: 4.6
+  RangeAir: 7.5
+  RangeCart: 8.3
+  RangeSwing: 11.5
+  ReachSpeed: 9
+  ReachSpeedBackswing: 5
+  ReachSpeedTimed: 22
+  ArcSpeedTimed: 12.5
+  LongestFlight: 1.55
+  TimedReleaseSpeed: 5
+  BackswingSpeed: 2
+  PerpendicularWeight: 2
+  PerpendicularFullSpeed: 6
+  LookAhead: 0.2
+  SpanLead: 1.2
+  OnwardWeight: 3
+  IgnoreReleased: 0.8
+  KeepTarget: 1.5
+  KeepAtLeast: 0.9
+  ReturnShare: 0.5
+  MaxReturn: 2.5
+  ArmLength: 0.92
+  MaxStretch: 0.16
+  StretchPerSpeed: 0.03
+  StretchRecovery: 0.6
+  MaxSwingSpeed: 10.5
+  SwingPush: 13
+  DragPushing: 0.25
+  DragIdle: 0.9
+  WallBounce: 0.35
+  DropKeeps: 0.6
+  HopKeeps: 0.8
+  HopSpeed: 9.4
+  ThrowLight: 16
+  ThrowHeavy: 10
+  ThrowLift: 0.16
+  BlowRange: 8
+  BlowAngle: 32
+  BlowPush: 26
+  BlowThrustAir: 13
+  BlowThrustGround: 9
+  BlowThrustCart: 420

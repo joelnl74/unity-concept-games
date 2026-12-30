@@ -128,10 +128,10 @@ namespace CleanTheFlue.Rooftops
         public string CanPlace(PieceKind kind, int c, int r, Flow dir, out string warning)
         {
             warning = null;
-            if (!Unlocked) return "Buy the Soot line licence first (Tab)";
+            if (!Unlocked) return ConceptGames.ConceptServices.Input.Fill("Buy the Soot line licence first ({Shortcuts/Upgrades})");
             if (!InGrid(c, r)) return "Aim at the front roof slope";
             if (IsStack(c, r)) return "That's the chimney stack";
-            if (pieces[c, r] != null) return "Something is already here (right-click to remove it)";
+            if (pieces[c, r] != null) return ConceptGames.ConceptServices.Input.Fill("Something is already here ({Build/Remove} on the piece to remove it)");
             if (kind == PieceKind.Downpipe && r != Rows - 1) return "Downpipes go in the gutter (the bottom row)";
             if (kind == PieceKind.Chute && r == Rows - 1 && dir == Flow.Down) return "That would tip bags over the gutter: use a downpipe";
             if (eco.Coins < CostOf(kind)) return "Need $" + CostOf(kind);

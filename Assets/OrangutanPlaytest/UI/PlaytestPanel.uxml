@@ -1,0 +1,39 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="PlaytestPanel.uss" />
+    <ui:VisualElement name="overlay" picking-mode="Ignore">
+        <ui:VisualElement class="bay" picking-mode="Ignore" />
+        <ui:VisualElement name="card">
+            <ui:VisualElement class="header">
+                <ui:Label text="Orangutan" class="title" />
+                <ui:Label text="Harbour playtest" class="subtitle" />
+            </ui:VisualElement>
+            <ui:VisualElement class="body">
+                <ui:VisualElement name="idleControls">
+                    <ui:Button name="solo" text="Play solo" class="primary" />
+                    <ui:Label text="Starts at once. No internet needed." class="hint" />
+                    <ui:Label text="Play with a friend" class="section" />
+                    <ui:Button name="host" text="Host a friend" />
+                    <ui:VisualElement class="row">
+                        <ui:TextField name="invite" label="Invite" max-length="112" />
+                        <ui:Button name="join" text="Join with invite" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="localControls">
+                        <ui:Label text="Two windows on this computer" class="section" />
+                        <ui:VisualElement class="row">
+                            <ui:Button name="hostLocal" text="Host A" />
+                            <ui:Button name="joinLocal" text="Join B" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="sessionControls">
+                    <ui:Button name="start" text="Into the town" class="primary" />
+                    <ui:Button name="wave" text="Send a wave" />
+                    <ui:Button name="copy" text="Copy invite" />
+                    <ui:Button name="leave" text="Leave session" />
+                </ui:VisualElement>
+                <ui:Label name="status" class="status" />
+                <ui:Label name="build" class="revision" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

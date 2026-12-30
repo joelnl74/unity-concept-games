@@ -21,6 +21,7 @@ namespace CleanTheFlue
         float distance = 15f, distanceTarget = 15f;
         float shake;
         float manualTimer;
+        FlueInput input;
         const float FocusZ = 3f;
         const float Yaw = -11f;       // degrees; a slight turn shows the cutaway's depth
         const float Pitch = 7f;       // degrees looking down
@@ -28,8 +29,9 @@ namespace CleanTheFlue
         static readonly Vector2 FocusMin = new Vector2(-5f, 1.0f), FocusMax = new Vector2(5f, 8.8f);
         const float MinDist = 3.5f, MaxDist = 16f;
 
-        public void Init()
+        public void Init(FlueInput input)
         {
+            this.input = input;
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";
             camGo.transform.SetParent(transform, false);
@@ -60,24 +62,15 @@ namespace CleanTheFlue
             if (InputEnabled && !ConceptRuntime.Paused)
             {
                 bool moved = false;
-                float scroll = Input.mouseScrollDelta.y;
-                if (Mathf.Abs(scroll) > 0.01f)
+                float scroll = input.Zoom;
+                if (Mathf.Abs(scroll) > 0.001f)
                 {
-                    distanceTarget = Mathf.Clamp(distanceTarget * (1f - scroll * 0.1f), MinDist, MaxDist);
+                    distanceTarget = Mathf.Clamp(distanceTarget * (1f - scroll * input.Config.ZoomPerNotch), MinDist, MaxDist);
                     moved = true;
                 }
 
-                float speed = 0.55f * distance * dt;
-                if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) { focusTarget.y += speed; moved = true; }
-                if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) { focusTarget.y -= speed; moved = true; }
-                if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) { focusTarget.x -= speed; moved = true; }
-                if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) { focusTarget.x += speed; moved = true; }
-                if (Input.GetMouseButton(1) || Input.GetMouseButton(2))
-                {
-                    float k = distance * 0.0022f;
-                    var delta = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y")) * k * 12f;
-                    if (delta.sqrMagnitude > 0f) { focusTarget -= delta; moved = true; }
-                }
+                var pan = input.Pan * (0.55f * distance * dt) - input.Drag * (input.Config.DragPerCount * distance);
+                if (pan != Vector2.zero) { focusTarget += pan; moved = true; }
                 if (moved) manualTimer = ManualHold;
                 else manualTimer -= dt;
 

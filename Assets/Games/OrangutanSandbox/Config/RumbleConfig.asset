@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e97ccf58dcdbd44f9f9d89362afa697, type: 3}
+  m_Name: RumbleConfig
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.RumbleConfig
+  moments:
+  - moment: 0
+    low: 0.1
+    high: 0.35
+    seconds: 0.09
+    speeds: {x: 1, y: 12}
+  - moment: 2
+    low: 0.5
+    high: 0.3
+    seconds: 0.18
+    speeds: {x: -1, y: 1}
+  - moment: 3
+    low: 0.75
+    high: 0.35
+    seconds: 0.26
+    speeds: {x: 8, y: 20}
+  - moment: 5
+    low: 0.7
+    high: 0.5
+    seconds: 0.22
+    speeds: {x: 1.5, y: 12}
+  weakest: 0.35

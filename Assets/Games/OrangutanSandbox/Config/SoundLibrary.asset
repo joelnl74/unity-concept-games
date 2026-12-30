@@ -1,0 +1,135 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8068993725a6c64585b5b8fcad98fe4, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.SoundLibrary
+  Sounds:
+  - Clip: {fileID: 8300000, guid: d78b1699516d01c458c4268a1aa531d6, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 3c6bc438a4b19cb4a8538e3e430e370b, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: c5d4d4032127455db352e6e5eaf3ede3, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 59e8c02ab9aa1d34599687753eed5ab6, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: d06fa2c8d001f914e8e999d77348f77c, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 6ad1ff9fe62d6e147af1a895bcf2a18e, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 9e0b8daa5dbb8e046bc6fedfb6006e2d, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 2495b96a2ff23aa459d8e51064fd50e3, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: f47eb7d99f034744f8f4f2a4c270d960, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: b956a36f828c4174bad1fcd4e8128f51, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 62a8a6852cfbcdc4b8e0e7c841ae3486, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: bacc06c76fd1fe94e93cf81d691bf5c9, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 51b87f9d8bdc2da4faa179df66d777eb, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 91c24748c28ba8b46aee2bfd11dcd2f2, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: abf138e8e0999f04c857fe9affcc128f, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 437096d169bd480abfb8e6c71b7bd7a0, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 4a5f0c905d7655b448e6df42fab38952, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: dde4edeba9289254fa2be63e66eaf02f, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 0945b02b8f8adf0449478e7e14997239, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 5647aae53e68dc64b87ee28ca3977c3c, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 2570362b0dfc59542a00f013baaf999b, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 0f60103d9b3482b4babb6b6d2e23c749, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: f3fbb406d6465044a88efdbf3eec6d06, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 136acfbf18f4ece4da898ddba9f06670, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: f7ee838922cf07a4f8cb5ea0e9359866, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 84e9f7a79f5d0934c8eec702e6ea4631, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: fe44a4de497c5f94d8465278c2c920ec, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: fc256e8f9c7be0c4ebffa97a38068632, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: d9e5111386de00f43acfbe9c49123027, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 1d18073f727375b43bd657cad8039f66, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 2d04133e293eb564ba4053da0f380d3f, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: a288c7d51170c0444a8d1ae0d4f5cc6c, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: cf4ee0d09b8865d4289b72a24aa27f2a, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 39d356c1eefc4ac40a5a4af475b89038, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 0dda7ab31d5e411db4079024a981a5a3, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: fffeb230b926efc4eadda86c9c93f14f, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 1f90122fd99b11f41a69d5f68f9f00b4, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: c5537fc1e0394f92af17590044735685, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: e8a44078177129d4f9747b902a9df8bd, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: e7c6b03db0ccb6249a226fecdc5410bf, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 2d2d20eaca41ac340b9b54a5d6461a27, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 8086c9772126e8f4592e8ea13be3d182, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 30f189468d247744c89a418c1f392672, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: fe4b8b2f6d4f0474db3004687353e905, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 49c65b3d37ff9a24c836c7e4dd71f718, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 8672285af0e91764a96db37be64f1b5c, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: c682570a80aa8d04ca30a6a63e64720a, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 62b66dd6e1bb0e44cb77b40f0f8fdda7, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 8a4a4195d22f6384580c00f45b4b7628, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 783d9503402833e4db0a065925aad6bb, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 2a8225242f6f1684692ebb3f950be550, type: 3}
+    Volume: 0.7
+  - Clip: {fileID: 8300000, guid: ab6d78ca5adb8684a91169711cd09cf9, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: e0c09fca9b1c036438b91836aba2665b, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: f3085b4ef003a6d419d782c4c9a1a98c, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: c3dcf1e4235670b4097b9db20abc4d41, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 867a3ce6fd308134c8715ba7e9773cdf, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: ae838afd0a21ca1499bef751245882f8, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 3076436e3668b624e8e2f4fe83552e73, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: a263e267451303f42aa8b6c4dfc3ca59, type: 3}
+    Volume: 1
+  MusicVolume: 0.26
+  BayVolume: 0.3

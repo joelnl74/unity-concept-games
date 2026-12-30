@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 618a23ffde664fb4ca511b7329d32194, type: 3}
+  m_Name: FeedbackConfig
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.FeedbackConfig
+  PitchVariation: 0.07
+  Grab:
+    Sound: grab_metal
+    OtherSound: grab_leaf
+    Volume: 0.6
+    Dust: 4
+    DustSize: 0.13
+  Release:
+    Sound: release
+    OtherSound: whoosh_big
+    Volume: 0.55
+    Dust: 5
+    DustSize: 0.11
+  CartLanding:
+    Sound: cart_land
+    OtherSound: 
+    Volume: 0.9
+    Dust: 10
+    DustSize: 0.26
+  HardLanding:
+    Sound: land_hard
+    OtherSound: 
+    Volume: 1
+    Dust: 10
+    DustSize: 0.28
+  MissedGrab:
+    Sound: grab_miss
+    OtherSound: 
+    Volume: 0.6
+    Dust: 6
+    DustSize: 0.2
+  CartImpact:
+    Sound: crash
+    OtherSound: 
+    Volume: 1
+    Dust: 4
+    DustSize: 0.25
+  StuntLandingDust: 18
+  TumbleDust: 16
+  Shake: {x: 0.12, y: 0.4}
+  HardestCrash: 12

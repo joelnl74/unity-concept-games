@@ -1,0 +1,27 @@
+.toasts { position: absolute; top: 146px; left: 50%; width: 31%; height: 400px; translate: -50% 0; }
+.toasts--compact { top: 24px; }
+.toast-slot { position: absolute; left: 0; right: 0; top: 0; }
+.toast { flex-direction: row; align-items: center; min-height: 60px; padding: 8px 20px 8px 26px; border-radius: 14px; background-color: rgba(18, 15, 20, 0.94); }
+.toast__line { position: absolute; left: 0; top: 0; bottom: 0; width: 10px; border-top-left-radius: 14px; border-bottom-left-radius: 14px; background-color: var(--cg-info); }
+.toast__text { flex-shrink: 1; flex-grow: 1; font-size: 27px; }
+.cg-kind--good .toast__line { background-color: var(--cg-good); }
+.cg-kind--warning .toast__line { background-color: var(--cg-bad); }
+.cg-kind--reward .toast__line { background-color: var(--cg-gold); }
+.cg-kind--unlock .toast__line { background-color: var(--cg-unlock); }
+
+.pause { width: 560px; }
+.settings { width: 860px; }
+.log { width: 1040px; height: 80%; }
+.log__lines { flex-grow: 1; margin: 16px 0; }
+.log-line { flex-direction: row; align-items: center; min-height: 46px; margin: 4px 0; }
+.log-line__time { width: 96px; }
+
+/* a tool for whoever makes the game: small on purpose, so it leaves the game in view */
+.debug { position: absolute; left: 24px; bottom: 24px; width: 780px; padding: 14px 18px; background-color: rgba(10, 12, 18, 0.92); border-radius: 12px; }
+.debug .unity-label { font-size: 20px; }
+.debug__title { -unity-font-style: bold; color: var(--cg-info); }
+.debug__status { margin: 8px 0; min-height: 60px; }
+.debug__row { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.debug__button { margin: 3px; padding: 4px 14px; min-height: 36px; font-size: 20px; border-width: 2px; border-color: rgba(0, 0, 0, 0); border-radius: 8px; background-color: var(--cg-cool); color: var(--cg-cream); }
+.debug__button:hover { background-color: rgb(80, 87, 104); }
+.debug__button:focus { border-color: var(--cg-gold); }

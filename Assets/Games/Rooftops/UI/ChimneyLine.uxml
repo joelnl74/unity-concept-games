@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="chimney" picking-mode="Ignore">
+        <ui:Label name="name" text="No. 1  Mrs Hobb" class="cg-grow chimney__name" picking-mode="Ignore" />
+        <ui:Label name="machine" text="M" class="chimney__machine" picking-mode="Ignore" />
+        <ui:Label name="finds" text="0/2" class="chimney__finds cg-right" picking-mode="Ignore" />
+        <ui:Label name="state" text="0%" class="chimney__state cg-right" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

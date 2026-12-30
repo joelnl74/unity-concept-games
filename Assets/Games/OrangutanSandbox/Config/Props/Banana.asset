@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5d2c36f1d2873e4b9ff4885046162fc, type: 3}
+  m_Name: Banana
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropDefinition
+  TypeName: Banana
+  HitSound: {fileID: 8300000, guid: dde4edeba9289254fa2be63e66eaf02f, type: 3}
+  Food: 1
+  IsBlower: 0
+  Handle: {x: 0, y: 0.16, z: 0}
+  WindHeight: 0
+  RollStopSpeed: 0
+  RockingSpeed: 0.4
+  RockingSpin: 2
+  RockingPatience: 4
+  MinHit: 1.5
+  DustHit: 7
+  NoisePerSpeed: 1.2
+  NoiseMax: 12

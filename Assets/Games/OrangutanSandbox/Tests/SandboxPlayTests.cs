@@ -6,7 +6,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace OrangutanSandbox.Tests
 {
@@ -23,14 +23,15 @@ namespace OrangutanSandbox.Tests
             if (string.IsNullOrEmpty(ShotDir) || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
             var cam = Camera.main != null ? Camera.main : Object.FindAnyObjectByType<Camera>();
             var canvases = Object.FindObjectsByType<Canvas>().Where(c => c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay).ToArray();
-            var rt = new RenderTexture(1600, 900, 24);
+            var rt = new RenderTexture(StyleCapture.Width, StyleCapture.Height, 24);
             foreach (var c in canvases) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = 0.2f + 0.001f * (200 - c.sortingOrder); }
             cam.targetTexture = rt;
             Canvas.ForceUpdateCanvases();
             cam.Render();
+            PanelShot.DrawOver(rt);
             RenderTexture.active = rt;
-            var t = new Texture2D(1600, 900, TextureFormat.RGB24, false);
-            t.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+            var t = new Texture2D(StyleCapture.Width, StyleCapture.Height, TextureFormat.RGB24, false);
+            t.ReadPixels(new Rect(0, 0, StyleCapture.Width, StyleCapture.Height), 0, 0);
             t.Apply();
             RenderTexture.active = null;
             cam.targetTexture = null;
@@ -64,12 +65,17 @@ namespace OrangutanSandbox.Tests
             SceneManager.LoadScene("Hub");
             yield return null;
             yield return null;
-            var card = GameObject.Find("Card_orangutan-sandbox");
+            var hub = GameObject.Find("UI").GetComponent<UIDocument>().rootVisualElement;
+            var card = hub.Q("Card_orangutan-sandbox");
             Assert.IsNotNull(card, "The hub has no Orangutan Sandbox card");
-            card.GetComponent<Button>().onClick.Invoke();
+            using (var click = ClickEvent.GetPooled())
+            {
+                click.target = card;
+                card.SendEvent(click);
+            }
             yield return null;
             Shot("hub");
-            GameObject.Find("Play").GetComponent<Button>().onClick.Invoke();
+            UiPress.Submit(hub.Q("play"));
             yield return null;
             yield return null;
             Assert.AreEqual("OrangutanSandbox", SceneManager.GetActiveScene().name);
@@ -83,14 +89,14 @@ namespace OrangutanSandbox.Tests
             Assert.Greater(game.Level.Grips.Count, 50);
             Assert.Greater(game.Level.Loop.Length, 300f);
             Assert.Greater(game.Level.Props.Count, 40);
-            Assert.AreEqual(10, game.Level.People.Count);
+            Assert.AreEqual(22, game.Level.People.Count);
             Assert.AreEqual(4, game.Cart.WheelsDown, "The cart does not rest on its wheels");
             Assert.AreEqual(ApeState.Ground, game.Ape.State);
             foreach (var r in game.GetComponentsInChildren<Renderer>())
                 foreach (var m in r.sharedMaterials)
                     Assert.IsTrue(m != null && m.shader.name != "Hidden/InternalErrorShader", r.name + " has a broken material");
             Shot("start");
-            var map = (Texture2D)GameObject.Find("Map").GetComponent<UnityEngine.UI.RawImage>().texture;
+            var map = game.Hud.GetComponentInChildren<UIDocument>().rootVisualElement.Q("mapPicture").resolvedStyle.backgroundImage.texture;
             if (!string.IsNullOrEmpty(ShotDir)) File.WriteAllBytes(Path.Combine(ShotDir, "map.png"), map.EncodeToPNG());
             if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
                 Assert.Greater(map.GetPixels32(5).Select(c => c.r / 16 * 256 + c.g / 16 * 16 + c.b / 16).Distinct().Count(), 20, "The map is blank");
@@ -150,7 +156,7 @@ namespace OrangutanSandbox.Tests
             Shot("landed");
             Assert.AreEqual(ApeState.Cart, ape.State, "Never made it back into the cart. Route:" + route);
             Assert.AreEqual(1, game.StuntsDone, "The stunt was not recognised. Route:" + route);
-            Assert.GreaterOrEqual(game.BestHolds, 4);
+            Assert.GreaterOrEqual(game.LastHolds, 4);
         }
 
         [UnityTest]
@@ -242,7 +248,7 @@ namespace OrangutanSandbox.Tests
             Shot("roof");
 
             // walk the last of the track and up the stairs
-            var house = game.Level.Mark("treehouse");
+            var house = game.Level.Treehouse;
             ape.ExternalMove = Vector3.zero;
             ape.Teleport(house + new Vector3(0f, 1.5f, 0f));
             game.Cam.Yaw = 165f;

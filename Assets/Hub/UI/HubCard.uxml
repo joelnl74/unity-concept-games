@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="card" class="cg-item hub-card" focusable="true">
+        <ui:VisualElement name="accent" class="hub-card__accent" picking-mode="Ignore" />
+        <ui:VisualElement class="cg-row" picking-mode="Ignore">
+            <ui:Label name="title" text="Game" class="hub-card__title cg-grow" picking-mode="Ignore" />
+            <ui:Label name="status" text="Prototype" class="hub-card__status" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:Label name="pitch" text="One line about the game." class="cg-dim" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

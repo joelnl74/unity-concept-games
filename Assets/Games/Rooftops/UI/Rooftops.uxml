@@ -1,0 +1,123 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:cg="ConceptGames">
+    <ui:Template name="ChimneyLine" src="ChimneyLine.uxml" />
+    <ui:Style src="Rooftops.uss" />
+    <ui:VisualElement name="hud" class="cg-fill" picking-mode="Ignore">
+        <ui:VisualElement class="hud__centre" picking-mode="Ignore">
+            <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement class="cg-safe" picking-mode="Ignore">
+            <ui:VisualElement class="hud__top" picking-mode="Ignore">
+                <ui:VisualElement class="cg-panel hud__stats" picking-mode="Ignore">
+                    <ui:Label name="coins" text="$0" class="hud__coins" />
+                    <ui:Label name="sackText" text="Sack 0 / 30" />
+                    <ui:VisualElement class="cg-bar hud__bar"><ui:VisualElement name="sackFill" class="cg-bar__fill hud__sack" /></ui:VisualElement>
+                    <ui:Label name="tools" text="Rods 2.4 m" class="cg-dim" />
+                    <ui:Label name="counts" text="Machines 0/0" class="cg-dim" />
+                </ui:VisualElement>
+                <ui:VisualElement class="cg-panel hud__terrace" picking-mode="Ignore">
+                    <ui:VisualElement class="chimney" picking-mode="Ignore">
+                        <ui:Label text="THE TERRACE" class="cg-dim cg-grow hud__head" />
+                        <ui:Label text="finds" class="cg-dim chimney__finds cg-right" />
+                        <ui:Label text="clean" class="cg-dim chimney__state cg-right" />
+                    </ui:VisualElement>
+                    <ui:Instance name="chimney0" template="ChimneyLine" picking-mode="Ignore" />
+                    <ui:Instance name="chimney1" template="ChimneyLine" picking-mode="Ignore" />
+                    <ui:Instance name="chimney2" template="ChimneyLine" picking-mode="Ignore" />
+                    <ui:Instance name="chimney3" template="ChimneyLine" picking-mode="Ignore" />
+                    <ui:Instance name="chimney4" template="ChimneyLine" picking-mode="Ignore" />
+                    <ui:Instance name="chimney5" template="ChimneyLine" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="cg-grow" picking-mode="Ignore" />
+            <ui:VisualElement name="promptPlate" class="prompt" picking-mode="Ignore">
+                <cg:KeyHint name="prompt" text="Prompt" class="prompt__main" />
+                <ui:Label name="subPrompt" text="More about it" class="cg-centre prompt__sub" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="hud__bottom" picking-mode="Ignore">
+                <ui:VisualElement class="hud__side" picking-mode="Ignore">
+                    <ui:VisualElement name="gauge" class="cg-panel" picking-mode="Ignore">
+                        <ui:Label text="DRAUGHT GAUGE" class="cg-dim hud__head" />
+                        <ui:VisualElement class="cg-bar"><ui:VisualElement name="gaugeFill" class="cg-bar__fill" /></ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="hud__side" picking-mode="Ignore">
+                    <ui:VisualElement name="line" class="cg-panel" picking-mode="Ignore">
+                        <ui:VisualElement class="cg-row">
+                            <ui:Label text="SOOT LINE" class="cg-dim cg-grow hud__head" />
+                            <ui:Label name="lineEarned" text="$0" class="cg-gold hud__head" />
+                        </ui:VisualElement>
+                        <ui:Label name="lineBags" text="0 bags shipped" />
+                        <ui:Label name="lineTrouble" text="1 jammed" class="cg-bad" />
+                        <ui:Label name="lineParts" text="0 chutes, 0 pipes" class="cg-dim" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="buildBar" class="build" picking-mode="Ignore">
+                <ui:Label text="BUILD" class="cg-strong cg-gold build__head" />
+                <ui:VisualElement name="chute" class="build__piece" picking-mode="Ignore"><cg:KeyHint action="Build/Chute" class="build__key" /><ui:Label name="chuteName" text="Chute $5" /></ui:VisualElement>
+                <ui:VisualElement name="downpipe" class="build__piece" picking-mode="Ignore"><cg:KeyHint action="Build/Downpipe" class="build__key" /><ui:Label name="downpipeName" text="Downpipe $20" /></ui:VisualElement>
+                <cg:KeyHint action="Build/NextPiece" text="Other piece" />
+                <cg:KeyHint name="rotateText" action="Build/Rotate" text="down-slope" />
+                <cg:KeyHint action="Build/Remove" text="Remove" />
+                <cg:KeyHint name="buildLeave" action="Build/Leave" text="Done" />
+            </ui:VisualElement>
+            <ui:Label name="buildHelp" text="Blue plates: machine spouts   Green plates: gutter over a cart   Bags slide down and sideways, never uphill" class="cg-centre hud__shadow" picking-mode="Ignore" />
+            <ui:VisualElement name="keys" class="cg-keys hud__keys" picking-mode="Ignore">
+                <cg:KeyHint action="Gameplay/Move" text="Move" />
+                <cg:KeyHint action="Gameplay/Jump" text="Jump" />
+                <cg:KeyHint action="Gameplay/Run" text="Run" />
+                <cg:KeyHint action="Gameplay/Use" text="Sweep" />
+                <cg:KeyHint action="Shortcuts/Upgrades" text="Upgrades" />
+                <cg:KeyHint name="buildKey" action="Gameplay/Build" text="Build line" />
+                <cg:KeyHint action="Gameplay/Headlamp" text="Lamp" />
+                <cg:KeyHint action="Always/Pause" text="Pause" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="floats" class="cg-fill" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:VisualElement name="shop" class="cg-overlay">
+        <ui:VisualElement class="cg-card shop">
+            <ui:VisualElement class="cg-row shop__head">
+                <ui:Label text="UPGRADES" class="cg-heading cg-grow" />
+                <ui:Label name="shopCoins" text="$0" class="cg-heading" />
+            </ui:VisualElement>
+            <ui:ScrollView name="upgrades" class="shop__list" horizontal-scroller-visibility="Hidden" focusable="false" />
+            <ui:VisualElement class="cg-row shop__foot">
+                <cg:KeyHint action="UI/Submit" text="Buy" />
+                <cg:KeyHint action="Shortcuts/Upgrades" text="Close" />
+                <ui:VisualElement class="cg-grow" />
+                <ui:Button name="closeShop" text="Close" class="cg-item cg-button shop__close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="title" class="cg-overlay roof-title">
+        <ui:VisualElement class="cg-card roof-title__card">
+            <ui:Label text="CLEAN THE FLUE: ROOFTOPS" class="cg-title cg-centre roof-title__name" />
+            <ui:Label text="Six chimneys on Coal Row and a long night ahead. Walk the roofs, sweep each flue with your rods, and dig out what people dropped down them years ago." class="cg-centre roof-title__text" />
+            <ui:Label text="Sell soot at the scaffold hopper, buy longer rods, then bolt rotary machines onto the stacks and lay a soot line of chutes and downpipes, so the bags ride down to the merchant's cart on their own." class="cg-centre roof-title__text" />
+            <ui:VisualElement class="cg-keys roof-title__keys">
+                <cg:KeyHint action="Gameplay/Move" text="Move" />
+                <cg:KeyHint action="Gameplay/Look" text="Look" />
+                <cg:KeyHint action="Gameplay/Jump" text="Jump" />
+                <cg:KeyHint action="Gameplay/Run" text="Run" />
+                <cg:KeyHint action="Gameplay/Use" text="Hold to sweep" />
+                <cg:KeyHint action="Gameplay/Interact" text="Use, sell, contracts" />
+                <cg:KeyHint action="Shortcuts/Upgrades" text="Upgrades" />
+                <cg:KeyHint action="Gameplay/Build" text="Build the soot line" />
+                <cg:KeyHint action="Gameplay/Headlamp" text="Headlamp" />
+            </ui:VisualElement>
+            <ui:Button name="start" text="START SWEEPING" class="cg-item cg-button cg-button--warm roof-title__start" />
+            <ui:Button name="titleHub" text="Back to hub" class="cg-item cg-button roof-title__hub" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="win" class="cg-overlay roof-title">
+        <ui:VisualElement class="cg-card roof-title__card">
+            <ui:Label text="COAL ROW IS SWEPT" class="cg-title cg-centre roof-title__name" />
+            <ui:Label name="winStats" text="Stats" class="cg-centre win__stats" />
+            <ui:VisualElement class="cg-row">
+                <ui:Button name="keep" text="Keep sweeping" class="cg-item cg-button cg-button--green cg-grow" />
+                <ui:Button name="winHub" text="Back to hub" class="cg-item cg-button cg-grow win__right" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,8 +1,14 @@
 {
   "dependencies": {
     "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.4.1",
+    "com.unity.inputsystem": "1.19.0",
+    "com.unity.multiplayer.playmode": "2.0.2",
+    "com.unity.netcode.gameobjects": "2.13.0",
+    "com.unity.services.authentication": "3.7.1",
+    "com.unity.services.multiplayer": "2.2.3",
     "com.unity.test-framework": "1.6.0",
     "com.unity.render-pipelines.universal": "17.5.0",
+    "com.unity.transport": "6.5.0",
     "com.unity.ugui": "2.0.0",
     "com.unity.modules.audio": "1.0.0",
     "com.unity.modules.imageconversion": "1.0.0",

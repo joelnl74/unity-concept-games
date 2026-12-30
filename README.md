@@ -34,7 +34,7 @@ These live in `Assets/Shared` and work in every game:
 1. Make a folder `Assets/Games/<Name>/Scripts` with an assembly definition that references `ConceptGames.Shared` and `UnityEngine.UI` (copy the Clean The Flue one).
 2. Write a root component that implements `IConceptGame` and calls `ConceptRuntime.Register(this)` in `Awake`. That one interface hooks the game into pause, debug and the hub.
 3. Add an entry to `ConceptCatalog.Games` in `Assets/Shared/Scripts/ConceptRuntime.cs`, with the scene path and your component's type.
-4. Run **Concept Games > Rebuild All Scenes**. The new game appears in the hub.
+4. Run **Concept Games > Rebuild All Scenes**. The new game appears in the hub. To lay the scene out by hand afterwards, set `SceneIsAuthored = true` in the entry, or the next rebuild wipes your changes. Orangutan Sandbox works this way.
 
 Put each game's runtime-loaded assets under `Assets/Games/<Name>/Resources/<Name>/` so names never clash between games.
 

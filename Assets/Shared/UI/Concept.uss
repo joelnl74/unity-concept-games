@@ -1,0 +1,93 @@
+/* The look the hub, both chimney games and the shared menus have in common: dark warm panels, gold headings, cream text.
+   Pixels at 1920x1080. Nothing that must be read is under 26 px. Only the debug panel is smaller. */
+:root {
+    --cg-panel: rgba(18, 15, 20, 0.88);
+    --cg-panel-solid: rgba(23, 20, 26, 0.97);
+    --cg-card: rgb(41, 33, 31);
+    --cg-card-off: rgb(28, 26, 26);
+    --cg-gold: rgb(255, 201, 92);
+    --cg-cream: rgb(247, 237, 217);
+    --cg-dim: rgb(186, 176, 160);
+    --cg-good: rgb(143, 219, 117);
+    --cg-bad: rgb(255, 128, 97);
+    --cg-info: rgb(140, 191, 255);
+    --cg-unlock: rgb(199, 153, 255);
+    --cg-warm: rgb(173, 100, 36);
+    --cg-cool: rgb(64, 69, 82);
+    --cg-green: rgb(68, 110, 50);
+    --cg-red: rgb(115, 51, 46);
+    --cg-text: 26px;
+    --cg-text-m: 30px;
+    --cg-text-l: 40px;
+    --cg-text-xl: 60px;
+}
+
+.unity-label { margin: 0; padding: 0; color: var(--cg-cream); font-size: var(--cg-text); white-space: pre-wrap; }
+
+.cg-fill { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.cg-safe { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 54px 5%; }
+.cg-row { flex-direction: row; align-items: center; }
+.cg-grow { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+
+.cg-overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(3, 3, 8, 0.66); }
+.cg-panel { background-color: var(--cg-panel); border-radius: 14px; padding: 18px 22px; }
+.cg-card { background-color: var(--cg-panel-solid); border-radius: 18px; padding: 30px 44px; max-height: 94%; }
+
+.cg-title { font-size: var(--cg-text-xl); -unity-font-style: bold; color: var(--cg-gold); text-shadow: 0 3px 4px rgba(0, 0, 0, 0.6); }
+.cg-heading { flex-shrink: 0; font-size: var(--cg-text-l); -unity-font-style: bold; color: var(--cg-gold); }
+.cg-strong { font-size: var(--cg-text-m); -unity-font-style: bold; }
+.cg-dim { color: var(--cg-dim); }
+.cg-gold { color: var(--cg-gold); }
+.cg-good { color: var(--cg-good); }
+.cg-bad { color: var(--cg-bad); }
+.cg-centre { -unity-text-align: upper-center; }
+.cg-right { -unity-text-align: upper-right; }
+
+/* everything a key or a controller can reach. The mark is a ring, a lighter face and a little size, never colour alone */
+.cg-item { border-width: 4px; border-color: rgba(0, 0, 0, 0); border-radius: 14px; transition-property: scale; transition-duration: 0.1s; }
+.cg-item:focus { border-color: var(--cg-gold); scale: 1.02; }
+/* the runtime theme gives a focused button a blue edge */
+.cg-item.cg-button:focus, .cg-item.cg-button:focus:hover { border-color: rgb(255, 236, 190); }
+
+.cg-button { flex-shrink: 0; min-height: 60px; margin: 6px 0; padding: 4px 26px; background-color: var(--cg-cool); color: var(--cg-cream); font-size: var(--cg-text-m); -unity-font-style: bold; -unity-text-align: middle-center; }
+.cg-button:hover { background-color: rgb(80, 87, 104); }
+.cg-button:focus { background-color: rgb(88, 96, 115); }
+.cg-button:active { background-color: rgb(48, 52, 62); }
+.cg-button--warm { background-color: var(--cg-warm); }
+.cg-button--warm:hover, .cg-button--warm:focus { background-color: rgb(196, 116, 44); }
+.cg-button--warm:active { background-color: rgb(140, 80, 28); }
+.cg-button--green { background-color: var(--cg-green); }
+.cg-button--green:hover, .cg-button--green:focus { background-color: rgb(80, 130, 58); }
+.cg-button--red { background-color: var(--cg-red); }
+.cg-button--red:hover, .cg-button--red:focus { background-color: rgb(140, 62, 56); }
+.cg-button--off, .cg-button--off:hover, .cg-button--off:focus { background-color: rgb(44, 42, 44); color: var(--cg-dim); }
+.cg-button:disabled { opacity: 1; background-color: rgb(44, 42, 44); color: var(--cg-dim); }
+
+/* a key or button and what it does */
+.cg-key { flex-direction: row; align-items: center; margin-right: 26px; }
+.cg-key__chip { flex-shrink: 0; min-width: 38px; height: 38px; margin-right: 10px; padding: 0 5px; border-radius: 8px; background-color: var(--cg-cream); color: rgb(28, 22, 18); font-size: 26px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; }
+.cg-key--wide .cg-key__chip { padding: 0 11px; }
+.cg-key--pad .cg-key__chip { border-radius: 19px; }
+.cg-key__text { color: var(--cg-cream); white-space: pre; }
+.cg-keys { flex-shrink: 0; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 18px; }
+
+.cg-bar { height: 20px; border-radius: 7px; background-color: rgba(0, 0, 0, 0.6); overflow: hidden; }
+.cg-bar__fill { height: 100%; width: 0; border-radius: 7px; background-color: var(--cg-gold); }
+
+/* kind of message: colour and sign, never colour alone */
+.cg-kind { flex-shrink: 0; width: 38px; height: 38px; margin-right: 14px; border-radius: 19px; font-size: 26px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(24, 20, 26); background-color: var(--cg-info); }
+.cg-kind--good .cg-kind { background-color: var(--cg-good); }
+.cg-kind--warning .cg-kind { background-color: var(--cg-bad); }
+.cg-kind--reward .cg-kind { background-color: var(--cg-gold); }
+.cg-kind--unlock .cg-kind { background-color: var(--cg-unlock); }
+
+.cg-setting { flex-direction: row; align-items: center; min-height: 62px; margin: 4px 0; padding: 4px 16px; background-color: var(--cg-card); }
+.cg-setting:focus { background-color: rgb(66, 50, 42); }
+.cg-setting__name { flex-grow: 1; font-size: 28px; }
+.cg-setting__bar { width: 240px; height: 22px; border-radius: 8px; background-color: rgba(0, 0, 0, 0.6); }
+.cg-setting__fill { height: 100%; width: 0; border-radius: 8px; background-color: var(--cg-gold); }
+.cg-setting__value { width: 150px; font-size: 28px; -unity-text-align: middle-center; }
+.cg-setting__arrow { width: 48px; height: 48px; font-size: 40px; -unity-font-style: bold; -unity-text-align: middle-center; color: var(--cg-gold); border-radius: 10px; }
+.cg-setting__arrow:hover { background-color: rgba(255, 255, 255, 0.12); }
+
+.cg-float { position: absolute; translate: -50% -50%; -unity-font-style: bold; white-space: nowrap; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8); }

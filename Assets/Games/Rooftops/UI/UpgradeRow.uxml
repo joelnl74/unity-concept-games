@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="upgrade">
+        <ui:VisualElement class="cg-grow">
+            <ui:Label name="name" text="Upgrade" class="upgrade__name" />
+            <ui:Label name="blurb" text="What it does" class="cg-dim upgrade__blurb" />
+        </ui:VisualElement>
+        <ui:VisualElement class="upgrade__state">
+            <ui:Label name="level" text="Lv 0/3" class="cg-dim" />
+            <ui:Label name="info" text="20 cm > 28 cm" />
+        </ui:VisualElement>
+        <ui:Button name="buy" text="$20" class="cg-item cg-button cg-button--warm upgrade__buy" />
+    </ui:VisualElement>
+</ui:UXML>

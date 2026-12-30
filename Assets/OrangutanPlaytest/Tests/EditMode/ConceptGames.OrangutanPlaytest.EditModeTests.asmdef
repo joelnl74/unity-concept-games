@@ -1,0 +1,14 @@
+{
+    "name": "ConceptGames.OrangutanPlaytest.EditModeTests",
+    "rootNamespace": "Orangutan.Playtest.Tests",
+    "references": ["ConceptGames.OrangutanPlaytest", "ConceptGames.OrangutanPlaytest.Editor", "ConceptGames.OrangutanSandbox", "ConceptGames.OrangutanSandbox.Coop", "Unity.Netcode.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
