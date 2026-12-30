@@ -1,0 +1,14 @@
+{
+    "name": "ConceptGames.OrangutanSandbox.Tests",
+    "rootNamespace": "OrangutanSandbox.Tests",
+    "references": ["ConceptGames.Shared", "ConceptGames.Hub", "ConceptGames.OrangutanSandbox", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "unityMCP": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["--from", "mcpforunityserver==10.4.1", "mcp-for-unity", "--transport", "stdio"]
+    }
+  }
+}

@@ -62,6 +62,23 @@ namespace ConceptGames
                 Status = "Prototype",
                 Accent = new Color(0.55f, 0.75f, 1f)
             },
+            new ConceptInfo
+            {
+                Id = "orangutan-sandbox",
+                Title = "Orangutan Sandbox",
+                Scene = "OrangutanSandbox",
+                ScenePath = "Assets/Games/OrangutanSandbox/OrangutanSandbox.unity",
+                BootstrapType = "OrangutanSandbox.SandboxGame, ConceptGames.OrangutanSandbox",
+                Pitch = "Third-person physics playground: a mischievous orangutan, a golf cart and a waterfront town.",
+                Description =
+                    "One block of a Pacific Northwest harbour town to climb, swing through and mess with. Drive the golf cart, " +
+                    "throw the furniture, bother the locals with a leaf blower, or run up to the treehouse.\n\n" +
+                    "Signature stunt: leap out of the moving cart, swing across the rooftops and drop back in near the marina. " +
+                    "The cart keeps rolling without you. There is one optional job and no way to lose.",
+                Controls = "WASD/mouse move   Space jump, grab, swing   E drive, pick up   LMB throw, blow   Shift handbrake   R call cart",
+                Status = "Prototype",
+                Accent = new Color(1f, 0.48f, 0.14f)
+            },
         };
     }
 

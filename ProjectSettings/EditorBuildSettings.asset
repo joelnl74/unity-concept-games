@@ -11,4 +11,10 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Games/CleanTheFlue/CleanTheFlue.unity
     guid: 8137012456445694d934c950ab2a35b0
+  - enabled: 1
+    path: Assets/Games/Rooftops/Rooftops.unity
+    guid: d55a671c874f0a749add5dfdf09c30af
+  - enabled: 1
+    path: Assets/Games/OrangutanSandbox/OrangutanSandbox.unity
+    guid: e1214d0b55192cd4f90ef99a9550354c
   m_configObjects: {}

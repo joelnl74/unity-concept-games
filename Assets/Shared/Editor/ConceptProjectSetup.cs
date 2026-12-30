@@ -74,6 +74,14 @@ namespace ConceptGames.EditorTools
             if (info != null) OpenScene(info.ScenePath);
         }
 
+        [MenuItem("Concept Games/Open Orangutan Sandbox", priority = 22)]
+        static void OpenOrangutanSandbox()
+        {
+            CreateMissingScenes();
+            var info = ConceptCatalog.Games.Find(g => g.Id == "orangutan-sandbox");
+            if (info != null) OpenScene(info.ScenePath);
+        }
+
         [MenuItem("Concept Games/Rebuild All Scenes", priority = 40)]
         static void RebuildAll()
         {

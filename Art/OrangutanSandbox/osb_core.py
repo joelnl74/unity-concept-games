@@ -1,0 +1,436 @@
+"""Orangutan Sandbox art: shared mesh builder, palette and textures (run inside Blender).
+
+Blender space here is X = east, Y = north, Z = up, in metres. Characters and vehicles face -Y.
+Everything is generated, so there are no third-party assets.
+"""
+import math
+import os
+import random
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+V = Vector
+UP = V((0, 0, 1))
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+MODELS = os.path.join(ROOT, "Assets", "Games", "OrangutanSandbox", "Resources", "OrangutanSandbox", "Models")
+TEX = os.path.join(MODELS, "Textures")
+
+# ---------------------------------------------------------------- palette
+# name: (hex colour, roughness, metallic, emission strength, texture, metres per texture tile)
+PALETTE = {
+    "fur_a": ("E2540C", .85), "fur_b": ("CC4208", .85), "fur_c": ("EC6A18", .85), "fur_under": ("B23E08", .9),
+    "skin_tan": ("E3A56C", .7), "skin_dark": ("5A3427", .7), "belly": ("F08A42", .75),
+    "shades": ("0E1014", .12), "mouth": ("7A3A2C", .8),
+    "cart_green": ("3F7F35", .28), "cart_dark": ("23262A", .6), "cream": ("F4E6C6", .55), "tyre": ("2B2B2E", .9),
+    "hub": ("C9CCD0", .35, .6), "lamp_white": ("FFF6D8", .2, 0, 1.2), "lamp_red": ("E8261C", .25, 0, .7),
+    "steel": ("8C949C", .35, .7), "black_metal": ("2C3036", .5, .3), "grip": ("FFC02E", .45),
+    "awning_yellow": ("FFC22B", .8), "awning_blue": ("2C5FBF", .8), "awning_red": ("E4503E", .8), "white": ("FBF6EA", .75),
+    "concrete": ("C9C4BC", .9, 0, 0, "concrete", 4), "concrete_dark": ("8E8A88", .9, 0, 0, "concrete_dark", 4),
+    "cedar": ("B8733C", .8, 0, 0, "cedar", 2.4), "deck": ("A9793F", .85, 0, 0, "deck", 2.4),
+    "brick": ("B98A6E", .9, 0, 0, "brick", 2.4), "timber": ("8A5A32", .85), "timber_light": ("C08A4C", .85),
+    "asphalt": ("5B5866", .95, 0, 0, "asphalt", 6), "paving": ("D8C8AE", .9, 0, 0, "paving", 4),
+    "curb": ("E6DCC8", .9), "paint": ("F7F2E2", .85), "paint_yellow": ("F7B92C", .85),
+    "roof": ("A7A3A6", .95, 0, 0, "gravel", 4), "grass": ("6FA63A", .95, 0, 0, "grass", 9), "dirt": ("B58A56", .95, 0, 0, "dirt", 5),
+    "sand": ("E9D3A0", .95), "rock": ("8D8A92", .95), "rock_dark": ("6E6C78", .95),
+    "leaf_a": ("5FA32A", .8), "leaf_b": ("7DBB34", .8), "leaf_c": ("47861F", .85), "leaf_dark": ("2F6420", .9),
+    "pine_a": ("2F7040", .9), "pine_b": ("3B8347", .9), "pine_c": ("245A38", .9), "bark": ("7B5233", .95),
+    "flower_pink": ("F2719E", .7), "flower_yellow": ("FFD13B", .7), "flower_white": ("FFF3F0", .7),
+    "glass_dark": ("39576E", .08, .1), "glass": ("BFE3EE", .05, 0, 0, None, 1, .16),
+    "warm_wall": ("E9A95A", .8, 0, .25), "shop_blue": ("7FB6C9", .8, 0, .15), "shop_red": ("C96A52", .8, 0, .15),
+    "banner_blue": ("1F5FAE", .75), "sign_dark": ("4A3A35", .7), "sign_red": ("8E3A2B", .7),
+    "water": ("2C93C6", .12, 0, 0, "water", 14), "hull_white": ("F6F4EE", .3), "hull_blue": ("245C9C", .3), "sail": ("EFE8D8", .8),
+    "hill_a": ("4F8C52", 1), "hill_b": ("5F9C74", 1), "mountain": ("7FA0C4", 1), "snow": ("F4F8FF", .9),
+    "cloud": ("FFFFFF", 1, 0, .35), "roof_red": ("B5574A", .9), "roof_grey": ("5F6B78", .9), "house_cream": ("EBDDC0", .9), "house_blue": ("9DB8C9", .9),
+    "cone_orange": ("FF6A1C", .6), "plastic_blue": ("2F77D0", .4), "plastic_red": ("DD3B2E", .4), "plastic_yellow": ("FFC529", .35),
+    "banana": ("FFD83A", .55), "apple": ("D92B26", .3), "crate": ("C6934F", .85), "cardboard": ("CFA068", .9),
+    "skin_a": ("F0B58C", .7), "skin_b": ("9A613F", .7), "shirt_teal": ("2FA59A", .8), "shirt_yellow": ("F5B62D", .8), "shirt_pink": ("EE6E8E", .8),
+    "denim": ("3C5E92", .85), "khaki": ("C2A36B", .85), "hair": ("40281F", .9), "shoe": ("F3EFE6", .7), "bag": ("33557F", .8), "eye": ("17171B", .3),
+}
+
+
+def srgb(h):
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return tuple(x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c)
+
+
+def mat(name):
+    full = "OS_" + name
+    m = bpy.data.materials.get(full)
+    if m:
+        return m
+    p = list(PALETTE[name]) + [None] * 7
+    col, rough, metal, emit, tex, _, alpha = p[0], p[1], p[2] or 0, p[3] or 0, p[4], p[5], p[6]
+    m = bpy.data.materials.new(full)
+    m.use_nodes = True
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    rgb = srgb(col)
+    b.inputs["Base Color"].default_value = (*rgb, 1)
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Metallic"].default_value = metal
+    m.diffuse_color = (*rgb, alpha or 1)
+    m.roughness, m.metallic = rough, metal
+    if emit:
+        b.inputs["Emission Color"].default_value = (*rgb, 1)
+        b.inputs["Emission Strength"].default_value = emit
+    if alpha:
+        b.inputs["Alpha"].default_value = alpha
+    if tex:
+        t = m.node_tree.nodes.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(os.path.join(TEX, "osb_" + tex + ".png"), check_existing=True)
+        m.node_tree.links.new(t.outputs[0], b.inputs["Base Color"])
+    return m
+
+
+# ---------------------------------------------------------------- textures
+def noise(n, cells, seed, octaves=4):
+    r = np.random.default_rng(seed)
+    out, amp, tot = np.zeros((n, n)), 1.0, 0.0
+    for o in range(octaves):
+        c = cells * 2 ** o
+        g = r.random((c, c))
+        t = np.arange(n) * c / n
+        i = t.astype(int)
+        f = t - i
+        f = f * f * (3 - 2 * f)
+        a, b = i % c, (i + 1) % c
+        gx = g[:, a] * (1 - f) + g[:, b] * f
+        out += amp * (gx[a, :] * (1 - f)[:, None] + gx[b, :] * f[:, None])
+        tot += amp
+        amp *= .5
+    return out / tot
+
+
+def save_tex(name, rgb):
+    n = rgb.shape[0]
+    img = bpy.data.images.new("tmp", n, rgb.shape[1] if rgb.ndim > 2 else n)
+    img.scale(rgb.shape[1], n)
+    px = np.ones((n, rgb.shape[1], 4), np.float32)
+    px[..., :3] = np.clip(rgb, 0, 1)
+    img.pixels.foreach_set(px.ravel())
+    img.filepath_raw = os.path.join(TEX, "osb_" + name + ".png")
+    img.file_format = 'PNG'
+    img.save()
+    bpy.data.images.remove(img)
+
+
+def hexv(h):
+    return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
+
+
+def tint(h, k):
+    return hexv(h)[None, None, :] * k[..., None]
+
+
+def make_textures():
+    os.makedirs(TEX, exist_ok=True)
+    n = 512
+    y, x = np.mgrid[0:n, 0:n]
+    r = np.random.default_rng(7)
+
+    def planks(name, h, count, gap):
+        row = y * count // n
+        tone = r.uniform(.84, 1.12, count)[row]
+        shift = r.integers(0, n, count)[row]
+        grain = noise(n, 4, 3)[(y * 5) % n, (x // 3 + shift) % n]
+        edge = np.minimum(y * count % n, n - y * count % n) / count
+        k = tone * (.86 + .26 * grain) * np.where(edge < gap, .55, 1)
+        joint = np.abs(((x + shift) % n) - n // 2) < 2
+        save_tex(name, tint(h, np.where(joint, k * .62, k)))
+    planks("cedar", "C27A41", 10, 2)
+    planks("deck", "BE8C52", 8, 3)
+
+    def slabs(name, h, nx, ny, gap, lo, hi, stagger, grout=.72, seed=1):
+        row = y * ny // n
+        xs = (x + (row % 2) * int(stagger * n / nx)) % n
+        col = xs * nx // n
+        tone = r.uniform(lo, hi, (ny, nx))[row, col]
+        ex = np.minimum(xs * nx % n, n - xs * nx % n) / nx
+        ey = np.minimum(y * ny % n, n - y * ny % n) / ny
+        k = tone * (.93 + .14 * noise(n, 8, seed))
+        save_tex(name, tint(h, np.where(np.minimum(ex, ey) < gap, k * grout, k)))
+    slabs("concrete", "D2CBC1", 2, 2, 1.6, .95, 1.03, 0, .8)
+    slabs("concrete_dark", "8D8787", 2, 3, 1.6, .93, 1.05, 0, .75)
+    slabs("brick", "BC8468", 8, 20, 1.8, .82, 1.12, .5, 1.22, 2)
+    slabs("paving", "DCCBB2", 4, 4, 1.8, .92, 1.05, .5, .8, 5)
+    a = noise(n, 6, 11)
+    s = r.random((n, n))
+    save_tex("asphalt", tint("625D6E", .9 + .16 * a + .07 * (s - .5)))
+    save_tex("gravel", tint("ADA8A8", .86 + .16 * a + .16 * (s - .5)))
+    save_tex("dirt", tint("C1955E", .82 + .34 * noise(n, 8, 21)))
+    g = noise(n, 5, 31)[..., None]
+    g2 = noise(n, 40, 32, 2)[..., None]
+    save_tex("grass", (hexv("5B9433") * (1 - g) + hexv("8FC04A") * g) * (.9 + .2 * g2))
+    # stylised water: bright cell edges over a blue gradient
+    pts = r.random((46, 2)) * n
+    d = np.stack([np.hypot((np.abs(x - p[0]) + n / 2) % n - n / 2, (np.abs(y - p[1]) + n / 2) % n - n / 2) for p in pts])
+    d = np.sort(np.partition(d, 1, axis=0)[:2], axis=0)
+    e = np.clip(1 - (d[1] - d[0]) / 9, 0, 1) ** 2 * .5 * noise(n, 4, 41)
+    w = noise(n, 4, 42)[..., None]
+    save_tex("water", hexv("1F80BD") * (1 - w) + hexv("3FB1D6") * w + e[..., None])
+    # sky: vertical gradient, equirectangular
+    h = 512
+    t = np.linspace(-1, 1, h)[:, None]
+    up = np.clip(t, 0, 1) ** .55
+    sky = hexv("CFEBFA") * (1 - up) + hexv("2C82E0") * up
+    sky = np.where(t < 0, hexv("BFE0EE"), sky)
+    save_tex("sky", np.repeat(sky[:, None, :], 1024, axis=1))
+
+
+# ---------------------------------------------------------------- builder
+class B:
+    """Collects closed primitives, then makes one object with world-scale box UVs."""
+
+    def __init__(self, seed=1):
+        self.v, self.f, self.m, self.s, self.mats = [], [], [], [], []
+        self.r = random.Random(seed)
+
+    def mi(self, m):
+        if m not in self.mats:
+            self.mats.append(m)
+        return self.mats.index(m)
+
+    def add(self, vs, fs, m, smooth=False, xf=None):
+        o = len(self.v)
+        self.v += [xf @ V(p) for p in vs] if xf else [V(p) for p in vs]
+        i = self.mi(m)
+        for f in fs:
+            self.f.append([o + k for k in f])
+            self.m.append(i)
+            self.s.append(smooth)
+
+    def box(self, c, size, m, rz=0, bev=.03, rx=0, ry=0):
+        h = [s / 2 for s in size]
+        bev = min(bev, min(h) * .45)
+        vs, ix = [], {}
+        for a in range(3):
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    for sz in (-1, 1):
+                        s = (sx, sy, sz)
+                        ix[(a, s)] = len(vs)
+                        vs.append([s[k] * (h[k] - (0 if k == a else bev)) for k in range(3)])
+        fs = []
+        for a in range(3):
+            b, c2 = (a + 1) % 3, (a + 2) % 3
+            for sg in (-1, 1):
+                q = []
+                for u, w in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    s = [0, 0, 0]
+                    s[a], s[b], s[c2] = sg, u, w
+                    q.append(ix[(a, tuple(s))])
+                fs.append(q)
+            for u in (-1, 1):
+                for w in (-1, 1):
+                    q = []
+                    for ax, t in ((a, -1), (a, 1), (b, 1), (b, -1)):
+                        s = [0, 0, 0]
+                        s[a], s[b], s[c2] = u, w, t
+                        q.append(ix[(ax, tuple(s))])
+                    fs.append(q)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                for sz in (-1, 1):
+                    fs.append([ix[(a, (sx, sy, sz))] for a in range(3)])
+        xf = Matrix.Translation(V(c)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Rotation(ry, 4, 'Y') @ Matrix.Rotation(rx, 4, 'X')
+        self.add(vs, fs, m, False, xf)
+
+    def cyl(self, p0, p1, r0, r1=None, m="steel", n=10, smooth=True):
+        p0, p1 = V(p0), V(p1)
+        r1 = r0 if r1 is None else r1
+        d = (p1 - p0).normalized()
+        a = d.orthogonal().normalized()
+        b = d.cross(a)
+        o = len(self.v)
+        vs = []
+        for p, r in ((p0, r0), (p1, r1)):
+            for i in range(n):
+                t = 2 * math.pi * i / n
+                vs.append(p + (a * math.cos(t) + b * math.sin(t)) * r)
+        self.add(vs, [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)], m, smooth)
+        i = self.mi(m)
+        self.f += [[o + k for k in range(n)][::-1], [o + n + k for k in range(n)]]
+        self.m += [i, i]
+        self.s += [False, False]
+
+    def pipe(self, pts, r, m, n=8):
+        for a, b in zip(pts, pts[1:]):
+            self.cyl(a, b, r, r, m, n)
+
+    def ring(self, c, axis, R, r, m, n=20, k=8):
+        """Torus."""
+        axis = V(axis).normalized()
+        a = axis.orthogonal().normalized()
+        b = axis.cross(a)
+        vs, fs = [], []
+        for i in range(n):
+            t = 2 * math.pi * i / n
+            d = a * math.cos(t) + b * math.sin(t)
+            for j in range(k):
+                u = 2 * math.pi * j / k
+                vs.append(V(c) + d * (R + r * math.cos(u)) + axis * r * math.sin(u))
+                fs.append([i * k + j, ((i + 1) % n) * k + j, ((i + 1) % n) * k + (j + 1) % k, i * k + (j + 1) % k])
+        self.add(vs, fs, m, True)
+
+    def ball(self, c, rad, m, seg=12, rings=8, jitter=0, smooth=True, xf=None):
+        if not hasattr(rad, "__len__"):
+            rad = (rad,) * 3
+        vs = [V((0, 0, -rad[2]))]
+        for i in range(1, rings):
+            p = -math.pi / 2 + math.pi * i / rings
+            for j in range(seg):
+                t = 2 * math.pi * j / seg
+                k = 1 + self.r.uniform(-jitter, jitter)
+                vs.append(V((rad[0] * math.cos(p) * math.cos(t) * k, rad[1] * math.cos(p) * math.sin(t) * k, rad[2] * math.sin(p) * k)))
+        vs.append(V((0, 0, rad[2])))
+        fs = [[0, 1 + (j + 1) % seg, 1 + j] for j in range(seg)]
+        for i in range(rings - 2):
+            for j in range(seg):
+                a, b = 1 + i * seg + j, 1 + i * seg + (j + 1) % seg
+                fs.append([a, b, b + seg, a + seg])
+        t = 1 + (rings - 2) * seg
+        fs += [[t + j, t + (j + 1) % seg, len(vs) - 1] for j in range(seg)]
+        x = Matrix.Translation(V(c))
+        self.add(vs, fs, m, smooth, x @ xf if xf else x)
+
+    def prism(self, pts, a0, a1, m, axis='x', smooth=False):
+        """Extrude a 2D outline. axis x: pts are (y,z); axis y: (x,z); axis z: (x,y)."""
+        def p(u, w, a):
+            return (a, u, w) if axis == 'x' else (u, a, w) if axis == 'y' else (u, w, a)
+        n = len(pts)
+        vs = [p(u, w, a0) for u, w in pts] + [p(u, w, a1) for u, w in pts]
+        fs = [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)] + [list(range(n))[::-1], list(range(n, 2 * n))]
+        self.add(vs, fs, m, smooth)
+
+    def tuft(self, b, d, n, L, W, lift, m):
+        """One pointed, slightly curved fur tuft or leaf."""
+        b, d, n = V(b), V(d).normalized(), V(n).normalized()
+        s = d.cross(n).normalized()
+        q = b + d * L * .4 + n * lift * .8
+        vs = [b - s * W * .28, b + s * W * .28, q - s * W * .5, q + s * W * .5, b + n * W * .22, q + n * W * .2, b + d * L + n * lift * .55]
+        self.add(vs, [[0, 2, 5, 4], [4, 5, 3, 1], [2, 6, 5], [5, 6, 3], [0, 1, 3, 2], [2, 3, 6], [0, 4, 1]], m)
+
+    def leaves(self, c, rad, count, mats, size=.35, core="leaf_dark", droop=.5):
+        c = V(c)
+        rad = V(rad) if hasattr(rad, "__len__") else V((rad,) * 3)
+        if core:
+            self.ball(c, rad * .86, core, 9, 6, .08, False)
+        for _ in range(count):
+            z = self.r.uniform(-.75, 1)
+            t = self.r.uniform(0, 2 * math.pi)
+            k = math.sqrt(1 - z * z)
+            n = V((k * math.cos(t), k * math.sin(t), z))
+            p = c + V((n.x * rad.x, n.y * rad.y, n.z * rad.z)) * self.r.uniform(.8, 1)
+            d = V((self.r.uniform(-1, 1), self.r.uniform(-1, 1), self.r.uniform(-1, .5) - droop)) + n * .55
+            d = d - n * d.dot(n) * .5
+            if d.length < .1:
+                continue
+            L = size * self.r.uniform(.7, 1.25)
+            self.tuft(p, d, n + V((.01, .02, .03)), L, L * .55, L * .25, self.r.choice(mats))
+
+    def strip(self, pts, half, z, m, lift=0):
+        """Flat ribbon along pts [(x,y[,z])]; not closed, faces up."""
+        vs, fs = [], []
+        for i, p in enumerate(pts):
+            a, b = V(pts[max(i - 1, 0)][:2]), V(pts[min(i + 1, len(pts) - 1)][:2])
+            t = (b - a).normalized()
+            s = V((-t.y, t.x))
+            h = (p[2] if len(p) > 2 else z) + lift
+            lo, hi = half if hasattr(half, "__len__") else (-half, half)
+            vs += [(p[0] + s.x * lo, p[1] + s.y * lo, h), (p[0] + s.x * hi, p[1] + s.y * hi, h)]
+        for i in range(len(pts) - 1):
+            fs.append([2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1])
+        self.add(vs, fs, m)
+
+    def make(self, name, coll, parent=None, origin=(0, 0, 0), recalc=True, bevel=0):
+        o = V(origin)
+        me = bpy.data.meshes.new(name)
+        me.from_pydata([p - o for p in self.v], [], self.f)
+        for m in self.mats:
+            me.materials.append(mat(m))
+        me.polygons.foreach_set("material_index", self.m)
+        me.polygons.foreach_set("use_smooth", self.s)
+        if recalc:
+            bm = bmesh.new()
+            bm.from_mesh(me)
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            bm.to_mesh(me)
+            bm.free()
+        me.update()
+        # box UVs in world metres
+        n = len(me.loops)
+        lv = np.empty(n, np.int32)
+        me.loops.foreach_get("vertex_index", lv)
+        co = np.empty(len(me.vertices) * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)[lv] + np.array(o)
+        pn = np.empty(len(me.polygons) * 3, np.float32)
+        me.polygons.foreach_get("normal", pn)
+        tot = np.empty(len(me.polygons), np.int32)
+        me.polygons.foreach_get("loop_total", tot)
+        mi = np.empty(len(me.polygons), np.int32)
+        me.polygons.foreach_get("material_index", mi)
+        pn = np.abs(np.repeat(pn.reshape(-1, 3), tot, axis=0))
+        tile = np.array([(list(PALETTE[m]) + [None] * 7)[5] or 1 for m in self.mats], np.float32)[np.repeat(mi, tot)]
+        ax = np.argmax(pn, axis=1)
+        uv = np.where((ax == 2)[:, None], co[:, [0, 1]], np.where((ax == 1)[:, None], co[:, [0, 2]], co[:, [1, 2]])) / tile[:, None]
+        me.uv_layers.new(name="UVMap").data.foreach_set("uv", uv.astype(np.float32).ravel())
+        ob = bpy.data.objects.new(name, me)
+        coll.objects.link(ob)
+        ob.location = o
+        if parent:
+            ob.parent = parent
+            ob.location = o - world(parent)
+        if bevel:
+            md = ob.modifiers.new("Bevel", 'BEVEL')
+            md.width, md.segments, md.limit_method, md.angle_limit = bevel, 2, 'ANGLE', math.radians(35)
+        return ob
+
+
+def world(ob):
+    p = V((0, 0, 0))
+    while ob:
+        p += ob.location
+        ob = ob.parent
+    return p
+
+
+def empty(name, p, coll, parent=None):
+    e = bpy.data.objects.new(name, None)
+    e.empty_display_size = .25
+    e.empty_display_type = 'SPHERE' if name.startswith("GRAB") else 'PLAIN_AXES'
+    coll.objects.link(e)
+    e.location = V(p) - (world(parent) if parent else V((0, 0, 0)))
+    if parent:
+        e.parent = parent
+    return e
+
+
+def collection(name):
+    c = bpy.data.collections.get(name)
+    if c:
+        for o in list(c.objects):
+            me = o.data
+            bpy.data.objects.remove(o)
+            if me and me.users == 0 and isinstance(me, bpy.types.Mesh):
+                bpy.data.meshes.remove(me)
+    else:
+        c = bpy.data.collections.new(name)
+        bpy.context.scene.collection.children.link(c)
+    return c
+
+
+def export(coll, filename, bake):
+    os.makedirs(MODELS, exist_ok=True)
+    lc = bpy.context.view_layer.layer_collection.children[coll.name]
+    lc.exclude = lc.hide_viewport = coll.hide_viewport = False      # a hidden collection would export empty
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in coll.objects:
+        o.select_set(True)
+    bpy.ops.export_scene.fbx(filepath=os.path.join(MODELS, filename), use_selection=True, object_types={'MESH', 'EMPTY'},
+                             axis_forward='-Z', axis_up='Y', apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL',
+                             bake_space_transform=bake, use_mesh_modifiers=True, mesh_smooth_type='FACE',
+                             add_leaf_bones=False, bake_anim=False, path_mode='RELATIVE')
