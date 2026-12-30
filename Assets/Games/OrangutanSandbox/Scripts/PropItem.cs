@@ -7,7 +7,7 @@ namespace OrangutanSandbox
     /// It belongs where it stands in the scene: that is where people put it back and where a reset sends it.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public class PropItem : MonoBehaviour
+    public partial class PropItem : MonoBehaviour
     {
         const float MovedDistance = 0.3f, TippedAngle = 35f, StirTime = 3f, LargestReach = 0.45f;
         const float QuietAfterLoad = 2f, HitPause = 0.12f, SunkHeight = -3.2f;
@@ -145,6 +145,7 @@ namespace OrangutanSandbox
         /// <summary>Wind from the leaf blower. A parasol catches it high up, so it tips over instead of sliding.</summary>
         public void Blow(Vector3 impulse)
         {
+            Blown?.Invoke(this);
             slowFor = rocking = 0f;
             Body.AddForceAtPosition(impulse, definition.WindHeight > 0f ? transform.TransformPoint(0f, definition.WindHeight, 0f) : Centre, ForceMode.Impulse);
         }
@@ -168,6 +169,7 @@ namespace OrangutanSandbox
 
         void OnCollisionEnter(Collision c)
         {
+            Struck?.Invoke(this, c);
             float hit = c.relativeVelocity.magnitude;
             if (Belonging != null) Belonging.Hit(hit, c.GetContact(0).point);
             if (game == null || hit < definition.MinHit || Time.time - lastHit < HitPause || Time.timeSinceLevelLoad < QuietAfterLoad) return;
@@ -176,6 +178,15 @@ namespace OrangutanSandbox
             game.Audio.PlayAt(definition.HitSound, at, Mathf.Clamp01(0.15f + hit / 9f));
             game.Noise(at, Mathf.Min(definition.NoiseMax, hit * definition.NoisePerSpeed));
             if (hit > definition.DustHit) game.Fx.Puff(at, 3, 0.18f);
+            if (hit > definition.BitsHit) game.Fx.Break(definition.Bits, at, -c.relativeVelocity, definition.BitsColor);
+        }
+
+        void Splash(Vector3 c)
+        {
+            var water = game.Level.Water;
+            game.Fx.Plop(new Vector3(c.x, water.Level, c.z), 12);
+            water.Ring(c, Mathf.Clamp(Body.linearVelocity.magnitude * 0.12f, 0.4f, 1.1f));
+            game.Audio.PlayAt("splash", c, 0.35f);
         }
 
         /// <summary>Everything in this town floats: it bobs on the waves for a while before it is fished out.</summary>
@@ -186,12 +197,7 @@ namespace OrangutanSandbox
             var c = Centre;
             float depth = water.Height(c.x, c.z) + water.FloatHeight - c.y;
             if (depth < 0f) return;
-            if (afloatFor <= 0f)
-            {
-                game.Fx.Plop(new Vector3(c.x, water.Level, c.z), 12);
-                water.Ring(c, Mathf.Clamp(Body.linearVelocity.magnitude * 0.12f, 0.4f, 1.1f));
-                game.Audio.PlayAt("splash", c, 0.35f);
-            }
+            if (afloatFor <= 0f) Splash(c);
             afloatFor += Time.fixedDeltaTime;
             var v = Body.linearVelocity;
             Body.AddForce(Vector3.up * (9.81f * Mathf.Min(2.4f, depth / 0.16f)) - new Vector3(v.x * 0.9f, v.y * 3.2f, v.z * 0.9f), ForceMode.Acceleration);
@@ -204,6 +210,7 @@ namespace OrangutanSandbox
         void FixedUpdate()
         {
             if (game == null) return;
+            if (IsMirror || settleSteps > 0) { FollowReal(); return; }
             Settle();
             Float();
             if (Held || Body.linearVelocity.sqrMagnitude > 0.06f) stirredAt = Time.time;

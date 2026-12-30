@@ -79,6 +79,7 @@ namespace OrangutanSandbox
         void Awake()
         {
             Instance = this;
+            WorldClock.Reset();
             Time.timeScale = 1f;
             Options = new SandboxOptions();
             ConceptRuntime.Register(this);
@@ -161,8 +162,7 @@ namespace OrangutanSandbox
             }
             if (impact > rules.QuietLanding) Noise(Ape.transform.position, Mathf.Min(rules.LandingNoiseMax, impact * rules.LandingNoise));
             if (impact <= rules.ScaryLanding) return;
-            foreach (var p in Level.People)
-                if ((p.transform.position - Ape.transform.position).magnitude < rules.ScaryLandingRadius) p.Scare(Ape.transform.position);
+            ScareAround(Ape.transform.position);
         }
 
         /// <summary>The stunt was just landed, here.</summary>
@@ -179,16 +179,22 @@ namespace OrangutanSandbox
                 StuntsDone++;
                 LastHolds = holds;
                 LastSeconds = StuntBests.Rounded(Time.time - stuntStart);
-                Hud.Banner(rules.StuntBanner, Result(holds, LastSeconds));
-                Audio.Play("fanfare", LandedInCartVolume, 0f);
-                Audio.Play("hoot", LandedInCartVolume);
+                if (IsShared) TellStunt(holds, LastSeconds);
+                else Celebrate(Result(holds, LastSeconds));
                 EndAttempt(null);
                 StuntLanded?.Invoke(Cart.transform.position);
             }
             else if (AttemptLive) EndAttempt(airborne ? string.Format(rules.FailedTooFewText, holds, rules.StuntMinHolds) : rules.FailedOnStreetText);
-            else if (airborne && holds >= 1) Toast(rules.SmoothLandingText, ToastKind.Good, 2f);
+            else if (airborne && holds >= 1 && !TellDropIn(holds)) Toast(rules.SmoothLandingText, ToastKind.Good, 2f);
             stuntLive = false;
             return stunt;
+        }
+
+        void Celebrate(string result)
+        {
+            Hud.Banner(rules.StuntBanner, result);
+            Audio.Play("fanfare", LandedInCartVolume, 0f);
+            Audio.Play("hoot", LandedInCartVolume);
         }
 
         /// <summary>This run next to the best one, and which best it beat. Keeps the new best.</summary>
@@ -208,7 +214,7 @@ namespace OrangutanSandbox
             AttemptLive = false;
             retryUntil = Time.time + rules.RetryTime;
             if (failure != null) Toast(failure, ToastKind.Warning, rules.FailedTextTime);
-            Hud.Hint(rules.RetryHint, rules.RetryTime, HudAction.CallCart);
+            if (Cart.OtherSeat == CartSeat.None) Hud.Hint(rules.RetryHint, rules.RetryTime, HudAction.CallCart);
         }
 
         /// <summary>Straight back to the start of the stunt: in the driver's seat of the cart where it stood when the game began.</summary>
@@ -228,11 +234,13 @@ namespace OrangutanSandbox
         /// <summary>Something audible happened here. It carries this many metres.</summary>
         public void Noise(Vector3 at, float reach)
         {
+            if (!DecidesWorld) return;
             foreach (var p in Level.People) p.Hear(at, reach);
         }
 
         public void OnPersonKnocked()
         {
+            if (!DecidesWorld) return;
             Knocked++;
             if (Knocked == rules.CouncilAfter) Toast(rules.CouncilText, ToastKind.Warning);
         }
@@ -240,12 +248,17 @@ namespace OrangutanSandbox
         // ------------------------------------------------------------------ optional mission
         void CheckMission()
         {
-            if (!MissionActive) return;
+            if (!MissionActive || !DecidesWorld) return;
             var d = Cart.transform.position - GoalPosition;
             d.y = 0f;
             bool parked = d.magnitude < rules.ParkingRadius && Mathf.Abs(Cart.Speed) < rules.ParkedSpeed;
             parkedFor = parked ? parkedFor + Time.deltaTime : 0f;
             if (parkedFor < rules.ParkedTime) return;
+            FinishJob();
+        }
+
+        void FinishJob()
+        {
             MissionActive = false;
             MissionDone = true;
             Hud.Objective(rules.FreePlayTitle, rules.FreePlayText);
@@ -256,8 +269,8 @@ namespace OrangutanSandbox
         /// <summary>The R key: another try at the stunt during one and shortly after it, otherwise the cart comes to the orangutan.</summary>
         public void CallCart()
         {
-            if (!MayUseCart) return;
-            if (CanRetry) Retry();
+            if (IsShared) AskForCart();
+            else if (CanRetry) Retry();
             else BringCart();
         }
 

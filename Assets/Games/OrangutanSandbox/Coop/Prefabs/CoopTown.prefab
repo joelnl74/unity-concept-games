@@ -13,6 +13,11 @@ GameObject:
   - component: {fileID: 8793943405289045889}
   - component: {fileID: 2670983774844578894}
   - component: {fileID: 6067661565291667323}
+  - component: {fileID: 8920659373382503019}
+  - component: {fileID: 3256855527684079804}
+  - component: {fileID: 6039541142738591976}
+  - component: {fileID: 1992363679215733405}
+  - component: {fileID: 527771554236417663}
   m_Layer: 0
   m_Name: CoopTown
   m_TagString: Untagged
@@ -47,7 +52,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 4045954824
+  GlobalObjectIdHash: 3724311440
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -113,3 +118,72 @@ MonoBehaviour:
   document: {fileID: 2670983774844578894}
   safeArea: 0.05
   height: 1.75
+--- !u!114 &8920659373382503019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8952940791024060454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77ff7b6bd6b15114ba9a44cab697d903, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox.Coop::OrangutanSandbox.Coop.CoopItems
+  ShowTopMostFoldoutHeaderGroup: 1
+  config: {fileID: 11400000, guid: 58850e2de2b103e4b873db526c64be25, type: 2}
+--- !u!114 &3256855527684079804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8952940791024060454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0059987a47723544d9c6c5c42554557d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox.Coop::OrangutanSandbox.Coop.CoopPeople
+  ShowTopMostFoldoutHeaderGroup: 1
+  config: {fileID: 11400000, guid: 58850e2de2b103e4b873db526c64be25, type: 2}
+--- !u!114 &6039541142738591976
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8952940791024060454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 952e4b406815f9b4f906df2302495f0e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox.Coop::OrangutanSandbox.Coop.CoopHolds
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &1992363679215733405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8952940791024060454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 275f080842abf3047bd415b9725e0d69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox.Coop::OrangutanSandbox.Coop.CoopProgress
+  ShowTopMostFoldoutHeaderGroup: 1
+  config: {fileID: 11400000, guid: 58850e2de2b103e4b873db526c64be25, type: 2}
+  cart: {fileID: 8793943405289045889}
+--- !u!114 &527771554236417663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8952940791024060454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1de2ab7d044678644a66d5fddc3e9854, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanPlaytest.DayTime::Orangutan.Playtest.CoopDayTime
+  ShowTopMostFoldoutHeaderGroup: 1

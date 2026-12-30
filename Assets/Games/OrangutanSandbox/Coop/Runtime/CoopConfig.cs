@@ -10,7 +10,7 @@ namespace OrangutanSandbox.Coop
         [SerializeField, Range(2, 2), Tooltip("Players in one session, the host included. The town has two start places")]
         private int maxPlayers = 2;
         [SerializeField, Min(1), Tooltip("Raise this when windows of an older build can no longer play along. A different number is refused with a message")]
-        private int protocol = 1;
+        private int protocol = 2;
         [SerializeField, Range(10, 60), Tooltip("Network ticks per second. The same in both windows")]
         private int tickRate = 30;
 
@@ -38,11 +38,35 @@ namespace OrangutanSandbox.Coop
         [SerializeField, Range(0f, 300f), Tooltip("Milliseconds the other one is assumed to be further than shown. About the interpolation delay")]
         private int partnerLeadMs = 120;
 
-        [Header("Who may touch shared things")]
-        [SerializeField, Tooltip("The host drives, the guest sees the cart move. Both seats follow in N02")]
-        private bool canHostDrive = true;
-        [SerializeField, Tooltip("Off until carried things are shared: the other player would not see them")]
-        private bool canCarry;
+        [Header("Shared things")]
+        [SerializeField, Range(5, 60), Tooltip("Reports per second of a thrown or falling prop. At rest nothing is sent")]
+        private int itemRate = 20;
+        [SerializeField, Range(4, 30), Tooltip("Reports per second of a townsperson who moves or looks around. One who does nothing is not sent")]
+        private int peopleRate = 12;
+        [SerializeField, Range(0f, 1f), Tooltip("Seconds over which the difference is taken away when the other window takes over the cart or a prop")]
+        private float handoverTime = 0.35f;
+        [SerializeField, Min(0f), Tooltip("Metres. Further apart than this at that moment, it jumps instead")]
+        private float handoverLimit = 5f;
+        [SerializeField, Range(0.5f, 5f), Tooltip("Metres from this player, their cart or a prop they set moving, within which a prop that starts to move is taken to be their doing")]
+        private float causeRadius = 2f;
+        [SerializeField, Range(0.2f, 3f), Tooltip("Seconds until a prop that moved in one window only is put right again")]
+        private float strayTime = 0.8f;
+        [SerializeField, Range(1f, 60f), Tooltip("Seconds between two reports of where the flying gulls are")]
+        private float gullInterval = 3f;
+
+        [Header("Texts")]
+        [SerializeField, Tooltip("{0} player, {1} holds, {2} seconds")]
+        private string stuntText = "Player {0}: {1} holds in {2:0.0} s";
+        [SerializeField, Tooltip("Added when they landed beside the other player. {0} the one who drove")]
+        private string caughtText = ", caught by Player {0}";
+        [SerializeField, Tooltip("Dropped from a hold into the seat beside the other player, without a stunt. {0} player")]
+        private string droppedInText = "Player {0} dropped in.";
+        [SerializeField, Tooltip("The cart was called. {0} player")]
+        private string cartCalledText = "Player {0} called the cart.";
+        [SerializeField, Tooltip("Why the cart does not come. {0} the player who sits in it")]
+        private string cartInUseText = "Player {0} is in the cart.";
+        [SerializeField, Tooltip("Both picked it up at the same moment. {0} the player who has it")]
+        private string itemLostText = "Player {0} was faster.";
 
         public int MaxPlayers => maxPlayers;
         public int Protocol => protocol;
@@ -56,7 +80,18 @@ namespace OrangutanSandbox.Coop
         public float ApproachRate => approachRate;
         public float GiveWayRate => giveWayRate;
         public float PartnerLead => partnerLeadMs * 0.001f;
-        public bool CanHostDrive => canHostDrive;
-        public bool CanCarry => canCarry;
+        public float ItemInterval => 1f / itemRate;
+        public float PeopleInterval => 1f / peopleRate;
+        public float HandoverTime => handoverTime;
+        public float HandoverLimit => handoverLimit;
+        public float CauseRadius => causeRadius;
+        public float StrayTime => strayTime;
+        public float GullInterval => gullInterval;
+        public string StuntText => stuntText;
+        public string CaughtText => caughtText;
+        public string DroppedInText => droppedInText;
+        public string CartCalledText => cartCalledText;
+        public string CartInUseText => cartInUseText;
+        public string ItemLostText => itemLostText;
     }
 }

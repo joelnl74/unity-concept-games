@@ -11,6 +11,7 @@ namespace OrangutanSandbox
     public class SandboxLife : MonoBehaviour
     {
         const float LeapTime = 0.95f, LeapLength = 2.6f, LeapHeight = 1.4f, SalmonDepth = 0.3f, SalmonSplash = 0.75f;
+        const float BowlToPool = 1f;     // from the rim of the upper bowl down to the water below, m
         /// <summary>Meshes in the scenery whose name starts with one of these bob where they lie.</summary>
         static readonly string[] Floating = { "NC_Boat_", "NC_Float_" };
 
@@ -54,6 +55,8 @@ namespace OrangutanSandbox
         WaterSurface water;
         float puffAt, dropAt, ringAt, leapAt = 4f, leaping = -1f;
         Vector3 leapFrom, leapTo;
+
+        public IReadOnlyList<Gull> Gulls => gulls;
 
         public void Init(SandboxGame g)
         {
@@ -107,8 +110,8 @@ namespace OrangutanSandbox
             if (t < dropAt || (game.Ape.transform.position - bowl).sqrMagnitude > fountainRange * fountainRange) return;
             dropAt = t + 0.05f;
             var d = Quaternion.Euler(0f, Random.value * 360f, 0f) * Vector3.forward;
-            game.Fx.Drop(bowl + d * 1.15f, d * Random.Range(0.5f, 0.9f) + Vector3.up * 0.4f);
-            game.Fx.Drop(fountainTop.position, d * Random.Range(0.4f, 0.8f) + Vector3.up * 2.4f);
+            game.Fx.Drop(bowl + d * 1.15f, d * Random.Range(0.5f, 0.9f) + Vector3.up * 0.4f, bowl.y - BowlToPool);
+            game.Fx.Drop(fountainTop.position, d * Random.Range(0.4f, 0.8f) + Vector3.up * 2.4f, bowl.y - BowlToPool);
             if (t < ringAt) return;
             ringAt = t + 0.9f;
             water.Ring(bowl + d * 1.8f, 0.4f);

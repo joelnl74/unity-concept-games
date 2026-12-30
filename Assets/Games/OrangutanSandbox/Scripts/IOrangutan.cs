@@ -40,6 +40,8 @@ namespace OrangutanSandbox
         bool CartTargeted { get; }
         bool ReachingCart { get; }
         Vector3 ReachPoint { get; }
+        /// <summary>In the cart, beside the one who drives.</summary>
+        bool RidesAlong { get; }
 
         PropItem Carried { get; }
         bool Blowing { get; }

@@ -16,6 +16,9 @@ namespace OrangutanSandbox
         float lookAt, stealAt, snackAt, lyingFor;
         PropItem candidate;
 
+        /// <summary>True when the flock of another window decides, see Gull.Shared.</summary>
+        public bool IsMirror { get; set; }
+
         /// <summary>The one that is stealing or has something in its beak.</summary>
         public Gull Thief { get; private set; }
 
@@ -30,7 +33,7 @@ namespace OrangutanSandbox
 
         public void Tick()
         {
-            if (gulls.Length == 0) return;
+            if (gulls.Length == 0 || IsMirror) return;
             foreach (var g in gulls)
             {
                 bool low = g.Now == Gull.Mode.Sit || g.Now == Gull.Mode.Eat && g.Perches || g.Now == Gull.Mode.Swoop;
@@ -58,6 +61,7 @@ namespace OrangutanSandbox
         /// <summary>Too close for a gull that sits there, or wants to.</summary>
         public bool Danger(Vector3 at, Gull g)
         {
+            if (IsMirror) return false;
             var all = game.Everyone;
             for (int i = 0; i < all.Count; i++)
             {

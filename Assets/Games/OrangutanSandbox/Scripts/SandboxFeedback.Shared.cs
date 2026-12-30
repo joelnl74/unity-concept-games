@@ -69,8 +69,14 @@ namespace OrangutanSandbox
                     if (sound) { game.Audio.PlayAt(config.MissedGrab.Sound, r.Point, config.MissedGrab.Volume, Pitch); }
                     if (visual) { game.Fx.Puff(r.Point, config.MissedGrab.Dust, config.MissedGrab.DustSize); }
                     break;
-                case Moment.CartImpact:     // the cart in this window makes its own noise and dust
-                    if (body) { who.ReactCartImpact(r.Velocity, r.Strength); }
+                case Moment.CartImpact:     // only the window that moves the cart knows how hard it hit
+                    bool isIn = game.Ape.State == ApeState.Cart;
+                    if (body && r.IsSpecial) { who.ReactCartImpact(r.Velocity, r.Strength); }
+                    if (body && isIn) { pose.ReactCartImpact(r.Velocity, r.Strength); }
+                    if (sound) { game.Audio.PlayAt(config.CartImpact.Sound, r.Point, config.CartImpact.Volume * r.Strength, Pitch); }
+                    if (visual && isIn && game.ShakeAllowed) { game.Cam.Shake(Mathf.Lerp(config.Shake.x, config.Shake.y, r.Strength)); }
+                    else if (visual) { game.Fx.Puff(r.Point, config.CartImpact.Dust, config.CartImpact.DustSize); }
+                    game.Noise(r.Point, Mathf.Min(game.Cart.Config.NoiseMax, r.Strength * config.HardestCrash * game.Cart.Config.NoisePerSpeed));
                     break;
             }
         }

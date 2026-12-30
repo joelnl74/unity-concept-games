@@ -61,6 +61,11 @@ namespace OrangutanSandbox.Coop
             if (IsOwner)
             {
                 game.Feedback.Reported -= Report;
+                var carried = controller.Carried;
+                if (carried != null)
+                {
+                    controller.Forget(carried);     // it belongs to the town and does not go with the orangutan
+                }
                 if (game.Ape == controller)
                 {
                     game.StopPlaying();
@@ -69,11 +74,10 @@ namespace OrangutanSandbox.Coop
             else
             {
                 game.Leave(remote);
+                CoopTime.Partner.Forget();
             }
             game = null;
         }
-
-        private static ushort Clock => (ushort)((ulong)(Time.unscaledTimeAsDouble * 1000.0) & ushort.MaxValue);
 
         private void LateUpdate()
         {
@@ -87,7 +91,7 @@ namespace OrangutanSandbox.Coop
             {
                 return;
             }
-            var now = OrangutanSnapshot.Take(controller, pose, game.Level, Clock);
+            var now = OrangutanSnapshot.Take(controller, pose, game.Level, CoopTime.Clock);
             if (now.ShowsTheSame(sent) && sinceSent < config.RestInterval)
             {
                 return;
@@ -106,7 +110,7 @@ namespace OrangutanSandbox.Coop
 
         private void Report(SandboxFeedback.Report moment)
         {
-            var report = new MomentReport(moment, Clock);
+            var report = new MomentReport(moment, CoopTime.Clock);
             if (IsServer)
             {
                 MomentToGuestRpc(report);

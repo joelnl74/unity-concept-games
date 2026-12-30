@@ -12,6 +12,7 @@ namespace OrangutanSandbox.Tests
         public Vector3 MoveInput => Vector3.zero;
         public float RunLimit => 6f;
         public bool CarriesHeavy => false;
+        public bool RidesAlong => false;
         public float Facing => 0f;
         public Vector3 AimForward => Vector3.forward;
         public bool LandedHard => false;

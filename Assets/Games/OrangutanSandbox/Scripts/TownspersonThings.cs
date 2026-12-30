@@ -6,7 +6,7 @@ namespace OrangutanSandbox
     /// What somebody carries and wears, and how they get it back: they gasp, fetch it, stare at the cracks; or run after the
     /// orangutan for a few metres and give up. Whatever stays away is replaced after a while.
     /// </summary>
-    public class TownspersonThings : MonoBehaviour
+    public partial class TownspersonThings : MonoBehaviour
     {
         [System.Serializable]
         public class Slot
@@ -53,6 +53,7 @@ namespace OrangutanSandbox
 
         SandboxGame game;
         Townsperson who;
+        TownspersonPhotos photos;
         Transform thief;
         Vector3 from;
         float chaseAt, gaveUpAt, liftAt, nextCheck;
@@ -62,6 +63,7 @@ namespace OrangutanSandbox
         {
             game = g;
             who = owner;
+            photos = owner.Photos;
             foreach (var s in slots) { s.Item.Init(g, this); PutOn(s); }
         }
 
@@ -183,6 +185,7 @@ namespace OrangutanSandbox
         public Belonging Snatch(Belonging b, Transform by)
         {
             if (Up != null) GetComponent<TownspersonPhotos>().End();
+            if (who.IsMirror) return b;
             Current = SlotOf(b);
             thief = by;
             Chasing = false;
@@ -196,7 +199,7 @@ namespace OrangutanSandbox
         {
             Current = SlotOf(b);
             b.Wear(Current.Hand != 0 || b.Kind == BelongingKind.Camera ? close : Current.Spot, true);
-            who.React(Reaction.Thank);
+            if (!who.IsMirror) who.React(Reaction.Thank);
         }
 
         /// <summary>Eaten by a gull.</summary>
@@ -220,7 +223,7 @@ namespace OrangutanSandbox
 
         void FixedUpdate()
         {
-            if (game == null || Time.time < nextCheck) return;
+            if (game == null || who.IsMirror || Time.time < nextCheck) return;
             nextCheck = Time.time + 0.25f;
             foreach (var s in slots)
             {
@@ -335,6 +338,7 @@ namespace OrangutanSandbox
 
         Vector3 Protest(Belonging item, float age, float dt)
         {
+            if (thief == null) { who.Finish(); return Vector3.zero; }       // the other player left the town
             who.Look = thief.position + Vector3.up * 0.5f;
             if (!item.Item.Held && !item.Worn && age > config.ProtestTime && Missing() == Current) { Fetch(Current); return Vector3.zero; }
             if (gaveUpAt >= 0f)

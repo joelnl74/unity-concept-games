@@ -99,6 +99,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 683cacd1dff413244a7d4a1cf14a77ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.OrangutanController
+--- !u!82 &816237840337681195 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 2116423235429784356, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+  m_PrefabInstance: {fileID: 1588873765937471503}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2764536932062727014 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3481647501896837993, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
@@ -116,7 +121,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1116242495
+  GlobalObjectIdHash: 2908168833
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -146,6 +151,7 @@ MonoBehaviour:
   tuning: {fileID: 11400000, guid: c27f4b90a81e4d53b6f0e2d9715ac834, type: 2}
   pose: {fileID: 4663297295193340369}
   capsule: {fileID: 6759133096934644819}
+  blower: {fileID: 816237840337681195}
 --- !u!114 &6095635402107109536
 MonoBehaviour:
   m_ObjectHideFlags: 0

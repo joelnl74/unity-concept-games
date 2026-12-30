@@ -17,9 +17,9 @@ namespace OrangutanSandbox
         public IReadOnlyList<IOrangutan> Everyone => everyone;
         /// <summary>Two people play. Pausing then only blocks the input of this window.</summary>
         public bool IsShared { get; private set; }
-        /// <summary>Whether the orangutan of this window may drive or call the cart.</summary>
-        public bool MayUseCart { get; private set; } = true;
-        /// <summary>Whether it may pick things up.</summary>
+        /// <summary>Townspeople, the job and everything else that belongs to nobody are decided here. True alone and for the host.</summary>
+        public bool DecidesWorld { get; private set; } = true;
+        /// <summary>Whether the orangutan of this window may pick things up and take them from people.</summary>
         public bool MayCarry { get; private set; } = true;
         /// <summary>The town is there, but not yet the orangutan of this window.</summary>
         public bool IsWaiting { get; private set; }
@@ -31,11 +31,10 @@ namespace OrangutanSandbox
         }
 
         /// <summary>Makes the town ready for two players: the orangutan placed for one steps aside.</summary>
-        public void Share(bool mayUseCart, bool mayCarry)
+        public void Share(bool decidesWorld)
         {
             IsShared = true;
-            MayUseCart = mayUseCart;
-            MayCarry = mayCarry;
+            DecidesWorld = decidesWorld;
             if (localPlayer != null)
             {
                 localPlayer.IsSolo = false;
@@ -81,7 +80,11 @@ namespace OrangutanSandbox
 
         public void Join(IOrangutan other) => everyone.Add(other);
 
-        public void Leave(IOrangutan other) => everyone.Remove(other);
+        public void Leave(IOrangutan other)
+        {
+            everyone.Remove(other);
+            Left?.Invoke(other);
+        }
 
         public bool IsHere(IOrangutan one) => everyone.Contains(one);
 

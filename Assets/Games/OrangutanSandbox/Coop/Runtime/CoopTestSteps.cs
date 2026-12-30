@@ -14,28 +14,59 @@ namespace OrangutanSandbox.Coop
     /// Steps for the two-window test, given on the command line and run by LocalTestScript: they drive the own orangutan through the
     /// same calls the keyboard makes. Angles are degrees, places metres, parts of a value are separated by a colon.
     ///   both, alone                  wait until this window shows two orangutans, or only its own
-    ///   until=1767120000000          wait for this moment (Unix milliseconds), the same in both windows
+    ///   start=file                   both windows are here: agree on a moment through this file; at=ms waits for so long after it
     ///   go=x:y:z:yaw                 stand there
     ///   walk=yaw:seconds, jump       walk that way, press the traversal button (also lets go of a hold)
     ///   hang=cafe_awning_bar         hang from that hold; pump=seconds swings on it
     ///   ground                       wait until it stands
     ///   look=yaw:pitch               turn the camera
     ///   stage=x:y:z:tx:ty:tz:fov     put the camera there; look gives it back
-    ///   log=file.csv, logoff         write both positions of every frame with the wall clock
+    ///   log=file.csv*3, logoff        write where everything is, every frame, with the wall clock; townsperson 3
     ///   uncap, measure=5             no frame limit; frame times over so many seconds
     ///   pause, resume                the pause menu
     ///   exit                         the way out in the pause menu
+    ///   sit, out, leap               into the free seat, beside the cart, up and out of it while it rolls
+    ///   drive=gas:steer:seconds      with the pedals and the wheel
+    ///   round=speed:seconds          drive along the road at that speed, m/s
+    ///   dropin                       from a hold or the air into the cart, when the game offers it
+    ///   stunt=x                      from the rolling cart at that x, east over the roofs and back into the cart
+    ///   escort=seconds               drive along the road below the other player
+    ///   call                         the key that calls the cart, or starts the stunt again
+    ///   cart=x:y:z:yaw               put the cart there; only in the window that moves it
+    ///   take=type:n                  go to the n-th prop of that type and pick it up
+    ///   throw=yaw:pitch, putdown, blow=yaw:pitch:seconds
+    ///   watch=type:n                 the log follows that prop
+    ///   visit=n:gap                  stand beside a townsperson; push=n:x:y:z knocks them over here
+    ///   places=file.csv              write where every prop lies and who has it, and what the people and gulls do
+    ///   snatch=n, giveback=n         take something from a townsperson, bring it back to them
+    ///   hour=20, hourspeed=20        only the host: stop the clock of the town there, let it run this fast
+    ///   quiet                        wait until no prop is on the move
     /// </summary>
     public static class CoopTestSteps
     {
         private static readonly string[] Verbs =
         {
-            "both", "alone", "until", "go", "walk", "jump", "hang", "pump", "ground", "look", "stage", "log", "logoff", "uncap", "measure", "pause", "resume", "exit"
+            "both", "alone", "start", "at", "go", "walk", "jump", "hang", "pump", "ground", "look", "stage", "log", "logoff", "uncap", "measure", "pause", "resume", "exit",
+            "sit", "out", "leap", "drive", "round", "dropin", "call", "cart", "take", "throw", "putdown", "blow", "watch", "visit", "push", "quiet", "stunt", "escort", "places", "snatch", "giveback", "hour", "hourspeed"
         };
+        private const string TestBests = "concept.orangutan-sandbox.window-test.";
+        private const float LookAhead = 4f;     // m along the road
+        private const long StartDelay = 3000;   // ms
 
         private static CoopTestLog log;
+        private static long startedAt;
+
+        /// <summary>What the log follows.</summary>
+        public static PropItem Watched { get; private set; }
 
         public static bool Knows(string verb) => Array.IndexOf(Verbs, verb) >= 0;
+
+        /// <summary>A scripted run never touches the bests, the finds and the hat of whoever plays on this computer. Before a town is loaded.</summary>
+        public static void KeepSavesApart()
+        {
+            StuntBests.Prefix = TestBests;
+            ProfileStore.Folder = System.IO.Path.Combine(Application.temporaryCachePath, "WindowTest", System.Diagnostics.Process.GetCurrentProcess().Id.ToString(CultureInfo.InvariantCulture));
+        }
 
         /// <summary>Runs until the step is done. The caller watches the time.</summary>
         public static IEnumerator Run(string verb, string value)
@@ -63,8 +94,20 @@ namespace OrangutanSandbox.Coop
                         yield return null;
                     }
                     break;
-                case "until":
-                    long at = long.Parse(value, CultureInfo.InvariantCulture);
+                case "start":
+                    if (game.DecidesWorld)
+                    {
+                        System.IO.File.WriteAllText(value, (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + StartDelay).ToString(CultureInfo.InvariantCulture));
+                    }
+                    while (!System.IO.File.Exists(value))
+                    {
+                        yield return null;
+                    }
+                    yield return new WaitForSecondsRealtime(0.2f);      // the other window may still be writing
+                    startedAt = long.Parse(System.IO.File.ReadAllText(value), CultureInfo.InvariantCulture);
+                    break;
+                case "at":
+                    long at = startedAt + long.Parse(value, CultureInfo.InvariantCulture);
                     while (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() < at)
                     {
                         yield return null;
@@ -109,7 +152,7 @@ namespace OrangutanSandbox.Coop
                     yield return new WaitForFixedUpdate();
                     break;
                 case "pump":
-                    for (float end = Time.time + Number(0); Time.time < end;)
+                    for (float end = Time.time + Number(0); Time.time < end && game.Everyone.Count > 1;)
                     {
                         ape.ExternalMove = ape.Velocity.x < -0.1f ? Vector3.left : Vector3.right;
                         yield return null;
@@ -137,8 +180,11 @@ namespace OrangutanSandbox.Coop
                     yield return null;
                     break;
                 case "log":
+                    // a townsperson's number may follow the file
+                    int extra = value.IndexOf('*');
                     log = new GameObject(nameof(CoopTestLog)).AddComponent<CoopTestLog>();
-                    log.Open(value);
+                    log.Person = extra < 0 ? 0 : int.Parse(value.Substring(extra + 1), CultureInfo.InvariantCulture);
+                    log.Open(extra < 0 ? value : value.Substring(0, extra));
                     break;
                 case "logoff":
                     UnityEngine.Object.Destroy(log.gameObject);
@@ -162,7 +208,257 @@ namespace OrangutanSandbox.Coop
                 case "exit":
                     ConceptRuntime.BackToHub();
                     break;
+                case "sit":
+                    ape.Teleport(game.Cart.SeatPosition + game.Cart.transform.right * (game.Cart.FreeSeat == CartSeat.Driver ? -1.3f : 1.3f));
+                    while (ape.State != ApeState.Cart)
+                    {
+                        if (ape.Interaction == Interaction.EnterCart)
+                        {
+                            ape.PressInteract();
+                        }
+                        yield return null;
+                    }
+                    Mark("in the cart as " + game.Cart.OwnSeat);
+                    break;
+                case "out":
+                    ape.PressInteract();
+                    yield return new WaitForFixedUpdate();
+                    break;
+                case "leap":
+                    while (ape.Target == null)
+                    {
+                        yield return null;
+                    }
+                    Mark("leaps for " + ape.Target.Name);
+                    ape.PressTraverse();
+                    yield return new WaitForFixedUpdate();
+                    break;
+                case "drive":
+                    for (float end = Time.time + Number(2); Time.time < end;)
+                    {
+                        game.Cart.Drive(Number(0), Number(1), false);
+                        yield return null;
+                    }
+                    game.Cart.Drive(0f, 0f, true);
+                    break;
+                case "round":
+                    for (float end = Time.time + Number(1); Time.time < end;)
+                    {
+                        FollowRoad(game, Number(0));
+                        yield return null;
+                    }
+                    game.Cart.Drive(0f, 0f, true);
+                    break;
+                case "dropin":
+                    while (!ape.CartTargeted)
+                    {
+                        yield return null;
+                    }
+                    Mark("goes for the cart");
+                    ape.PressTraverse();
+                    while (ape.State != ApeState.Cart)
+                    {
+                        yield return null;
+                    }
+                    Mark("in the cart as " + game.Cart.OwnSeat);
+                    break;
+                case "stunt":
+                    while (game.Cart.transform.position.x < Number(0))
+                    {
+                        ape.ExternalMove = game.Cart.transform.position.x > Number(0) - 3f ? new Vector3(1f, 0f, 1f).normalized : Vector3.zero;
+                        if (game.Cart.OwnSeat == CartSeat.Driver)
+                        {
+                            FollowRoad(game, 7f);
+                        }
+                        yield return null;
+                    }
+                    Mark("leaps at " + game.Cart.Speed.ToString("0.0", CultureInfo.InvariantCulture) + " m/s from the seat of the " + game.Cart.OwnSeat);
+                    ape.PressTraverse();
+                    yield return OverTheRoofs(game);
+                    Mark("stunt ends " + ape.State + " in seat " + game.Cart.OwnSeat);
+                    break;
+                case "escort":
+                    for (float end = Time.time + Number(0); Time.time < end && game.Everyone.Count > 1;)
+                    {
+                        var other2 = game.Everyone[1];
+                        var loop = game.Level.Loop;
+                        float gap = other2.State == ApeState.Cart ? 0f : loop.Gap(loop.Closest(game.Cart.transform.position, out _), loop.Closest(other2.transform.position, out _));
+                        FollowRoad(game, other2.State == ApeState.Cart ? 5f : Mathf.Clamp(other2.Velocity.x * 0.5f + gap * 0.8f, 0f, 9f));
+                        yield return null;
+                    }
+                    game.Cart.Drive(0f, 0f, true);
+                    break;
+                case "call":
+                    game.CallCart();
+                    yield return null;
+                    break;
+                case "cart":
+                    game.Cart.Place(new Vector3(Number(0), Number(1), Number(2)), Quaternion.Euler(0f, Number(3), 0f));
+                    yield return new WaitForFixedUpdate();
+                    break;
+                case "take":
+                    var wanted = Find(game, parts);
+                    ape.Teleport(wanted.transform.position + new Vector3(0f, 0.1f, -0.8f));
+                    while (ape.NearProp != wanted)
+                    {
+                        yield return null;
+                    }
+                    ape.PressInteract();
+                    Mark("picks up " + value);
+                    break;
+                case "throw":
+                    game.Cam.Yaw = Number(0);
+                    game.Cam.Pitch = Number(1);
+                    game.Cam.Snap();
+                    yield return null;
+                    ape.Throw();
+                    break;
+                case "putdown":
+                    ape.PressInteract();
+                    yield return null;
+                    break;
+                case "blow":
+                    game.Cam.Yaw = Number(0);
+                    game.Cam.Pitch = Number(1);
+                    ape.ExternalBlow = true;
+                    yield return new WaitForSeconds(Number(2));
+                    ape.ExternalBlow = false;
+                    break;
+                case "watch":
+                    Watched = Find(game, parts);
+                    break;
+                case "places":
+                    System.IO.File.WriteAllText(value, Places(game));
+                    break;
+                case "snatch":
+                case "giveback":
+                    var owner = game.Level.People[(int)Number(0)];
+                    var wish = verb == "snatch" ? Interaction.Snatch : Interaction.GiveBack;
+                    while (ape.Interaction != wish || ape.NearPerson != owner)
+                    {
+                        var beside = owner.transform.position - ape.transform.position;
+                        beside.y = 0f;
+                        if (beside.magnitude > 0.95f)
+                        {
+                            ape.Teleport(owner.transform.position + new Vector3(-0.8f, 0.1f, 0f));
+                        }
+                        yield return new WaitForSeconds(0.1f);
+                    }
+                    var thing = wish == Interaction.Snatch ? owner.Things.Loot.Item : ape.Carried;
+                    ape.PressInteract();
+                    Mark(verb + " " + thing.Type + " of " + value + ", now " + ape.State + " with " + (ape.Carried != null ? ape.Carried.Type : "nothing"));
+                    yield return null;
+                    break;
+                case "hour":
+                    game.Day.Hold(Number(0));
+                    break;
+                case "hourspeed":
+                    game.Day.SetSpeed(Number(0));
+                    game.Day.Release();
+                    break;
+                case "visit":
+                    ape.Teleport(game.Level.People[(int)Number(0)].transform.position + new Vector3(-Number(1), 0.2f, 0f));
+                    yield return null;
+                    break;
+                case "push":
+                    Mark("knocks over " + parts[0]);
+                    game.Level.People[(int)Number(0)].KnockOver(new Vector3(Number(1), Number(2), Number(3)));
+                    yield return null;
+                    break;
+                case "quiet":
+                    var items = UnityEngine.Object.FindAnyObjectByType<CoopItems>();
+                    while (items.ActiveCount > 0)
+                    {
+                        yield return null;
+                    }
+                    break;
             }
+        }
+
+        /// <summary>One line for every prop, townsperson and gull, to lay the two windows side by side.</summary>
+        private static string Places(SandboxGame game)
+        {
+            var lines = new StringBuilder("n,type,x,y,z,upX,upY,upZ,has\n");
+            void Line(string name, int n, Transform at, string has)
+            {
+                var p = at.position;
+                var up = at.up;
+                lines.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2:0.0000},{3:0.0000},{4:0.0000},{5:0.000},{6:0.000},{7:0.000},{8}\n", n, name, p.x, p.y, p.z, up.x, up.y, up.z, has));
+            }
+            for (int i = 0; i < game.Level.Props.Count; i++)
+            {
+                var prop = game.Level.Props[i];
+                var b = prop.Belonging;
+                Line(prop.Type, i, prop.transform, b == null ? prop.Held ? "held" : "loose" : (b.Worn ? b.Owner.PlaceOf(b).ToString() : prop.Held ? "held" : "loose") + (b.Broken ? " broken" : ""));
+            }
+            for (int i = 0; i < game.Level.People.Count; i++)
+            {
+                var person = game.Level.People[i];
+                Line("person", i, person.transform, person.State + " " + person.Reaction);
+            }
+            for (int i = 0; i < game.Life.Gulls.Count; i++)
+            {
+                var gull = game.Life.Gulls[i];
+                Line("gull", i, gull.transform, gull.Now + (gull.Loot != null ? " " + gull.Loot.Type : ""));
+            }
+            return lines.ToString();
+        }
+
+        private static PropItem Find(SandboxGame game, string[] parts)
+        {
+            int left = parts.Length > 1 ? int.Parse(parts[1], CultureInfo.InvariantCulture) : 0;
+            foreach (var prop in game.Level.Props)
+            {
+                if (prop.Type == parts[0] && left-- == 0)
+                {
+                    return prop;
+                }
+            }
+            throw new ArgumentException("There is no prop " + string.Join(":", parts));
+        }
+
+        /// <summary>A line with the wall clock, to compare the two windows.</summary>
+        public static void Mark(string what)
+        {
+            Debug.Log("[os-mark] " + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture) + " " + what);
+        }
+
+        /// <summary>The simple player of SignatureStuntTests: hold east, let go on a forward swing, keep to the holds until the landing is near.</summary>
+        private static IEnumerator OverTheRoofs(SandboxGame game)
+        {
+            var ape = game.Ape;
+            yield return new WaitForFixedUpdate();
+            while (ape.State != ApeState.Cart && ape.State != ApeState.Flop && !(ape.State == ApeState.Ground && ape.transform.position.y < game.Rules.StreetHeight))
+            {
+                ape.ExternalMove = Vector3.right;
+                if (ape.State == ApeState.Swing)
+                {
+                    bool isNear = ape.transform.position.x > game.Level.Landing.x - 15f;
+                    bool isOffered = isNear ? ape.CartTargeted || ape.Target != null : ape.Target != null && !ape.CartTargeted;
+                    if (ape.StateTime > 0.35f && (ape.Velocity.x > 1.5f || ape.StateTime > 1.5f) && (isOffered || ape.StateTime > 6f))
+                    {
+                        ape.PressTraverse();
+                    }
+                }
+                else if (ape.State == ApeState.Air && ape.StateTime > 0.2f && (ape.Target != null || ape.CartTargeted))
+                {
+                    ape.PressTraverse();
+                }
+                else if (ape.State == ApeState.Ground && ape.StateTime > (ape.Target != null ? 0.2f : 0.6f))
+                {
+                    ape.PressTraverse();
+                }
+                yield return null;
+            }
+            ape.ExternalMove = Vector3.zero;
+        }
+
+        private static void FollowRoad(SandboxGame game, float speed)
+        {
+            var cart = game.Cart;
+            var loop = game.Level.Loop;
+            var local = cart.transform.InverseTransformPoint(loop.At(loop.Closest(cart.transform.position, out _) + LookAhead + cart.Speed * 0.45f));
+            cart.Drive(Mathf.Clamp((speed - cart.Speed) * 1.5f, -0.5f, 1f), Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg / 20f, -1f, 1f), false);
         }
 
         private static IEnumerator Measure(float seconds, int players)
@@ -206,6 +502,33 @@ namespace OrangutanSandbox.Coop
                 {
                     text.Append(" received ").Append(other.Track.Received).Append(" dropped ").Append(other.Track.Dropped);
                 }
+            }
+            text.Append(string.Format(CultureInfo.InvariantCulture, " | cart {0:0.000} {1:0.0} m/s {2} own seat {3} other seat {4}", game.Cart.transform.position, game.Cart.Speed,
+                game.Cart.IsMirror ? "follows" : "moves here", game.Cart.OwnSeat, game.Cart.OtherSeat));
+            text.Append(" | carries ").Append(game.Ape.Carried != null ? game.Ape.Carried.Type : "nothing");
+            if (game.Everyone.Count > 1)
+            {
+                text.Append(", other ").Append(game.Everyone[1].Carried != null ? game.Everyone[1].Carried.Type : "nothing");
+            }
+            var props = UnityEngine.Object.FindAnyObjectByType<CoopItems>();
+            var progress = UnityEngine.Object.FindAnyObjectByType<CoopProgress>();
+            if (props != null)
+            {
+                float places = 0f;      // one number for where everything lies
+                foreach (var prop in game.Level.Props)
+                {
+                    if (prop.Belonging != null && prop.Belonging.Worn)
+                    {
+                        continue;
+                    }
+                    places += prop.transform.position.x + prop.transform.position.y * 3f + prop.transform.position.z * 7f;
+                }
+                text.Append(string.Format(CultureInfo.InvariantCulture, " | props moving {0} sum {1:0.00} | stunts {2} \"{3}\" best {4} | knocked {5} job done {6}",
+                    props.ActiveCount, places, progress.StuntsShown, progress.LastResult, StuntBests.Holds, game.Knocked, game.MissionDone));
+            }
+            if (game.Day != null)
+            {
+                text.Append(string.Format(CultureInfo.InvariantCulture, " | hour {0:0.0000} speed {1:0.#} at {2}", game.Day.Hour, game.Day.Speed, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
             }
             return text.ToString();
         }

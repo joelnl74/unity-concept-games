@@ -189,7 +189,7 @@ namespace OrangutanSandbox.Coop
             IsInTown = true;
             ConceptRuntime.PauseStopsTime = false;
             ConceptRuntime.SceneRequest = OnMenuWantsScene;
-            SandboxGame.Instance.Share(manager.IsServer && config.CanHostDrive, config.CanCarry);
+            SandboxGame.Instance.Share(manager.IsServer);
         }
 
         // ------------------------------------------------------------------ and out again

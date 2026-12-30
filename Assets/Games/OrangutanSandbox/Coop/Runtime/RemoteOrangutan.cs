@@ -14,18 +14,22 @@ namespace OrangutanSandbox.Coop
         private const float CentreHeight = 0.55f;       // torso above the feet, as in OrangutanController
         private const int DefaultStyle = -1;
         private const float StandsStill = 0.15f;        // m/s; slower than any walk
+        private const float HeavyMass = 5f;             // kg, as in OrangutanController
+        private const float BlowerVolume = 0.5f, BlowerFade = 6f, GustsPerSecond = 40f;
 
         [SerializeField] private CoopConfig config;
         [SerializeField] private OrangutanTuning tuning;
         [SerializeField] private OrangutanPose pose;
         [SerializeField] private CapsuleCollider capsule;
+        [SerializeField, Tooltip("The sound of the leaf blower on this orangutan")]
+        private AudioSource blower;
 
-        private readonly SnapshotTrack<OrangutanSnapshot> track = new SnapshotTrack<OrangutanSnapshot>();
+        private readonly SnapshotTrack<OrangutanSnapshot> track = new SnapshotTrack<OrangutanSnapshot>(CoopTime.Partner);
         private readonly Queue<MomentReport> moments = new Queue<MomentReport>();
         private SandboxGame game;
         private OrangutanSnapshot shown;
         private double stateSince;
-        private float lookYaw, lookPitch;
+        private float lookYaw, lookPitch, blowSound;
 
         public int Number { get; private set; }
         public SnapshotTrack<OrangutanSnapshot> Track => track;
@@ -45,7 +49,10 @@ namespace OrangutanSandbox.Coop
             }
         }
         public float RunLimit => tuning.RunSpeed;
-        public bool CarriesHeavy => false;
+        public bool CarriesHeavy => Carried != null && Carried.Body.mass > HeavyMass;
+        public bool RidesAlong => State == ApeState.Cart && Seat == CartSeat.Passenger;
+        /// <summary>Until its window has told which, the seat that is left.</summary>
+        public CartSeat Seat => game.Cart.OtherSeat != CartSeat.None ? game.Cart.OtherSeat : game.Cart.OwnSeat == CartSeat.Driver ? CartSeat.Passenger : CartSeat.Driver;
         public Vector3 AimForward => Quaternion.Euler(lookPitch, lookYaw, 0f) * Vector3.forward;
         public bool LandedHard => shown.LandedHard;
         public Grip Hold { get; private set; }
@@ -56,10 +63,9 @@ namespace OrangutanSandbox.Coop
         public Vector3 TargetPoint => shown.TargetPoint;
         public bool CartTargeted => shown.CartTargeted;
         public bool ReachingCart => shown.ReachingCart;
-        public Vector3 ReachPoint => ReachingCart ? game.Cart.SeatPosition + Vector3.up * 0.8f : Hold != null ? HoldPoint : transform.position + Vector3.up * 2f;
-        /// <summary>Carried things are not shared yet.</summary>
-        public PropItem Carried => null;
-        public bool Blowing => shown.Blowing;
+        public Vector3 ReachPoint => ReachingCart ? game.Cart.SeatAt(Seat).position + Vector3.up * 0.8f : Hold != null ? HoldPoint : transform.position + Vector3.up * 2f;
+        public PropItem Carried { get; private set; }
+        public bool Blowing => shown.Blowing && Carried != null && Carried.IsBlower;
         public OrangutanTuning Tuning => tuning;
 
         public void Foresee(float seconds, out Vector3 moved, out Vector3 velocity, out float facing)
@@ -93,7 +99,7 @@ namespace OrangutanSandbox.Coop
         {
             if (snapshot.IsValid(game.Level.Grips.Count))
             {
-                track.Add(snapshot, Time.unscaledTimeAsDouble);
+                track.Add(snapshot, CoopTime.Now);
             }
         }
 
@@ -105,9 +111,28 @@ namespace OrangutanSandbox.Coop
             }
         }
 
+        /// <summary>It has this in hand now.</summary>
+        public void Take(PropItem prop)
+        {
+            Carried = prop;
+            prop.PickUp(pose.CarryHand);
+            game.Audio.PlayAt("pickup", Centre, 0.6f);
+        }
+
+        /// <summary>And no longer. Where it goes from there is told about the prop itself.</summary>
+        public void LetGo(bool isThrown)
+        {
+            Carried = null;
+            if (isThrown)
+            {
+                pose.PlayThrow();
+                game.Audio.PlayAt("throw", Centre, 0.6f);
+            }
+        }
+
         private void LateUpdate()
         {
-            if (!track.Sample(Time.unscaledTimeAsDouble, config.InterpolationDelay, config.MaxExtrapolation, config.JumpDistance,
+            if (!track.Sample(CoopTime.Now, config.InterpolationDelay, config.MaxExtrapolation, config.JumpDistance,
                 out shown, out var next, out float blend, out var position))
             {
                 // Only the visible part turns. Not done in Begin: the host spawns first and sends this rotation to the owner after that.
@@ -130,7 +155,7 @@ namespace OrangutanSandbox.Coop
             {
                 // the cart in this window decides, or it would sit beside the seat
                 var cart = game.Cart.transform;
-                transform.SetPositionAndRotation(game.Cart.SeatPosition, cart.rotation);
+                transform.SetPositionAndRotation(game.Cart.SeatAt(Seat).position, cart.rotation);
                 Facing = cart.eulerAngles.y;
             }
             else
@@ -138,7 +163,8 @@ namespace OrangutanSandbox.Coop
                 Facing = Mathf.LerpAngle(shown.Facing, next.Facing, blend);
                 transform.SetPositionAndRotation(position, Quaternion.identity);
             }
-            while (moments.Count > 0 && track.Unwrap(moments.Peek().Clock) <= track.PlayTime)
+            Blow(Time.deltaTime);
+            while (moments.Count > 0 && track.Clock.Unwrap(moments.Peek().Clock) <= track.PlayTime)
             {
                 Repeat(moments.Dequeue().Read());
             }
@@ -147,9 +173,50 @@ namespace OrangutanSandbox.Coop
         private void Repeat(in SandboxFeedback.Report moment)
         {
             game.Feedback.Repeat(moment, pose);
+            if (moment.Moment == Moment.CartLanding)
+            {
+                game.Cart.Press(Seat);
+            }
             if (moment.Moment == Moment.HardLanding)
             {
                 game.Noise(moment.Point, game.Rules.LandingNoiseMax);
+            }
+        }
+
+        /// <summary>
+        /// Its window blows the props about. Here it is heard and seen, and the townspeople and the cart feel it where they are decided.
+        /// </summary>
+        private void Blow(float dt)
+        {
+            blowSound = Mathf.MoveTowards(blowSound, Blowing ? 1f : 0f, dt * BlowerFade);
+            blower.volume = blowSound * BlowerVolume;
+            blower.pitch = 0.75f + blowSound * 0.35f;
+            if (!Blowing)
+            {
+                return;
+            }
+            var way = AimForward;
+            if (Random.value < dt * GustsPerSecond)
+            {
+                game.Fx.Gust(Carried.transform.position + way * 0.7f, way);
+            }
+            if (State == ApeState.Cart && !game.Cart.IsMirror)
+            {
+                game.Cart.Body.AddForce(-way * (tuning.BlowThrustCart * dt), ForceMode.Impulse);
+            }
+            if (!game.DecidesWorld)
+            {
+                return;
+            }
+            var from = Centre + Vector3.up * 0.2f;
+            foreach (var person in game.Level.People)
+            {
+                var to = person.transform.position + Vector3.up * 0.8f - from;
+                float near = 1f - Mathf.Clamp01(to.magnitude / tuning.BlowRange);
+                if (near > 0f && Vector3.Angle(to, way) < tuning.BlowAngle)
+                {
+                    person.Blow(way, near);
+                }
             }
         }
 

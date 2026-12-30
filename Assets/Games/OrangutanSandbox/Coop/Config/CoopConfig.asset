@@ -13,12 +13,27 @@ MonoBehaviour:
   m_Name: CoopConfig
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox.Coop::OrangutanSandbox.Coop.CoopConfig
   maxPlayers: 2
-  protocol: 1
+  protocol: 2
   tickRate: 30
   sendRate: 30
   restRate: 5
   interpolationDelayMs: 100
   maxExtrapolationMs: 150
   jumpDistance: 2.5
-  canHostDrive: 1
-  canCarry: 0
+  personalSpace: 0.78
+  approachRate: 4
+  giveWayRate: 3
+  partnerLeadMs: 120
+  itemRate: 20
+  peopleRate: 12
+  handoverTime: 0.35
+  handoverLimit: 5
+  causeRadius: 2
+  strayTime: 0.8
+  gullInterval: 3
+  stuntText: 'Player {0}: {1} holds in {2:0.0} s'
+  caughtText: ', caught by Player {0}'
+  droppedInText: Player {0} dropped in.
+  cartCalledText: Player {0} called the cart.
+  cartInUseText: Player {0} is in the cart.
+  itemLostText: Player {0} was faster.

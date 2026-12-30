@@ -46,6 +46,8 @@ namespace OrangutanSandbox
 
         /// <summary>Where they look, from straight ahead, degrees.</summary>
         public float HeadYaw { get; private set; }
+        /// <summary>Where they look while nothing is going on. In a shared town the host decides it.</summary>
+        internal float Glance { get => goalScan; set => goalScan = value; }
 
         Townsperson who;
         TownspersonThings things;
@@ -331,7 +333,7 @@ namespace OrangutanSandbox
             else
             {
                 // idle: a slow look around. Where the head points is where they can see
-                if (Time.time > scanAt) { scanAt = Time.time + Random.Range(1.2f, 2.6f); goalScan = Random.Range(-45f, 45f); }
+                if (Time.time > scanAt && !who.IsMirror) { scanAt = Time.time + Random.Range(1.2f, 2.6f); goalScan = Random.Range(-45f, 45f); }
                 wantYaw = who.Posted.HasValue || who.Tumbling ? 0f : goalScan;
                 rate = 90f;
             }

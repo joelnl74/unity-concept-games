@@ -26,6 +26,9 @@ MonoBehaviour:
   StuntMinSpeed: 2
   StreetHeight: 3
   SmoothLandingText: Smooth landing.
+  OwnBestTimeText: Your best time!
+  OwnBestHoldsText: Your most holds!
+  OwnBestBothText: Your best time and most holds!
   FinishRadius: 18
   DropInTime: 0.8
   ResultText: '{0} holds in {1:0.0} s'

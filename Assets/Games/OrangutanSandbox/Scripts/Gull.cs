@@ -7,7 +7,7 @@ namespace OrangutanSandbox
     /// rounds and lands on the same spot again. Any gull steals food that is left lying about and drops it when it is hit or
     /// frightened. GullFlock, which SandboxLife runs, decides who is frightened and who steals.
     /// </summary>
-    public class Gull : MonoBehaviour
+    public partial class Gull : MonoBehaviour
     {
         public enum Mode { Sit, Burst, Round, Land, Swoop, Eat }
 
@@ -81,6 +81,7 @@ namespace OrangutanSandbox
             bool sits = m == Mode.Sit || m == Mode.Eat && perches;
             foreach (var f in folded) f.SetActive(sits);
             foreach (var w in wings) w.gameObject.SetActive(!sits);
+            Changed?.Invoke(this);
         }
 
         // ------------------------------------------------------------------ what happens to it
@@ -96,7 +97,7 @@ namespace OrangutanSandbox
         public void Hit(Vector3 v)
         {
             tumble = 1f;
-            game.Fx.Fling(transform.position + Vector3.up * 0.2f, Vector3.up * 3f + v * 0.3f, 7, 0.10f);
+            game.Fx.Feathers(transform.position + Vector3.up * 0.2f, Vector3.ClampMagnitude(v * 0.2f, 2.5f), 9);
             frightAt = -1f;
             away = v;
             TakeOff();
@@ -109,7 +110,7 @@ namespace OrangutanSandbox
             Prey = null;
             away.y = 0f;
             if (away.sqrMagnitude < 0.01f) away = Random.insideUnitSphere;
-            if (Now == Mode.Sit || Now == Mode.Eat) game.Fx.Fling(transform.position, Vector3.up * 3f, 3, 0.1f);
+            if (Now == Mode.Sit || Now == Mode.Eat) game.Fx.Feathers(transform.position + Vector3.up * 0.15f, Vector3.zero, 2);
             away = Quaternion.Euler(0f, Random.Range(-35f, 35f), 0f) * new Vector3(away.x, 0f, away.z).normalized;
             Velocity = (away + Vector3.up * 1.1f).normalized * config.BurstSpeed * 0.7f;
             stayUntil = Time.time + timeAway + Random.Range(0f, 4f);
@@ -141,6 +142,7 @@ namespace OrangutanSandbox
             if (game == null) return;
             float dt = Time.deltaTime, t = Time.time;
             if (dt <= 0f) return;
+            if (IsMirror) { FollowReal(dt); Pose(t, dt); return; }
             if (frightAt >= 0f && t >= frightAt) TakeOff();
             switch (Now)
             {
@@ -213,7 +215,7 @@ namespace OrangutanSandbox
             away.y = 0f;
             away.Normalize();
             game.Audio.PlayAt("gull_flap", transform.position, 0.7f, 0.2f);
-            game.Fx.Fling(transform.position, Vector3.up * 2f, 3, 0.1f);
+            game.Fx.Feathers(transform.position + Vector3.up * 0.15f, Vector3.zero, 2);
             Enter(Mode.Burst);
         }
 

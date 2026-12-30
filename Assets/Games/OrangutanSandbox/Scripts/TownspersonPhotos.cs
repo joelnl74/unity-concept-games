@@ -38,12 +38,16 @@ namespace OrangutanSandbox
             warning.SetActive(false);
         }
 
-        public void Begin()
+        public void Begin() => Begin(things.Camera);
+
+        internal void Begin(TownspersonThings.Slot camera)
         {
-            things.Raise(things.Camera);
+            things.Raise(camera);
             nextAt = Time.time + config.FirstPicture;
             flights.Clear();
         }
+
+        internal void Darken() => warning.SetActive(false);
 
         public void End()
         {
@@ -54,6 +58,7 @@ namespace OrangutanSandbox
         /// <summary>Out of their hands; the rest is up to whoever knocked it.</summary>
         public void Fumble(Vector3 along)
         {
+            if (who.IsMirror) return;
             things.KnockCamera(along);
             warning.SetActive(false);
         }
@@ -61,7 +66,7 @@ namespace OrangutanSandbox
         /// <summary>Knocks the camera away and has them mourn it.</summary>
         public void Knock(Vector3 along)
         {
-            if (things.Up == null) return;
+            if (things.Up == null || who.IsMirror) return;
             Fumble(along);
             who.React(Reaction.Gasp);
         }
@@ -94,7 +99,7 @@ namespace OrangutanSandbox
 
         void FixedUpdate()
         {
-            if (game == null || things.Up == null) return;
+            if (game == null || who.IsMirror || things.Up == null) return;
             var at = things.Raised.position;
             int n = Physics.OverlapSphereNonAlloc(at, config.KnockRadius, near, 1 << Layers.Prop, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)

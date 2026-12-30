@@ -2,6 +2,9 @@ using UnityEngine;
 
 namespace OrangutanSandbox
 {
+    /// <summary>What flies off a prop that hits something hard.</summary>
+    public enum PropBits { None, Crumbs, WoodChips, Drops }
+
     /// <summary>
     /// What kind of thing a prop is and how it behaves. Mass, damping and colliders are on the prop's prefab, where Unity
     /// users expect them.
@@ -43,5 +46,10 @@ namespace OrangutanSandbox
         [Tooltip("How far a knock is heard, m per m/s.")]
         [Min(0f)] public float NoisePerSpeed = 1.2f;
         [Min(0f)] public float NoiseMax = 12f;
+        [Tooltip("What flies off when it hits something hard. The prop itself stays whole.")]
+        public PropBits Bits;
+        [ColorUsage(false)] public Color BitsColor = Color.white;
+        [Tooltip("Slowest hit that knocks bits off, m/s.")]
+        [Min(0f)] public float BitsHit = 4.5f;
     }
 }

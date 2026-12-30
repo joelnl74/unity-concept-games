@@ -103,6 +103,7 @@ namespace OrangutanSandbox
             }
         }
         public bool ReachingCart => State == ApeState.Reach && reachCart;
+        public bool RidesAlong => State == ApeState.Cart && cart.OwnSeat == CartSeat.Passenger;
         /// <summary>
         /// Whether the target is worth pointing out. Space works either way, but the marker would be in the way while
         /// aiming or blowing something on foot, and in a cart that is parked or already past the hold.
@@ -129,7 +130,7 @@ namespace OrangutanSandbox
             {
                 if (State == ApeState.Cart && NearProp == null) return Interaction.LeaveCart;
                 if (NearCart) return Interaction.EnterCart;
-                if (NearPerson != null) return Carried != null ? Interaction.GiveBack : Interaction.Snatch;
+                if (NearPerson != null && (Carried != null || NearPerson.Things.Loot != null)) return Carried != null ? Interaction.GiveBack : Interaction.Snatch;
                 if (Carried != null) return Interaction.PutDown;
                 return NearProp != null ? Interaction.PickUp : Interaction.None;
             }
@@ -371,10 +372,10 @@ namespace OrangutanSandbox
             lastFall = -v.y;
 
             // falling onto the cart always counts as getting in
-            if (game.MayUseCart && v.y < 0.5f && StateTime > 0.25f && (cart.SeatPosition + Vector3.up * 0.5f - Centre).magnitude < 1.5f) { EnterCart(); return; }
+            if (v.y < 0.5f && StateTime > 0.25f && (cart.SeatPosition + Vector3.up * 0.5f - Centre).magnitude < 1.5f) { EnterCart(); return; }
             if (CheckGround(out var hit))
             {
-                if (game.MayUseCart && hit.collider.gameObject.layer == Layers.Cart) EnterCart();     // landed on the roof: slide into the seat
+                if (hit.collider.gameObject.layer == Layers.Cart) EnterCart();     // landed on the roof: slide into the seat
                 else Land(impact, hit);
             }
         }
@@ -759,7 +760,7 @@ namespace OrangutanSandbox
 
             Target = BestGrip(Centre, want, State, Hold, StateTime < Tuning.IgnoreReleased ? lastHold : null, before, out targetLocal);
             if ((State == ApeState.Swing || State == ApeState.Air) && StateTime > 0.12f) CartTargeted = KeepDropIn(CartBelow(Centre, want, Target, game.HoldsThisStunt));
-            NearCart = game.MayUseCart && OnFeet && (cart.SeatPosition - Centre).magnitude < 2.4f;
+            NearCart = OnFeet && (cart.SeatPosition - Centre).magnitude < 2.4f;
             if (OnFeet || State == ApeState.Swing || State == ApeState.Cart) FindProp();
             if (OnFeet && game.MayCarry) NearPerson = TownspersonThings.WithinReach(game.Level, this);
         }
@@ -853,7 +854,6 @@ namespace OrangutanSandbox
         /// <summary>Whether Space would drop into the cart from here instead of going for the hold.</summary>
         bool CartBelow(Vector3 centre, Vector3 want, Grip target, int holds)
         {
-            if (!game.MayUseCart) return false;
             var to = cart.SeatPosition - centre;
             var flat = new Vector3(to.x, 0f, to.z);
             if (to.y > -0.6f || flat.magnitude > 7.5f || to.magnitude > 12.5f || Blocked(centre, cart.SeatPosition + Vector3.up * 1.6f)) return false;
@@ -925,7 +925,7 @@ namespace OrangutanSandbox
             bool stunt = game.OnEnterCart(airborne);
             if (airborne)
             {
-                cart.Body.AddForceAtPosition(Vector3.down * 700f, cart.SeatPosition, ForceMode.Impulse);
+                cart.Press(cart.OwnSeat);
                 game.Feedback.CartLanding(stunt);
             }
             else game.Audio.PlayAt("cart_sit", cart.transform.position, 0.8f);
@@ -948,7 +948,7 @@ namespace OrangutanSandbox
             transform.SetParent(homeParent, true);
             transform.rotation = Quaternion.identity;
             // start above the roof so the leap never snags on it
-            var p = cart.transform.TransformPoint(keepRolling ? new Vector3(-0.24f, 1.72f, 0f) : new Vector3(-1.15f, 0.25f, 0f));
+            var p = cart.WayOut(keepRolling);
             transform.position = p;
             Body.position = p;
             Body.isKinematic = false;

@@ -55,7 +55,7 @@ namespace OrangutanSandbox
         IActionLabels labels;
 
         VisualElement root, layer, safe, mapWindow, promptCard, speechCard;
-        HudPart job, map, mapPicture, apeArrow, cartDot, goalDot, prompt, diamond, speech, banner, hint;
+        HudPart job, map, mapPicture, apeArrow, cartDot, goalDot, partnerDot, prompt, diamond, speech, banner, hint;
         Label jobTitle, jobText, promptText, speechText, bannerTitle, bannerText, hintText;
         KeyChip promptKey, hintKey;
 
@@ -130,6 +130,7 @@ namespace OrangutanSandbox
             apeArrow = Shown("mapApe");
             cartDot = new HudPart(Find<VisualElement>("mapCart"));
             goalDot = new HudPart(Find<VisualElement>("mapGoal"));
+            partnerDot = new HudPart(Find<VisualElement>("mapPartner"));
             prompt = new HudPart(Find<VisualElement>("prompt"));
             diamond = Shown("promptPoint");
             promptCard = Find<VisualElement>("promptCard");
@@ -219,6 +220,9 @@ namespace OrangutanSandbox
             apeArrow.Turn(ape.Facing);
             Pin(cartDot, game.Cart.transform.position, c, ape.State != ApeState.Cart);
             Pin(goalDot, game.GoalPosition, c, game.MissionActive);
+            bool isShared = game.Everyone.Count > 1;
+            if (isShared) partnerDot.Element.EnableInClassList("map__partner--one", !game.DecidesWorld);      // Player 1 is yellow everywhere
+            Pin(partnerDot, isShared ? game.Everyone[1].transform.position : c, c, isShared);
         }
 
         void Pin(HudPart dot, Vector3 p, Vector2 centre, bool show)
@@ -362,7 +366,8 @@ namespace OrangutanSandbox
 
         void UpdateHint(float dt)
         {
-            if (teaching != null)
+            // seated in a shared town the first steps wait: they are about walking, and the leap has its own sign
+            if (teaching != null && !(game.IsShared && ape.State == ApeState.Cart))
             {
                 bool was = teaching.IsRunning;
                 teaching.Tick(ape, view.transform.eulerAngles.y, dt);
@@ -395,7 +400,7 @@ namespace OrangutanSandbox
                 // the key asks the same question, so the prompt cannot name anything else
                 var use = ape.Interaction;
                 bool isParked = verb == null && ape.State == ApeState.Cart && Mathf.Abs(game.Cart.Speed) < 1f;
-                if (ape.OnFeet && use == Interaction.EnterCart) { action = HudAction.Interact; verb = "Drive"; at = game.Cart.SeatPosition + Vector3.up * 1.0f; isGrab = false; }
+                if (ape.OnFeet && use == Interaction.EnterCart) { action = HudAction.Interact; verb = game.Cart.FreeSeat == CartSeat.Passenger ? "Ride along" : "Drive"; at = game.Cart.SeatPosition + Vector3.up * 1.0f; isGrab = false; }
                 else if (use == Interaction.Snatch) { action = HudAction.Interact; verb = "Take the " + ape.NearPerson.Things.Loot.Definition.Label; at = ape.NearPerson.transform.position + Vector3.up * 1.9f; isGrab = false; }
                 else if (use == Interaction.GiveBack) { action = HudAction.Interact; verb = "Give it back"; at = ape.NearPerson.transform.position + Vector3.up * 1.9f; isGrab = false; }
                 else if (use == Interaction.PickUp && (ape.OnFeet || isParked)) { action = HudAction.Interact; verb = ape.NearProp.IsBlower ? "Leaf blower" : "Pick up"; at = ape.NearProp.Centre + Vector3.up * 0.25f; isGrab = false; }

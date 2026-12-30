@@ -26,7 +26,6 @@ namespace OrangutanSandbox
         public bool Occupied { get; private set; }
         public bool Cruising { get; private set; }
         public float Speed => Vector3.Dot(Body.linearVelocity, transform.forward);
-        public Vector3 SeatPosition => seat.position;
         public Vector3 WheelRim(float side) => steering.TransformPoint(Quaternion.Euler(ColumnAngle, 0f, 0f) * new Vector3(side * RimRadius, 0f, 0f));
 
         readonly Vector3[] anchors = new Vector3[4];
@@ -53,7 +52,7 @@ namespace OrangutanSandbox
             motor.volume = 0f;
         }
 
-        public void SetOccupied(bool on, bool keepRolling)
+        void TakeWheel(bool on, bool keepRolling)
         {
             Occupied = on;
             Cruising = false;
@@ -76,6 +75,7 @@ namespace OrangutanSandbox
 
         public void Drive(float gas, float turn, bool brake)
         {
+            if (OwnSeat == CartSeat.Passenger) return;
             throttle = gas;
             steerInput = turn;
             handbrake = brake;
@@ -270,6 +270,7 @@ namespace OrangutanSandbox
             if (Occupied) game.Ape.LeaveCart(Vector3.up * 6f, false);
             ResetNear(transform.position);
             game.Toast(game.Rules.CartSunkText);
+            Sank?.Invoke();
         }
 
         void Update()
@@ -286,7 +287,7 @@ namespace OrangutanSandbox
         void OnCollisionEnter(Collision c)
         {
             float hit = c.relativeVelocity.magnitude;
-            if (game == null || hit < config.CrashSpeed || Time.time - lastCrash < 0.3f || c.gameObject.layer == Layers.Ape) return;
+            if (game == null || IsMirror || hit < config.CrashSpeed || Time.time - lastCrash < 0.3f || c.gameObject.layer == Layers.Ape) return;
             lastCrash = Time.time;
             game.Noise(c.GetContact(0).point, Mathf.Min(config.NoiseMax, hit * config.NoisePerSpeed));
             // whoever is inside keeps going the way the cart was going

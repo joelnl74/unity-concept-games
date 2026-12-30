@@ -32,6 +32,10 @@ namespace OrangutanSandbox
         public float StreetHeight = 3f;
         [Tooltip("Dropping into the cart when it was no attempt at the stunt.")]
         public string SmoothLandingText = "Smooth landing.";
+        [Tooltip("With two players the banner is the same for both. This tells the one who did it that it was their best.")]
+        public string OwnBestTimeText = "Your best time!";
+        public string OwnBestHoldsText = "Your most holds!";
+        public string OwnBestBothText = "Your best time and most holds!";
 
         [Header("Stunt: the finish at the marina")]
         [Tooltip("Within this distance of the landing, dropping into the cart comes before the next hold, and the empty cart slows down, m.")]

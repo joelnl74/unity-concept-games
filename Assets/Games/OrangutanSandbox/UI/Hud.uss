@@ -17,6 +17,9 @@
 .map__mark { position: absolute; --shape-line: rgb(20, 28, 30); }
 .map__ape { width: 38px; height: 42px; --shape-fill: var(--osb-accent); --shape-line-width: 3; }
 .map__cart { width: 18px; height: 18px; --shape-fill: rgb(88, 205, 88); --shape-line-width: 3; }
+/* The colours of the partner marker; the number on it is only there. */
+.map__partner { width: 24px; height: 24px; --shape-fill: rgb(143, 226, 205); --shape-line-width: 3; }
+.map__partner--one { --shape-fill: rgb(255, 199, 44); }
 .map__goal { width: 26px; height: 26px; --shape-fill: rgb(255, 255, 255); --shape-line-width: 3; }
 
 .toasts { position: absolute; right: 0; top: 0; width: 46%; align-items: flex-end; }

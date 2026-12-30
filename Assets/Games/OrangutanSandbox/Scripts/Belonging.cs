@@ -24,6 +24,8 @@ namespace OrangutanSandbox
         /// <summary>With its owner, also when it is in a pocket.</summary>
         public bool Worn { get; private set; }
         public bool Broken { get; private set; }
+        /// <summary>It broke in this window. Told to the other one.</summary>
+        public event System.Action<Belonging> Broke;
         public bool Visible => look.activeSelf;
         /// <summary>When it left its owner.</summary>
         public float LostAt { get; private set; }
@@ -91,12 +93,23 @@ namespace OrangutanSandbox
             foreach (var c in cracks) c.SetActive(false);
         }
 
+        public void Crack()
+        {
+            Broken = true;
+            foreach (var c in cracks) c.SetActive(true);
+        }
+
         public void Hit(float speed, Vector3 at)
         {
-            if (Broken || Worn || definition.BreakSpeed <= 0f || speed < definition.BreakSpeed && !fallsApart) return;
-            Broken = true;
+            if (Broken || Worn || Item.IsMirror || definition.BreakSpeed <= 0f || speed < definition.BreakSpeed && !fallsApart) return;
+            Break(at);
+            Broke?.Invoke(this);
+        }
+
+        public void Break(Vector3 at)
+        {
+            Crack();
             fallsApart = false;
-            foreach (var c in cracks) c.SetActive(true);
             game.Fx.Sparks(at);
             game.Audio.PlayAt("phone_crack", at, 0.9f);
             flashAt = Time.time + LastFlashAfter;

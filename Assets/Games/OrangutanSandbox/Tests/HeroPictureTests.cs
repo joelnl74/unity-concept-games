@@ -116,7 +116,7 @@ namespace OrangutanSandbox.Tests
             cam.fieldOfView = view;
             cam.transform.position = centre + Quaternion.Euler(0f, ape.Facing, 0f) * from;
             cam.transform.LookAt(centre);
-            foreach (ParticleSystemRenderer dust in Object.FindObjectsByType<ParticleSystemRenderer>())
+            foreach (UnityEngine.VFX.VFXRenderer dust in Object.FindObjectsByType<UnityEngine.VFX.VFXRenderer>())
             {
                 dust.enabled = false;       // it hides hands and feet
             }

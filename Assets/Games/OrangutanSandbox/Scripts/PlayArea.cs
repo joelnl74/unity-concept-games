@@ -60,7 +60,7 @@ namespace OrangutanSandbox
         void FixedUpdate()
         {
             if (game == null) return;
-            bool ape = Contains(game.Ape.transform.position), cart = !game.MayUseCart || Contains(game.Cart.transform.position);
+            bool ape = Contains(game.Ape.transform.position), cart = game.Cart.IsMirror || Contains(game.Cart.transform.position);
             outFor = ape && cart ? 0f : outFor + Time.fixedDeltaTime;
             if (outFor < patience) return;
             outFor = 0f;

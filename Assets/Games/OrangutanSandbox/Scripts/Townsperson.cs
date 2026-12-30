@@ -19,7 +19,7 @@ namespace OrangutanSandbox
     /// TownspersonThings and how it all looks in TownspersonPose.
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
-    public class Townsperson : MonoBehaviour
+    public partial class Townsperson : MonoBehaviour
     {
         const float SurpriseTime = 2.5f;
 
@@ -134,8 +134,11 @@ namespace OrangutanSandbox
         // ------------------------------------------------------------------ changing state
         void Enter(TownState s, Reaction r = Reaction.None)
         {
-            if (things.Up != null && s != TownState.Notice) photos.End();      // a fright takes it out of their hands a moment later
-            things.Settle(r);
+            if (!IsMirror)
+            {
+                if (things.Up != null && s != TownState.Notice) photos.End();      // a fright takes it out of their hands a moment later
+                things.Settle(r);
+            }
             State = s;
             Reaction = r;
             stateAt = Time.time;
@@ -241,12 +244,13 @@ namespace OrangutanSandbox
         // ------------------------------------------------------------------ what happens to them
         public void Scare(Vector3 from)
         {
-            if (CanBeSurprised) Notice(from, Reaction.Startled, 0.05f);
+            if (IsMirror) Startled?.Invoke(this, from);
+            else if (CanBeSurprised) Notice(from, Reaction.Startled, 0.05f);
         }
 
         public void Blow(Vector3 dir, float k)
         {
-            if (Tumbling || down) return;
+            if (IsMirror || Tumbling || down) return;
             blownAt = Time.time;
             photos.Wind(dir, k);
             body.linearVelocity += Vector3.ProjectOnPlane(dir, Vector3.up) * (k * 22f * Time.deltaTime);
@@ -258,6 +262,7 @@ namespace OrangutanSandbox
         public void KnockOver(Vector3 v)
         {
             if (Tumbling || down) return;
+            if (IsMirror) FallAhead(v);
             React(Reaction.Tumble);
             down = true;
             v = Vector3.ClampMagnitude(v, config.KnockMax);
@@ -391,6 +396,7 @@ namespace OrangutanSandbox
         void FixedUpdate()
         {
             float dt = Time.fixedDeltaTime;
+            if (IsMirror) { FollowReal(); return; }
             if (transform.position.y < -1.6f) { FallInBay(); return; }
             Sense(dt);
             bool busy = State == TownState.React && (Reaction == Reaction.Tumble || Reaction == Reaction.Dodge) || down;
@@ -602,11 +608,13 @@ namespace OrangutanSandbox
         {
             Carrying = target;
             target = null;
-            hands.localPosition = new Vector3(0f, 1.02f, 0.20f + Carrying.Reach);
+            hands.localPosition = CarryPlace(Carrying);
             Carrying.PickUp(hands);
             Sound("folk_hum", 0.75f);
             Next(Step.Lift);
         }
+
+        static Vector3 CarryPlace(PropItem p) => new Vector3(0f, 1.02f, 0.20f + p.Reach);
 
         void Drop(Vector3 v)
         {

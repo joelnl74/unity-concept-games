@@ -514,6 +514,7 @@ namespace OrangutanSandbox
                 Set(shin[i], new Vector3(-28f, 0f, s * 6f), k);
                 if (i == 1 && ape.Carried != null) continue;
                 if (Within(flingAt, CartFling)) ArmTo(i, Local(s * 0.45f, 1.35f, 0.1f), k * 1.8f, new Vector3(s, -0.5f, -0.4f));
+                else if (ape.RidesAlong) ArmTo(i, cart.transform.TransformPoint(i == 1 ? new Vector3(0.53f, 1.05f, 0.62f) : new Vector3(0.14f, 0.62f, 0.16f)), k, new Vector3(s, -0.5f, -0.4f));      // one hand on the roof post, one on the knee
                 else ArmTo(i, cart.WheelRim(s), k, new Vector3(s, -0.5f, -0.4f));
             }
         }

@@ -107,6 +107,12 @@ namespace OrangutanSandbox
             }
         }
 
+        /// <summary>The other player has the only place on it.</summary>
+        public bool IsTaken { get; set; }
+
+        /// <summary>Whoever hangs on it or flies to it falls, with the speed they had. For when the other player was first.</summary>
+        public void ShakeOff() => Lost?.Invoke(this);
+
         /// <summary>Safe to ask about a hold that may have been destroyed.</summary>
         public static bool IsAlive(Grip grip)
         {
@@ -228,7 +234,7 @@ namespace OrangutanSandbox
                 Kind = kind,
                 Hands = hands,
                 Actions = actions,
-                IsEnabled = IsUsable,
+                IsEnabled = IsUsable && !IsTaken,
                 ApproachNormal = ApproachNormal,
                 ApproachCos = Mathf.Cos(approachAngle * Mathf.Deg2Rad),
                 SurfaceNormal = SurfaceNormal,

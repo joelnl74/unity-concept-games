@@ -156,11 +156,16 @@ namespace ConceptGames.Tests
             yield return Click();
         }
 
+        /// <summary>
+        /// Where the pointer has to be for the middle of this element. Asks the panel for its scale: without a window, the view
+        /// the panel fills can have another size than Screen says.
+        /// </summary>
         public static Vector2 ScreenOf(VisualElement element)
         {
-            var root = element.panel.visualTree.worldBound;
-            var centre = element.worldBound.center;
-            return new Vector2(centre.x / root.width * Screen.width, (1f - centre.y / root.height) * Screen.height);
+            Vector2 origin = RuntimePanelUtils.ScreenToPanel(element.panel, Vector2.zero);
+            Vector2 pixel = RuntimePanelUtils.ScreenToPanel(element.panel, Vector2.one) - origin;
+            Vector2 at = (element.worldBound.center - origin) / pixel;
+            return new Vector2(at.x, Screen.height - at.y);
         }
     }
 }

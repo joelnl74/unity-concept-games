@@ -136,7 +136,8 @@ namespace OrangutanSandbox.EditorTools
                     found.Add(Finding.On(component, FindingSeverity.Error, "Mesh", "there is no mesh, so there is nothing to see or touch.", "assign the mesh, or remove the component.", asset));
                 }
             }
-            if (component is Renderer renderer)
+            // a VFX graph brings its own materials and its renderer has no list of them
+            if (component is Renderer renderer && !(renderer is UnityEngine.VFX.VFXRenderer))
             {
                 CheckMaterials(renderer, values.FindProperty("m_Materials"), found, asset);
             }

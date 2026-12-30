@@ -10,14 +10,17 @@ namespace OrangutanSandbox.Coop
     public sealed class SnapshotTrack<T> where T : struct, ITimedMotion
     {
         private const int Size = 32;                // one second at 30 per second
-        private const double Around = 65.536;       // the clock of a report starts over after this many seconds
-        private const double QuickPull = 0.25, SlowPull = 0.01;     // share of the difference per report
+        private const double RestGap = 0.3, StartTime = 0.1;        // s
+        private const float RestSpeed = 0.1f;       // m/s
 
         private readonly T[] reports = new T[Size];
         private readonly double[] times = new double[Size];
+        private readonly PeerClock clock;
         private int newest = -1, count;
-        private double behind;                      // own clock minus sender clock, for the reports that travelled fastest
         private double played = double.MinValue;
+
+        /// <summary>Things from the same sender should share a clock, or each is shown at a slightly different moment.</summary>
+        public SnapshotTrack(PeerClock clock = null) => this.clock = clock ?? new PeerClock();
 
         public int Received { get; private set; }
         /// <summary>Came too late to be of use, or twice.</summary>
@@ -27,34 +30,39 @@ namespace OrangutanSandbox.Coop
         public double PlayTime => played;
         public double NewestTime => count > 0 ? times[newest] : 0.0;
         public T Newest => reports[newest];
+        public PeerClock Clock => clock;
 
-        public bool Add(in T report, double now)
+        /// <summary>Whether there is a report from between these two moments.</summary>
+        public bool HasReport(double after, double until)
+        {
+            for (int n = 0, i = newest; n < count && times[i] > after; n++, i = (i + Size - 1) % Size)
+            {
+                if (times[i] <= until)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public void Clear() => count = 0;
+
+        public bool Add(in T report, double now) => AddAt(report, clock.Hear(report.Clock, now));
+
+        /// <summary>For one of several reports in a message whose time the clock has heard already.</summary>
+        public bool AddAt(in T report, double at)
         {
             Received++;
-            double at = report.Clock * 0.001;
-            if (count > 0)
+            if (count > 0 && at <= times[newest])
             {
-                at = Unwrap(report.Clock);
-                if (at <= times[newest])
-                {
-                    Dropped++;
-                    return false;
-                }
+                Dropped++;
+                return false;
             }
             newest = (newest + 1) % Size;
             reports[newest] = report;
             times[newest] = at;
             count = Mathf.Min(count + 1, Size);
-            double sample = now - at;
-            behind = count == 1 ? sample : behind + (sample - behind) * (sample < behind ? QuickPull : SlowPull);
             return true;
-        }
-
-        /// <summary>A clock value of the sender on the same endless time line as the reports.</summary>
-        public double Unwrap(ushort clock)
-        {
-            double at = clock * 0.001, near = NewestTime;
-            return at + System.Math.Round((near - at) / Around) * Around;
         }
 
         /// <summary>
@@ -70,7 +78,7 @@ namespace OrangutanSandbox.Coop
             {
                 return false;
             }
-            played = System.Math.Max(played, now - behind - delay);
+            played = System.Math.Max(played, clock.PlayTime(now, delay));
             int i = newest;
             for (int n = 1; n < count && times[i] > played; n++)
             {
@@ -91,6 +99,17 @@ namespace OrangutanSandbox.Coop
             int next = (i + 1) % Size;
             float gap = (float)(times[next] - times[i]);
             to = reports[next];
+            if (gap > RestGap && from.Velocity.sqrMagnitude < RestSpeed * RestSpeed)
+            {
+                // nothing is sent while it rests, so it stood there until shortly before it was heard of again
+                past -= gap - (float)StartTime;
+                gap = (float)StartTime;
+                if (past <= 0f)
+                {
+                    to = from;
+                    return true;
+                }
+            }
             float explained = Mathf.Max(from.Velocity.magnitude, to.Velocity.magnitude) * gap;
             if ((to.Position - from.Position).magnitude > jumpDistance + explained)
             {

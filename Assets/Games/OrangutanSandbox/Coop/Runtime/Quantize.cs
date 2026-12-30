@@ -33,6 +33,49 @@ namespace OrangutanSandbox.Coop
 
         private static float Axis(uint bits) => ((int)(bits & SpeedSteps) - SpeedSteps / 2) * SpeedLimit / (SpeedSteps / 2);
 
+        private const float SmallLimit = 0.70711f;      // no part of a rotation but the largest is above this
+        private const int SmallSteps = 1023;
+
+        /// <summary>32 bits: the three smaller parts, and which one was left out. Within a quarter of a degree.</summary>
+        public static uint Rotation(Quaternion q)
+        {
+            int largest = 0;
+            for (int i = 1; i < 4; i++)
+            {
+                largest = Mathf.Abs(q[i]) > Mathf.Abs(q[largest]) ? i : largest;
+            }
+            float sign = q[largest] < 0f ? -1f : 1f;
+            uint bits = (uint)largest;
+            for (int i = 0; i < 4; i++)
+            {
+                if (i != largest)
+                {
+                    bits = bits << 10 | (uint)Mathf.RoundToInt((Mathf.Clamp(q[i] * sign / SmallLimit, -1f, 1f) + 1f) * 0.5f * SmallSteps);
+                }
+            }
+            return bits;
+        }
+
+        public static Quaternion Rotation(uint bits)
+        {
+            int largest = (int)(bits >> 30), shift = 20;
+            var q = new Quaternion();
+            float sum = 0f;
+            for (int i = 0; i < 4; i++)
+            {
+                if (i == largest)
+                {
+                    continue;
+                }
+                float part = ((bits >> shift & SmallSteps) / (float)SmallSteps * 2f - 1f) * SmallLimit;
+                q[i] = part;
+                sum += part * part;
+                shift -= 10;
+            }
+            q[largest] = Mathf.Sqrt(Mathf.Max(0f, 1f - sum));
+            return q.normalized;
+        }
+
         /// <summary>A full turn in this many bits.</summary>
         public static uint Turn(float degrees, int bits) => (uint)Mathf.RoundToInt(Mathf.Repeat(degrees, 360f) / 360f * (1 << bits)) & (uint)((1 << bits) - 1);
 

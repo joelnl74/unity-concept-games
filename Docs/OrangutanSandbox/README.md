@@ -80,8 +80,9 @@ All of these are assets in `Config`. Edit them in Play mode: most changes apply 
 | `GullConfig` | What scares gulls, how they fly, what they steal and how often |
 | `SandboxRules` | The job, the stunt with its finish and retry, and all their texts |
 | `FeedbackConfig` | Sound, dust and shake per moment |
+| `FxConfig` | How many, how big, how fast and what colour: every effect |
 | `SoundLibrary` | Every sound with its volume, music and bay |
-| `Props/<Type>` | How a type of prop behaves. Its weight and colliders are on its prefab |
+| `Props/<Type>` | How a type of prop behaves, and what flies off it in a hard knock. Its weight and colliders are on its prefab |
 | `LookProfile` | Bloom and colour grading |
 
 ### From Blender to the scene
@@ -147,6 +148,29 @@ Blender X is Unity X, and Blender Y is Unity Z.
 
 Each part can be switched off in the debug panel (F3); clicking a name switches the whole row. Switches reset when the scene reloads. The controller only reports moments and never waits for a reaction. Body reactions are drawn in `OrangutanPose` and do not move the physics body.
 
+### Effects
+
+All particles are drawn by four VFX graphs in `Vfx`. `Prefabs/Fx` holds one of each, and `SandboxFx` sends them events: what, where, how many. Nothing is created or thrown away while playing.
+
+| Graph | Events | Used for |
+|---|---|---|
+| `Clouds` | `Dust`, `Smoke`, `Mist`, `Foam` | Grabs, landings, tyres and the leaf blower; chimneys; spray over a splash; fire extinguisher |
+| `Debris` | `Grit`, `Chip`, `Crumb`, `Leaf`, `Sprig`, `Feather` | Stones in dust, wood, food, branches, gulls |
+| `Water` | `Splash`, `Drop` | The crown of water and loose drops: bay, salmon, fountain, spilled coffee, hose |
+| `Light` | `Spark`, `Glint`, `Gust` | Broken phones and cameras, camera flash, air out of the leaf blower |
+
+- **Amounts and colours** are in `Config/FxConfig`. **How something moves, fades and is lit** is in the graph: double-click it. Play a scene next to it, and changes show at once.
+- **Clouds and splashes** are flipbooks with six baked light directions (`osb_fx_puff_p/_n`, `osb_fx_splash_p/_n`), so they follow the sun, lamps and night. These pictures are data: keep **sRGB** off.
+- **Stones, chips, crumbs, leaves and feathers** are lit meshes from `FxShapes.fbx`. They bounce off what the camera sees, so one that falls behind something can drop through the ground there.
+- **Sort** is off on every output. With it on, see-through particles were not drawn at all in our tests (Unity 6000.5.2, VFX Graph 17.5).
+- **A new effect:** copy a system in one of the graphs, give it a new event name, and add a method to `SandboxFx`. Every system reads `position`, `velocity`, `size`, `color`, `alpha`, `spread` (how fast a burst flies apart, m/s) and `spawnCount`. `Drop` also reads `floorY`, the height where drops vanish.
+- **Ready for tools that are not in the game yet:** `SandboxFx.Extinguish`, `Hose` and `Saw`. Nothing calls them.
+- **Weaker devices:** VFX Graph needs compute shaders and storage buffers. PC and consoles have them; WebGL 2, OpenGL ES and old phones do not, and there none of the particles show. The game itself goes on: sounds, camera shake, the light of a camera flash and the rings on the water do not depend on the graphs. A version for such devices needs a replacement for these, most important first: the splash (`Splash`, `Drop`), dust at grabs and landings (`Dust`), air out of the leaf blower (`Gust`), the star of a camera flash (`Glint`), then the rest, which is decoration.
+- **Two players:** effects follow what each game already sees. Nothing about them is sent, so single particles differ between the two screens.
+- **Cost:** with everything going off in one view, drawing takes 0.6 ms longer at 15:00 and 0.9 ms at 23:00 (RTX 5080, in the Editor). The sphere particles before this took 31 and 26 ms. `FxCostTests` measures it.
+- **Pictures in tests:** VFX graphs only move while a camera draws. A test that draws only for its picture shows no particles; let the camera draw every frame, as `FxPictureTests` does.
+- `FxPictureTests` plays every effect in the town and saves pictures when `OSB_SHOTS` is set.
+
 ### Hanging poses
 
 `OrangutanPose` picks one of four ways to hang for every hold when the leap starts: one arm, both hands, knees tucked or legs splayed. Ledges and rails never get the splayed one, and lamps and branches are never taken with both hands; at low speed bars are not splayed either. The same way never comes twice in a row. When a big swing carries the body over the hold it is drawn crouching on top, because following the arm would stand it on its head. All of this is looks only.
@@ -182,6 +206,12 @@ The people, their belongings and the gull have their own script and need no .ble
 
 ```powershell
 blender -b --factory-startup --python Art/OrangutanSandbox/osb_people.py
+```
+
+The effects have two scripts: `osb_fx.py` writes the small shapes in `FxShapes.fbx`, `osb_fx_textures.py` bakes the flipbooks (about two minutes, needs only the Python that comes with Blender):
+
+```powershell
+blender -b --factory-startup --python Art/OrangutanSandbox/osb_fx.py
 ```
 
 The scripts replace the objects in their collections, so put lasting changes in the scripts. Materials are reused: delete one from the .blend before rebuilding if you changed its colour in `osb_core.py`.

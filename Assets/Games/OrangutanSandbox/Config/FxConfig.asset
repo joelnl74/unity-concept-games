@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da087f689af3b034fadd25df6f274850, type: 3}
+  m_Name: FxConfig
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.FxConfig
+  dust:
+    Count: 0
+    Size: 0
+    Spread: 1.6
+    Rise: 0.7
+    Color: {r: 1, g: 0.9, b: 0.73, a: 1}
+  cloudScale: 3.2
+  ringSpeed: 3.2
+  grit:
+    Count: 2
+    Size: 0.032
+    Spread: 1.7
+    Rise: 1.9
+    Color: {r: 0.6, g: 0.54, b: 0.46, a: 1}
+  gritFrom: 0.17
+  leaves:
+    Count: 5
+    Size: 0.11
+    Spread: 1.5
+    Rise: 0.6
+    Color: {r: 0.34, g: 0.55, b: 0.17, a: 1}
+  sprigs:
+    Count: 2
+    Size: 0.17
+    Spread: 1
+    Rise: 0.4
+    Color: {r: 0.3, g: 0.52, b: 0.26, a: 1}
+  feathers:
+    Count: 0
+    Size: 0.2
+    Spread: 1.5
+    Rise: 1.6
+    Color: {r: 0.95, g: 0.95, b: 0.93, a: 1}
+  crumbs:
+    Count: 10
+    Size: 0.06
+    Spread: 1.6
+    Rise: 1.7
+    Color: {r: 1, g: 1, b: 1, a: 1}
+  chips:
+    Count: 9
+    Size: 0.11
+    Spread: 1.8
+    Rise: 1.9
+    Color: {r: 1, g: 1, b: 1, a: 1}
+  crown:
+    Count: 1
+    Size: 2.6
+    Spread: 0
+    Rise: 0
+    Color: {r: 0.8, g: 0.93, b: 0.97, a: 1}
+  splashDrops:
+    Count: 70
+    Size: 0.075
+    Spread: 2.5
+    Rise: 4.8
+    Color: {r: 0.72, g: 0.9, b: 0.96, a: 0.86}
+  mist:
+    Count: 9
+    Size: 0.4
+    Spread: 1.9
+    Rise: 1.6
+    Color: {r: 0.95, g: 0.98, b: 1, a: 0.7}
+  plop:
+    Count: 0
+    Size: 0.075
+    Spread: 1.2
+    Rise: 2.6
+    Color: {r: 0.72, g: 0.9, b: 0.96, a: 0.86}
+  plopCrown: 0.075
+  trickle:
+    Count: 7
+    Size: 0.06
+    Spread: 0.3
+    Rise: 0
+    Color: {r: 0.76, g: 0.92, b: 0.97, a: 0.86}
+  smoke:
+    Count: 1
+    Size: 0.36
+    Spread: 0.12
+    Rise: 0.75
+    Color: {r: 0.92, g: 0.93, b: 0.95, a: 0.62}
+  smokeWind: {x: 0.45, y: 0, z: 0.15}
+  gust:
+    Count: 2
+    Size: 0.05
+    Spread: 0.9
+    Rise: 0
+    Color: {r: 0.96, g: 0.98, b: 1, a: 0.34}
+  gustSpeed: 11
+  gustReach: 5
+  gustDust: 0.35
+  gustLeaves: 0.08
+  sparks:
+    Count: 16
+    Size: 0.035
+    Spread: 2.6
+    Rise: 1.9
+    Color: {r: 1, g: 0.66, b: 0.26, a: 1}
+  glint:
+    Count: 1
+    Size: 0.55
+    Spread: 0
+    Rise: 0
+    Color: {r: 1, g: 1, b: 1, a: 1}
+  foam:
+    Count: 2
+    Size: 0.16
+    Spread: 0.9
+    Rise: 0
+    Color: {r: 0.95, g: 0.96, b: 0.97, a: 1}
+  foamSpeed: 7
+  hoseSpeed: 9
+  sawdust:
+    Count: 3
+    Size: 0.03
+    Spread: 0.8
+    Rise: 0.6
+    Color: {r: 0.86, g: 0.68, b: 0.44, a: 1}

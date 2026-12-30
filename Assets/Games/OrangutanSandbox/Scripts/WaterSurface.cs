@@ -86,7 +86,7 @@ namespace OrangutanSandbox
         public void Ring(Vector3 p, float strength)
         {
             rings[nextRing] = new Vector4(p.x, p.z, 0f, strength);
-            ringAt[nextRing] = Time.time;
+            ringAt[nextRing] = WorldClock.Now;
             nextRing = (nextRing + 1) % RingCount;
         }
 
@@ -105,7 +105,7 @@ namespace OrangutanSandbox
 
         void Push()
         {
-            float t = Time.time;
+            float t = WorldClock.Now;
             for (int i = 0; i < WaveCount; i++)
             {
                 if (i >= waves.Length) { shape[i] = Vector4.zero; continue; }

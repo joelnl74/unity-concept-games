@@ -71,7 +71,9 @@ namespace OrangutanSandbox.Coop
                     marker.EnableInClassList(GuestClass, partner.Number == 2);
                 }
             }
-            bool show = partner != null && partner.Track.HasAny;
+            // side by side in the cart they need no sign, and it would cover the road
+            bool isBeside = partner != null && partner.State == ApeState.Cart && game.Ape.State == ApeState.Cart;
+            bool show = partner != null && partner.Track.HasAny && !isBeside;
             if (show != IsShown)
             {
                 IsShown = show;

@@ -14,6 +14,7 @@
                     <ui:VisualElement name="mapPicture" class="map__picture" />
                     <osb:VectorShape name="mapGoal" kind="Diamond" class="map__mark map__goal" />
                     <osb:VectorShape name="mapCart" kind="Square" class="map__mark map__cart" />
+                    <osb:VectorShape name="mapPartner" kind="Diamond" class="map__mark map__partner" />
                     <osb:VectorShape name="mapApe" kind="Arrow" class="map__mark map__ape" />
                 </ui:VisualElement>
                 <ui:VisualElement class="map__ring" />

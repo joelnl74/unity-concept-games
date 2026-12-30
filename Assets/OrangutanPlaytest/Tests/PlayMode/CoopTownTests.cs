@@ -13,49 +13,9 @@ namespace Orangutan.Playtest.Tests
 {
     // The host's side of a shared town in one process. The two windows together are tested with two builds, because the game
     // and the scene loading of Netcode both allow only one town per process.
-    public sealed class CoopTownTests
+    public sealed class CoopTownTests : CoopTownFixture
     {
         private const float Near = 0.25f;
-        private PlaytestPanel panel;
-
-        private static SandboxGame Town => SandboxGame.Instance;
-
-        private IEnumerator OpenTown()
-        {
-            yield return SceneManager.LoadSceneAsync("OrangutanPlaytest");
-            yield return null;
-            yield return null;
-            panel = Object.FindAnyObjectByType<PlaytestPanel>();
-            Click("hostLocal");
-            yield return WaitFor(() => NetworkManager.Singleton.IsHost);
-            Assert.IsFalse(Control("start").enabledInHierarchy, "nobody goes into the town alone");
-            Assert.IsTrue(NetworkManager.Singleton.GetComponent<CoopSession>().StartTown());
-            yield return WaitFor(() => Town != null && !Town.IsWaiting);
-        }
-
-        private static IEnumerator WaitFor(System.Func<bool> done, float seconds = 20f)
-        {
-            for (float end = Time.realtimeSinceStartup + seconds; !done() && Time.realtimeSinceStartup < end;)
-            {
-                yield return null;
-            }
-            Assert.IsTrue(done(), "waited too long");
-        }
-
-        [UnityTearDown]
-        public IEnumerator Close()
-        {
-            ConceptRuntime.SetPaused(false);
-            foreach (var manager in Object.FindObjectsByType<NetworkManager>(FindObjectsInactive.Include))
-            {
-                manager.Shutdown();
-                Object.Destroy(manager.gameObject);
-            }
-            yield return null;
-            yield return SceneManager.LoadSceneAsync("Hub");
-            Assert.IsTrue(ConceptRuntime.PauseStopsTime, "the pause of the solo game came back");
-            Assert.IsNull(ConceptRuntime.SceneRequest);
-        }
 
         [UnityTest]
         public IEnumerator TheHostStandsAtItsStartAndTheSoloOrangutanIsGone()
@@ -191,55 +151,6 @@ namespace Orangutan.Playtest.Tests
             Assert.AreEqual(0, Object.FindObjectsByType<NetworkManager>(FindObjectsInactive.Include).Length);
             Assert.AreEqual(0, Object.FindObjectsByType<NetworkObject>(FindObjectsInactive.Include).Length);
             Assert.AreEqual(0, Object.FindObjectsByType<PartnerMarker>(FindObjectsInactive.Include).Length);
-        }
-
-        /// <summary>In any page: the shared menus of the hub have one of their own, and it stays.</summary>
-        private static Button Control(string name)
-        {
-            foreach (var page in Object.FindObjectsByType<UIDocument>())
-            {
-                if (page.rootVisualElement?.Q<Button>(name) is { } button)
-                {
-                    return button;
-                }
-            }
-            return null;
-        }
-
-        private static void Click(string name)
-        {
-            var button = Control(name);
-            Assert.IsTrue(button.enabledInHierarchy, name);
-            using (var submit = NavigationSubmitEvent.GetPooled())
-            {
-                submit.target = button;
-                button.SendEvent(submit);
-            }
-        }
-
-        private static int Enabled<T>() where T : Behaviour
-        {
-            int n = 0;
-            foreach (var part in Object.FindObjectsByType<T>())
-            {
-                n += part.isActiveAndEnabled ? 1 : 0;
-            }
-            return n;
-        }
-
-        private static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
-
-        private static NetworkObject OrangutanPrefab()
-        {
-            foreach (var entry in NetworkManager.Singleton.NetworkConfig.Prefabs.Prefabs)
-            {
-                if (entry.Prefab.TryGetComponent(out CoopOrangutan _))
-                {
-                    return entry.Prefab.GetComponent<NetworkObject>();
-                }
-            }
-            Assert.Fail("no orangutan in the network prefabs");
-            return null;
         }
     }
 }

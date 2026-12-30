@@ -105,7 +105,7 @@ namespace OrangutanSandbox
         {
             float hard = Mathf.Clamp01(speed / config.HardestCrash);
             if (driving) Happened?.Invoke(Moment.CartImpact, speed);
-            if (driving) Tell(Moment.CartImpact, point, thrown, hard, false);
+            Tell(Moment.CartImpact, point, thrown, hard, driving);
             if (driving && Use(Moment.CartImpact, Feel.Body)) pose.ReactCartImpact(thrown, hard);
             if (Use(Moment.CartImpact, Feel.Sound)) game.Audio.PlayAt(config.CartImpact.Sound, point, config.CartImpact.Volume * hard, Pitch);
             if (!Use(Moment.CartImpact, Feel.Visual)) return;

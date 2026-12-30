@@ -26,3 +26,6 @@ MonoBehaviour:
   DustHit: 7
   NoisePerSpeed: 0.5
   NoiseMax: 2
+  Bits: 3
+  BitsColor: {r: 0.36, g: 0.21, b: 0.12, a: 1}
+  BitsHit: 3
