@@ -4,35 +4,38 @@ using UnityEngine;
 namespace OrangutanSandbox
 {
     public enum TownState { Idle, Notice, React, Recover }
-    public enum Reaction { None, Startled, Dodge, Complain, Film, Tumble, Tidy }
+    public enum Reaction
+    {
+        None, Startled, Dodge, Complain, Film, Tumble, Tidy,
+        Look, Wave, StepAside, Nudge, Clutch, Selfie, Applaud,      // TownspersonRemarks
+        Gasp, Retrieve, Inspect, Protest, Thank                     // TownspersonThings
+    }
 
     /// <summary>
     /// A pedestrian with eyes and ears. Idle > Notice > React > Recover, and round again.
-    /// They only know what they saw or heard, never chase, and always end by putting their corner of town back in
-    /// order, which sets up the next joke. Each reaction is one big pose, one turn of the head and one sound.
+    /// They only know what they saw or heard, never chase further than a few metres, and always end by putting their corner
+    /// of town back in order, which sets up the next joke. Each reaction is one big pose, one turn of the head and one sound.
+    /// This is the brain. The small talk is in TownspersonRemarks, pictures in TownspersonPhotos, what they carry in
+    /// TownspersonThings and how it all looks in TownspersonPose.
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
     public class Townsperson : MonoBehaviour
     {
+        const float SurpriseTime = 2.5f;
+
         enum Step { GetUp, Breathe, Choose, Fetch, Lift, Carry, Place, Admire, GoHome }
 
         [Tooltip("Senses, temper and walking speed.")]
         [SerializeField] TownspersonConfig config;
 
-        [Header("Parts of the model")]
-        [Tooltip("Everything visible hangs under this, so a hop or a dive never moves the collider.")]
-        [SerializeField] Transform visual;
-        [SerializeField] Transform torso;
-        [SerializeField] Transform head;
-        [Tooltip("Left, then right.")]
-        [SerializeField] Transform[] arms = new Transform[2];
-        [Tooltip("Left, then right.")]
-        [SerializeField] Transform[] legs = new Transform[2];
-        [Tooltip("What they carry hangs on this.")]
+        [Tooltip("What they carry while tidying up hangs on this.")]
         [SerializeField] Transform hands;
-        [Tooltip("Shown while filming.")]
-        [SerializeField] Transform phone;
-        [SerializeField] Transform recLight;
+
+        [Header("The rest of them")]
+        [SerializeField] TownspersonPose pose;
+        [SerializeField] TownspersonThings things;
+        [SerializeField] TownspersonRemarks remarks;
+        [SerializeField] TownspersonPhotos photos;
 
         public TownState State { get; private set; }
         public Reaction Reaction { get; private set; }
@@ -43,15 +46,36 @@ namespace OrangutanSandbox
         public string LastSound { get; private set; }
         public int SoundsPlayed { get; private set; }
         public float StateTime => Time.time - stateAt;
-        public float HeadYaw => yaw + headYaw;
+        public float HeadYaw => yaw + pose.HeadYaw;
+        public TownspersonConfig Config => config;
+        public TownspersonThings Things => things;
+        public TownspersonRemarks Remarks => remarks;
+        public TownspersonPhotos Photos => photos;
         /// <summary>Tests: stand still and look this way while idle.</summary>
         public float? Posted;
 
         public bool Tumbling => State == TownState.React && Reaction == Reaction.Tumble;
 
+        // what the other parts of this person need to know, and what they may ask for
+        internal Vector3 Look { get => look; set => look = value; }
+        internal float Yaw => yaw;
+        internal float Stride => stride;
+        internal Vector3 WalkVelocity => Flat(body.linearVelocity);
+        internal Vector3 DodgeDirection => dodge;
+        internal bool Stares => State != TownState.Idle || Awareness > 0.15f;
+        internal bool AboutToTidy => State == TownState.Notice && pending == Reaction.Tidy;
+        internal bool GettingUp => State == TownState.Recover && step == Step.GetUp;
+        internal bool Breathing => State == TownState.Recover && step == Step.Breathe;
+        internal bool GoingToFetch => State == TownState.Recover && step == Step.Fetch;
+        internal bool Lifting => State == TownState.Recover && step == Step.Lift;
+        internal bool Hauling => State == TownState.Recover && step == Step.Carry;
+        internal bool Placing => State == TownState.Recover && step == Step.Place;
+        internal bool Admiring => State == TownState.Recover && step == Step.Admire;
+        /// <summary>On their feet with nothing urgent going on, so they can be nudged or handed something.</summary>
+        public bool Approachable => !down && !Tumbling && Reaction != Reaction.Dodge && Carrying == null;
+
         SandboxGame game;
         Rigidbody body;
-        readonly Quaternion[] rest = new Quaternion[6];
         Vector3 home, goal;
         float stride, yaw, wait, street;       // street: the way that faces the road from here
         readonly List<PropItem> mine = new List<PropItem>();
@@ -64,7 +88,7 @@ namespace OrangutanSandbox
         Quaternion placeRot, upFrom;
         float stateAt, stepAt, pendingAt, noticedFrom, lastSeen = -99f, lastHeard = -99f;
         float startleAt = -99f, filmAt = -99f, complainAt = -99f, boredUntil, deafUntil, blownAt = -99f;
-        float headYaw, headPitch, scanAt, scanYaw, goalScan, pop = 9f, bestGap, gapAt, turnAside, asideUntil;
+        float scanYaw, bestGap, gapAt, turnAside, asideUntil, sightBegan = -99f;
         bool down;
 
         // ------------------------------------------------------------------ setting up
@@ -74,9 +98,10 @@ namespace OrangutanSandbox
             body = GetComponent<Rigidbody>();
             home = goal = transform.position;
             transform.rotation = Quaternion.identity;       // yaw is kept apart; everyone starts by facing the road
-            rest[0] = torso.localRotation; rest[1] = head.localRotation;
-            for (int i = 0; i < 2; i++) { rest[2 + i] = arms[i].localRotation; rest[4 + i] = legs[i].localRotation; }
-            phone.gameObject.SetActive(false);
+            things.Init(g, this);
+            remarks.Init(g, this);
+            photos.Init(g, this);
+            pose.Init(this);
             var loop = g.Level.Loop;
             yaw = scanYaw = street = YawTo(loop.At(loop.Closest(home, out _)) - home);
             wait = Random.Range(1f, 4f);
@@ -89,7 +114,7 @@ namespace OrangutanSandbox
         void Start()
         {
             foreach (var p in game.Level.Props)
-                if (p != null && !p.IsBlower && p.Chain == null && Mathf.Abs(p.Home.y - home.y) < 1.5f && Flat(p.Home - home).magnitude < config.Patch && LivesNearest(p)) mine.Add(p);
+                if (p != null && !p.IsBlower && p.Chain == null && p.Belonging == null && Mathf.Abs(p.Home.y - home.y) < 1.5f && Flat(p.Home - home).magnitude < config.Patch && LivesNearest(p)) mine.Add(p);
         }
 
         /// <summary>One caretaker per prop, so two people never pull at the same chair.</summary>
@@ -108,11 +133,13 @@ namespace OrangutanSandbox
         // ------------------------------------------------------------------ changing state
         void Enter(TownState s, Reaction r = Reaction.None)
         {
+            if (things.Up != null && s != TownState.Notice) photos.End();      // a fright takes it out of their hands a moment later
+            things.Settle(r);
             State = s;
             Reaction = r;
             stateAt = Time.time;
             pending = Reaction.None;
-            pop = 0f;
+            pose.Pop();
         }
 
         void Next(Step s)
@@ -145,19 +172,50 @@ namespace OrangutanSandbox
             pendingAt = Time.time + delay;
         }
 
-        void React(Reaction r)
+        internal void React(Reaction r)
         {
+            // a fright, a tumble or a dive is more than their grip on a camera can take
+            if (things.Up != null && (r == Reaction.Startled || r == Reaction.Tumble || r == Reaction.Dodge)) photos.Fumble(r == Reaction.Tumble ? body.linearVelocity : transform.position - look);
             if (Carrying != null) Drop(Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 2f, 1.5f));
             target = null;
             Enter(TownState.React, r);
+            bestGap = float.MaxValue;
+            gapAt = Time.time;
             switch (r)
             {
                 case Reaction.Startled: startleAt = Time.time; Sound("folk_gasp"); break;
                 case Reaction.Dodge: dodge = DodgeWay(); Sound("folk_whoa"); break;
                 case Reaction.Complain: complainAt = Time.time; Sound("folk_grumble"); break;
-                case Reaction.Film: filmAt = Time.time; Sound("folk_film", 0.7f); break;
+                case Reaction.Film: filmAt = Time.time; Sound("folk_film", 0.7f); photos.Begin(); break;
                 case Reaction.Tumble: Sound("folk_boing"); break;
+                case Reaction.Selfie: Sound("folk_film", 0.7f); photos.Begin(); break;
+                case Reaction.Wave: Sound("folk_hello", 0.8f); break;
+                case Reaction.Applaud: Sound("folk_clap", 0.9f); break;
+                case Reaction.Gasp: Sound("folk_gasp"); break;
+                case Reaction.Protest: Sound("folk_hey"); break;
+                case Reaction.Thank: Sound("folk_thanks", 0.8f); break;
             }
+        }
+
+        /// <summary>Done with it, and on to whatever is out of place.</summary>
+        internal void Finish() => Recover();
+
+        /// <summary>That was all. Their eyes follow the orangutan for a while.</summary>
+        internal void Calm(float seconds)
+        {
+            Shrug();
+            boredUntil = Time.time + seconds;
+        }
+
+        internal void Say(string clip) => Sound(clip);
+
+        /// <summary>A friend pokes them: look at that!</summary>
+        public void Nudged(Vector3 at)
+        {
+            if (State != TownState.Idle) return;
+            boredUntil = 0f;
+            Awareness = Mathf.Max(Awareness, 0.9f);
+            Notice(at);
         }
 
         void Recover(bool fallen = false)
@@ -189,6 +247,7 @@ namespace OrangutanSandbox
         {
             if (Tumbling || down) return;
             blownAt = Time.time;
+            photos.Wind(dir, k);
             body.linearVelocity += Vector3.ProjectOnPlane(dir, Vector3.up) * (k * 22f * Time.deltaTime);
             Scare(transform.position - dir * 3f);
             if (k > 0.75f && Random.value < Time.deltaTime * 0.8f) KnockOver(dir * 4f + Vector3.up * 2f);
@@ -215,6 +274,7 @@ namespace OrangutanSandbox
             float hit = c.relativeVelocity.magnitude;
             var v = c.rigidbody.linearVelocity;
             int layer = c.gameObject.layer;
+            if (layer == Layers.Prop && photos.Struck(hit, -c.relativeVelocity) && !(hit > config.KnockedByProp && c.rigidbody.mass > 2f)) return;
             if (layer == Layers.Cart && hit > config.KnockedByCart) KnockOver(v * 0.8f + Vector3.up * 3.5f);
             else if (layer == Layers.Ape && hit > config.KnockedByApe) KnockOver(v * 0.5f + Vector3.up * 2f);
             else if (layer == Layers.Prop && State == TownState.React && Reaction == Reaction.Dodge) return;      // they dived into it: it falls over, they do not
@@ -233,7 +293,7 @@ namespace OrangutanSandbox
         }
 
         // ------------------------------------------------------------------ senses
-        Vector3 Eye => transform.position + Vector3.up * 1.5f;
+        internal Vector3 Eye => transform.position + Vector3.up * 1.5f;
 
         /// <summary>In front of the face, near enough, not overhead, and nothing solid in between.</summary>
         public bool CanSee(Vector3 p)
@@ -251,7 +311,11 @@ namespace OrangutanSandbox
             float d = (ape.Centre - transform.position).magnitude;
             SeesApe = CanSee(ape.Centre) || CanSee(ape.Centre + Vector3.up * 0.45f);
             bool steps = ape.State == ApeState.Ground && d < Flat(ape.Velocity).magnitude * config.StepNoise || ape.Blowing && d < config.BlowerNoise;
-            if (SeesApe) lastSeen = Time.time;
+            if (SeesApe)
+            {
+                if (Time.time - lastSeen > things.Config.ForgetAfter) sightBegan = Time.time;
+                lastSeen = Time.time;
+            }
             if (steps) lastHeard = Time.time;
             float rate = SeesApe ? 1f / Mathf.Lerp(0.3f, 1.2f, Mathf.InverseLerp(2f, config.SightRange, d)) : steps ? 1f / 0.45f : -0.5f;
             Awareness = Mathf.Clamp01(Awareness + rate * dt);
@@ -277,18 +341,18 @@ namespace OrangutanSandbox
         }
 
         /// <summary>Space to land in, with ground under it: nobody dives into a shop window or the bay.</summary>
-        bool Room(Vector3 dir)
+        internal bool Room(Vector3 dir, float far = 2f)
         {
             var from = transform.position + Vector3.up * 0.8f;
-            return !Physics.CapsuleCast(transform.position + Vector3.up * 0.42f, transform.position + Vector3.up * 1.2f, 0.22f, dir, out _, 2f, Layers.World | (1 << Layers.Prop), QueryTriggerInteraction.Ignore)
-                   && Physics.Raycast(from + dir * 2f, Vector3.down, 1.5f, Layers.World, QueryTriggerInteraction.Ignore);
+            return !Physics.CapsuleCast(transform.position + Vector3.up * 0.42f, transform.position + Vector3.up * 1.2f, 0.22f, dir, out _, far, Layers.World | (1 << Layers.Prop), QueryTriggerInteraction.Ignore)
+                   && Physics.Raycast(from + dir * far, Vector3.down, 1.5f, Layers.World, QueryTriggerInteraction.Ignore);
         }
 
         bool Wronged()
         {
             if (!SeesApe || Time.time - complainAt < config.ComplainAgain) return false;
             var held = game.Ape.Carried;
-            if (held != null) return mine.Contains(held);
+            if (held != null) return mine.Contains(held) || things.Owns(held);
             foreach (var p in mine) if (!p.Held && p.Body.linearVelocity.sqrMagnitude > 4f && CanSee(p.Centre)) return true;
             return false;
         }
@@ -322,6 +386,9 @@ namespace OrangutanSandbox
 
         Vector3 Idle(float dt)
         {
+            if (remarks.WantsToApplaud) { React(Reaction.Applaud); return Vector3.zero; }
+            var lost = things.Missing();
+            if (lost != null) { things.Fetch(lost); return Vector3.zero; }
             if (Awareness > 0.15f)
             {
                 if (Time.time > boredUntil || Wronged()) { Notice(game.Ape.Centre); return Vector3.zero; }
@@ -353,6 +420,7 @@ namespace OrangutanSandbox
 
         void DoNotice(float dt)
         {
+            if (pending == Reaction.None && remarks.WantsToApplaud) { React(Reaction.Applaud); return; }
             if (pending != Reaction.None)
             {
                 if (pending == Reaction.Tidy) TurnTo(look, 160f, dt);
@@ -365,10 +433,15 @@ namespace OrangutanSandbox
             if (StateTime > 0.2f) TurnTo(look, 200f, dt);       // the head goes first, the body follows
             if (Awareness >= 1f && SeesApe)
             {
-                if (noticedFrom < config.TooClose && Time.time - startleAt > config.StartleAgain) React(Reaction.Startled);
+                if (noticedFrom < config.TooClose && Time.time - sightBegan < SurpriseTime && Time.time - startleAt > config.StartleAgain) React(Reaction.Startled);
                 else if (Wronged()) React(Reaction.Complain);
-                else if (Time.time - filmAt > config.FilmAgain) React(Reaction.Film);
-                else Shrug();
+                else
+                {
+                    var remark = remarks.Choose(Time.time - filmAt > config.FilmAgain);
+                    if (remark == Reaction.None) { Shrug(); return; }
+                    remarks.Begin(remark);
+                    React(remark);
+                }
             }
             else if (StateTime > 1.4f && Time.time - Mathf.Max(lastSeen, lastHeard) > 0.9f) Shrug();        // must have been the wind
         }
@@ -402,6 +475,12 @@ namespace OrangutanSandbox
                 case Reaction.Tumble:
                     if (age > 1.5f && body.linearVelocity.magnitude < 1.2f || age > 4f) { upFrom = body.rotation; Recover(true); }
                     break;
+                default:
+                    if (!TownspersonRemarks.IsRemark(Reaction)) return things.Act(Reaction, age, dt);
+                    if (remarks.WantsToApplaud && Reaction != Reaction.Applaud) { React(Reaction.Applaud); break; }
+                    if (Wronged()) { React(Reaction.Complain); break; }
+                    grip = 20f;
+                    return remarks.Act(Reaction, age, dt);
             }
             return Vector3.zero;
         }
@@ -440,6 +519,8 @@ namespace OrangutanSandbox
                     if (age > 0.8f) Next(Step.Choose);
                     break;
                 case Step.Choose:
+                    var lost = things.Missing();
+                    if (lost != null) { things.Fetch(lost); break; }
                     target = NextToTidy();
                     Next(target != null ? Step.Fetch : Step.GoHome);
                     break;
@@ -530,7 +611,18 @@ namespace OrangutanSandbox
         }
 
         // ------------------------------------------------------------------ walking
-        void TurnTo(Vector3 p, float rate, float dt)
+        internal bool StuckAt(float gap) => Stuck(gap);
+
+        /// <summary>Walks somewhere with everything in the way in mind, except what they are walking to.</summary>
+        internal Vector3 WalkTo(Vector3 to, float speed, PropItem goal)
+        {
+            target = goal;
+            var walk = Steer(to, speed, 420f, Time.fixedDeltaTime);
+            target = null;
+            return walk;
+        }
+
+        internal void TurnTo(Vector3 p, float rate, float dt)
         {
             var to = Flat(p - transform.position);
             if (to.sqrMagnitude > 0.05f) yaw = Mathf.MoveTowardsAngle(yaw, YawTo(to), rate * dt);
@@ -583,114 +675,6 @@ namespace OrangutanSandbox
             return Physics.Raycast(transform.position + Vector3.up * 0.04f, d, out var hit, 0.42f, Layers.World, QueryTriggerInteraction.Ignore) && hit.normal.y < 0.5f
                    && !Physics.Raycast(transform.position + Vector3.up * 0.32f, d, 0.5f, Layers.World, QueryTriggerInteraction.Ignore);
         }
-
-        // ------------------------------------------------------------------ acting: one pose, one turn of the head
-        void Update()
-        {
-            float dt = Time.deltaTime, age = StateTime, k = 1f - Mathf.Exp(-20f * dt);
-            float walk = Mathf.Clamp01(Flat(body.linearVelocity).magnitude / config.StrollSpeed), s = Mathf.Sin(stride), w = Mathf.Sin(Time.time * 18f);
-            pop += dt;
-
-            // arms and legs are given for the right side and mirrored: x swings forward (negative), y turns in, z spreads out
-            Vector3 armL = new Vector3(-s * 30f * walk, 0f, 4f), armR = new Vector3(s * 30f * walk, 0f, 4f);
-            float spread = 0f, lean = 2f, hop = 0f, roll = 0f, tilt = 0f, swing = 28f;
-            var lift = Quaternion.identity;
-            bool filming = false, stare = State != TownState.Idle || Awareness > 0.15f;
-
-            if (State == TownState.Notice) lean = pending == Reaction.Tidy ? 10f : -3f;
-            else if (State == TownState.React)
-                switch (Reaction)
-                {
-                    case Reaction.Startled:     // a star jump
-                        armL = armR = new Vector3(0f, 0f, 135f + w * 5f);
-                        spread = 26f; lean = -14f;
-                        hop = 0.42f * Mathf.Sin(Mathf.Clamp01(age / 0.4f) * Mathf.PI);
-                        break;
-                    case Reaction.Dodge:        // a flat dive to the side, then up again
-                        float d = Mathf.Sin(Mathf.Clamp01(age / 0.6f) * Mathf.PI);
-                        armL = armR = new Vector3(0f, 0f, 168f);
-                        spread = 14f; lean = 0f; hop = 0.30f * d;
-                        lift = Quaternion.AngleAxis(68f * d, Quaternion.Euler(0f, -yaw, 0f) * Vector3.Cross(Vector3.up, dodge));
-                        break;
-                    case Reaction.Complain:     // a fist in the air, the other arm on the hip
-                        armR = new Vector3(-160f + w * 20f, 0f, 14f);
-                        armL = new Vector3(0f, 0f, 48f);
-                        spread = 12f; lean = 14f; tilt = w * 4f;
-                        hop = 0.04f * Mathf.Abs(Mathf.Sin(Time.time * 9f));
-                        break;
-                    case Reaction.Film:         // braced wide, both arms out, phone up
-                        armL = armR = new Vector3(-102f, 22f, 0f);
-                        spread = 24f; lean = 6f; tilt = 10f; filming = true;
-                        break;
-                    case Reaction.Tumble:
-                        armL = armR = new Vector3(-50f, 0f, 95f + w * 12f);
-                        spread = 34f; lean = 0f;
-                        break;
-                }
-            else if (State == TownState.Recover)
-                switch (step)
-                {
-                    case Step.Breathe:          // brush the dust off
-                        armL = new Vector3(-38f + w * 14f, 18f, 0f); armR = new Vector3(-38f - w * 14f, 18f, 0f);
-                        lean = 12f;
-                        break;
-                    case Step.Lift: case Step.Carry: case Step.Place:       // hugging it, leaning back, waddling
-                        armL = armR = new Vector3(-82f, 6f, 0f);
-                        lean = step == Step.Place ? 16f : step == Step.Lift ? 8f : -13f;
-                        roll = s * 6f * walk; tilt = step == Step.Carry ? 12f : 0f; spread = 8f;
-                        break;
-                    case Step.Admire:           // hands on hips
-                        armL = armR = new Vector3(0f, 0f, 48f);
-                        lean = -8f; spread = 10f; tilt = 10f;
-                        break;
-                    case Step.Fetch: lean = 9f; swing = 40f; break;
-                }
-
-            for (int i = 0; i < 2; i++)
-            {
-                float side = i == 0 ? -1f : 1f;
-                var a = i == 0 ? armL : armR;
-                arms[i].localRotation = Quaternion.Slerp(arms[i].localRotation, Quaternion.Euler(a.x, -side * a.y, side * a.z) * rest[2 + i], k);
-                legs[i].localRotation = Quaternion.Slerp(legs[i].localRotation, Quaternion.Euler(-side * s * swing * walk, 0f, side * spread) * rest[4 + i], k);
-            }
-            torso.localRotation = Quaternion.Slerp(torso.localRotation, Quaternion.Euler(lean, s * 5f * walk, 0f) * rest[0], k);
-            // legs that spread also shorten; the squash at the start of every pose is what catches the eye
-            visual.localPosition = Vector3.up * (hop - 0.74f * (1f - Mathf.Cos(spread * Mathf.Deg2Rad)));
-            visual.localRotation = Quaternion.Slerp(visual.localRotation, lift * Quaternion.Euler(0f, 0f, roll), 1f - Mathf.Exp(-30f * dt));
-            float squash = State == TownState.React ? 0.16f * Mathf.Exp(-pop * 7f) * Mathf.Cos(pop * 22f) : 0f;
-            visual.localScale = new Vector3(1f - squash * 0.5f, 1f + squash, 1f - squash * 0.5f);
-
-            if (phone.gameObject.activeSelf != filming) phone.gameObject.SetActive(filming);
-            if (filming)
-            {
-                recLight.gameObject.SetActive(Mathf.Repeat(Time.time, 0.6f) < 0.35f);
-                phone.localRotation = Quaternion.Euler(-Mathf.Clamp(PitchTo(look), -20f, 35f), 0f, 0f);
-            }
-            TurnHead(stare && !Tumbling, tilt, dt);
-        }
-
-        float PitchTo(Vector3 p) { var to = p - Eye; return Mathf.Atan2(to.y, Mathf.Max(0.3f, Flat(to).magnitude)) * Mathf.Rad2Deg; }
-
-        void TurnHead(bool stare, float tilt, float dt)
-        {
-            float wantYaw, wantPitch = 0f, rate = 540f;
-            if (stare)
-            {
-                wantYaw = Mathf.Clamp(Mathf.DeltaAngle(yaw, YawTo(look - transform.position)), -80f, 80f);
-                wantPitch = Mathf.Clamp(-PitchTo(look), -35f, 40f);
-            }
-            else
-            {
-                // idle: a slow look around. Where the head points is where they can see
-                if (Time.time > scanAt) { scanAt = Time.time + Random.Range(1.2f, 2.6f); goalScan = Random.Range(-45f, 45f); }
-                wantYaw = Posted.HasValue || Tumbling ? 0f : goalScan;
-                rate = 90f;
-            }
-            headYaw = Mathf.MoveTowards(headYaw, wantYaw, rate * dt);
-            headPitch = Mathf.MoveTowards(headPitch, wantPitch, 300f * dt);
-            head.localRotation = Quaternion.Euler(headPitch - (State == TownState.React && Reaction != Reaction.Film ? 6f : 0f), headYaw, tilt) * rest[1];
-        }
-
 
         public string Describe()
         {

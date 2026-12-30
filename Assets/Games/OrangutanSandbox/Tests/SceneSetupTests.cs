@@ -24,7 +24,7 @@ namespace OrangutanSandbox.Tests
         {
             yield return Load();
             var empty = new List<string>();
-            foreach (var c in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var c in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include))
             {
                 if (c.GetType().Namespace != "OrangutanSandbox") continue;
                 foreach (var f in c.GetType().GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public))

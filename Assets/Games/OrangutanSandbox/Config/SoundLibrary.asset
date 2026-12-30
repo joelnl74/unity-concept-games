@@ -101,5 +101,35 @@ MonoBehaviour:
     Volume: 1
   - Clip: {fileID: 8300000, guid: fe4b8b2f6d4f0474db3004687353e905, type: 3}
     Volume: 1
+  - Clip: {fileID: 8300000, guid: 49c65b3d37ff9a24c836c7e4dd71f718, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 8672285af0e91764a96db37be64f1b5c, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: c682570a80aa8d04ca30a6a63e64720a, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 62b66dd6e1bb0e44cb77b40f0f8fdda7, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 8a4a4195d22f6384580c00f45b4b7628, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 783d9503402833e4db0a065925aad6bb, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 2a8225242f6f1684692ebb3f950be550, type: 3}
+    Volume: 0.7
+  - Clip: {fileID: 8300000, guid: ab6d78ca5adb8684a91169711cd09cf9, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: e0c09fca9b1c036438b91836aba2665b, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: f3085b4ef003a6d419d782c4c9a1a98c, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: c3dcf1e4235670b4097b9db20abc4d41, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 867a3ce6fd308134c8715ba7e9773cdf, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: ae838afd0a21ca1499bef751245882f8, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 3076436e3668b624e8e2f4fe83552e73, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: a263e267451303f42aa8b6c4dfc3ca59, type: 3}
+    Volume: 1
   MusicVolume: 0.26
   BayVolume: 0.3

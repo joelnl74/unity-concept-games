@@ -13,8 +13,39 @@ namespace OrangutanSandbox
         [SerializeField] ParticleSystem gusts;
         [SerializeField] ParticleSystem leaves;
         [SerializeField] ParticleSystem smoke;
+        [SerializeField] ParticleSystem sparks;
+        [Tooltip("The white star in front of a lens.")]
+        [SerializeField] ParticleSystem glint;
+        [Tooltip("Lights up what is in front of the lens. There is one: two flashes at once share it.")]
+        [SerializeField] Light flash;
+        [SerializeField, Min(0f)] float flashBrightness = 2.6f;
+        [Tooltip("s")]
+        [SerializeField, Min(0.02f)] float flashTime = 0.16f;
         [Tooltip("Splashes appear at this height, m.")]
         [SerializeField] float waterHeight = -1.2f;
+
+        float flashLeft, flashSize;
+
+        /// <summary>A camera flash. Size 1 is a good one, less is a broken one.</summary>
+        public void Flash(Vector3 p, float size)
+        {
+            flash.transform.position = p;
+            flash.enabled = true;
+            flashLeft = 1f;
+            flashSize = size;
+            Burst(glint, p, 1, 0.42f * size, 0f, Vector3.zero);
+        }
+
+        /// <summary>Something electric breaks.</summary>
+        public void Sparks(Vector3 p) => Burst(sparks, p, 12, 0.035f, 2.6f, Vector3.up * 1.8f);
+
+        void Update()
+        {
+            if (!flash.enabled) return;
+            flashLeft -= Time.deltaTime / flashTime;
+            flash.intensity = flashBrightness * flashSize * Mathf.Max(0f, flashLeft);
+            flash.enabled = flashLeft > 0f;
+        }
 
         static void Burst(ParticleSystem ps, Vector3 p, int n, float size, float spread, Vector3 push)
         {

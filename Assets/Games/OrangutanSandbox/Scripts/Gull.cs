@@ -3,16 +3,21 @@ using UnityEngine;
 namespace OrangutanSandbox
 {
     /// <summary>
-    /// A gull that circles over the bay. One that perches sits where it stands in the scene until the orangutan or the cart
-    /// comes close, flies a round and lands on the same spot again.
+    /// A gull. One that perches sits where it stands in the scene until something frightens it, bursts into the air, flies
+    /// rounds and lands on the same spot again. Any gull steals food that is left lying about and drops it when it is hit or
+    /// frightened. GullFlock, which SandboxLife runs, decides who is frightened and who steals.
     /// </summary>
     public class Gull : MonoBehaviour
     {
-        const float CartScare = 5f, TakeOff = 0.6f, Landing = 0.22f;
+        public enum Mode { Sit, Burst, Round, Land, Swoop, Eat }
 
+        const float Landed = 0.12f, GiveUp = 9f, Lead = 0.55f, GrabDistance = 0.4f;
+
+        [Tooltip("Shared by all gulls: what scares them, how they fly and what they steal.")]
+        [SerializeField] GullConfig config;
         [Tooltip("Sits where it stands in the scene. Otherwise it is always in the air.")]
         [SerializeField] bool perches = true;
-        [Tooltip("Takes off when the orangutan is this near, m.")]
+        [Tooltip("Takes off when a walking orangutan is this near, m.")]
         [SerializeField, Min(0f)] float shyness = 5.5f;
         [Tooltip("Shortest time in the air after a fright, s.")]
         [SerializeField, Min(0f)] float timeAway = 13f;
@@ -27,70 +32,248 @@ namespace OrangutanSandbox
         [SerializeField] float start;
 
         [Header("Parts")]
+        [Tooltip("Left, then right.")]
         [SerializeField] Transform[] wings = new Transform[0];
+        [Tooltip("Left, then right.")]
         [SerializeField] Transform[] tips = new Transform[0];
+        [Tooltip("Shown instead of the wings while it sits.")]
+        [SerializeField] GameObject[] folded = new GameObject[0];
+        [SerializeField] Transform[] legs = new Transform[0];
+        [SerializeField] Transform head;
+        [SerializeField] Transform jaw;
+        [Tooltip("What it steals hangs here.")]
+        [SerializeField] Transform beak;
+
+        public GullConfig Config => config;
+        public Mode Now { get; private set; }
+        public PropItem Loot { get; private set; }
+        public PropItem Prey { get; private set; }
+        public Vector3 Velocity { get; private set; }
+        public bool Perches => perches;
+        public bool Free => Loot == null && Prey == null && (Now == Mode.Sit || Now == Mode.Round);
+        public float Shyness => shyness;
 
         SandboxGame game;
-        Vector3 perch, centre;
-        float angle, beat, air, flyUntil, seed;
+        GullFlock flock;
+        Vector3 perch, centre, away;
+        float beat, seed, modeAt, frightAt = -1f, stayUntil, tumble, stoleAt, cryAt;
+        float Age => Time.time - modeAt;
 
-        public void Init(SandboxGame g)
+        public void Init(SandboxGame g, GullFlock f)
         {
             game = g;
+            flock = f;
             perch = transform.position;
             centre = perch + middle;
             seed = start + transform.eulerAngles.y;
-            angle = start * Mathf.Deg2Rad;
-            air = perches ? 0f : 1f;
+            cryAt = Time.time + Random.Range(5f, 40f);
+            if (perches) { Enter(Mode.Sit); return; }
+            float a = start * Mathf.Deg2Rad;
+            transform.position = centre + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius;
+            Velocity = new Vector3(-Mathf.Sin(a), 0f, Mathf.Cos(a)) * speed;
+            Enter(Mode.Round);
         }
 
+        void Enter(Mode m)
+        {
+            Now = m;
+            modeAt = Time.time;
+            bool sits = m == Mode.Sit || m == Mode.Eat && perches;
+            foreach (var f in folded) f.SetActive(sits);
+            foreach (var w in wings) w.gameObject.SetActive(!sits);
+        }
+
+        // ------------------------------------------------------------------ what happens to it
+        /// <summary>Off it goes, away from there. What it stole falls down.</summary>
+        public void Fright(Vector3 from, float delay = 0f)
+        {
+            if (frightAt >= 0f || Now == Mode.Burst && Age < 0.4f) return;
+            away = transform.position - from;
+            frightAt = Time.time + delay;
+        }
+
+        /// <summary>Struck by something that was thrown: feathers, a somersault, and on it flies.</summary>
+        public void Hit(Vector3 v)
+        {
+            tumble = 1f;
+            game.Fx.Fling(transform.position + Vector3.up * 0.2f, Vector3.up * 3f + v * 0.3f, 7, 0.10f);
+            frightAt = -1f;
+            away = v;
+            TakeOff();
+        }
+
+        void TakeOff()
+        {
+            frightAt = -1f;
+            DropLoot();
+            Prey = null;
+            away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) away = Random.insideUnitSphere;
+            if (Now == Mode.Sit || Now == Mode.Eat) game.Fx.Fling(transform.position, Vector3.up * 3f, 3, 0.1f);
+            away = Quaternion.Euler(0f, Random.Range(-35f, 35f), 0f) * new Vector3(away.x, 0f, away.z).normalized;
+            Velocity = (away + Vector3.up * 1.1f).normalized * config.BurstSpeed * 0.7f;
+            stayUntil = Time.time + timeAway + Random.Range(0f, 4f);
+            game.Audio.PlayAt("gull_flap", transform.position, 0.6f, 0.2f);
+            game.Audio.PlayAt("gull_cry", transform.position, 0.7f, 0.2f);
+            Enter(Mode.Burst);
+        }
+
+        void DropLoot()
+        {
+            if (Loot == null) return;
+            var p = Loot;
+            Loot = null;
+            p.Release(beak.position, Velocity * 0.4f);
+        }
+
+        /// <summary>Goes for something. The flock picks what and when.</summary>
+        public void Steal(PropItem p)
+        {
+            Prey = p;
+            if (Now == Mode.Sit) { game.Audio.PlayAt("gull_flap", transform.position, 0.5f, 0.2f); Velocity = Vector3.up * 3f; }
+            game.Audio.PlayAt("gull_cry", transform.position, 0.8f, 0.1f);
+            Enter(Mode.Swoop);
+        }
+
+        // ------------------------------------------------------------------ flying
         void Update()
         {
             if (game == null) return;
-            float t = Time.time, dt = Time.deltaTime;
-            if (perches) Watch(t, dt);
-            angle += speed / radius * dt;
-            var round = centre + new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle * 1.7f) * 1.6f, Mathf.Sin(angle) * radius);
-            var was = transform.position;
-            transform.position = Vector3.Lerp(perch, round, Mathf.SmoothStep(0f, 1f, air));
-            bool sits = perches && air <= 0.001f;
-            if (sits) transform.rotation = Quaternion.Euler(0f, seed + Mathf.Round(Mathf.PerlinNoise(t * 0.22f, seed) * 4f) * 35f, 0f);      // looks about now and then
-            else Face(transform.position - was, dt);
-            Flap(sits, t, dt);
-        }
-
-        void Watch(float t, float dt)
-        {
-            bool fright = (game.Ape.transform.position - perch).sqrMagnitude < shyness * shyness || (game.Cart.transform.position - perch).sqrMagnitude < CartScare * CartScare;
-            if (fright)
+            float dt = Time.deltaTime, t = Time.time;
+            if (dt <= 0f) return;
+            if (frightAt >= 0f && t >= frightAt) TakeOff();
+            switch (Now)
             {
-                if (air <= 0f) game.Fx.Fling(perch, Vector3.up * 3f, 3, 0.1f);
-                flyUntil = t + timeAway;
+                case Mode.Burst:
+                    Fly((away * 0.8f + Vector3.up).normalized * config.BurstSpeed, 1f, dt);
+                    if (Age > config.BurstTime) Enter(Mode.Round);
+                    break;
+                case Mode.Round: Round(dt); break;
+                case Mode.Land: Land(dt); break;
+                case Mode.Swoop: Swoop(dt); break;
+                case Mode.Eat: if (Age > config.EatTime) Swallow(); if (Now == Mode.Eat && !perches) Round(dt); break;
             }
-            bool away = t < flyUntil;
-            air = Mathf.MoveTowards(air, away ? 1f : 0f, dt * (away ? TakeOff : Landing));
+            if (t > cryAt) { cryAt = t + Random.Range(18f, 60f); game.Audio.PlayAt("gull_cry", transform.position, 0.35f, 0.2f); }
+            Pose(t, dt);
         }
 
-        void Face(Vector3 v, float dt)
+        void Fly(Vector3 want, float grip, float dt)
         {
-            if (v.sqrMagnitude < 1e-7f) return;
-            float bank = -Mathf.Sign(speed) * 16f * Mathf.Clamp01(Mathf.Abs(air - 0.5f) * 2f);
-            var face = Quaternion.LookRotation(new Vector3(v.x, v.y * 0.5f, v.z)) * Quaternion.Euler(0f, 0f, bank);
+            Velocity = Vector3.MoveTowards(Velocity, want, config.Agility * grip * dt);
+            transform.position += Velocity * dt;
+        }
+
+        void Round(float dt)
+        {
+            var from = transform.position - centre;
+            float turn = Mathf.Sign(speed), a = Mathf.Atan2(from.z, from.x) + turn * Lead;
+            var to = centre + new Vector3(Mathf.Cos(a) * radius, Mathf.Sin(a * 1.7f + seed) * 1.6f, Mathf.Sin(a) * radius) - transform.position;
+            Fly(to.normalized * Mathf.Abs(speed), 0.8f, dt);
+            if (Now != Mode.Round) return;
+            if (Loot != null) { if (Time.time - stoleAt > config.CarryTime) Enter(perches ? Mode.Land : Mode.Eat); }
+            else if (perches && Time.time > stayUntil && !flock.Danger(perch, this)) Enter(Mode.Land);
+        }
+
+        void Land(float dt)
+        {
+            if (flock.Danger(perch, this)) { stayUntil = Time.time + 3f; Enter(Mode.Round); return; }
+            var to = perch - transform.position;
+            float flat = new Vector2(to.x, to.z).magnitude;
+            // first to a spot above it, then straight down on slow wings
+            if (flat > 0.8f) to += Vector3.up * Mathf.Min(config.Approach, flat * 0.7f);
+            float d = to.magnitude;
+            Fly(to.normalized * Mathf.Clamp(d * 1.6f, 0.9f, Mathf.Abs(speed)), 1.6f, dt);
+            if ((transform.position - perch).magnitude > Landed && Age < 25f) return;
+            transform.position = perch;
+            Velocity = Vector3.zero;
+            Enter(Loot != null ? Mode.Eat : Mode.Sit);
+        }
+
+        void Swoop(float dt)
+        {
+            if (!flock.StillFood(Prey) || Age > GiveUp) { Prey = null; stayUntil = Time.time + 2f; Enter(Mode.Round); return; }
+            var at = Prey.Belonging != null && Prey.Belonging.Worn ? Prey.transform.position : Prey.Centre;
+            var to = at - (beak.position - transform.position) - transform.position;
+            float flat = new Vector2(to.x, to.z).magnitude;
+            if ((beak.position - at).magnitude < GrabDistance) { Grab(); return; }
+            var way = to + Vector3.up * Mathf.Clamp(flat - 1.2f, 0f, 6f) * 0.75f;
+            Fly(way.normalized * Mathf.Lerp(4f, config.DiveSpeed, flat / 5f), 2.2f, dt);
+        }
+
+        void Grab()
+        {
+            var p = Prey;
+            Prey = null;
+            if (p.Belonging != null && p.Belonging.Worn) p.Belonging.Owner.Snatch(p.Belonging, transform);
+            p.PickUp(beak);
+            Loot = p;
+            stoleAt = Time.time;
+            stayUntil = Time.time + config.CarryTime;
+            away = centre - transform.position;
+            away.y = 0f;
+            away.Normalize();
+            game.Audio.PlayAt("gull_flap", transform.position, 0.7f, 0.2f);
+            game.Fx.Fling(transform.position, Vector3.up * 2f, 3, 0.1f);
+            Enter(Mode.Burst);
+        }
+
+        void Swallow()
+        {
+            var p = Loot;
+            Loot = null;
+            stayUntil = Time.time;
+            Enter(perches ? Mode.Sit : Mode.Round);
+            if (p == null) return;
+            if (p.Belonging != null) p.Belonging.Owner.Consumed(p.Belonging);
+            else { p.Release(beak.position, Vector3.zero); p.SendHome(); }
+        }
+
+        // ------------------------------------------------------------------ looks
+        void Pose(float t, float dt)
+        {
+            bool sits = Now == Mode.Sit || Now == Mode.Eat && perches;
+            float open = 0f;
+            if (sits)
+            {
+                // looks about now and then, and never quite trusts you
+                var ape = game.Ape.transform.position - transform.position;
+                float yaw = seed + Mathf.Round(Mathf.PerlinNoise(t * 0.22f, seed) * 4f) * 35f;
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, yaw, 0f), 1f - Mathf.Exp(-9f * dt));
+                float look = ape.sqrMagnitude < 140f ? Mathf.Clamp(Mathf.DeltaAngle(transform.eulerAngles.y, Mathf.Atan2(ape.x, ape.z) * Mathf.Rad2Deg), -75f, 75f) : 0f;
+                float peck = Now == Mode.Eat ? 34f * Mathf.Max(0f, Mathf.Sin(t * 13f)) : 0f;
+                head.localRotation = Quaternion.Slerp(head.localRotation, Quaternion.Euler(peck, look, Mathf.Round(Mathf.PerlinNoise(seed, t * 0.5f) * 2f - 1f) * 12f), 1f - Mathf.Exp(-14f * dt));
+                foreach (var l in legs) l.localRotation = Quaternion.identity;
+            }
+            else
+            {
+                Face(dt);
+                float effort = Now == Mode.Round && Loot == null ? Mathf.Clamp01(Mathf.PerlinNoise(t * 0.35f, seed) * 3f - 1.5f) : Now == Mode.Swoop && Velocity.y < -2f ? 0.1f : 1f;
+                beat += dt * Mathf.Lerp(3f, 17f, effort);
+                // a few strong beats, then a long glide; busy beating on the way up and down
+                float lift = Mathf.Sin(beat) * Mathf.Lerp(4f, 44f, effort) + 10f, bend = Mathf.Sin(beat - 0.9f) * Mathf.Lerp(3f, 32f, effort) - 12f;
+                for (int i = 0; i < wings.Length; i++) wings[i].localRotation = Quaternion.Euler(0f, 0f, i == 0 ? -lift : lift);
+                for (int i = 0; i < tips.Length; i++) tips[i].localRotation = Quaternion.Euler(0f, 0f, i == 0 ? -bend : bend);
+                bool down = Now == Mode.Land && (transform.position - perch).sqrMagnitude < 9f || Now == Mode.Swoop && Age > 0.5f;
+                foreach (var l in legs) l.localRotation = Quaternion.Slerp(l.localRotation, Quaternion.Euler(down ? 0f : 78f, 0f, 0f), 1f - Mathf.Exp(-8f * dt));
+                head.localRotation = Quaternion.Slerp(head.localRotation, Quaternion.Euler(Now == Mode.Swoop ? 20f : 0f, 0f, 0f), 1f - Mathf.Exp(-8f * dt));
+                if (Now == Mode.Burst && Loot == null) open = 1f;
+            }
+            if (Loot != null) open = 0.6f;
+            jaw.localRotation = Quaternion.Euler(24f * open, 0f, 0f);
+        }
+
+        void Face(float dt)
+        {
+            var v = Velocity;
+            if (v.sqrMagnitude < 0.05f) return;
+            var flat = new Vector3(v.x, 0f, v.z);
+            if (flat.sqrMagnitude < 0.3f) flat = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+            float bank = Now == Mode.Round ? -Mathf.Sign(speed) * -16f : 0f;
+            var face = Quaternion.LookRotation(new Vector3(flat.x, Mathf.Clamp(v.y * 0.5f, -flat.magnitude, flat.magnitude), flat.z)) * Quaternion.Euler(0f, 0f, bank);
             transform.rotation = Quaternion.Slerp(transform.rotation, face, 1f - Mathf.Exp(-6f * dt));
-        }
-
-        /// <summary>A few strong beats, then a long glide; busy beating on the way up and down.</summary>
-        void Flap(bool sits, float t, float dt)
-        {
-            float effort = perches && air < 0.98f ? 1f : Mathf.Clamp01(Mathf.PerlinNoise(t * 0.35f, seed) * 3f - 1.5f);
-            beat += dt * Mathf.Lerp(3f, 15f, effort);
-            float lift = Mathf.Sin(beat) * Mathf.Lerp(4f, 42f, effort) + 10f, bend = Mathf.Sin(beat - 0.9f) * Mathf.Lerp(3f, 30f, effort) - 12f;
-            foreach (var w in wings)
-            {
-                w.localRotation = sits ? Quaternion.Euler(0f, 86f, 0f) * Quaternion.Euler(58f, 0f, 0f) : Quaternion.Euler(0f, 0f, lift);
-                w.localScale = sits ? new Vector3(0.72f, 1f, 0.72f) : Vector3.one;
-            }
-            foreach (var w in tips) w.localRotation = Quaternion.Euler(0f, 0f, sits ? 0f : bend);
+            if (tumble <= 0f) return;
+            tumble -= dt * 1.6f;
+            transform.rotation *= Quaternion.Euler(-620f * dt, 0f, 0f);
         }
 
         void OnDrawGizmosSelected()

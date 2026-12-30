@@ -187,6 +187,8 @@ namespace OrangutanSandbox
                 // the E key asks the same question, so the prompt cannot name anything else
                 var use = ape.Interaction;
                 if (ape.OnFeet && use == Interaction.EnterCart) { text = "[E]  Drive"; at = game.Cart.SeatPosition + Vector3.up * 1.0f; isGrab = false; }
+                else if (use == Interaction.Snatch) { text = "[E]  Take the " + ape.NearPerson.Things.Loot.Definition.Label; at = ape.NearPerson.transform.position + Vector3.up * 1.9f; isGrab = false; }
+                else if (use == Interaction.GiveBack) { text = "[E]  Give it back"; at = ape.NearPerson.transform.position + Vector3.up * 1.9f; isGrab = false; }
                 else if (use == Interaction.PickUp && (ape.OnFeet || text == null && ape.State == ApeState.Cart && Mathf.Abs(game.Cart.Speed) < 1f)) { text = ape.NearProp.IsBlower ? "[E]  Leaf blower" : "[E]  Pick up"; at = ape.NearProp.Centre + Vector3.up * 0.25f; isGrab = false; }
                 if (text == null && ape.Carried != null) { text = ape.Carried.IsBlower ? "[LMB]  Blow" : "[LMB]  Throw"; at = ape.Centre + Vector3.up * 1.15f; }
             }

@@ -1,4 +1,4 @@
-"""Orangutan, golf cart, townspeople and props. Parts pivot at their joints, so Unity can pose them in code."""
+"""Orangutan, golf cart and props. The townspeople and the gull are in osb_people.py. Parts pivot at their joints, so Unity can pose them in code."""
 import math
 from osb_core import *
 
@@ -222,42 +222,6 @@ def golf_cart(c):
         w.make("Wheel" + tag, c, root, (x, y, .235))
 
 
-def person(c, name, skin, shirt, legs, hat, bag):
-    root = empty(name, (0, 0, 0), c)
-    b = B(1)
-    lathe(b, [(.72, .15, .11, 0), (.80, .17, .125, 0), (1.05, .175, .12, 0), (1.22, .20, .11, 0), (1.30, .08, .07, 0)], shirt, 14)
-    lathe(b, [(.66, .15, .115, 0), (.80, .172, .127, 0)], legs, 14)
-    if bag:
-        b.box((0, .18, 1.05), (.28, .16, .36), "bag", 0, .06)
-        b.box((0, .27, .98), (.20, .06, .16), "bag", 0, .03)
-    t = b.make("Torso", c, root, (0, 0, .72))
-    b = B(2)
-    b.cyl((0, 0, 1.26), (0, 0, 1.36), .05, None, skin, 10)
-    b.ball((0, -.01, 1.48), (.135, .14, .155), skin, 14, 10)
-    b.ball((0, -.155, 1.465), (.022, .024, .02), skin, 8, 6)
-    for s in (-1, 1):
-        b.ball((s * .05, -.138, 1.50), (.017, .012, .024), "eye", 8, 6)
-        b.ball((s * .137, 0, 1.475), (.018, .028, .034), skin, 8, 6)
-    b.box((0, -.135, 1.41), (.06, .012, .012), "mouth", 0, .004)
-    b.ball((0, .02, 1.53), (.147, .15, .135), "hair", 14, 8)
-    if hat:
-        b.ball((0, .0, 1.56), (.155, .158, .11), hat, 14, 8)
-        b.box((0, -.17, 1.555), (.20, .15, .025), hat, 0, .012, .12)
-    b.make("Head", c, root, (0, 0, 1.30))
-    for s, g in ((1, "L"), (-1, "R")):
-        b = B(3)
-        b.cyl((s * .21, 0, 1.22), (s * .235, 0, .98), .058, .052, shirt, 10)
-        b.cyl((s * .235, 0, 1.0), (s * .245, -.02, .74), .040, .034, skin, 10)
-        b.ball((s * .247, -.02, .70), (.042, .046, .055), skin, 10, 7)
-        b.ball((s * .205, 0, 1.225), .062, shirt, 10, 7)
-        b.make("Arm" + g, c, root, (s * .205, 0, 1.225))
-        b = B(4)
-        b.cyl((s * .088, 0, .74), (s * .09, 0, .42), .084, .070, legs, 10)
-        b.cyl((s * .09, 0, .44), (s * .09, 0, .10), .055 if legs == "khaki" else .066, .045 if legs == "khaki" else .056, skin if legs == "khaki" else legs, 10)
-        b.box((s * .09, -.045, .055), (.10, .25, .11), "shoe", 0, .04)
-        b.make("Leg" + g, c, root, (s * .088, 0, .74))
-
-
 def props(c):
     def one(name, fn, x):
         r = empty(name, (0, 0, 0), c)
@@ -368,11 +332,6 @@ def build():
     c = collection("GolfCart")
     golf_cart(c)
     export(c, "GolfCart.fbx", True)
-    c = collection("People")
-    person(c, "PersonA", "skin_a", "shirt_teal", "khaki", "plastic_blue", True)
-    person(c, "PersonB", "skin_b", "shirt_yellow", "denim", None, False)
-    person(c, "PersonC", "skin_a", "shirt_pink", "denim", "awning_yellow", False)
-    export(c, "People.fbx", True)
     c = collection("Props")
     props(c)
     export(c, "Props.fbx", True)

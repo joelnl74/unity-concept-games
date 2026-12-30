@@ -49,6 +49,7 @@ namespace OrangutanSandbox
         readonly List<Moored> moored = new List<Moored>();
         BoatRoute[] routes;
         Gull[] gulls;
+        public GullFlock Flock { get; private set; }
         SandboxGame game;
         WaterSurface water;
         float puffAt, dropAt, ringAt, leapAt = 4f, leaping = -1f;
@@ -69,7 +70,8 @@ namespace OrangutanSandbox
             routes = GetComponentsInChildren<BoatRoute>();
             for (int i = 0; i < routes.Length; i++) routes[i].Init(water, i);
             gulls = GetComponentsInChildren<Gull>();
-            foreach (var b in gulls) b.Init(g);
+            Flock = new GullFlock(g, gulls);
+            foreach (var b in gulls) b.Init(g, Flock);
             salmon.gameObject.SetActive(false);
         }
 
@@ -84,6 +86,7 @@ namespace OrangutanSandbox
         {
             if (game == null) return;
             float t = Time.time;
+            Flock.Tick();
             foreach (var m in moored) water.Carry(m.T, m.At, m.Way, m.Half, m.At.y - water.Level, 0.4f + Mathf.Sin(t * 0.6f + m.Phase) * 1.4f, m.Rest);
             clouds.RotateAround(Vector3.zero, Vector3.up, cloudDrift * Time.deltaTime);
             Leap(t);

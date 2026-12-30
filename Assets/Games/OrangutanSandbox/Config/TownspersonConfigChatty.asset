@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f8d6032300b7a24fb8ad1a8d70ec7ad, type: 3}
+  m_Name: TownspersonConfigChatty
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.TownspersonConfig
+  SightRange: 10
+  SightAngle: 60
+  LooksUp: 40
+  StepNoise: 0.42
+  BlowerNoise: 9
+  TooClose: 3.3
+  FilmAgain: 14
+  ComplainAgain: 8
+  StartleAgain: 2.5
+  Bored: 6
+  Patch: 13
+  StrollSpeed: 1.3
+  FetchSpeed: 2.6
+  CarrySpeed: 1.9
+  HomeSpeed: 1.6
+  StrollRange: 3
+  DodgeSpeed: 5.6
+  KnockedByCart: 2.5
+  KnockedByApe: 7.5
+  KnockedByProp: 5
+  KnockMax: 6.5

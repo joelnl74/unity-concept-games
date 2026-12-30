@@ -24,10 +24,14 @@ namespace OrangutanSandbox
         public Vector3 Centre => Body.worldCenterOfMass;
         public StreetChain Chain { get; set; }      // the chain reaction it belongs to, if any
         public Vector3 Home => home;
+        /// <summary>Set when somebody owns it: a hat, a phone, a snack. Null for the furniture of the street.</summary>
+        public Belonging Belonging { get; private set; }
+        /// <summary>Somebody picked it up and left it lying about.</summary>
+        public bool Handled { get; private set; }
         /// <summary>In the bay. It bobs about for a while and is then put back.</summary>
         public bool Afloat => afloatFor > 0f;
         /// <summary>No longer where it belongs, or lying on its side.</summary>
-        public bool Moved => (transform.position - home).sqrMagnitude > MovedDistance * MovedDistance || Vector3.Angle(transform.up, homeRot * Vector3.up) > TippedAngle;
+        public bool Moved => Belonging == null && ((transform.position - home).sqrMagnitude > MovedDistance * MovedDistance || Vector3.Angle(transform.up, homeRot * Vector3.up) > TippedAngle);
         /// <summary>Asleep, or as good as: nothing is still falling over because of it.</summary>
         public bool Settled => !Held && (Body.IsSleeping() || Time.time - stirredAt > StirTime);
         /// <summary>Half the width, for walking up to it and for carrying it clear of the chest.</summary>
@@ -45,7 +49,8 @@ namespace OrangutanSandbox
         public void Init(SandboxGame g)
         {
             game = g;
-            homeParent = transform.parent;
+            Belonging = GetComponent<Belonging>();
+            homeParent = Belonging != null ? g.Level.transform : transform.parent;      // loose, it no longer follows its owner
             home = transform.position;
             homeRot = transform.rotation;
             Body = GetComponent<Rigidbody>();
@@ -58,7 +63,24 @@ namespace OrangutanSandbox
             Reach = Mathf.Min(LargestReach, Mathf.Max(size.x, size.z));
         }
 
+        /// <summary>Hangs it exactly on a spot, without a body or colliders of its own.</summary>
+        public void Attach(Transform spot)
+        {
+            Carry(spot);
+            transform.localPosition = Vector3.zero;
+        }
+
         public void PickUp(Transform hand)
+        {
+            if (Belonging != null) Belonging.LeaveOwner();
+            Handled = true;
+            Carry(hand);
+            // hold bulky things by their middle and the blower by its handle
+            var local = IsBlower ? definition.Handle : transform.InverseTransformPoint(RendererCentre());
+            transform.localPosition = -local;
+        }
+
+        void Carry(Transform hand)
         {
             Held = true;
             Body.isKinematic = true;
@@ -66,9 +88,6 @@ namespace OrangutanSandbox
             foreach (var c in colliders) if (c != null) c.enabled = false;
             transform.SetParent(hand, true);
             transform.localRotation = Quaternion.identity;
-            // hold bulky things by their middle and the blower by its handle
-            var local = IsBlower ? definition.Handle : transform.InverseTransformPoint(RendererCentre());
-            transform.localPosition = -local;
         }
 
         Vector3 RendererCentre() => look.transform.TransformPoint(look.localBounds.center);
@@ -92,7 +111,7 @@ namespace OrangutanSandbox
             float s = Mathf.SmoothStep(0f, 1f, t);
             transform.SetPositionAndRotation(Vector3.Lerp(from, home, s) + Vector3.up * (0.25f * Mathf.Sin(s * Mathf.PI)), Quaternion.Slerp(fromRot, homeRot, s));
             if (t < 1f) return;
-            Held = false;
+            Held = Handled = false;
             foreach (var c in colliders) if (c != null) c.enabled = true;
             Body.isKinematic = false;
             Body.interpolation = RigidbodyInterpolation.Interpolate;
@@ -105,6 +124,8 @@ namespace OrangutanSandbox
         /// <summary>Back to where it belongs, asleep.</summary>
         public void SendHome()
         {
+            if (Belonging != null) { Belonging.GoHome(); return; }
+            Handled = false;
             GoHome();
             holdSteps = 4;      // physics wakes a moved prop once it notices the old contacts are gone
         }
@@ -146,6 +167,7 @@ namespace OrangutanSandbox
         void OnCollisionEnter(Collision c)
         {
             float hit = c.relativeVelocity.magnitude;
+            if (Belonging != null) Belonging.Hit(hit, c.GetContact(0).point);
             if (game == null || hit < definition.MinHit || Time.time - lastHit < HitPause || Time.timeSinceLevelLoad < QuietAfterLoad) return;
             lastHit = Time.time;
             var at = c.GetContact(0).point;
@@ -185,6 +207,7 @@ namespace OrangutanSandbox
             if (Held || Body.linearVelocity.sqrMagnitude > 0.06f) stirredAt = Time.time;
             if (!Held && transform.position.y < SunkHeight)   // sank in the bay: put it back where it came from
             {
+                if (Belonging != null) { Belonging.GoHome(); return; }
                 Body.linearVelocity = Body.angularVelocity = Vector3.zero;
                 Body.position = home + Vector3.up * 0.3f;
                 Body.rotation = homeRot;

@@ -2,12 +2,12 @@ using NUnit.Framework;
 
 /// <summary>
 /// Runs once around every test in this assembly (it is outside any namespace on purpose), so the stunts the tests do are
-/// never written over the bests of whoever plays on this computer.
+/// never written over the bests of whoever plays on this computer. Every test run has its own: runs can go side by side.
 /// </summary>
 [SetUpFixture]
 public class TestBests
 {
-    public const string Prefix = "test.orangutan-sandbox.";
+    public static readonly string Prefix = "test.orangutan-sandbox." + System.Diagnostics.Process.GetCurrentProcess().Id + ".";
     static string before;
 
     [OneTimeSetUp]

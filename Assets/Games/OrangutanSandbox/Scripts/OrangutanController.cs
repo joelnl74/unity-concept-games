@@ -3,7 +3,7 @@ using UnityEngine;
 namespace OrangutanSandbox
 {
     public enum ApeState { Ground, Air, Reach, Swing, Cart, Flop }
-    public enum Interaction { None, EnterCart, LeaveCart, PickUp, PutDown }
+    public enum Interaction { None, EnterCart, LeaveCart, PickUp, PutDown, Snatch, GiveBack }
 
     /// <summary>
     /// The orangutan. One traversal button (Space) does everything: jump, reach for a hold, let go towards the next one,
@@ -64,6 +64,8 @@ namespace OrangutanSandbox
         public PropItem Carried { get; private set; }
         public PropItem NearProp { get; private set; }
         public bool NearCart { get; private set; }
+        /// <summary>Somebody within reach who has something to take, or wants back what is being carried.</summary>
+        public Townsperson NearPerson { get; private set; }
         /// <summary>What E does right now. The key and the prompt both go by this. The cart comes before a prop.</summary>
         public Interaction Interaction
         {
@@ -71,6 +73,7 @@ namespace OrangutanSandbox
             {
                 if (State == ApeState.Cart && NearProp == null) return Interaction.LeaveCart;
                 if (NearCart) return Interaction.EnterCart;
+                if (NearPerson != null) return Carried != null ? Interaction.GiveBack : Interaction.Snatch;
                 if (Carried != null) return Interaction.PutDown;
                 return NearProp != null ? Interaction.PickUp : Interaction.None;
             }
@@ -604,6 +607,7 @@ namespace OrangutanSandbox
             UpcomingCart = false;
             NearProp = null;
             NearCart = false;
+            NearPerson = null;
 
             var cam = Vector3.ProjectOnPlane(game.Cam.Forward, Vector3.up).normalized;
             var want = (cam + MoveInput * 0.8f).normalized;
@@ -622,6 +626,7 @@ namespace OrangutanSandbox
             if ((State == ApeState.Swing || State == ApeState.Air) && StateTime > 0.12f) CartTargeted = KeepDropIn(CartBelow(Centre, want, Target, game.HoldsThisStunt));
             NearCart = OnFeet && (cart.SeatPosition - Centre).magnitude < 2.4f;
             if (OnFeet || State == ApeState.Swing || State == ApeState.Cart) FindProp();
+            if (OnFeet) NearPerson = TownspersonThings.WithinReach(game.Level, this);
         }
 
         Grip BestGrip(Vector3 centre, Vector3 want, ApeState state, Grip hold, Grip skip, Grip current)
@@ -796,6 +801,16 @@ namespace OrangutanSandbox
             {
                 case Interaction.LeaveCart: if (Mathf.Abs(cart.Speed) < 30f) LeaveCart(cart.Body.linearVelocity * 0.6f, false); break;
                 case Interaction.EnterCart: EnterCart(); break;
+                case Interaction.GiveBack:
+                    var returned = Carried;
+                    Carried = null;
+                    NearPerson.Things.TakeBack(returned.Belonging);
+                    break;
+                case Interaction.Snatch:
+                    Carried = NearPerson.Things.Snatch(NearPerson.Things.Loot, transform).Item;
+                    Carried.PickUp(pose.CarryHand);
+                    game.Audio.Play("pickup", 0.6f, 0.1f);
+                    break;
                 case Interaction.PutDown: DropCarried(Velocity + Quaternion.Euler(0f, Facing, 0f) * Vector3.forward * 1.2f); break;
                 case Interaction.PickUp:
                     Carried = NearProp;

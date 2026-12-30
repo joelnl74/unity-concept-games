@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropDefinition
   TypeName: Banana
   HitSound: {fileID: 8300000, guid: dde4edeba9289254fa2be63e66eaf02f, type: 3}
+  Food: 1
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0

@@ -109,6 +109,14 @@ def props():
     save("hit_bin", mix((ring(.8, (171, 6, 1), (437, 5, .8), (893, 7, .6), (1317, 9, .5), (2143, 12, .35)), 0), (.4 * hiss(.1, 800, 5000), 0)), .75)
     save("hit_leafblower", mix((ring(.2, (350, 24, 1), (820, 34, .7)), 0), (.4 * hiss(.16, 500, 3000, 4), .03), (.3 * band(2 * ((T(.2) * 80) % 1) - 1, 150, 800) * env(.2, .02, 4) * 3, .06)), .65)
     save("hit_sign", mix((hiss(.05, 400, 6000, 9, .001), 0), (ring(.18, (330, 26, 1), (1120, 40, .6)), 0), (.5 * hiss(.04, 500, 6000, 9, .001), .045)), .7)
+    # what people carry and wear; last, so that the ones above stay the same
+    save("hit_phone", mix((ring(.10, (980, 60, 1), (2350, 80, .6)), 0), (.6 * ring(.08, (1130, 65, 1), (2700, 85, .5)), .07), (.3 * hiss(.04, 2000, 7000, 9), 0)), .5)
+    save("hit_camera", mix((ring(.16, (310, 34, 1), (760, 46, .7)), 0), (.5 * ring(.10, (1500, 60, 1), (2900, 80, .5)), .03), (.3 * hiss(.07, 500, 3500), 0)), .6)
+    save("hit_hat", mix((hiss(.13, 150, 900, 5, .008), 0), (.4 * hiss(.08, 900, 2600, 6), .02)), .4)
+    save("hit_donut", mix((sweep(420, 170, .09, .6) * env(.09), 0), (.5 * hiss(.07, 400, 1800, 8), 0)), .45)
+    save("hit_icecream", mix((hiss(.16, 300, 1700, 5, .006), 0), (.8 * sweep(340, 130, .13, .5) * env(.13), .01), (.3 * hiss(.04, 2500, 7000, 9), .02)), .5)
+    save("hit_coffee", mix((ring(.09, (520, 50, 1), (1250, 70, .5)), 0), (.5 * hiss(.18, 600, 3200, 4, .03), .04)), .5)
+    save("hit_handbag", mix((hiss(.16, 90, 700, 6), 0), (.35 * ring(.12, (1900, 45, 1), (3300, 60, .6)), .03)), .55)
 
 
 def main():
@@ -201,6 +209,32 @@ def townsfolk():
     save("folk_boing", mix((.8 * (np.sin(ph) + .4 * np.sin(2 * ph)) * np.exp(-4.5 * q) * np.minimum(1, (.7 - q) / .02), .04), (voice(300, 210, .22, (600, 1100), .2), 0)), .65)
 
 
+def mischief():
+    """Cameras, small talk and gulls. Kept apart like the others, so that adding it leaves every older sound as it was."""
+    save("camera_shutter", mix((band(noise(.03), 1800, 7000) * env(.03, .001, 5), 0), (.8 * band(noise(.05), 900, 4200) * env(.05, .001, 5), .07), (.22 * sweep(2600, 7200, .45) * env(.45, .05, 3), .10)), .6)
+    ting = lambda f, d: np.sin(2 * np.pi * f * T(d)) * env(d, .001, 7)
+    save("phone_crack", mix((band(noise(.09), 1500, 8000) * env(.09, .001, 6) * 1.6, 0), (.5 * ting(3150, .22), .015), (.4 * ting(4270, .18), .05), (.35 * ting(5230, .20), .09), (.3 * ting(3790, .16), .15),
+                             (.5 * band(noise(.05), 3000, 9000) * env(.05, .001, 5), .12)), .7)
+    save("folk_hello", mix((voice(250, 330, .14, (520, 1700), .15), 0), (voice(330, 420, .30, (620, 1000), .12), .15)), .6)
+    save("folk_hey", mix((voice(330, 520, .34, (560, 1900), .3), 0), (voice(300, 260, .16, (700, 1300), .3), .40), (voice(340, 470, .34, (620, 1200), .3), .57)), .7)
+    save("folk_thanks", mix((voice(300, 360, .13, (620, 1300), .1), 0), (voice(360, 280, .24, (480, 1700), .1), .15)), .55)
+    clap = lambda: band(noise(.045), 900, 3600) * env(.045, .001, 7)
+    parts, at = [(.35 * voice(300, 620, .5, (600, 1200), .2), .25)], 0
+    while at < 2.2:
+        for _ in range(2):
+            parts.append((clap() * R.uniform(.5, 1), at + R.uniform(0, .05)))
+        at += .15
+    save("folk_clap", mix(*parts), .6)
+
+    def squawk(f0, f1, d):
+        t = T(d)
+        p = np.cumsum((f0 + (f1 - f0) * np.sin(np.pi * (t / d) ** .7)) * (1 + .05 * np.sin(2 * np.pi * 34 * t))) / SR
+        return band(2 * (p % 1) - 1 + .25 * R.uniform(-1, 1, len(t)), 1100, 3600) * np.sin(np.pi * t / d) ** .5
+    save("gull_cry", mix((squawk(620, 1050, .34), 0), (squawk(660, 1120, .26), .38), (.9 * squawk(640, 1040, .22), .67), (.7 * squawk(600, 960, .20), .92)), .6)
+    save("gull_flap", mix(*[(band(noise(.10), 250, 1500) * np.sin(np.pi * T(.10) / .10) ** 1.5 * (1 - .14 * i), .115 * i) for i in range(5)]), .5)
+
+
 if __name__ == "__main__":
     main()
     townsfolk()
+    mischief()

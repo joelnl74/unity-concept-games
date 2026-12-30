@@ -11,7 +11,7 @@ Open it from the hub, or with **Concept Games > Open Orangutan Sandbox**.
 | WASD, mouse | Move or steer, look |
 | Space | The one traversal button: jump, grab, swing to the next hold, climb onto a roof, drop into the cart |
 | C or Ctrl | Let go |
-| E | Drive or leave the cart, pick up or put down. The cart comes before a prop, and the prompt always names what E will do |
+| E | Drive or leave the cart, pick up or put down, take something from someone or give it back. The cart comes before a prop, and the prompt always names what E will do |
 | Left mouse | Throw, or use the leaf blower |
 | Shift | Handbrake |
 | R | Call the cart. During a stunt and for 20 s after it: try again from the start |
@@ -27,7 +27,7 @@ The hand is chosen automatically, and the free hand keeps carrying.
 - **A clear finish:** near the landing the cart comes before the next hold, "Drop in" stays on offer for at least 0.8 s, and the empty cart slows down.
 - **When it fails** one line says why: landed on the street or in the bay, or too few holds. An attempt starts with a leap towards a hold from a moving cart; any other jump says nothing.
 
-**In this version:** the street, rooftops, boardwalk, hill track and treehouse, reacting townspeople, throwable props, the leaf blower and the Valet Service job.
+**In this version:** the street, rooftops, boardwalk, hill track and treehouse, reacting townspeople with cameras to break and hats to snatch, thieving gulls, throwable props, the leaf blower and the Valet Service job.
 **Left out, as the document says:** supermarket, skatepark, golf course and outfits.
 
 ## Camera and target marker
@@ -53,11 +53,11 @@ Everything is laid out in `OrangutanSandbox.unity` and set in the Inspector. `Sa
 | Grips | The holds, with a coloured dot each | Move, duplicate or delete. **Kind** says whether it is a bar, ledge, lamp post or branch |
 | Props | Instances of the prefabs in `Prefabs/Props` | Move, duplicate, delete or drag in more. A prop belongs where it stands |
 | Chains | The chain reactions, each with its props in order | Move the chain as a whole or its props one by one |
-| People | Instances of the prefabs in `Prefabs/People` | As with props |
+| People | Instances of the six prefabs in `Prefabs/People` | As with props. Two people closer than 3.2 m are friends: they nudge each other |
 | CartLoop | The path of the empty cart, drawn as a line | Move, add or delete points |
 | Water | The bay. Height and speed of the waves, how long props float | In the Inspector. Colours and clarity are on `Materials/Water.mat` |
 | PlayArea | The outline nobody can leave, drawn as a red fence | Move, add or delete the corners below **Outline** |
-| Life | Boat routes, gulls, smoking chimneys, salmon, the fountain | Move, resize, duplicate or delete the objects below it. At most four boats leave a wake |
+| Life | Boat routes, gulls (`Prefabs/Gull`), smoking chimneys, salmon, the fountain | Move, resize, duplicate or delete the objects below it. At most four boats leave a wake |
 | Places | Parking spot, landing of the stunt, places for the debug panel, quays where swimmers climb out | Move |
 
 The orangutan and the cart start where they stand in the scene. Sky, haze and ambient light are in **Window > Rendering > Lighting > Environment**.
@@ -73,7 +73,11 @@ All of these are assets in `Config`. Edit them in Play mode: most changes apply 
 | `OrangutanTuning` | Running, jumping, reach, swinging, throwing, leaf blower |
 | `GolfCartConfig` | Speed, steering, grip, righting itself, rolling on by itself, slowing down for the end of the stunt |
 | `ChaseCameraConfig` | Mouse, distance, field of view, turning by itself |
-| `TownspersonConfig` | Senses, patience, walking speeds. Make a second asset for a different character |
+| `TownspersonConfig` | Senses, patience, walking speeds. `TownspersonConfigChatty` is for friends, who stay near each other |
+| `Characters/<Name>` | How likely someone is to look, wave, step aside, nudge, clutch, take a selfie or film |
+| `MischiefConfig` | Walking by, pictures, what knocks a camera away, fetching, snatching and the chase |
+| `Belongings/<Type>` | Name in the prompt, how hard it must fall to break, when the owner has a new one |
+| `GullConfig` | What scares gulls, how they fly, what they steal and how often |
 | `SandboxRules` | The job, the stunt with its finish and retry, and all their texts |
 | `FeedbackConfig` | Sound, dust and shake per moment |
 | `SoundLibrary` | Every sound with its volume, music and bay |
@@ -84,7 +88,7 @@ All of these are assets in `Config`. Edit them in Play mode: most changes apply 
 
 `SandboxModelImport` adds the collision to `Level.fbx` and joins the parts of the characters when Unity imports them. After an export with new empties, open the scene and choose **Concept Games > Orangutan Sandbox > Add New Markers From Blender**. It adds what is new and never moves anything, nor brings back what you deleted in the scene. Moving an old empty in Blender has no effect: move the object in the scene.
 
-People and props share one FBX file each, so their prefabs are copies of its parts. A changed shape comes through by itself; a new or moved part has to be changed in the prefab too.
+People, their belongings and props share one FBX file each, so their prefabs are copies of its parts. A changed shape comes through by itself; a new or moved part has to be changed in the prefab too.
 
 Names in the Blender level:
 
@@ -104,7 +108,7 @@ Meshes starting with `NC_` have no collision; `COL_` meshes are collision only. 
 | `NC_Boat_...`, `NC_Float_...` | Bobs on the waves where it lies |
 | `NC_Craft_...` | Sails along a `BoatRoute` in the scene |
 | `NC_Pool...` | Surface of a pond or basin. Give a new one the Water material in the scene |
-| `LIB_...` | Part of a prefab, such as the gull. Hidden in the block |
+| `LIB_...` | Part of a prefab, such as the salmon. Hidden in the block. `LIB_Gull...` is the old gull and no longer used |
 
 `EDGE_nnn` and `MARK_smoke_n` were copied to the scene once, to **PlayArea** and **Life**.
 
@@ -174,16 +178,34 @@ import osb_actors, osb_level
 osb_actors.build(); osb_level.build()
 ```
 
+The people, their belongings and the gull have their own script and need no .blend. It writes `People.fbx`, `Gull.fbx` and their colours, `osb_people.png`:
+
+```powershell
+blender -b --factory-startup --python Art/OrangutanSandbox/osb_people.py
+```
+
 The scripts replace the objects in their collections, so put lasting changes in the scripts. Materials are reused: delete one from the .blend before rebuilding if you changed its colour in `osb_core.py`.
 
 ## Townspeople
 
-Every `Townsperson` has limited sight and hearing: Idle > Notice > React > Recover. The numbers below are in `TownspersonConfig`.
+Every `Townsperson` has limited sight and hearing: Idle > Notice > React > Recover. That script is the brain. `TownspersonRemarks` picks what they do when you walk by, `TownspersonPhotos` takes pictures, `TownspersonThings` looks after what they carry and `TownspersonPose` draws it all.
 
 - They see 10 m ahead, 60 degrees to either side of where the head points, and never up at the roofs. A run carries 2.8 m, a crash up to 14 m.
 - Each reaction is one pose, one turn of the head and one sound (`folk_*.wav`).
+- **Walking by:** they look, wave, step aside, nudge a friend, hug their coffee or bag, or take a selfie with you behind them. The character asset and what you are doing decide which; never the same one twice in a row. Stand still and they film you. Whoever sees a stunt landing applauds.
+- **Cameras:** the red light blinks fast just before the flash. Any thrown prop, the leaf blower, a fright, or a landing or swing right next to them knocks it out of their hands, and it breaks where it falls. They fetch it, look at the cracks and complain. After 25 s they have a new one.
+- **Snatching:** E next to someone takes what they hold up, else what they hold or wear. They run after you for up to 7 m. Put it down and they fetch it; hold it out with E and they thank you. Cart, holds and nearer props come first.
+- What they own is a `Belonging`: a prop that hangs on an empty in the person's prefab. Move that empty to change how it is worn. Lost, sunk or eaten, it always comes back.
 - Each prop has one caretaker: whoever lives nearest, up to 13 m away. They put moved props back once these have come to rest. Chain-reaction props have none; only the debug menu resets those.
 - F3 has "Go to the next townsperson", and shows what the nearest one is doing and how aware of you they are.
+
+## Gulls
+
+Perched gulls sit where they stand in the scene. Run at them, drive past or throw something and they burst up together, fly rounds and land on the same spot.
+
+- Food that you carried off and left in the open, 2.6 m or more from you, is stolen after a few seconds. Now and then one takes a snack out of someone's hand.
+- Hit or scare the thief and it drops its loot. Eaten food is back on its table.
+- Which props are food is a tick box on `Props/<Type>`. `GullFlock` decides who flees and who steals; `Gull` flies.
 
 ## Chain reactions
 
@@ -211,6 +233,8 @@ Three arrangements of ordinary props on Main Street, below **World > Chains** in
 `SwingPoseTests` checks that the body is never drawn upside down, that the hand stays on the hold and that the ways to hang vary. With `OSB_SHOTS` it saves side views (`pose_<way>_<nn>.png`).
 
 `CartDrivingTests` measures the cart: run-up to the café, lap time, kerbs, walls, righting and what the empty cart does during the stunt. Each run logs a `[Cart]` line. The numbers to tune are in `GolfCartConfig`.
+
+`MischiefTests` covers walking by, cameras, snatching and giving back; `GullTests` covers the gulls. Both save pictures with `OSB_SHOTS`.
 
 `WorldTests` tries to get the orangutan and the cart past the edge at many places, and checks that the water moves, boats ride it and props float.
 

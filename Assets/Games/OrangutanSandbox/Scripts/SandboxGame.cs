@@ -148,6 +148,9 @@ namespace OrangutanSandbox
                 if ((p.transform.position - Ape.transform.position).magnitude < rules.ScaryLandingRadius) p.Scare(Ape.transform.position);
         }
 
+        /// <summary>The stunt was just landed, here.</summary>
+        public event System.Action<Vector3> StuntLanded;
+
         /// <summary>Returns true when this completes the signature stunt.</summary>
         public bool OnEnterCart(bool airborne)
         {
@@ -163,6 +166,7 @@ namespace OrangutanSandbox
                 Audio.Play("fanfare", LandedInCartVolume, 0f);
                 Audio.Play("hoot", LandedInCartVolume);
                 EndAttempt(null);
+                StuntLanded?.Invoke(Cart.transform.position);
             }
             else if (AttemptLive) EndAttempt(airborne ? string.Format(rules.FailedTooFewText, holds, rules.StuntMinHolds) : rules.FailedOnStreetText);
             else if (airborne && holds >= 1) Toast(rules.SmoothLandingText, ToastKind.Good, 2f);
@@ -264,6 +268,7 @@ namespace OrangutanSandbox
                 new DebugCommand("Go to the marina yard", () => { Ape.Teleport(GoalPosition + new Vector3(-4f, 1f, 0f)); Cam.Snap(); }),
                 new DebugCommand("Go to the next townsperson", VisitNext),
                 new DebugCommand("Restart the valet job", () => { MissionActive = true; parkedFor = 0f; Hud.Objective(rules.JobTitle, rules.JobText); }),
+                new DebugCommand("Playtest log on / off", PlaytestLog.Toggle),
             };
             foreach (var c in Level.Chains) list.Add(new DebugCommand("Reset " + c.Name + " chain", () => c.PutBack(this)));
             return list;

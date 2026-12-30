@@ -13,6 +13,8 @@ namespace OrangutanSandbox
         public string TypeName = "Prop";
         [Tooltip("The knock it makes when it hits something.")]
         public AudioClip HitSound;
+        [Tooltip("Gulls steal it when somebody leaves it lying about.")]
+        public bool Food;
 
         [Header("Handling")]
         [Tooltip("A leaf blower: held by its handle, and Throw blows instead.")]

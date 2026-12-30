@@ -19,7 +19,7 @@ namespace OrangutanSandbox.EditorTools
         [MenuItem(Menu + "Add New Markers From Blender", priority = 60)]
         static void AddNewMenu()
         {
-            var level = Object.FindFirstObjectByType<SandboxLevel>();
+            var level = Object.FindAnyObjectByType<SandboxLevel>();
             if (level == null) { EditorUtility.DisplayDialog("Orangutan Sandbox", "Open OrangutanSandbox.unity first.", "OK"); return; }
             var added = AddNew(level);
             EditorUtility.DisplayDialog("Orangutan Sandbox", added.Count == 0 ? "Every marker of Level.fbx is already in the scene."
@@ -112,7 +112,7 @@ namespace OrangutanSandbox.EditorTools
         public static List<(string text, Object where)> Check()
         {
             var found = new List<(string, Object)>();
-            foreach (var c in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var c in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include))
             {
                 if (c == null || c.GetType().Namespace != "OrangutanSandbox") continue;
                 var p = new SerializedObject(c).GetIterator();
