@@ -35,6 +35,21 @@ namespace OrangutanSandbox.Recording
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
             // A domain reload while already in play mode skips the event, so pick the run up here too.
             if (SessionState.GetBool(ActiveKey, false) && EditorApplication.isPlaying) EditorApplication.delayCall += Begin;
+            EditorApplication.update += WatchTrigger;
+        }
+
+        // Dropping Temp/record_clip.trigger into the project starts a recording in an open editor (used for remote requests).
+        static string TriggerPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Temp", "record_clip.trigger"));
+        static double nextTriggerCheck;
+
+        static void WatchTrigger()
+        {
+            if (EditorApplication.timeSinceStartup < nextTriggerCheck) return;
+            nextTriggerCheck = EditorApplication.timeSinceStartup + 1.0;
+            if (!File.Exists(TriggerPath) || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return;
+            File.Delete(TriggerPath);
+            Debug.Log("[ClipRecorder] Trigger file found, recording");
+            Record();
         }
 
         [MenuItem("Tools/Orangutan Sandbox/Record Gameplay Clip")]
