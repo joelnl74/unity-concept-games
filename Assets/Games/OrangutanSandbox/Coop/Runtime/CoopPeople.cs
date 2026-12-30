@@ -9,6 +9,7 @@ namespace OrangutanSandbox.Coop
     /// repeat what the host reports. When the guest runs into one, that one falls in the guest's window at once and the host is
     /// asked, so nobody is knocked over twice. What they carry and own, and what a gull has in its beak, is told by CoopItems. Somebody
     /// who only stands there is not reported, and a gull only when it does something else.
+    /// Who goes home for the night is the host's word too, see CoopNight.
     /// </summary>
     [DefaultExecutionOrder(42)]
     public sealed class CoopPeople : NetworkBehaviour
@@ -41,11 +42,13 @@ namespace OrangutanSandbox.Coop
         private readonly Queue<Told> gullNews = new Queue<Told>();
         private bool[] hasNews = new bool[0];
         private SandboxGame game;
+        private CoopNight night;
         private float sinceSent = float.MaxValue, sinceGulls;
 
         public override void OnNetworkSpawn()
         {
             game = SandboxGame.Instance;
+            night = new CoopNight(game.Level.GetComponentInChildren<TownNight>().Sight);
             var people = game.Level.People;
             sent = new PersonSnapshot[people.Count];
             isAtRest = new bool[people.Count];
@@ -64,6 +67,7 @@ namespace OrangutanSandbox.Coop
             {
                 shown[i].Track = new SnapshotTrack<PersonSnapshot>(CoopTime.Partner);
                 people[i].BeginMirror();
+                people[i].ShowAway(true, people[i].transform.position);      // until the host has said where they are
                 people[i].Bowled += OnBowled;
                 people[i].Startled += OnStartled;
             }
@@ -89,6 +93,18 @@ namespace OrangutanSandbox.Coop
                 person.Bowled -= OnBowled;
                 person.Startled -= OnStartled;
             }
+            if (!IsServer)
+            {
+                // nobody thinks for them any more, so they do it themselves again
+                foreach (var person in game.Level.People)
+                {
+                    person.EndMirror();
+                }
+                foreach (var gull in game.Life.Gulls)
+                {
+                    gull.EndMirror();
+                }
+            }
             game = null;
         }
 
@@ -105,14 +121,18 @@ namespace OrangutanSandbox.Coop
             for (int i = 0; i < sent.Length; i++)
             {
                 sent[i] = PersonSnapshot.Take(i, game.Level.People[i], batch.Clock);
-                batch.Add(sent[i]);
+                Add(ref batch, sent[i], true);
             }
-            PeopleSurelyRpc(batch);
+            Send(batch, true);
             TellGulls(Which.All);
         }
 
         private void LateUpdate()
         {
+            if (IsSpawned && !IsServer && game != null && !game.IsWaiting && night.IsViewDue(game.Cam.Cam, config.ViewInterval, Time.unscaledDeltaTime, out var view))
+            {
+                CameraRpc(view);
+            }
             if (!IsSpawned || !IsServer || game == null || game.Everyone.Count < 2)
             {
                 return;
@@ -149,8 +169,24 @@ namespace OrangutanSandbox.Coop
                 }
                 isAtRest[i] = isSame;
                 sent[i] = now;
-                batch.Add(now);
+                Add(ref batch, now, isSure);
             }
+            Send(batch, isSure);
+        }
+
+        /// <summary>A large town needs more than one message.</summary>
+        private void Add(ref Batch<PersonSnapshot> batch, in PersonSnapshot one, bool isSure)
+        {
+            batch.Add(one);
+            if (batch.IsFull)
+            {
+                Send(batch, isSure);
+                batch = new Batch<PersonSnapshot>(batch.Clock);
+            }
+        }
+
+        private void Send(in Batch<PersonSnapshot> batch, bool isSure)
+        {
             if (batch.Count == 0)
             {
                 return;
@@ -181,18 +217,32 @@ namespace OrangutanSandbox.Coop
         {
             var batch = new Batch<GullReport>(CoopTime.Clock);
             var gulls = game.Life.Gulls;
-            for (int i = 0; i < gulls.Count && !batch.IsFull; i++)
+            for (int i = 0; i < gulls.Count; i++)
             {
-                bool isSitting = gulls[i].Now == Gull.Mode.Sit || (gulls[i].Now == Gull.Mode.Eat && gulls[i].Perches);
+                bool isSitting = gulls[i].Now == Gull.Mode.Sit || gulls[i].Now == Gull.Mode.Sleep || (gulls[i].Now == Gull.Mode.Eat && gulls[i].Perches);
                 if (which == Which.All || (which == Which.News ? hasNews[i] : !isSitting))
                 {
-                    batch.Add(new GullReport(i, gulls[i], gulls[i].Prey != null ? game.Level.Props.IndexOf(gulls[i].Prey) : -1));
+                    batch.Add(new GullReport(i, gulls[i], gulls[i].Prey != null ? game.Level.Props.IndexOf(gulls[i].Prey) : -1, game.Life.Flock.NumberOf(gulls[i].Roost)));
                     hasNews[i] = false;
+                }
+                if (batch.IsFull)
+                {
+                    GullsRpc(batch);
+                    batch = new Batch<GullReport>(batch.Clock);
                 }
             }
             if (batch.Count > 0)
             {
                 GullsRpc(batch);
+            }
+        }
+
+        [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable, InvokePermission = RpcInvokePermission.Everyone)]
+        private void CameraRpc(CameraReport report)
+        {
+            if (game != null)
+            {
+                night.Hear(report);
             }
         }
 
@@ -243,7 +293,7 @@ namespace OrangutanSandbox.Coop
             {
                 return;
             }
-            double at = CoopTime.Partner.Hear(batch.Clock, CoopTime.Now);
+            double at = CoopTime.Partner.Hear(batch.Clock, CoopTime.Heard);
             for (int i = 0; i < batch.Count; i++)
             {
                 if (batch[i].Index < shown.Length)
@@ -260,7 +310,7 @@ namespace OrangutanSandbox.Coop
             {
                 return;
             }
-            double at = CoopTime.Partner.Hear(batch.Clock, CoopTime.Now);
+            double at = CoopTime.Partner.Hear(batch.Clock, CoopTime.Heard);
             for (int i = 0; i < batch.Count; i++)
             {
                 if (batch[i].Index < game.Life.Gulls.Count)
@@ -282,6 +332,7 @@ namespace OrangutanSandbox.Coop
             {
                 var report = gullNews.Dequeue().Report;
                 var prey = report.Prey >= 0 && report.Prey < game.Level.Props.Count ? game.Level.Props[report.Prey] : null;
+                game.Life.Gulls[report.Index].ShowRoost(game.Life.Flock.RoostAt(report.Roost));
                 game.Life.Gulls[report.Index].Follow(report.Mode, report.Position, report.Velocity, prey, report.IsStruck);
             }
         }
@@ -310,6 +361,12 @@ namespace OrangutanSandbox.Coop
             if (person.IsAhead && !isFalling)
             {
                 one.WasAhead = true;        // fell here a moment before the host heard of it
+                return;
+            }
+            if (!night.Follows(person, from.IsAway, from.Position, !one.IsStarted))
+            {
+                one.IsStarted = true;
+                one.IsOddSound = from.IsOddSound;
                 return;
             }
             var rotation = from.IsDown && !to.IsDown ? from.Rotation : Quaternion.Slerp(from.Rotation, to.Rotation, blend);

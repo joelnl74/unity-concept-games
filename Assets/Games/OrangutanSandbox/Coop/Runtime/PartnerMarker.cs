@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -5,29 +6,50 @@ namespace OrangutanSandbox.Coop
 {
     /// <summary>
     /// Shows where the other player is: a badge with a shape and number of their own, name and distance. Above their head when they
-    /// are in the picture, otherwise at the edge of the screen with an arrow. Its look is in PartnerMarker.uxml and .uss.
+    /// are in the picture, otherwise at the edge of the screen with an arrow. Side by side only the badge is left, so that it covers
+    /// neither of the two, and it keeps clear of the prompt and the hint of the HUD. Its look is in PartnerMarker.uxml and .uss.
     /// </summary>
     [DefaultExecutionOrder(110)]        // after the camera and the HUD
     [RequireComponent(typeof(UIDocument))]
     public sealed class PartnerMarker : MonoBehaviour
     {
-        private const string HostClass = "partner--one", GuestClass = "partner--two", AwayClass = "partner--away";
-        private const float AbovePlate = 18f, ArrowGap = 22f, ArrowCorner = 16f;     // pixels at 1080p
+        private const string HostClass = "partner--one", GuestClass = "partner--two", AwayClass = "partner--away", NearClass = "partner--near", LateClass = "partner--late";
+        private const float AbovePlate = 18f, ArrowGap = 22f, ArrowCorner = 16f, Clear = 14f;     // pixels at 1080p
+        private const float DodgeRate = 700f;       // pixels per second
+        private const float StaysNear = 0.7f;       // m further before the name comes back, or it would flicker
 
         [SerializeField] private UIDocument document;
         [SerializeField, Range(0f, 0.15f), Tooltip("Free edge of the screen, share of its width and height")]
         private float safeArea = 0.05f;
         [SerializeField, Min(0f), Tooltip("Metres above the feet")]
         private float height = 1.75f;
+        [SerializeField, Min(0f), Tooltip("Metres. Nearer than this and in the picture, only the badge with the number is shown")]
+        private float nearDistance = 4f;
+        [SerializeField, Tooltip("Instead of the distance while the other window does not answer")]
+        private string lateText = "no news…";
 
         private VisualElement marker, plate, arrow;
         private Label number, title, distance;
         private RemoteOrangutan partner;
-        private int shownMetres = -1;
+        private int shownMetres = -1, shownSince;
+        private float dodged;       // how far it has stepped aside for the prompt, pixels, up is below 0
+        private CoopSession session;
 
         public bool IsShown { get; private set; }
         /// <summary>The partner is outside the picture and the marker is at its edge.</summary>
         public bool IsAtEdge { get; private set; }
+        /// <summary>Only the badge.</summary>
+        public bool IsNear { get; private set; }
+        /// <summary>The plate, in shares of the screen from the top left.</summary>
+        public Rect Area
+        {
+            get
+            {
+                var all = marker.parent.layout.size;
+                var now = plate.worldBound;
+                return new Rect(now.position / all, now.size / all);
+            }
+        }
 
         private void OnEnable()
         {
@@ -39,9 +61,11 @@ namespace OrangutanSandbox.Coop
             title = root.Q<Label>("name");
             distance = root.Q<Label>("distance");
             marker.style.display = DisplayStyle.None;
-            IsShown = IsAtEdge = false;
+            IsShown = IsAtEdge = IsNear = false;
             shownMetres = -1;
+            dodged = 0f;
             partner = null;
+            session = NetworkManager.Singleton != null ? NetworkManager.Singleton.GetComponent<CoopSession>() : null;
         }
 
         private static RemoteOrangutan Other(SandboxGame game)
@@ -78,22 +102,47 @@ namespace OrangutanSandbox.Coop
             {
                 IsShown = show;
                 marker.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+                // the layout knows its size a frame later; until then it could stand half outside the picture
+                marker.style.visibility = Visibility.Hidden;
+                shownSince = Time.frameCount;
             }
             if (!show)
             {
                 return;
             }
-            int metres = Mathf.RoundToInt((partner.Centre - game.Ape.Centre).magnitude);
+            float gap = (partner.Centre - game.Ape.Centre).magnitude;
+            bool isLate = session != null && session.IsPartnerLate;
+            int metres = isLate ? -2 : Mathf.RoundToInt(gap);
             if (metres != shownMetres)
             {
                 shownMetres = metres;
-                distance.text = metres + " m";
+                distance.text = isLate ? lateText : metres + " m";
+                marker.EnableInClassList(LateClass, isLate);
             }
-            Place(game.Cam.Cam, partner.transform.position + Vector3.up * height);
+            Place(game, partner.transform.position + Vector3.up * height);
+            bool isNear = !IsAtEdge && !isLate && gap < nearDistance + (IsNear ? StaysNear : 0f);
+            if (isNear != IsNear)
+            {
+                IsNear = isNear;
+                marker.EnableInClassList(NearClass, isNear);
+            }
         }
 
-        private void Place(Camera cam, Vector3 world)
+        /// <summary>How far to move up (below 0) or down so that the plate does not lie on this. 0 when it does not.</summary>
+        private static float StepAside(Vector2 at, Vector2 half, Rect share, Vector2 size, float top)
         {
+            var area = new Rect(share.position * size, share.size * size);
+            if (area.width <= 0f || at.x + half.x < area.xMin - Clear || at.x - half.x > area.xMax + Clear || at.y + half.y < area.yMin - Clear || at.y - half.y > area.yMax + Clear)
+            {
+                return 0f;
+            }
+            float above = area.yMin - Clear - half.y;
+            return above > top ? above - at.y : area.yMax + Clear + half.y - at.y;
+        }
+
+        private void Place(SandboxGame game, Vector3 world)
+        {
+            var cam = game.Cam.Cam;
             var size = marker.parent.layout.size;
             if (float.IsNaN(size.x) || size.x < 1f)
             {
@@ -101,6 +150,14 @@ namespace OrangutanSandbox.Coop
             }
             var view = cam.WorldToViewportPoint(world);
             var half = plate.layout.size * 0.5f;
+            if (float.IsNaN(half.x))
+            {
+                return;             // nor is the plate
+            }
+            if (marker.style.visibility == Visibility.Hidden && Time.frameCount > shownSince + 1)
+            {
+                marker.style.visibility = StyleKeyword.Null;
+            }
             var at = new Vector2(view.x * size.x, (1f - view.y) * size.y - half.y - AbovePlate);
             var middle = size * 0.5f;
             float edgeX = size.x * safeArea + half.x + ArrowGap, edgeY = size.y * safeArea + half.y + ArrowGap;
@@ -121,6 +178,10 @@ namespace OrangutanSandbox.Coop
                 float fit = Mathf.Min((middle.x - edgeX) / Mathf.Max(Mathf.Abs(way.x), 0.001f), (middle.y - edgeY) / Mathf.Max(Mathf.Abs(way.y), 0.001f));
                 at = middle + way * (isAhead ? Mathf.Min(fit, 1f) : fit);
             }
+            float aside = StepAside(at, half, game.Hud.PromptArea, size, edgeY);
+            aside = aside != 0f ? aside : StepAside(at, half, game.Hud.HintArea, size, edgeY);
+            dodged = Mathf.MoveTowards(dodged, aside, DodgeRate * Time.unscaledDeltaTime);
+            at.y += dodged;
             if (isIn == IsAtEdge)
             {
                 IsAtEdge = !isIn;

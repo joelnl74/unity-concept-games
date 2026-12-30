@@ -42,7 +42,7 @@ namespace Orangutan.Playtest.Tests
                 var roots = scene.GetRootGameObjects();
                 var panel = roots.Select(r => r.GetComponentInChildren<PlaytestPanel>(true)).Single(p => p != null);
                 Assert.IsTrue(panel.HasBindings, "PlaytestPanel has an empty field");
-                Assert.IsFalse(panel.RelayRequested, "Relay stays off until the cloud target is verified");
+                Assert.IsTrue(!panel.RelayRequested || panel.CloudBlockReason == null, "Relay is on, but not for the project this one is linked to");
                 Assert.AreEqual(GameScene, panel.GetComponent<SoloEntry>().OfflineScenePath);
                 Assert.AreEqual(1, roots.Sum(r => r.GetComponentsInChildren<NetworkManager>(true).Length));
                 Assert.AreEqual(1, roots.Sum(r => r.GetComponentsInChildren<Camera>(true).Length));

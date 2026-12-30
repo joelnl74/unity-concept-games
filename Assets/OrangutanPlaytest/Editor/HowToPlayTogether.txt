@@ -1,0 +1,10 @@
+ORANGUTAN, build {build}: how to play together
+1. Both of you need this same folder. The first screen shows "Build {build}, online ready" on both computers.
+2. Start Orangutan.exe. You both need internet. There is no account and nothing to sign in to.
+3. One of you: Host a private game. Then Copy code, and send it to the other one, or read it out.
+4. The other one: Join with a code. Paste it or type it, then Join.
+5. When it says you are both here, the host chooses Into the town.
+6. Joined late, or thrown out? Join with the same code again. The host finds it in the pause menu (Esc).
+7. If the host leaves, the other one plays on alone. For a new game, host again: every game has a new code.
+8. Something wrong? Quit, press Windows+R, paste %USERPROFILE%\AppData\LocalLow\DefaultCompany\Orangutan and send the file Player.log.
+9. After another start the same log is called Player-prev.log. The game code is not in it.

@@ -25,10 +25,10 @@ namespace Orangutan.Playtest.Tests
             yield return null;
             yield return null;
             panel = Object.FindAnyObjectByType<PlaytestPanel>();
+            FreePort.GiveTo(panel);
             Click("hostLocal");
             yield return WaitFor(() => NetworkManager.Singleton.IsHost);
-            Assert.IsFalse(Control("start").enabledInHierarchy, "nobody goes into the town alone");
-            Assert.IsTrue(NetworkManager.Singleton.GetComponent<CoopSession>().StartTown());
+            Click("start");         // the friend may come later
             yield return WaitFor(() => Town != null && !Town.IsWaiting);
         }
 

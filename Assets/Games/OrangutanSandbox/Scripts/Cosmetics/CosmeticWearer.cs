@@ -37,7 +37,7 @@ namespace OrangutanSandbox
         private readonly List<Renderer> covered = new List<Renderer>();
         private Renderer[] parts;
         private ShadowCastingMode lastMode = ShadowCastingMode.On;
-        private OrangutanController ape;
+        private IOrangutan[] apes = { };        // what moves this body: its player, or the reports of the other player's window
         private bool isReady, isStowed;
 
         public OrangutanPose Pose => pose;
@@ -141,7 +141,7 @@ namespace OrangutanSandbox
         private void LateUpdate()
         {
             PushHat();
-            bool isDriving = ape != null && ape.State == ApeState.Cart && !IsTryingOn;
+            bool isDriving = !IsTryingOn && IsInCart();
             if (isDriving != isStowed)
             {
                 isStowed = isDriving;
@@ -172,11 +172,23 @@ namespace OrangutanSandbox
                 return;
             }
             isReady = true;
-            TryGetComponent(out ape);
+            apes = GetComponents<IOrangutan>();
             foreach (CosmeticDefinition item in builtIn)
             {
                 worn[item.Slot] = new WornCosmetic(item);
             }
+        }
+
+        private bool IsInCart()
+        {
+            foreach (IOrangutan ape in apes)
+            {
+                if (ape.enabled && ape.State == ApeState.Cart)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static void Stow(WornCosmetic item, bool isAway)

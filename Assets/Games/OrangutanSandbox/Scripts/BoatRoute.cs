@@ -5,6 +5,7 @@ namespace OrangutanSandbox
     /// <summary>Sails one boat round an oval, with a wake. The middle of the oval is where this object stands.</summary>
     public class BoatRoute : MonoBehaviour
     {
+        const int Corners = 180;        // how finely the way round is measured
         [Tooltip("The boat in the scenery. Its mesh starts with NC_Craft_.")]
         [SerializeField] Transform boat;
         [Tooltip("Half the width of the oval east to west, and north to south, m.")]
@@ -29,7 +30,7 @@ namespace OrangutanSandbox
 
         WaterSurface water;
         Quaternion rest;
-        float angle;
+        readonly float[] driven = new float[Corners + 1];     // metres from the start to each corner
         int slot;
 
         public Transform Boat => boat;
@@ -39,17 +40,29 @@ namespace OrangutanSandbox
             water = w;
             slot = wakeSlot;
             rest = boat.rotation;
-            angle = start * Mathf.Deg2Rad;
+            for (int i = 1; i <= Corners; i++) driven[i] = driven[i - 1] + (On(AngleOf(i)) - On(AngleOf(i - 1))).magnitude;
+        }
+
+        float AngleOf(float corner) => (start + corner * 360f / Corners) * Mathf.Deg2Rad;
+        Vector3 On(float angle) => new Vector3(Mathf.Cos(angle) * size.x, 0f, Mathf.Sin(angle) * size.y);
+
+        /// <summary>Where on the oval it is at that time of the WorldClock, radians. Nothing is added up, so two windows with the same clock agree.</summary>
+        float AngleAt(float time)
+        {
+            float round = driven[Corners];
+            if (round < 1f) return AngleOf(0f);
+            float way = Mathf.Repeat(time * speed, round);
+            int i = System.Array.BinarySearch(driven, way);
+            i = Mathf.Clamp(i < 0 ? ~i - 1 : i, 0, Corners - 1);
+            return AngleOf(i + Mathf.InverseLerp(driven[i], driven[i + 1], way));
         }
 
         void Update()
         {
             if (water == null) return;
-            float cos = Mathf.Cos(angle), sin = Mathf.Sin(angle);
-            var step = new Vector3(-sin * size.x, 0f, cos * size.y);
-            angle += speed / Mathf.Max(1f, step.magnitude) * Time.deltaTime;
-            var way = step.normalized;
-            var at = transform.position + new Vector3(cos * size.x, 0f, sin * size.y);
+            float angle = AngleAt(WorldClock.Now);
+            var way = new Vector3(-Mathf.Sin(angle) * size.x, 0f, Mathf.Cos(angle) * size.y).normalized;
+            var at = transform.position + On(angle);
             water.Carry(boat, at, way, halfLength, lift, heel, Quaternion.LookRotation(way) * rest);
             water.Wake(slot, at - way * (halfLength * 0.8f), way, wakeLength, wakeWidth * 0.5f, wakeStrength);
         }
@@ -57,8 +70,8 @@ namespace OrangutanSandbox
         void OnDrawGizmos()
         {
             Gizmos.color = new Color(0.35f, 0.75f, 1f);
-            Vector3 On(int i) => transform.position + new Vector3(Mathf.Cos(i * Mathf.PI / 24f) * size.x, 0f, Mathf.Sin(i * Mathf.PI / 24f) * size.y);
-            for (int i = 0; i < 48; i++) Gizmos.DrawLine(On(i), On(i + 1));
+            Vector3 Corner(int i) => transform.position + On(i * Mathf.PI / 24f);
+            for (int i = 0; i < 48; i++) Gizmos.DrawLine(Corner(i), Corner(i + 1));
         }
     }
 }

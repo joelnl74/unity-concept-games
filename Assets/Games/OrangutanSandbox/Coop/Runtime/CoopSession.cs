@@ -1,7 +1,9 @@
 using System.Collections;
 using System.Text;
 using ConceptGames;
+using Unity.Collections;
 using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,16 +11,19 @@ namespace OrangutanSandbox.Coop
 {
     /// <summary>
     /// Two players in one town. Sits on the NetworkManager of the playtest room, so it exists only on the way into co-op: the solo
-    /// game never sees it. The host decides who gets in, loads the town for both and spawns one orangutan for each. When the
-    /// session ends for whatever reason, everything of it is removed and the room opens again with the reason.
+    /// game never sees it. The host decides who gets in, loads the town and spawns one orangutan for each, whenever they come. When a
+    /// player leaves the session, everything of it is removed and the room opens again with the reason. When the host goes without
+    /// the guest, the guest plays on alone where they are.
     /// </summary>
     [RequireComponent(typeof(NetworkManager))]
     public sealed class CoopSession : MonoBehaviour
     {
-        private const string FullMessage = "This game already has two players. Ask the host to make room, or play solo.";
-        private const string OtherVersionMessage = "The other window is a different build. Use the same build in both.";
+        public const string FullMessage = "This game already has two players. Ask the host to make room, or play solo.";
+        public const string OtherVersionMessage = "The other game is a different build. Both players need the same one.";
         private const string HostGoneMessage = "The host closed the game. Join again or play solo.";
         private const string LeftMessage = "You left the shared game.";
+        private const string SilentMessage = "This window did not answer for too long.";
+        private const string SignMessage = "sign-of-life";
         private const float StartTaken = 1.2f;      // m
 
         private static string goodbye;
@@ -38,12 +43,29 @@ namespace OrangutanSandbox.Coop
         [SerializeField, HideInInspector] private string townPath = "";
         [SerializeField, HideInInspector] private string roomPath = "";
 
-        private bool isLeaving;
+        private PartnerWatch watch;
+        private NetworkManager.ConnectionApprovalResponse knocking;     // somebody waits at the door until the silent one is out
+        private ulong guest, knocker;
+        private bool isLeaving, isLoading, hasPlayed, isLost, wasLate;
+        private float sinceSign;
 
         public CoopConfig Config => config;
+        /// <summary>Which build this is. Only the same build gets in.</summary>
+        public string Build { get; set; } = "";
+        /// <summary>What a friend needs to join over the internet, for the pause menu of the host. Null in every other game.</summary>
+        public string InviteCode { get; set; }
+        /// <summary>The same as the text to send to them.</summary>
+        public string InviteText { get; set; }
+        /// <summary>The last session ended because nothing was heard from the other one any more.</summary>
+        public bool IsLost => isLost;
         public string TownPath => townPath;
         /// <summary>The town is loaded here, whether or not both players are in it already.</summary>
         public bool IsInTown { get; private set; }
+        /// <summary>How far this window has come.</summary>
+        public PlayerPhase Phase => isLoading ? PlayerPhase.Loading : !IsInTown ? PlayerPhase.Room :
+            SandboxGame.Instance == null || SandboxGame.Instance.IsWaiting ? PlayerPhase.Loading : PlayerPhase.Town;
+        /// <summary>The other player does not answer at the moment.</summary>
+        public bool IsPartnerLate => watch.IsLate;
         public bool HasBindings => manager != null && config != null && orangutanPrefab != null && townPrefab != null && townPath.Length > 0 && roomPath.Length > 0;
 
         /// <summary>Why the last session ended, once.</summary>
@@ -56,6 +78,7 @@ namespace OrangutanSandbox.Coop
 
         private void OnEnable()
         {
+            watch ??= new PartnerWatch(config.LateAfter, config.GoneAfter, config.LoadingLimit);
             manager.OnServerStarted += Listen;
             manager.OnClientStarted += Listen;
             manager.OnClientStopped += OnStopped;
@@ -80,22 +103,50 @@ namespace OrangutanSandbox.Coop
         /// <summary>Call before StartHost or StartClient.</summary>
         public void Prepare()
         {
+            isLost = false;
             var network = manager.NetworkConfig;
             network.TickRate = config.TickRate;
             network.ConnectionApproval = true;
             network.ConnectionData = Encoding.UTF8.GetBytes(Version);
             manager.ConnectionApprovalCallback = Approve;
+            if (network.NetworkTransport is UnityTransport transport)
+            {
+                transport.DisconnectTimeoutMS = Mathf.RoundToInt(config.LoadingLimit * 1000f);      // the watch is quicker when it may be
+            }
         }
 
-        private string Version => config.Protocol + "|" + Application.version;
+        private string Version => config.Protocol + "|" + Application.version + "|" + Build;
 
         private void Approve(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
         {
             response.CreatePlayerObject = false;        // only once the town is loaded there
-            string refusal = Refusal(request.ClientNetworkId == NetworkManager.ServerClientId, Encoding.UTF8.GetString(request.Payload), Version,
+            bool isHost = request.ClientNetworkId == NetworkManager.ServerClientId;
+            if (!isHost && watch.MayBeReplaced && knocking == null && Encoding.UTF8.GetString(request.Payload) == Version)
+            {
+                response.Pending = true;        // Update sees the other one out first
+                knocking = response;
+                knocker = request.ClientNetworkId;
+                return;
+            }
+            string refusal = Refusal(isHost, Encoding.UTF8.GetString(request.Payload), Version,
                 manager.ConnectedClientsIds.Count, config.MaxPlayers);
             response.Approved = refusal == null;
             response.Reason = refusal;
+            if (response.Approved && !isHost)
+            {
+                Welcome(request.ClientNetworkId);
+            }
+        }
+
+        private void Welcome(ulong client)
+        {
+            guest = client;
+            watch.Begin();
+            wasLate = false;
+            if (IsInTown)
+            {
+                Tell(config.JoiningText, 2, ToastKind.Info);
+            }
         }
 
         /// <summary>Null when the player may join.</summary>
@@ -123,6 +174,97 @@ namespace OrangutanSandbox.Coop
         {
             manager.SceneManager.OnSceneEvent -= OnSceneEvent;
             manager.SceneManager.OnSceneEvent += OnSceneEvent;
+            manager.CustomMessagingManager.RegisterNamedMessageHandler(SignMessage, OnSign);
+        }
+
+        // ------------------------------------------------------------------ is the other one still there
+        private void Update()
+        {
+            if (!manager.IsListening || isLeaving)
+            {
+                return;
+            }
+            var phase = Phase;
+            hasPlayed |= phase == PlayerPhase.Town;
+            if (!manager.IsServer && !watch.IsOn && manager.IsConnectedClient)
+            {
+                watch.Begin();
+            }
+            sinceSign += Time.unscaledDeltaTime;
+            if (sinceSign > config.SignInterval)
+            {
+                SaySign(phase);
+            }
+            watch.Tick(Time.unscaledDeltaTime, phase);
+            if (watch.IsLate != wasLate && !watch.IsGone)
+            {
+                wasLate = watch.IsLate;
+                Tell(wasLate ? config.LateText : config.BackText, manager.IsServer ? 2 : 1, wasLate ? ToastKind.Warning : ToastKind.Good);
+            }
+            if (watch.IsGone || knocking != null)
+            {
+                SeeOut();
+            }
+        }
+
+        private void SaySign(PlayerPhase phase, NetworkDelivery delivery = NetworkDelivery.Unreliable)
+        {
+            sinceSign = 0f;
+            if (!watch.IsOn || (!manager.IsServer && !manager.IsConnectedClient))
+            {
+                return;
+            }
+            using var writer = new FastBufferWriter(1, Allocator.Temp);
+            writer.WriteByteSafe((byte)phase);
+            manager.CustomMessagingManager.SendNamedMessage(SignMessage, manager.IsServer ? guest : NetworkManager.ServerClientId, writer, delivery);
+        }
+
+        private void OnSign(ulong sender, FastBufferReader reader)
+        {
+            reader.ReadByteSafe(out byte phase);
+            if (manager.IsServer && sender != guest)
+            {
+                return;
+            }
+            watch.Hear((PlayerPhase)Mathf.Min(phase, (byte)PlayerPhase.Town));
+        }
+
+        /// <summary>The other one is gone without a word. The host makes room, the guest closes the connection to nobody.</summary>
+        private void SeeOut()
+        {
+            watch.End();
+            wasLate = false;
+            isLost = true;
+            if (!manager.IsServer)
+            {
+                manager.Shutdown(true);
+                return;
+            }
+            manager.DisconnectClient(guest, SilentMessage);
+            if (knocking != null)
+            {
+                StartCoroutine(LetIn(knocker, knocking));
+                knocking = null;
+            }
+        }
+
+        private IEnumerator LetIn(ulong client, NetworkManager.ConnectionApprovalResponse answer)
+        {
+            while (manager.IsListening && manager.ConnectedClientsIds.Count >= config.MaxPlayers)
+            {
+                yield return null;
+            }
+            answer.Approved = true;
+            answer.Pending = false;
+            Welcome(client);
+        }
+
+        private void Tell(string text, int player, ToastKind kind)
+        {
+            if (IsInTown && SandboxGame.Instance != null)
+            {
+                SandboxGame.Instance.Toast(string.Format(text, player), kind, config.NewsTime);
+            }
         }
 
         /// <summary>Host only. Loads the town in both windows; a player who joins later is brought there as well.</summary>
@@ -132,7 +274,10 @@ namespace OrangutanSandbox.Coop
             {
                 return false;
             }
+            isLoading = true;
+            SaySign(PlayerPhase.Loading, NetworkDelivery.Reliable);
             var status = manager.SceneManager.LoadScene(NameOf(townPath), LoadSceneMode.Single);
+            isLoading = status == SceneEventProgressStatus.Started;
             if (status != SceneEventProgressStatus.Started)
             {
                 Debug.LogError($"CoopSession on {name}: the town '{townPath}' did not load: {status}. Is it in the scene list of the build profile?", this);
@@ -142,6 +287,17 @@ namespace OrangutanSandbox.Coop
 
         private void OnSceneEvent(SceneEvent e)
         {
+            if (!manager.IsServer)
+            {
+                bool begins = e.SceneEventType == SceneEventType.Load || e.SceneEventType == SceneEventType.Synchronize;
+                bool ends = e.SceneEventType == SceneEventType.LoadComplete || e.SceneEventType == SceneEventType.SynchronizeComplete;
+                if ((begins || ends) && isLoading != begins)
+                {
+                    isLoading = begins;
+                    SaySign(Phase, NetworkDelivery.Reliable);
+                }
+                return;
+            }
             if (!manager.IsServer || !IsInTown)
             {
                 return;
@@ -149,7 +305,12 @@ namespace OrangutanSandbox.Coop
             bool isThere = e.SceneEventType == SceneEventType.LoadComplete && e.SceneName == NameOf(townPath);
             if (isThere || e.SceneEventType == SceneEventType.SynchronizeComplete)
             {
+                bool isLate = !isThere && e.ClientId != NetworkManager.ServerClientId;
                 Spawn(e.ClientId);
+                if (isLate)
+                {
+                    Tell(config.HereText, CoopOrangutan.NumberOf(e.ClientId), ToastKind.Good);
+                }
             }
         }
 
@@ -177,8 +338,19 @@ namespace OrangutanSandbox.Coop
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (mode != LoadSceneMode.Single || scene.path == roomPath || !manager.IsListening || isLeaving)
+            if (mode != LoadSceneMode.Single || scene.path == roomPath || isLeaving)
             {
+                return;
+            }
+            if (!manager.IsListening)
+            {
+                if (scene.path == townPath && isLoading)
+                {
+                    // the host went while the town was still loading here: it is an ordinary town for one, and nothing of the session is needed
+                    isLeaving = true;
+                    SandboxGame.Instance.Toast(string.Format(config.HostLeftText, 1), ToastKind.Warning, config.NewsTime);
+                    Destroy(gameObject);
+                }
                 return;
             }
             if (scene.path != townPath)
@@ -187,9 +359,12 @@ namespace OrangutanSandbox.Coop
                 return;
             }
             IsInTown = true;
+            isLoading = false;
+            CoopTime.Partner.Forget();
             ConceptRuntime.PauseStopsTime = false;
             ConceptRuntime.SceneRequest = OnMenuWantsScene;
             SandboxGame.Instance.Share(manager.IsServer);
+            SandboxGame.Instance.Menus.ShowInvite(InviteCode, InviteText);
         }
 
         // ------------------------------------------------------------------ and out again
@@ -212,18 +387,37 @@ namespace OrangutanSandbox.Coop
 
         private void OnGone(ulong client)
         {
-            if (manager.IsServer && client != NetworkManager.ServerClientId && IsInTown && !isLeaving)
+            if (!manager.IsServer || client != guest || !manager.IsListening || isLeaving)
             {
-                SandboxGame.Instance.Toast("Player 2 left. You can play on; they can join again.", ToastKind.Info, 5f);
+                return;             // not one of the two: the host itself, or somebody who was not let in
             }
+            watch.End();
+            wasLate = false;
+            CoopTime.Partner.Forget();
+            Tell(isLost ? config.LostText : config.LeftText, CoopOrangutan.NumberOf(client), isLost ? ToastKind.Warning : ToastKind.Info);
+            isLost = false;
         }
 
         private void OnStopped(bool wasHost)
         {
-            if (IsInTown && !isLeaving)
+            if (!IsInTown || isLeaving)
+            {
+                return;
+            }
+            if (!hasPlayed)
             {
                 End(WhyRefused ?? HostGoneMessage);
+                return;
             }
+            // the parts of the shared town have given back what they took along when they were despawned, just before this
+            isLeaving = true;
+            GiveBackTheMenus();
+            SandboxGame.Instance.Menus.ShowInvite(null, null);
+            SandboxGame.Instance.GoOnAlone();
+            // a host only comes here when its own connection to the internet is gone
+            bool isBroken = wasHost || isLost || (manager.DisconnectReason ?? "").Contains(SilentMessage);
+            SandboxGame.Instance.Toast(string.Format(isBroken ? config.HostLostText : config.HostLeftText, wasHost ? 2 : 1), ToastKind.Warning, config.NewsTime);
+            Destroy(gameObject);
         }
 
         /// <summary>Leaves the town and opens the room again. Safe to call more than once.</summary>

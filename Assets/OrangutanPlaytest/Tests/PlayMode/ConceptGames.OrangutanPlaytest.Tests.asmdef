@@ -1,7 +1,7 @@
 {
     "name": "ConceptGames.OrangutanPlaytest.Tests",
     "rootNamespace": "Orangutan.Playtest.Tests",
-    "references": ["ConceptGames.OrangutanPlaytest", "ConceptGames.OrangutanPlaytest.DayTime", "ConceptGames.OrangutanSandbox", "ConceptGames.OrangutanSandbox.Coop", "ConceptGames.Shared", "Unity.Netcode.Runtime", "Unity.Services.Core", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["ConceptGames.OrangutanPlaytest", "ConceptGames.OrangutanPlaytest.DayTime", "ConceptGames.OrangutanSandbox", "ConceptGames.OrangutanSandbox.Coop", "ConceptGames.Shared", "Unity.Netcode.Runtime", "Unity.Services.Core", "Unity.InputSystem", "ConceptGames.Tests", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -54,6 +54,9 @@ namespace OrangutanSandbox.Coop
             cart.Sank -= OnSank;
             game.CartCalled -= OnCalled;
             game.Left -= OnLeft;
+            // whoever plays on alone has a cart with one seat, and moves it
+            cart.OtherSeat = CartSeat.None;
+            cart.EndMirror();
             game = null;
         }
 
@@ -307,7 +310,7 @@ namespace OrangutanSandbox.Coop
         {
             if (seats.Now.Owner == partner && snapshot.Turn == seats.Now.Turn)
             {
-                track.Add(snapshot, CoopTime.Now);
+                track.Add(snapshot, CoopTime.Heard);
             }
         }
 

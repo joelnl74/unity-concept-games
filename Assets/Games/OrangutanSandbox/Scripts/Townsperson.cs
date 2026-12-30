@@ -15,6 +15,7 @@ namespace OrangutanSandbox
     /// A pedestrian with eyes and ears. Idle > Notice > React > Recover, and round again.
     /// They only know what they saw or heard, never chase further than a few metres, and always end by putting their corner
     /// of town back in order, which sets up the next joke. Each reaction is one big pose, one turn of the head and one sound.
+    /// At night TownNight sends most of them home: they walk to a door, go in when nobody looks and come out in the morning.
     /// This is the brain. The small talk is in TownspersonRemarks, pictures in TownspersonPhotos, what they carry in
     /// TownspersonThings and how it all looks in TownspersonPose.
     /// </summary>
@@ -73,7 +74,7 @@ namespace OrangutanSandbox
         internal bool Placing => State == TownState.Recover && step == Step.Place;
         internal bool Admiring => State == TownState.Recover && step == Step.Admire;
         /// <summary>On their feet with nothing urgent going on, so they can be nudged or handed something.</summary>
-        public bool Approachable => !down && !Tumbling && Reaction != Reaction.Dodge && Carrying == null;
+        public bool Approachable => !IsAway && !down && !Tumbling && Reaction != Reaction.Dodge && Carrying == null;
 
         SandboxGame game;
         IOrangutan watched;
@@ -245,13 +246,14 @@ namespace OrangutanSandbox
         // ------------------------------------------------------------------ what happens to them
         public void Scare(Vector3 from)
         {
+            if (IsAway) return;
             if (IsMirror) Startled?.Invoke(this, from);
             else if (CanBeSurprised) Notice(from, Reaction.Startled, 0.05f);
         }
 
         public void Blow(Vector3 dir, float k)
         {
-            if (IsMirror || Tumbling || down) return;
+            if (IsMirror || IsAway || Tumbling || down) return;
             blownAt = Time.time;
             photos.Wind(dir, k);
             body.linearVelocity += Vector3.ProjectOnPlane(dir, Vector3.up) * (k * 22f * Time.deltaTime);
@@ -262,7 +264,7 @@ namespace OrangutanSandbox
         /// <summary>A soft, bouncy roll. The only consequence is an untidy pavement.</summary>
         public void KnockOver(Vector3 v)
         {
-            if (Tumbling || down) return;
+            if (Tumbling || down || IsAway) return;
             if (IsMirror) FallAhead(v);
             React(Reaction.Tumble);
             down = true;
@@ -293,7 +295,7 @@ namespace OrangutanSandbox
         public void Hear(Vector3 at, float reach)
         {
             float d = (at - transform.position).magnitude;
-            if (d > reach || Time.time < deafUntil || down) return;
+            if (d > reach || Time.time < deafUntil || down || IsAway) return;
             lastHeard = Time.time;
             if (reach > 5f && d < reach * 0.55f) Scare(at);         // a crash right behind them
             else if (State == TownState.Idle || State == TownState.Notice && pending == Reaction.None) Notice(at);
@@ -436,6 +438,7 @@ namespace OrangutanSandbox
                 if (Misplaced(p) && (CanSee(p.Centre) || CanSee(p.Home + Vector3.up * 0.3f))) { Notice(p.Centre, Reaction.Tidy, 0.7f); return Vector3.zero; }
 
             if (Posted.HasValue) { yaw = Mathf.MoveTowardsAngle(yaw, Posted.Value, 240f * dt); return Vector3.zero; }
+            if (WantsHome) return GoHome(dt);
             if (wait > 0f)
             {
                 wait -= dt;
@@ -526,7 +529,8 @@ namespace OrangutanSandbox
         bool Misplaced(PropItem p) => p.Moved && p.Settled && !p.Afloat && !(skipUntil.TryGetValue(p, out float t) && Time.time < t)
                                       && Mathf.Abs(p.Centre.y - transform.position.y) < 1.7f && Flat(p.Centre - home).magnitude < config.Patch + 8f;
 
-        PropItem NextToTidy()
+        /// <summary>The next thing of their corner that is out of place.</summary>
+        public PropItem NextToTidy()
         {
             PropItem pick = null;
             float best = float.MaxValue;
@@ -719,7 +723,8 @@ namespace OrangutanSandbox
 
         public string Describe()
         {
-            string s = State.ToString();
+            if (IsAway) return "Indoors for the night";
+            string s = State.ToString() + (Door != null ? IsAtDoor ? ", at the door" : ", going home" : "");
             if (Reaction != Reaction.None) s += " / " + Reaction;
             if (State == TownState.Recover) s += " (" + step + (Carrying != null ? " " + Carrying.Type : target != null ? " " + target.Type : "") + ")";
             int n = 0;

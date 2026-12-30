@@ -45,7 +45,12 @@ namespace OrangutanSandbox.Coop
             return false;
         }
 
-        public void Clear() => count = 0;
+        /// <summary>For a new sender as well, whose clock may be far behind the one before.</summary>
+        public void Clear()
+        {
+            count = 0;
+            played = double.MinValue;
+        }
 
         public bool Add(in T report, double now) => AddAt(report, clock.Hear(report.Clock, now));
 

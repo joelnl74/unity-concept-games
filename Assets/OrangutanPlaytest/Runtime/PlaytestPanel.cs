@@ -1,20 +1,19 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
+using ConceptGames;
 using OrangutanSandbox.Coop;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
-using Unity.Services.Authentication;
-using Unity.Services.Core;
-using Unity.Services.Core.Environments;
-using Unity.Services.Multiplayer;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UIElements;
 
 namespace Orangutan.Playtest
 {
-    // This control panel stays active in the authored playtest scene.
-    // MPS owns online startup. Only separate loopback mode calls StartHost or StartClient.
+    // The first screen: solo, a private game over the internet, and two windows on one computer. Solo never waits for anything here.
+    // Private games are asked for through IPrivateGames, which contacts nobody before the player chooses to host or to join. Only the
+    // separate loopback mode calls StartHost or StartClient itself. In both cases CoopSession takes over on the way into the town.
     public sealed class PlaytestPanel : MonoBehaviour
     {
         [SerializeField] private UIDocument document;
@@ -30,33 +29,36 @@ namespace Orangutan.Playtest
         private float localConnectSeconds = 8f;
         [SerializeField, Min(1), Tooltip("Seconds to wait for the private online connection")]
         private float relayConnectSeconds = 30f;
-        private string initializedTarget;
+        [SerializeField, HideInInspector] private string packagedRevision;
+
+        private IPrivateGames games;            // null: online play is not set up in this build
+        private CancellationTokenSource opening;
+        private MenuFocus startPage, sessionPage;
+        private CodePad codePad;
+        private VisualElement localControls, codeBox, backHelp;
+        private Button host, openJoin, copy, leave, wave, solo, start;
+        private Label status, code, onlineHint, build;
+        private string revision, inviteText;
+        private bool direct, online, busy, hosting, paired, closing, localTools, transportReady, isLoadingTown, isJoinOpen;
+        private float connectionDeadline, lastUpdate;
+        private int waveCount, sentCount;
 
         public bool RelayRequested => cloud != null && cloud.EnablePrivateRelay;
         public string CloudBlockReason => cloud == null ? "No cloud config. Solo and local tests are available." :
             cloud.BlockReason(Application.cloudProjectId);
-        private string Target => Application.cloudProjectId + "/" + cloud.EnvironmentName;
-        private bool CanOpenRelay => revision != null && CloudBlockReason == null;
 
-        // Read by the local two-window test.
+        // Read by the two-window test.
         public bool IsPaired => paired;
         public bool IsIdle => !busy && !Online && !ManagerIsBusy;
         public int WavesSent => sentCount;
         public int WavesReceived => waveCount;
         public string StatusText => status != null ? status.text : "";
-        private bool ManagerIsBusy => manager != null && (manager.IsListening || manager.ShutdownInProgress);
+        internal string InviteText => inviteText;
 
-        private VisualElement idleControls, sessionControls, localControls;
-        private Button host, join, copy, leave, wave, solo, hostLocal, joinLocal, start;
-        private bool direct;
-        private bool Online => direct || session != null;
-        private bool localTools;
-        private TextField invite;
-        private Label status;
-        [SerializeField, HideInInspector] private string packagedRevision;
-        private string revision;
-        private float connectionDeadline;
-        private bool transportReady;
+        private bool ManagerIsBusy => manager != null && (manager.IsListening || manager.ShutdownInProgress);
+        private bool Online => direct || online;
+        private string Welcome => games != null ? "Play alone, or with one friend over the internet." : "Pick how to play.";
+        private string EnvironmentName => cloud != null ? cloud.EnvironmentName : "";
 
 #if UNITY_EDITOR
         public void StampBuildCopy(string id)
@@ -64,9 +66,6 @@ namespace Orangutan.Playtest
             packagedRevision = id;
         }
 #endif
-        private ISession session;
-        private bool busy, hosting, paired, cancelRequested, closing;
-        private int waveCount, sentCount;
 
         public bool HasBindings => document != null && document.visualTreeAsset != null &&
             document.panelSettings != null && manager != null && manager.NetworkConfig != null &&
@@ -85,74 +84,110 @@ namespace Orangutan.Playtest
             // Coming back from the solo game, the mouse may still be locked and hidden.
             UnityEngine.Cursor.lockState = CursorLockMode.None;
             UnityEngine.Cursor.visible = true;
-            var root = document.rootVisualElement;
-            idleControls = root.Q("idleControls");
-            sessionControls = root.Q("sessionControls");
-            localControls = root.Q("localControls");
-            host = root.Q<Button>("host");
-            join = root.Q<Button>("join");
-            copy = root.Q<Button>("copy");
-            leave = root.Q<Button>("leave");
-            wave = root.Q<Button>("wave");
-            solo = root.Q<Button>("solo");
-            hostLocal = root.Q<Button>("hostLocal");
-            joinLocal = root.Q<Button>("joinLocal");
-            start = root.Q<Button>("start");
             var flags = LaunchFlags.Read(Environment.GetCommandLineArgs());
             localTools = Application.isEditor || flags.LocalTools;
             localPort = flags.Port ?? localPort;
-            invite = root.Q<TextField>("invite");
-            status = root.Q<Label>("status");
-            var build = root.Q<Label>("build");
-            if (idleControls == null || sessionControls == null || localControls == null || start == null || hostLocal == null || joinLocal == null || host == null || join == null || copy == null || leave == null || wave == null ||
-                solo == null || invite == null || status == null || build == null)
+            revision = Application.isEditor ? "editor" : string.IsNullOrWhiteSpace(packagedRevision) ? null : packagedRevision;
+            coop.Build = revision ?? "";
+            string blocked = revision == null ? "This build has no stamp. Use the Orangutan build tool for online play." : CloudBlockReason;
+            if (blocked == null)
             {
-                Debug.LogError("PlaytestPanel.uxml is missing a required named control.", this);
-                return;
+                games = new RelayGames(manager, coop, cloud, flags.Profile, relayConnectSeconds);
             }
-            revision = Application.isEditor ? "editor" : packagedRevision;
-            if (string.IsNullOrWhiteSpace(revision)) { revision = null; }
-            build.text = "Build   /   " + (revision ?? "unstamped") + "   /   " +
-                (CanOpenRelay ? cloud.EnvironmentName : "offline");
-            hostLocal.clicked += HostLocal;
-            joinLocal.clicked += JoinLocal;
-            host.clicked += Host;
-            join.clicked += Join;
-            copy.clicked += Copy;
-            leave.clicked += Leave;
-            wave.clicked += Wave;
-            solo.clicked += Solo;
-            start.clicked += StartTown;
+            else if (RelayRequested)
+            {
+                Debug.LogWarning("Online play is off: " + blocked, this);
+            }
+            Bind(document.rootVisualElement);
             peer.Received += ReceiveWave;
-            status.text = CloudBlockReason ?? (revision == null ? "Use the Orangutan build tool for online play." :
-                "Host a private game or paste a friend’s invite.");
-            status.text = CoopSession.TakeGoodbye() ?? status.text;
-            if (flags.PortProblem != null)
-            {
-                status.text = flags.PortProblem;
-            }
+            status.text = flags.PortProblem ?? CoopSession.TakeGoodbye() ?? Welcome;
+            Refresh();
+        }
+
+        private void Bind(VisualElement root)
+        {
+            localControls = Find<VisualElement>(root, "localControls");
+            codeBox = Find<VisualElement>(root, "codeBox");
+            backHelp = Find<VisualElement>(root, "backHelp");
+            code = Find<Label>(root, "code");
+            onlineHint = Find<Label>(root, "onlineHint");
+            status = Find<Label>(root, "status");
+            solo = OnClick(root, "solo", Solo);
+            host = OnClick(root, "host", Host);
+            openJoin = OnClick(root, "openJoin", OpenJoin);
+            copy = OnClick(root, "copy", Copy);
+            start = OnClick(root, "start", StartTown);
+            wave = OnClick(root, "wave", Wave);
+            leave = OnClick(root, "leave", Leave);
+            OnClick(root, "hostLocal", () => StartLocal(true));
+            OnClick(root, "joinLocal", () => StartLocal(false));
+            OnClick(root, "join", Join);
+            OnClick(root, "joinBack", CloseJoin);
+            build = Find<Label>(root, "build");
+            startPage = new MenuFocus(Find<VisualElement>(root, "idleControls"), () => { });
+            sessionPage = new MenuFocus(Find<VisualElement>(root, "sessionControls"), () => sessionPage.Focus(leave));
+            codePad = new CodePad(Find<VisualElement>(root, "joinControls"), Paste, CloseJoin);
+            ConceptServices.Input.Dress(root);
+        }
+
+        private T Find<T>(VisualElement root, string part) where T : VisualElement
+        {
+            return root.Q<T>(part) ?? throw new MissingReferenceException("PlaytestPanel.uxml needs a " + typeof(T).Name + " named \"" + part + "\" (UIDocument on " + name + ").");
+        }
+
+        private Button OnClick(VisualElement root, string part, Action action)
+        {
+            var button = Find<Button>(root, part);
+            button.clicked += action;
+            return button;
+        }
+
+        /// <summary>For tests, which never go online: private games of their own.</summary>
+        internal void Use(IPrivateGames other)
+        {
+            games = other;
             Refresh();
         }
 
         private void Refresh()
         {
-            bool online = Online;
-            bool idle = !online && !busy;
-            idleControls.style.display = idle ? DisplayStyle.Flex : DisplayStyle.None;
-            sessionControls.style.display = idle ? DisplayStyle.None : DisplayStyle.Flex;
-            localControls.style.display = localTools ? DisplayStyle.Flex : DisplayStyle.None;
-            host.SetEnabled(idle && CanOpenRelay);
-            join.SetEnabled(idle && CanOpenRelay);
-            solo.SetEnabled(idle);
-            invite.SetEnabled(idle && CanOpenRelay);
-            copy.style.display = session != null && hosting ? DisplayStyle.Flex : DisplayStyle.None;
-            wave.style.display = online ? DisplayStyle.Flex : DisplayStyle.None;
-            wave.SetEnabled(paired && !busy);
-            start.style.display = direct && hosting ? DisplayStyle.Flex : DisplayStyle.None;
-            start.SetEnabled(paired && !busy);
-            leave.text = busy && !closing ? "Cancel" : "Leave session";
-            leave.SetEnabled(!closing && !cancelRequested);
+            bool idle = !Online && !busy;
+            bool canPlayOnline = games != null;
+            host.SetEnabled(canPlayOnline);
+            openJoin.SetEnabled(canPlayOnline);
+            onlineHint.text = canPlayOnline ? "Your friend needs the code the host gets." : PrivateGameFault.TextOf(PrivateGameProblem.NotSetUp);
+            build.text = "Build " + (revision ?? "unstamped") + "  ·  " + (canPlayOnline ? "online ready" : "solo only");
+            Show(localControls, localTools);
+            Show(codeBox, online && hosting);
+            Show(wave, Online && !busy);
+            wave.SetEnabled(paired);
+            Show(start, Online && hosting && !busy);
+            start.SetEnabled(coop.Phase == PlayerPhase.Room);       // the friend can come later as well
+            leave.text = busy && !closing ? "Cancel" : "Leave";
+            leave.SetEnabled(!closing && (opening == null || !opening.IsCancellationRequested));
+            isJoinOpen &= idle;
+            Show(backHelp, !idle || isJoinOpen);        // from the first page there is nowhere to go back to
+            if (!idle)
+            {
+                startPage.Close();
+                codePad.Close();
+                sessionPage.Open();
+                return;
+            }
+            sessionPage.Close();
+            if (isJoinOpen)
+            {
+                startPage.Close();
+                codePad.Open();
+            }
+            else
+            {
+                codePad.Close();
+                startPage.Open();
+            }
         }
+
+        private static void Show(VisualElement part, bool isShown) => part.style.display = isShown ? DisplayStyle.Flex : DisplayStyle.None;
 
         private void Solo()
         {
@@ -162,9 +197,7 @@ namespace Orangutan.Playtest
             }
         }
 
-        private void HostLocal() => StartLocal(true);
-        private void JoinLocal() => StartLocal(false);
-
+        // ------------------------------------------------------------------ two windows on this computer
         private void StartLocal(bool asHost)
         {
             if (!localTools || Online || busy)
@@ -179,15 +212,14 @@ namespace Orangutan.Playtest
             // Direct test mode never initializes a Unity Services session.
             try
             {
+                waveCount = sentCount = 0;
                 coop.Prepare();
                 var transport = (UnityTransport)manager.NetworkConfig.NetworkTransport;
                 transport.SetConnectionData("127.0.0.1", (ushort)localPort, "127.0.0.1");
                 hosting = asHost;
                 direct = asHost ? manager.StartHost() : manager.StartClient();
-                connectionDeadline = Time.realtimeSinceStartup + localConnectSeconds;
-                transportReady = false;
-                waveCount = sentCount = 0;
-                status.text = direct ? (hosting ? $"Local host ready on port {localPort}. Choose Join B in the second window." :
+                Begin(localConnectSeconds);
+                status.text = direct ? (hosting ? $"Local host ready on port {localPort}. Choose Join B in the second window, now or once you are in the town." :
                     $"Looking for a local host on port {localPort}…") : LocalStartProblem(asHost);
             }
             catch (Exception error)
@@ -198,6 +230,16 @@ namespace Orangutan.Playtest
                 direct = false;
             }
             Refresh();
+            if (direct && hosting)
+            {
+                sessionPage.Focus(start);
+            }
+        }
+
+        private void Begin(float connectSeconds)
+        {
+            connectionDeadline = Time.realtimeSinceStartup + connectSeconds;
+            transportReady = isLoadingTown = false;
         }
 
         private string LocalStartProblem(bool asHost)
@@ -229,144 +271,159 @@ namespace Orangutan.Playtest
             return true;
         }
 
-        private async void Host()
+        // ------------------------------------------------------------------ a private game over the internet
+        private void OpenJoin()
         {
-            await ConnectAsync(true, null);
+            isJoinOpen = true;
+            status.text = "Type the code, paste it, or pick it key by key.";
+            Refresh();
         }
+
+        private void CloseJoin()
+        {
+            isJoinOpen = false;
+            status.text = Welcome;
+            Refresh();
+            startPage.Focus(openJoin);
+        }
+
+        private void Paste() => EnterCode(ConceptClipboard.Text);
+
+        /// <summary>A code alone, or everything Copy code gives.</summary>
+        internal void EnterCode(string text)
+        {
+            var problem = PlaytestInvite.Read(text, revision, EnvironmentName, out string found);
+            if (problem == InviteProblem.None)
+            {
+                codePad.Code = found;
+            }
+            status.text = problem == InviteProblem.None ? "Choose Join." : PrivateGameFault.TextOf(problem);
+        }
+
+        private async void Host() => await ConnectAsync(null);
 
         private async void Join()
         {
-            if (!CanOpenRelay)
+            if (isJoinOpen)
             {
-                return;
-            }
-            switch (PlaytestInvite.Read(invite.value, revision, cloud.EnvironmentName, out string code))
-            {
-                case InviteProblem.None:
-                    await ConnectAsync(false, code);
-                    break;
-                case InviteProblem.OtherBuild:
-                    status.text = "Different build. Download both platforms from the same run.";
-                    break;
-                case InviteProblem.OtherEnvironment:
-                    status.text = "Different test environment. Get matching playtest builds.";
-                    break;
-                default:
-                    status.text = "Paste the complete invite from Copy invite.";
-                    break;
+                await ConnectAsync(codePad.Code);
             }
         }
 
-        private async Task ConnectAsync(bool asHost, string code)
+        /// <summary>Hosts without a code, joins with one.</summary>
+        private async Task ConnectAsync(string friendCode)
         {
-            if (busy || Online || !CanOpenRelay)
+            if (busy || Online || games == null)
             {
                 return;
             }
             if (ManagerIsBusy || NetworkManager.Singleton != manager)
             {
-                status.text = "Check the active NetworkManager or finish the previous session.";
+                status.text = "The last session is still closing. Try again in a moment.";
                 return;
             }
+            bool wasJoinOpen = isJoinOpen;
             busy = true;
-            hosting = asHost;
-            cancelRequested = false;
-            status.text = "Connecting to Unity Services…";
+            hosting = friendCode == null;
+            waveCount = sentCount = 0;
+            status.text = hosting ? "Opening a private game…" : "Looking for your friend’s game…";
+            var cancel = opening = new CancellationTokenSource();
             Refresh();
+            string problem = null;
             try
             {
-                string requestedTarget = Target;
-                if (UnityServices.State == ServicesInitializationState.Uninitialized)
+                if (hosting)
                 {
-                    var init = new InitializationOptions();
-                    init.SetEnvironmentName(cloud.EnvironmentName);
-                    init.SetProfile(cloud.TestProfile);
-                    await UnityServices.InitializeAsync(init);
-                    initializedTarget = requestedTarget;
-                }
-                // A pre-existing bootstrap must prove which project/environment it used.
-                // This standalone panel has no way to verify an unrelated initializer.
-                if (this == null || cancelRequested)
-                {
-                    return;
-                }
-                if (UnityServices.State != ServicesInitializationState.Initialized ||
-                    initializedTarget != requestedTarget || !CanOpenRelay ||
-                    Target != requestedTarget || AuthenticationService.Instance.Profile != cloud.TestProfile)
-                {
-                    status.text = "Unverified Unity Services target. Check the playtest bootstrap and restart.";
-                    return;
-                }
-                if (!AuthenticationService.Instance.IsSignedIn)
-                {
-                    await AuthenticationService.Instance.SignInAnonymouslyAsync();
-                }
-                if (this == null || cancelRequested)
-                {
-                    return;
-                }
-                if (!CanOpenRelay || Target != requestedTarget ||
-                    AuthenticationService.Instance.Profile != cloud.TestProfile)
-                {
-                    status.text = "Playtest profile or target changed. Restart the application.";
-                    return;
-                }
-                status.text = asHost ? "Opening private Relay session…" : "Joining your friend…";
-                ISession created;
-                if (asHost)
-                {
-                    var options = new SessionOptions { MaxPlayers = 2, IsPrivate = true }.WithRelayNetwork();
-                    created = await MultiplayerService.Instance.CreateSessionAsync(options);
+                    string own = await games.HostAsync(cancel.Token);
+                    inviteText = PlaytestInvite.Format(revision, EnvironmentName, own);
+                    coop.InviteCode = PlaytestInvite.Show(own);
+                    coop.InviteText = inviteText;
                 }
                 else
                 {
-                    created = await MultiplayerService.Instance.JoinSessionByCodeAsync(code);
+                    await games.JoinAsync(friendCode, cancel.Token);
                 }
-                if (this == null || cancelRequested)
+                if (this != null && cancel.IsCancellationRequested)
                 {
-                    await DisposeSessionAsync(created, asHost);
-                    return;
+                    await games.CloseAsync();
                 }
-                session = created;
-                connectionDeadline = Time.realtimeSinceStartup + relayConnectSeconds;
-                transportReady = false;
-                invite.value = asHost ? PlaytestInvite.Format(revision, cloud.EnvironmentName, session.Code) : "";
-                status.text = asHost ? "Copy your invite and send it privately." : "Waiting for the host scene…";
-                waveCount = sentCount = 0;
+            }
+            catch (OperationCanceledException)
+            {
+                problem = "Cancelled.";
             }
             catch (Exception error)
             {
-                if (this != null)
+                var kind = PrivateGameFault.Of(error, Application.internetReachability == NetworkReachability.NotReachable);
+                problem = PrivateGameFault.TextOf(kind);
+                Debug.LogWarning($"No private game: {kind} ({error.GetType().Name})");       // never the text of the error, it may name the code
+            }
+            if (this == null)
+            {
+                return;         // in the town already, where CoopSession has taken over
+            }
+            if (problem == null && cancel.IsCancellationRequested)
+            {
+                problem = "Cancelled.";
+            }
+            if (problem != null)
+            {
+                await StopManagerAsync();
+                if (this == null)
                 {
-                    status.text = "Could not connect. Check the invite, capacity and network, then retry.";
-                    Debug.LogWarning("Playtest connection failed: " + error.GetType().Name);
-                    await StopManagerAsync();
+                    return;
                 }
             }
-            finally
+            opening = null;
+            busy = false;
+            online = problem == null;
+            isJoinOpen = wasJoinOpen;
+            if (online)
             {
-                busy = false;
-                if (this != null)
-                {
-                    if (cancelRequested)
-                    {
-                        status.text = "Cancelled. Ready to retry.";
-                    }
-                    cancelRequested = false;
-                    Refresh();
-                }
+                Begin(relayConnectSeconds);
+                code.text = hosting ? coop.InviteCode : "";
+            }
+            status.text = problem ?? (hosting ? "Give your friend the code. They can join now, or once you are in the town." : "Your friend let you in.");
+            Refresh();
+            if (online && hosting)
+            {
+                sessionPage.Focus(copy);
             }
         }
 
+        private void Copy()
+        {
+            if (online && hosting && !busy)
+            {
+                ConceptClipboard.Text = inviteText;
+                status.text = "Copied. Send it to your friend only.";
+                sessionPage.Focus(start);
+            }
+        }
+
+        // ------------------------------------------------------------------ while connected
         private void Update()
         {
+            // a time in which this window itself stood still is no time spent waiting
+            float now = Time.realtimeSinceStartup;
+            connectionDeadline += Mathf.Max(now - lastUpdate - 1f, 0f);
+            lastUpdate = now;
             if (!Online || busy)
             {
                 return;
             }
             bool ready = manager != null && manager.IsListening &&
                 (hosting ? manager.IsHost : manager.IsConnectedClient);
-            if (!transportReady && !ready && manager.IsListening && Time.realtimeSinceStartup < connectionDeadline)
+            if (!ready && manager.IsListening && coop.Phase == PlayerPhase.Loading)
+            {
+                if (!isLoadingTown)
+                {
+                    isLoadingTown = true;
+                    status.text = "Your friend is in the town already. Loading it…";
+                }
+                return;             // a slow computer may need longer for the town than for the connection
+            }
+            if (!transportReady && !ready && manager.IsListening && now < connectionDeadline)
             {
                 return;
             }
@@ -380,8 +437,8 @@ namespace Orangutan.Playtest
             if (connected != paired)
             {
                 paired = connected;
-                status.text = !paired ? "Waiting for a partner…" : hosting ? "Two players connected. Go into the town together." :
-                    "Two players connected. The host takes you both into the town.";
+                status.text = !paired ? "Waiting for your friend…" : hosting ? "You are both here. Go into the town together." :
+                    "You are both here. The host takes you into the town.";
                 Refresh();
             }
         }
@@ -392,29 +449,24 @@ namespace Orangutan.Playtest
             {
                 return coop.WhyRefused;
             }
+            if (coop.IsLost || (online && hosting))
+            {
+                return "The connection broke. Check the internet, then try again or play solo.";
+            }
             if (transportReady)
             {
                 return hosting ? "The session stopped. Host again or play solo." :
                     "The host closed the session. Join again or play solo.";
             }
             return direct ? $"No local host answered on port {localPort}. Choose Host A in the other window first, or give both the same -osPort." :
-                "The connection did not open in time. Try again or play solo.";
-        }
-
-        private void Copy()
-        {
-            if (session != null && hosting && !busy)
-            {
-                GUIUtility.systemCopyBuffer = invite.value;
-                status.text = "Invite copied. Send it privately.";
-            }
+                PrivateGameFault.TextOf(PrivateGameProblem.NoAnswer);
         }
 
         private void StartTown()
         {
-            if (paired && hosting && !busy && coop.StartTown())
+            if (hosting && !busy && coop.StartTown())
             {
-                status.text = "Loading the town for both…";
+                status.text = paired ? "Loading the town for both…" : "Loading the town. Your friend can join at any time.";
                 start.SetEnabled(false);
             }
         }
@@ -431,35 +483,25 @@ namespace Orangutan.Playtest
 
         private void ReceiveWave()
         {
+            waveCount++;
             if (status != null && !busy)
             {
-                waveCount++;
                 status.text = $"Your friend waved!  Sent {sentCount}, received {waveCount}.";
             }
         }
 
+        // ------------------------------------------------------------------ the way out
         private async void Leave()
         {
-            if (busy)
+            if (opening != null)
             {
-                cancelRequested = true;
-                status.text = "Cancelling after the current service request…";
+                // Cancelling may end the attempt at once, and that has the last word.
+                status.text = "Cancelling…";
+                opening.Cancel();
                 Refresh();
                 return;
             }
-            await CloseAsync("Session ended. Ready to play.");
-        }
-
-        private static async Task DisposeSessionAsync(ISession active, bool host)
-        {
-            if (host)
-            {
-                await active.AsHost().DeleteAsync();
-            }
-            else
-            {
-                await active.LeaveAsync();
-            }
+            await CloseAsync("You left the game.");
         }
 
         // The next Host or Join needs the port and the manager back, so wait until both are really free.
@@ -482,60 +524,45 @@ namespace Orangutan.Playtest
                 return;
             }
             closing = busy = true;
-            var active = session;
-            session = null;
-            direct = false;
-            paired = false;
-            if (this != null)
+            status.text = "Closing…";
+            Refresh();
+            if (online)
             {
-                invite.value = "";
-                status.text = "Closing session…";
-                Refresh();
+                await games.CloseAsync();
             }
-            try
+            await StopManagerAsync();
+            if (this == null)
             {
-                if (active != null)
-                {
-                    await DisposeSessionAsync(active, hosting);
-                }
+                return;
             }
-            catch (Exception error)
-            {
-                message = "Disconnected. Service cleanup was not confirmed. Restart if retry fails.";
-                Debug.LogWarning("Session cleanup failed: " + error.GetType().Name);
-            }
-            finally
-            {
-                await StopManagerAsync();
-                busy = closing = false;
-                if (this != null)
-                {
-                    status.text = message;
-                    Refresh();
-                }
-            }
+            closing = busy = direct = online = paired = false;
+            coop.InviteCode = coop.InviteText = inviteText = null;
+            code.text = "";
+            status.text = message;
+            Refresh();
         }
 
         private void OnDestroy()
         {
-            cancelRequested = true;
             if (peer != null)
             {
                 peer.Received -= ReceiveWave;
             }
-            if (host != null) { host.clicked -= Host; }
-            if (join != null) { join.clicked -= Join; }
-            if (copy != null) { copy.clicked -= Copy; }
-            if (leave != null) { leave.clicked -= Leave; }
-            if (wave != null) { wave.clicked -= Wave; }
-            if (solo != null) { solo.clicked -= Solo; }
-            if (start != null) { start.clicked -= StartTown; }
-            if (hostLocal != null) { hostLocal.clicked -= HostLocal; }
-            if (joinLocal != null) { joinLocal.clicked -= JoinLocal; }
-            // A direct connection goes on into the town. CoopSession, which outlives this scene, ends it when another scene opens.
-            if (session != null)
+            if (status == null)
             {
-                _ = CloseAsync("Closed.");
+                return;
+            }
+            startPage.Close();
+            sessionPage.Close();
+            codePad.Close();
+            // On the way into the town the connection goes on, and CoopSession, which outlives this scene, ends it. Otherwise nobody would.
+            if (coop == null || coop.Phase == PlayerPhase.Room)
+            {
+                opening?.Cancel();
+                if (online)
+                {
+                    _ = games.CloseAsync();
+                }
             }
         }
     }

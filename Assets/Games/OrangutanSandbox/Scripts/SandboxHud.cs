@@ -85,6 +85,9 @@ namespace OrangutanSandbox
 
         // what is on screen right now, for the tests; null when it is not showing
         public string PromptShown => prompt != null && prompt.Visible ? promptKey.Text + " " + promptText.text : null;
+        /// <summary>Where the prompt and the hint are, in shares of the screen from the top left. Empty when there is none. Markers keep clear of them.</summary>
+        public Rect PromptArea => prompt != null && prompt.Visible ? Share(promptCard.layout, prompt.Position) : default;
+        public Rect HintArea => hint != null && hint.Visible ? Share(hint.Element.worldBound, -layer.worldBound.position) : default;
         public string HintShown => hint != null && Time.time < hintUntil ? hintText.text : null;
         public string BannerShown => Time.time - bannerAt < bannerTime ? bannerText.text : null;
 
@@ -316,6 +319,13 @@ namespace OrangutanSandbox
             bool wanted = show == HudShow.Always || show == HudShow.WhenNeeded && (Time.time < jobUntil || menu == MenuScreen.Pause);
             job.Fade(wanted && (menu == MenuScreen.None || menu == MenuScreen.Pause) && !PromptCovers(job.Element.layout, inside), FadeRate, Time.unscaledDeltaTime);
             toasts.Tick(Time.unscaledDeltaTime);
+        }
+
+        Rect Share(Rect card, Vector2 from)
+        {
+            var all = layer.layout.size;
+            if (!(all.x > 1f) || !(card.width > 1f)) return default;        // not laid out yet
+            return new Rect((card.position + from) / all, card.size / all);
         }
 
         /// <summary>The prompt stays with its hold, so the job gives way when a hold is in that corner.</summary>

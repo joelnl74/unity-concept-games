@@ -6,7 +6,7 @@ namespace OrangutanSandbox
     /// <summary>
     /// What moves by itself: moored boats and buoys on the swell, boats under way, gulls, leaping salmon, chimney smoke, the
     /// fountain and the clouds. None of it touches the game; it only makes the town look awake. Boat routes and gulls are
-    /// the objects below this one: move, copy or delete them.
+    /// the objects below this one: move, copy or delete them. The roosts the gulls sleep on are below World > Night.
     /// </summary>
     public class SandboxLife : MonoBehaviour
     {
@@ -55,7 +55,7 @@ namespace OrangutanSandbox
         public IReadOnlyList<Gull> Gulls => gulls;
         SandboxGame game;
         WaterSurface water;
-        float puffAt, dropAt, ringAt, leapAt = 4f, leaping = -1f;
+        float puffAt, dropAt, ringAt, leapAt = 4f, leaping = -1f, cloudsAt;
         Vector3 leapFrom, leapTo;
 
         public void Init(SandboxGame g)
@@ -73,7 +73,7 @@ namespace OrangutanSandbox
             routes = GetComponentsInChildren<BoatRoute>();
             for (int i = 0; i < routes.Length; i++) routes[i].Init(water, i);
             gulls = GetComponentsInChildren<Gull>();
-            Flock = new GullFlock(g, gulls);
+            Flock = new GullFlock(g, gulls, g.Level.GetComponentsInChildren<GullRoost>());
             foreach (var b in gulls) b.Init(g, Flock);
             salmon.gameObject.SetActive(false);
         }
@@ -88,10 +88,11 @@ namespace OrangutanSandbox
         void Update()
         {
             if (game == null) return;
-            float t = Time.time;
+            float t = Time.time, shared = WorldClock.Now;       // what both players see at once goes by the shared clock
             Flock.Tick();
-            foreach (var m in moored) water.Carry(m.T, m.At, m.Way, m.Half, m.At.y - water.Level, 0.4f + Mathf.Sin(t * 0.6f + m.Phase) * 1.4f, m.Rest);
-            clouds.RotateAround(Vector3.zero, Vector3.up, cloudDrift * Time.deltaTime);
+            foreach (var m in moored) water.Carry(m.T, m.At, m.Way, m.Half, m.At.y - water.Level, 0.4f + Mathf.Sin(shared * 0.6f + m.Phase) * 1.4f, m.Rest);
+            clouds.RotateAround(Vector3.zero, Vector3.up, cloudDrift * (shared - cloudsAt));
+            cloudsAt = shared;
             Leap(t);
             Smoke(t);
             Fountain(t);

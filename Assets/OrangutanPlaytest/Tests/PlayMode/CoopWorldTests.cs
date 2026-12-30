@@ -366,8 +366,8 @@ namespace Orangutan.Playtest.Tests
             var gulls = Town.Life.Gulls;
             for (int i = 0; i < gulls.Count; i++)
             {
-                var read = Sent(new GullReport(i, gulls[i], i % 2 == 0 ? 7 : -1), 13);
-                Assert.AreEqual((i, gulls[i].Now, i % 2 == 0 ? 7 : -1), (read.Index, read.Mode, read.Prey));
+                var read = Sent(new GullReport(i, gulls[i], i % 2 == 0 ? 7 : -1, i % 3 == 0 ? 5 : -1), 14);
+                Assert.AreEqual((i, gulls[i].Now, i % 2 == 0 ? 7 : -1, i % 3 == 0 ? 5 : -1), (read.Index, read.Mode, read.Prey, read.Roost));
                 Assert.Less((read.Position - gulls[i].transform.position).magnitude, 0.01f);
             }
         }

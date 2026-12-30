@@ -17,6 +17,10 @@ namespace Orangutan.Playtest.Editor
     {
         private const string ProfileFolder = "Assets/OrangutanPlaytest/BuildProfiles/";
 
+        // For the players, copied beside the game.
+        private const string HowToFile = "Assets/OrangutanPlaytest/Editor/HowToPlayTogether.txt";
+        private const string LocalRevision = "local";
+
         internal static bool Running { get; private set; }
         internal static string Revision { get; private set; }
         internal static string BootScene { get; private set; }
@@ -28,7 +32,7 @@ namespace Orangutan.Playtest.Editor
         public static void BuildLocal()
         {
             var folder = Path.GetFullPath(Path.Combine("Builds", "Local", Guid.NewGuid().ToString("N")));
-            Build(folder, "local");
+            Build(folder, NewLocalRevision());
             EditorUtility.RevealInFinder(folder);
         }
 
@@ -45,8 +49,11 @@ namespace Orangutan.Playtest.Editor
             {
                 throw new BuildFailedException("Run Tools/Orangutan/build.py to supply a fresh output and revision.");
             }
-            Build(path, revision);
+            Build(path, revision == LocalRevision ? NewLocalRevision() : revision);
         }
+
+        // Two builds of changing sources must never take each other for the same one: only players with the same build get together.
+        private static string NewLocalRevision() => LocalRevision + "-" + Guid.NewGuid().ToString("N").Substring(0, 6);
 
         public static string ProfilePath(BuildTarget target)
         {
@@ -115,6 +122,10 @@ namespace Orangutan.Playtest.Editor
                 }
                 File.WriteAllText(Path.Combine(folder, "playtest-id.txt"), revision);
                 File.WriteAllText(Path.Combine(folder, "playtest-mode.txt"), RelayEnabled ? "relay" : "local-only");
+                if (RelayEnabled)
+                {
+                    File.WriteAllText(Path.Combine(folder, Path.GetFileName(HowToFile)), File.ReadAllText(HowToFile).Replace("{build}", revision));
+                }
                 Debug.Log($"Playtest {revision} built for {target} in {folder}");
             }
             finally

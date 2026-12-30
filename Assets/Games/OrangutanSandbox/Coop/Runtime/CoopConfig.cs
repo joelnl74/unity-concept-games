@@ -10,9 +10,19 @@ namespace OrangutanSandbox.Coop
         [SerializeField, Range(2, 2), Tooltip("Players in one session, the host included. The town has two start places")]
         private int maxPlayers = 2;
         [SerializeField, Min(1), Tooltip("Raise this when windows of an older build can no longer play along. A different number is refused with a message")]
-        private int protocol = 3;
+        private int protocol = 5;
         [SerializeField, Range(10, 60), Tooltip("Network ticks per second. The same in both windows")]
         private int tickRate = 30;
+
+        [Header("When the other window falls silent")]
+        [SerializeField, Range(0.2f, 1f), Tooltip("Seconds between two signs of life")]
+        private float signInterval = 0.5f;
+        [SerializeField, Range(1f, 5f), Tooltip("Seconds of silence after which the player is told that the other one does not answer")]
+        private float lateAfter = 2.5f;
+        [SerializeField, Range(4f, 30f), Tooltip("Seconds of silence after which the other one counts as gone while both are in the town. Below 5 a stutter or a dragged window is enough")]
+        private float goneAfter = 8f;
+        [SerializeField, Range(20f, 180f), Tooltip("The same while one of them is loading, when a slow computer cannot answer for a long time")]
+        private float loadingLimit = 60f;
 
         [Header("What a player sends")]
         [SerializeField, Range(5, 60), Tooltip("Snapshots per second while anything changes")]
@@ -43,6 +53,8 @@ namespace OrangutanSandbox.Coop
         private int itemRate = 20;
         [SerializeField, Range(4, 30), Tooltip("Reports per second of a townsperson who moves or looks around. One who does nothing is not sent")]
         private int peopleRate = 12;
+        [SerializeField, Range(2, 30), Tooltip("Reports per second of what the guest's camera shows, while it moves. The host needs it to send people home unseen")]
+        private int viewRate = 10;
         [SerializeField, Range(0f, 1f), Tooltip("Seconds over which the difference is taken away when the other window takes over the cart or a prop")]
         private float handoverTime = 0.35f;
         [SerializeField, Min(0f), Tooltip("Metres. Further apart than this at that moment, it jumps instead")]
@@ -53,6 +65,30 @@ namespace OrangutanSandbox.Coop
         private float strayTime = 0.8f;
         [SerializeField, Range(1f, 60f), Tooltip("Seconds between two reports of where the flying gulls are")]
         private float gullInterval = 3f;
+        [SerializeField, Range(1f, 60f), Tooltip("Seconds between two reports of the clock that waves, clouds and boats go by. A window that stood still shows them wrong for so long")]
+        private float clockInterval = 2f;
+        [SerializeField, Range(0f, 1f), Tooltip("Seconds the host waits for the guest to come into reach of something they want to collect. The guest is shown a moment late")]
+        private float collectPatience = 0.5f;
+
+        [Header("Texts about who is there")]
+        [SerializeField, Tooltip("Seconds these texts stay")]
+        private float newsTime = 5f;
+        [SerializeField, Tooltip("{0} player")]
+        private string joiningText = "Player {0} is coming.";
+        [SerializeField, Tooltip("Somebody came later. {0} player")]
+        private string hereText = "Player {0} is here.";
+        [SerializeField, Tooltip("{0} player")]
+        private string lateText = "No news from Player {0}. Waiting for them…";
+        [SerializeField, Tooltip("After the silence. {0} player")]
+        private string backText = "Player {0} is back.";
+        [SerializeField, Tooltip("Told to the host when the guest left by the menu. {0} player")]
+        private string leftText = "Player {0} left. You can play on; they can join again.";
+        [SerializeField, Tooltip("Told to the host when the guest's game crashed or the network broke. {0} player")]
+        private string lostText = "The connection to Player {0} broke. You can play on; they can join again.";
+        [SerializeField, Tooltip("Told to the guest when the host closed the game. {0} player")]
+        private string hostLeftText = "Player {0} closed the shared game. You play on alone from here.";
+        [SerializeField, Tooltip("Told to the guest when the host's game crashed or the network broke. {0} player")]
+        private string hostLostText = "The connection to Player {0} broke. You play on alone from here.";
 
         [Header("Texts")]
         [SerializeField, Tooltip("{0} player, {1} holds, {2} seconds")]
@@ -71,6 +107,10 @@ namespace OrangutanSandbox.Coop
         public int MaxPlayers => maxPlayers;
         public int Protocol => protocol;
         public uint TickRate => (uint)tickRate;
+        public float SignInterval => signInterval;
+        public float LateAfter => lateAfter;
+        public float GoneAfter => goneAfter;
+        public float LoadingLimit => loadingLimit;
         public float SendInterval => 1f / sendRate;
         public float RestInterval => 1f / restRate;
         public float InterpolationDelay => interpolationDelayMs * 0.001f;
@@ -82,11 +122,23 @@ namespace OrangutanSandbox.Coop
         public float PartnerLead => partnerLeadMs * 0.001f;
         public float ItemInterval => 1f / itemRate;
         public float PeopleInterval => 1f / peopleRate;
+        public float ViewInterval => 1f / viewRate;
         public float HandoverTime => handoverTime;
         public float HandoverLimit => handoverLimit;
         public float CauseRadius => causeRadius;
         public float StrayTime => strayTime;
         public float GullInterval => gullInterval;
+        public float ClockInterval => clockInterval;
+        public float CollectPatience => collectPatience;
+        public float NewsTime => newsTime;
+        public string JoiningText => joiningText;
+        public string HereText => hereText;
+        public string LateText => lateText;
+        public string BackText => backText;
+        public string LeftText => leftText;
+        public string LostText => lostText;
+        public string HostLeftText => hostLeftText;
+        public string HostLostText => hostLostText;
         public string StuntText => stuntText;
         public string CaughtText => caughtText;
         public string DroppedInText => droppedInText;

@@ -3,8 +3,8 @@ using UnityEngine;
 namespace OrangutanSandbox
 {
     /// <summary>
-    /// The clock of things that move by the time alone, such as the waves. Alone it is Time.time. In a shared town the window of the
-    /// guest runs it with the host's, so that both see the same.
+    /// The clock of things that move by the time alone, such as the waves, the clouds and the boats under way. It starts at 0 when the
+    /// town opens. In a shared town the window of the guest runs it with the host's, so that both see the same.
     /// </summary>
     public static class WorldClock
     {
@@ -16,6 +16,6 @@ namespace OrangutanSandbox
         public static void Set(float now) => ahead = now - Time.time;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        public static void Reset() => ahead = 0f;
+        public static void Reset() => Set(0f);
     }
 }

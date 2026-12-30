@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace OrangutanSandbox.Coop
 {
-    /// <summary>What a gull does from this moment on and where it is, 13 bytes. Enough to fly it in the other window until the next one.</summary>
+    /// <summary>What a gull does from this moment on, where it is and where it spends the night, 14 bytes. Enough to fly it in the other window until the next one.</summary>
     public struct GullReport : INetworkSerializable
     {
-        private const byte NoPrey = 255, StruckFlag = 128;
+        private const byte NoPrey = 255, NoRoost = 255, StruckFlag = 128;
 
-        private byte index, mode, prey;
+        private byte index, mode, prey, roost;
         private ushort x, y, z;
         private uint speed;
 
@@ -20,10 +20,14 @@ namespace OrangutanSandbox.Coop
         /// <summary>The prop it is after, or -1.</summary>
         public int Prey => prey == NoPrey ? -1 : prey;
 
-        public GullReport(int index, Gull gull, int prey)
+        /// <summary>Its number in GullFlock.Roosts, or -1.</summary>
+        public int Roost => roost == NoRoost ? -1 : roost;
+
+        public GullReport(int index, Gull gull, int prey, int roost)
         {
             this.index = (byte)index;
             this.prey = prey < 0 ? NoPrey : (byte)prey;
+            this.roost = roost < 0 ? NoRoost : (byte)roost;
             mode = (byte)((int)gull.Now | (gull.IsStruck ? StruckFlag : 0));
             Quantize.Place(gull.transform.position, out x, out y, out z);
             speed = Quantize.Speed(gull.Velocity);
@@ -34,6 +38,7 @@ namespace OrangutanSandbox.Coop
             io.SerializeValue(ref index);
             io.SerializeValue(ref mode);
             io.SerializeValue(ref prey);
+            io.SerializeValue(ref roost);
             io.SerializeValue(ref x);
             io.SerializeValue(ref y);
             io.SerializeValue(ref z);

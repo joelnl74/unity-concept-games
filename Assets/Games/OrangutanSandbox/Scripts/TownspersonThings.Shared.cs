@@ -74,6 +74,27 @@ namespace OrangutanSandbox
             b.LeaveOwner();
         }
 
+        /// <summary>The host is gone. What is with them hangs where it belongs, and what they lack or have broken is replaced after the usual time.</summary>
+        internal void TakeOver()
+        {
+            photos.End();
+            foreach (var s in slots)
+            {
+                if (!s.Item.Worn)
+                {
+                    continue;
+                }
+                bool isGone = !s.Item.Visible && !s.Pocket;
+                if (!isGone)
+                {
+                    PutOn(s);
+                }
+                s.NewOneAt = isGone || s.Item.Broken ? Time.time + s.Item.Definition.ReplaceAfter : -1f;
+            }
+            Current = null;
+            Chasing = false;
+        }
+
         /// <summary>How they go about it: after the thief, given up, or with it in their hands already.</summary>
         internal void ShowMood(bool isChasing, bool hasGivenUp, bool hasLifted)
         {

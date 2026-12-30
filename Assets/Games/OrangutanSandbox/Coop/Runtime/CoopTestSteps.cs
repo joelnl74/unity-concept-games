@@ -42,13 +42,21 @@ namespace OrangutanSandbox.Coop
     ///   snatch=n, giveback=n         take something from a townsperson, bring it back to them
     ///   hour=20, hourspeed=20        only the host: stop the clock of the town there, let it run this fast
     ///   quiet                        wait until no prop is on the move
+    ///   here                         wait until this window was told everything about the town, and write down when that was
+    ///   wear=id, bare=slot           own that item and put it on; take off what is worn there
+    ///   sees=id                      wait until the other player is shown with that item on, and write down when that was
+    ///   collect=n                    stand at the n-th thing to find and take it
+    ///   mine                         wait until the town is one for a single player, after the host went
+    ///   kill                         end this window at once, as a crash does
+    ///   and those about the night and the connection, see CoopNightSteps and CoopNetSteps
     /// </summary>
     public static class CoopTestSteps
     {
         private static readonly string[] Verbs =
         {
             "both", "alone", "start", "at", "go", "walk", "jump", "hang", "pump", "climb", "ground", "look", "stage", "log", "logoff", "uncap", "measure", "pause", "resume", "exit",
-            "sit", "out", "leap", "drive", "round", "dropin", "call", "cart", "take", "throw", "putdown", "blow", "watch", "visit", "push", "quiet", "stunt", "escort", "places", "snatch", "giveback", "hour", "hourspeed"
+            "sit", "out", "leap", "drive", "round", "dropin", "call", "cart", "take", "throw", "putdown", "blow", "watch", "visit", "push", "quiet", "stunt", "escort", "places", "snatch", "giveback", "hour", "hourspeed",
+            "here", "wear", "bare", "sees", "collect", "mine", "kill"
         };
         private const string TestBests = "concept.orangutan-sandbox.window-test.";
         private const float LookAhead = 4f;     // m along the road
@@ -60,7 +68,7 @@ namespace OrangutanSandbox.Coop
         /// <summary>What the log follows.</summary>
         public static PropItem Watched { get; private set; }
 
-        public static bool Knows(string verb) => Array.IndexOf(Verbs, verb) >= 0;
+        public static bool Knows(string verb) => Array.IndexOf(Verbs, verb) >= 0 || CoopNightSteps.Knows(verb) || CoopNetSteps.Knows(verb);
 
         /// <summary>A scripted run never touches the bests, the finds and the hat of whoever plays on this computer. Before a town is loaded.</summary>
         public static void KeepSavesApart()
@@ -79,6 +87,8 @@ namespace OrangutanSandbox.Coop
             var game = SandboxGame.Instance;
             var ape = game.Ape;
             ape.ExternalInput = true;
+            if (CoopNightSteps.Knows(verb)) { yield return CoopNightSteps.Run(verb, value); }
+            if (CoopNetSteps.Knows(verb)) { yield return CoopNetSteps.Run(value); }
             var parts = value.Split(':');
             float Number(int i) => float.Parse(parts[i], CultureInfo.InvariantCulture);
             switch (verb)
@@ -370,6 +380,55 @@ namespace OrangutanSandbox.Coop
                     game.Day.SetSpeed(Number(0));
                     game.Day.Release();
                     break;
+                case "here":
+                    var told = UnityEngine.Object.FindAnyObjectByType<CoopItems>();
+                    while (!told.IsTold)
+                    {
+                        yield return null;
+                    }
+                    Mark("knows the whole town");
+                    break;
+                case "wear":
+                    var item = game.Cosmetics.Catalog.Find(value);
+                    game.Cosmetics.Earn(item, false);
+                    Mark("wears " + value + ": " + game.Cosmetics.Wear(item.Slot, item));
+                    break;
+                case "bare":
+                    game.Cosmetics.Wear((CosmeticSlot)Enum.Parse(typeof(CosmeticSlot), value), null);
+                    break;
+                case "sees":
+                    while (game.Everyone.Count < 2 || !Clothes(game.Everyone[1]).Contains(value))
+                    {
+                        yield return null;
+                    }
+                    Mark("sees " + value + " on the other");
+                    break;
+                case "collect":
+                    var find = CosmeticPickup.Placed[(int)Number(0)];
+                    ape.Teleport(find.Point + new Vector3(0f, 0.3f, -0.9f));
+                    while (find.IsShown)
+                    {
+                        ape.ExternalMove = game.PickupInReach == find ? Vector3.zero : Vector3.ProjectOnPlane(find.Point - ape.transform.position, Vector3.up).normalized * 0.15f;
+                        if (game.PickupInReach == find)
+                        {
+                            ape.PressInteract();
+                        }
+                        yield return new WaitForSeconds(0.1f);
+                    }
+                    ape.ExternalMove = Vector3.zero;
+                    Mark("found " + find.Item.Id + ", now owns " + game.Cosmetics.Owned.Count);
+                    break;
+                case "mine":
+                    while (game.IsShared || game.IsWaiting)
+                    {
+                        yield return null;
+                    }
+                    Mark("plays on alone as " + ape.State);
+                    break;
+                case "kill":
+                    Mark("is killed");
+                    System.Diagnostics.Process.GetCurrentProcess().Kill();
+                    break;
                 case "visit":
                     ape.Teleport(game.Level.People[(int)Number(0)].transform.position + new Vector3(-Number(1), 0.2f, 0f));
                     yield return null;
@@ -408,14 +467,37 @@ namespace OrangutanSandbox.Coop
             for (int i = 0; i < game.Level.People.Count; i++)
             {
                 var person = game.Level.People[i];
-                Line("person", i, person.transform, person.State + " " + person.Reaction);
+                Line("person", i, person.transform, person.IsAway ? "indoors" : person.State + " " + person.Reaction);
             }
             for (int i = 0; i < game.Life.Gulls.Count; i++)
             {
                 var gull = game.Life.Gulls[i];
                 Line("gull", i, gull.transform, gull.Now + (gull.Loot != null ? " " + gull.Loot.Type : ""));
             }
+            var boats = game.Life.GetComponentsInChildren<BoatRoute>();
+            for (int i = 0; i < boats.Length; i++)
+            {
+                Line("boat", i, boats[i].Boat, "sails");
+            }
+            Line("cart", 0, game.Cart.transform, "stands");
+            for (int i = 0; i < game.Everyone.Count; i++)
+            {
+                var one = game.Everyone[i];
+                bool isHost = one is RemoteOrangutan other ? other.Number == 1 : game.DecidesWorld;
+                Line("orangutan", isHost ? 1 : 2, one.transform, one.State + " " + (one.Carried != null ? one.Carried.Type : "-") + " wears " + Clothes(one));
+            }
             return lines.ToString();
+        }
+
+        private static string Clothes(IOrangutan one)
+        {
+            var wearer = one.transform.GetComponent<CosmeticWearer>();
+            var text = new StringBuilder();
+            foreach (CosmeticSlot slot in Enum.GetValues(typeof(CosmeticSlot)))
+            {
+                text.Append(wearer.At(slot)?.Item.Id ?? "-").Append(' ');
+            }
+            return text.ToString().TrimEnd();
         }
 
         private static PropItem Find(SandboxGame game, string[] parts)

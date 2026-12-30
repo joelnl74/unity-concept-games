@@ -324,20 +324,25 @@ namespace OrangutanSandbox
         public string DebugStatus() =>
             "State " + Ape.State + (Ape.Hold != null ? " on " + Ape.Hold.Name : "") + "\nTarget " + (Ape.CartTargeted ? "cart" : Ape.Target != null ? Ape.Target.Name : "none") +
             GrabStatus() + "\nSpeed " + Ape.Velocity.magnitude.ToString("0.0") + "   Cart " + Cart.Speed.ToString("0.0") + (Cart.Cruising ? " (rolling by itself)" : "") + "   Wheels down " + Cart.WheelsDown +
-            "\nStunts " + StuntsDone + "   Best " + BestHolds + " holds, " + BestSeconds.ToString("0.0") + " s   Knocked over " + Knocked + "\nNearest person " + Nearest(Ape.transform.position).Describe() + (Day != null ? DayDebug.Status(Day) : "");
+            "\nStunts " + StuntsDone + "   Best " + BestHolds + " holds, " + BestSeconds.ToString("0.0") + " s   Knocked over " + Knocked + "\nNearest person " + (Nearest(Ape.transform.position) is Townsperson near ? near.Describe() : "none, all indoors") + (Day != null ? DayDebug.Status(Day) : "");
 
         public Townsperson Nearest(Vector3 p)
         {
             Townsperson best = null;
             foreach (var t in Level.People)
-                if (best == null || (t.transform.position - p).sqrMagnitude < (best.transform.position - p).sqrMagnitude) best = t;
+                if (!t.IsAway && (best == null || (t.transform.position - p).sqrMagnitude < (best.transform.position - p).sqrMagnitude)) best = t;
             return best;
         }
 
         int visited = -1;
         void VisitNext()
         {
-            visited = (visited + 1) % Level.People.Count;
+            int all = Level.People.Count;
+            for (int i = 0; i < all; i++)
+            {
+                visited = (visited + 1) % all;
+                if (!Level.People[visited].IsAway) break;
+            }
             Ape.Teleport(Level.People[visited].transform.position + new Vector3(-7f, 0.4f, 0f));
             Cam.Yaw = 80f;
             Cam.Snap();

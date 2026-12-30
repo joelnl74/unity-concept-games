@@ -74,6 +74,63 @@ namespace Orangutan.Playtest.Tests
             }
         }
 
+        // A computer that was held up reads what arrived meanwhile at a frame time from before.
+        [Test]
+        public void ALongFrameDoesNotMakeTheOtherWindowSeemAhead()
+        {
+            var lag = new FrameLag();
+            var clock = new PeerClock();
+            const double onTheWay = 0.05, usual = 0.004;
+            double Late(double frame, double real)
+            {
+                clock.Hear((ushort)((real - onTheWay) * 1000.0), frame + lag.At(real, frame));
+                return frame - clock.PlayTime(frame, Delay);
+            }
+
+            double before = 0.0;
+            for (double t = 1.0; t < 3.0; t += 1.0 / 60.0)
+            {
+                before = Late(t, t + usual);
+            }
+            for (int n = 0; n < 30; n++)
+            {
+                Late(3.0, 3.5);         // all in the one frame that took half a second
+            }
+            for (double t = 3.5; t < 5.0; t += 1.0 / 60.0)
+            {
+                Assert.AreEqual(before, Late(t, t + usual), 0.02);
+            }
+        }
+
+        [Test]
+        public void ADifferenceThatStaysBecomesTheUsualOne()
+        {
+            var lag = new FrameLag();
+            Assert.AreEqual(0.0, lag.At(1.0, 1.0), 1e-6);
+            Assert.AreEqual(0.1, lag.At(2.1, 2.0), 0.021);
+            for (double t = 2.0; t < 9.0; t += 0.1)
+            {
+                lag.At(t + 0.1, t);
+            }
+            Assert.AreEqual(0.0, lag.At(9.1, 9.0), 1e-6);
+        }
+
+        // The clock of a player who comes back with a fresh window may be far behind the one from before.
+        [Test]
+        public void ANewSenderIsShownInTheirOwnTime()
+        {
+            var clock = new PeerClock();
+            var track = new SnapshotTrack<Report>(clock);
+            track.Add(At(50.0, Vector3.zero, Vector3.zero), 100.0);
+            track.Sample(100.5, Delay, Ahead, Jump, out _, out _, out _, out _);
+            track.Clear();
+            clock.Forget();
+            track.Add(At(3.0, Vector3.zero, Vector3.right * 10f), 200.0);
+            track.Add(At(3.1, Vector3.right, Vector3.right * 10f), 200.1);
+            Assert.IsTrue(track.Sample(200.15, Delay, Ahead, Jump, out _, out _, out _, out var shown));
+            Assert.AreEqual(0.5f, shown.x, 0.05f, "half way between its first two reports");
+        }
+
         [Test]
         public void ItStopsWhenNothingArrives()
         {

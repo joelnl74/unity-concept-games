@@ -13,8 +13,12 @@ MonoBehaviour:
   m_Name: CoopConfig
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox.Coop::OrangutanSandbox.Coop.CoopConfig
   maxPlayers: 2
-  protocol: 3
+  protocol: 5
   tickRate: 30
+  signInterval: 0.5
+  lateAfter: 2.5
+  goneAfter: 8
+  loadingLimit: 60
   sendRate: 30
   restRate: 5
   interpolationDelayMs: 100
@@ -26,11 +30,23 @@ MonoBehaviour:
   partnerLeadMs: 120
   itemRate: 20
   peopleRate: 12
+  viewRate: 10
   handoverTime: 0.35
   handoverLimit: 5
   causeRadius: 2
   strayTime: 0.8
   gullInterval: 3
+  clockInterval: 2
+  collectPatience: 0.5
+  newsTime: 5
+  joiningText: Player {0} is coming.
+  hereText: Player {0} is here.
+  lateText: "No news from Player {0}. Waiting for them\u2026"
+  backText: Player {0} is back.
+  leftText: Player {0} left. You can play on; they can join again.
+  lostText: The connection to Player {0} broke. You can play on; they can join again.
+  hostLeftText: Player {0} closed the shared game. You play on alone from here.
+  hostLostText: The connection to Player {0} broke. You play on alone from here.
   stuntText: 'Player {0}: {1} holds in {2:0.0} s'
   caughtText: ', caught by Player {0}'
   droppedInText: Player {0} dropped in.

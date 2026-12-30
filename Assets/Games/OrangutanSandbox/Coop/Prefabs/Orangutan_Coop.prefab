@@ -87,6 +87,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3481647501896837993, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8001696292164013170}
+    - targetCorrespondingSourceObject: {fileID: 3481647501896837993, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8783781136471137577}
   m_SourcePrefab: {fileID: 100100000, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
 --- !u!114 &53988243723895257 stripped
 MonoBehaviour:
@@ -123,11 +126,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
   GlobalObjectIdHash: 2908168833
   InScenePlacedSourceGlobalObjectIdHash: 0
+  GhostObject: {fileID: 0}
+  HasGhost: 0
+  HadBridge: 0
+  m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  <InScenePlaced>k__BackingField: 0
+  m_InScenePlaced: 0
   ActiveSceneSynchronization: 0
   SceneMigrationSynchronization: 0
   SpawnWithObservers: 1
@@ -135,6 +142,7 @@ MonoBehaviour:
   AutoObjectParentSync: 0
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
+  NetworkObjectBridge: {fileID: 0}
 --- !u!114 &4139932128221649106
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -185,11 +193,36 @@ MonoBehaviour:
   config: {fileID: 11400000, guid: 58850e2de2b103e4b873db526c64be25, type: 2}
   controller: {fileID: 53988243723895257}
   capsule: {fileID: 6759133096934644819}
+--- !u!114 &8783781136471137577
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2764536932062727014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7651a354200e0414a82e7b4c90e976b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox.Coop::OrangutanSandbox.Coop.CoopOutfit
+  ShowTopMostFoldoutHeaderGroup: 1
+  wearer: {fileID: 2974649214460412062}
 --- !u!4 &2813161903240441146 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3532664465116695861, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
   m_PrefabInstance: {fileID: 1588873765937471503}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2974649214460412062 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4558984186902159505, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+  m_PrefabInstance: {fileID: 1588873765937471503}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2764536932062727014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc42949d2557b7045a6b2f1b34203f22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticWearer
 --- !u!114 &4663297295193340369 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6249743300466186718, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}

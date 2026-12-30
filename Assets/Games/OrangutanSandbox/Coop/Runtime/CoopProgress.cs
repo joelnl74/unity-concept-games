@@ -7,16 +7,21 @@ namespace OrangutanSandbox.Coop
 {
     /// <summary>
     /// What two players achieve together: the stunt, whose result the host confirms and both read in the same words, the valet job and
-    /// the count of people knocked over. Also sets the guest's waves going in step with the host's.
+    /// the count of people knocked over. Also keeps the guest's waves, clouds and boats in step with the host's.
     /// </summary>
     public sealed class CoopProgress : NetworkBehaviour
     {
+        private const float TooFar = 1f;        // s; from here on the clock is set, below it is moved without anybody seeing it
+        private const float Pull = 0.1f;        // s per s
+
         [SerializeField] private CoopConfig config;
         [SerializeField, Tooltip("Knows who sat where when a stunt ended")]
         private CoopCart cart;
 
         private readonly NetworkVariable<TownFacts> facts = new NetworkVariable<TownFacts>();
         private SandboxGame game;
+        private float sinceTime, clockOff;
+        private bool isClockSet;
 
         /// <summary>Stunts confirmed since this window came in, of both players.</summary>
         public int StuntsShown { get; private set; }
@@ -49,9 +54,23 @@ namespace OrangutanSandbox.Coop
 
         private void Update()
         {
-            if (IsSpawned && IsServer && game != null)
+            if (!IsSpawned || game == null)
             {
-                facts.Value = new TownFacts { Knocked = (ushort)game.Knocked, IsJobDone = game.MissionDone };
+                return;
+            }
+            if (!IsServer)
+            {
+                float step = Mathf.MoveTowards(0f, clockOff, Pull * Time.deltaTime);
+                clockOff -= step;
+                WorldClock.Set(WorldClock.Now + step);
+                return;
+            }
+            facts.Value = new TownFacts { Knocked = (ushort)game.Knocked, IsJobDone = game.MissionDone };
+            sinceTime += Time.unscaledDeltaTime;
+            if (sinceTime > config.ClockInterval && game.Everyone.Count > 1)
+            {
+                sinceTime = 0f;
+                TimeRpc(WorldClock.Now);        // a window that stuttered has lost a little
             }
         }
 
@@ -106,7 +125,7 @@ namespace OrangutanSandbox.Coop
             }
         }
 
-        // ------------------------------------------------------------------ the waves
+        // ------------------------------------------------------------------ waves, clouds and boats
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         private void AskTimeRpc() => TimeRpc(WorldClock.Now);
 
@@ -114,7 +133,13 @@ namespace OrangutanSandbox.Coop
         private void TimeRpc(float now)
         {
             float there = NetworkManager.NetworkConfig.NetworkTransport.GetCurrentRtt(NetworkManager.ServerClientId) * 0.0005f;
-            WorldClock.Set(now + there);
+            clockOff = now + there - WorldClock.Now;
+            if (!isClockSet || Mathf.Abs(clockOff) > TooFar)
+            {
+                isClockSet = true;
+                WorldClock.Set(now + there);
+                clockOff = 0f;
+            }
         }
     }
 }

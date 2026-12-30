@@ -12,6 +12,9 @@ namespace OrangutanSandbox
     {
         private readonly List<IOrangutan> everyone = new List<IOrangutan>(2);
         private OrangutanController placed;
+        private Vector3 leftAt;             // where the orangutan of this window was when it stopped playing
+        private float leftFacing;
+        private bool wasInCart;
 
         /// <summary>Every orangutan in the town, the one of this window first. Empty while a shared town waits for its players.</summary>
         public IReadOnlyList<IOrangutan> Everyone => everyone;
@@ -57,7 +60,10 @@ namespace OrangutanSandbox
         /// <summary>The orangutan of this window is about to go away. Everything keeps a valid one to look at.</summary>
         public void StopPlaying()
         {
-            if (ape.State == ApeState.Cart)
+            leftAt = ape.transform.position;
+            leftFacing = ape.Facing;
+            wasInCart = ape.State == ApeState.Cart;
+            if (wasInCart)
             {
                 Cart.SetOccupied(false, false);
             }
@@ -67,6 +73,31 @@ namespace OrangutanSandbox
             Feedback.Follow(ape);
             IsWaiting = true;
             FollowOwn();
+        }
+
+        /// <summary>
+        /// The shared game is over but this player is still in the town: from here on it is a town for one, with the placed orangutan
+        /// where the one of this window was. Whoever took things along from the other window has to give them back before.
+        /// </summary>
+        public void GoOnAlone()
+        {
+            IsShared = false;
+            DecidesWorld = true;
+            if (localPlayer != null)
+            {
+                localPlayer.IsSolo = true;
+            }
+            placed.transform.SetPositionAndRotation(leftAt, Quaternion.Euler(0f, leftFacing, 0f));
+            placed.gameObject.SetActive(true);
+            PlayAs(placed);
+            if (wasInCart)
+            {
+                placed.SitInCart();
+            }
+            else
+            {
+                placed.Teleport(leftAt);
+            }
         }
 
         private void FollowOwn()

@@ -17,3 +17,12 @@
 .arrow__line--down { rotate: -42deg; }
 .partner--away.partner--one .arrow__line { background-color: rgb(255, 199, 44); }
 .partner--away.partner--two .arrow__line { background-color: rgb(143, 226, 205); }
+
+/* Side by side the badge says enough. */
+.partner--near #plate { padding: 0 6px 0 6px; }
+.partner--near #badge { margin-right: 0; }
+.partner--near #name, .partner--near #distance { display: none; }
+
+/* The other window does not answer: the badge pales and the words say so. */
+.partner--late #shape { opacity: 0.45; }
+.partner--late #distance { color: rgb(255, 214, 120); }

@@ -16,7 +16,7 @@ namespace OrangutanSandbox
 
         private Vector3 mirrorPosition;
         private Quaternion mirrorRotation = Quaternion.identity;
-        private float aheadUntil = -1f, aheadSince = -99f;
+        private float aheadUntil = -1f, aheadSince = -99f, usualSpin;
 
         /// <summary>True when another window decides what they do.</summary>
         public bool IsMirror { get; private set; }
@@ -46,12 +46,51 @@ namespace OrangutanSandbox
 
         public void BeginMirror()
         {
+            if (!IsMirror)
+            {
+                usualSpin = body.maxAngularVelocity;
+            }
             IsMirror = true;
             body.useGravity = false;
             body.constraints = RigidbodyConstraints.None;
             body.maxAngularVelocity = FastestSpin;
             mirrorPosition = body.position;
             mirrorRotation = body.rotation;
+        }
+
+        /// <summary>The host is gone and this window decides from now on. They pull themselves together and think for themselves again.</summary>
+        public void EndMirror()
+        {
+            if (!IsMirror)
+            {
+                return;
+            }
+            bool hasFallen = down || Tumbling;
+            IsMirror = false;
+            aheadUntil = -1f;
+            body.useGravity = true;
+            body.maxAngularVelocity = usualSpin;
+            if (Carrying != null)
+            {
+                Drop(Vector3.up);
+            }
+            target = null;
+            watched = null;
+            things.TakeOver();
+            if (IsAway)
+            {
+                return;             // they come out in the morning, see TownNight
+            }
+            if (hasFallen)
+            {
+                down = true;
+                upFrom = body.rotation;
+            }
+            else
+            {
+                StandUp(transform.position);
+            }
+            Recover(hasFallen);
         }
 
         /// <summary>Call every physics step with what the host reported.</summary>

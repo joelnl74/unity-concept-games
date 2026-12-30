@@ -16,8 +16,8 @@ namespace Orangutan.Playtest.Tests
     // One process: the room, the way into solo, and that nothing of the network stays behind.
     public sealed class PlaytestRoomTests
     {
-        private const int Port = 7777;
         private PlaytestPanel panel;
+        private int port;
 
         private IEnumerator OpenRoom()
         {
@@ -26,6 +26,7 @@ namespace Orangutan.Playtest.Tests
             yield return null;
             panel = Object.FindAnyObjectByType<PlaytestPanel>();
             Assert.IsNotNull(panel);
+            port = FreePort.GiveTo(panel);
         }
 
         [UnityTearDown]
@@ -44,8 +45,9 @@ namespace Orangutan.Playtest.Tests
             yield return OpenRoom();
             AssertOneOfEach(1);
             Assert.IsTrue(Control("solo").enabledInHierarchy);
-            Assert.IsFalse(Control("host").enabledInHierarchy, "Relay is off, so hosting online must be too");
-            Assert.IsFalse(Control("join").enabledInHierarchy);
+            // the public project has no online play; a private one that is set up has it, but does not touch it before somebody asks
+            Assert.AreEqual(panel.CloudBlockReason == null, Control("host").enabledInHierarchy);
+            Assert.AreEqual(panel.CloudBlockReason == null, Control("openJoin").enabledInHierarchy);
             Assert.IsTrue(panel.IsIdle);
             Assert.AreEqual(ServicesInitializationState.Uninitialized, UnityServices.State);
         }
@@ -110,10 +112,10 @@ namespace Orangutan.Playtest.Tests
         {
             yield return OpenRoom();
             LogAssert.ignoreFailingMessages = true;
-            using (new UdpClient(new IPEndPoint(IPAddress.Loopback, Port)))
+            using (new UdpClient(new IPEndPoint(IPAddress.Loopback, port)))
             {
                 Click("hostLocal");
-                StringAssert.Contains("Port " + Port + " is already in use", panel.StatusText);
+                StringAssert.Contains("Port " + port + " is already in use", panel.StatusText);
                 yield return WaitFor(() => panel.IsIdle);
             }
             Click("hostLocal");
@@ -127,7 +129,7 @@ namespace Orangutan.Playtest.Tests
             LogAssert.ignoreFailingMessages = true;
             Click("joinLocal");
             yield return WaitFor(() => panel.IsIdle, 20f);
-            StringAssert.Contains("No local host answered on port " + Port, panel.StatusText);
+            StringAssert.Contains("No local host answered on port " + port, panel.StatusText);
             Assert.IsTrue(Control("solo").enabledInHierarchy);
         }
 

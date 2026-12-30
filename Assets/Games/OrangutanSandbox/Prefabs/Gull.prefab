@@ -707,7 +707,9 @@ MonoBehaviour:
   - {fileID: 6946116032827837225}
   head: {fileID: 6380267492361749354}
   jaw: {fileID: 7945720729511145763}
+  standing: 0.24
   beak: {fileID: 5188004329877954926}
+  tucked: {x: 20, y: 165, z: 0}
 --- !u!1 &5964280409140257808
 GameObject:
   m_ObjectHideFlags: 0

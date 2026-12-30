@@ -18,6 +18,7 @@
                             <ui:Button name="openSettings" text="Settings" class="menu-item button" />
                             <ui:Button name="openLog" text="Event log" class="menu-item button" />
                             <ui:Button name="openWardrobe" text="Wardrobe" class="menu-item button" />
+                            <ui:Button name="invite" class="menu-item button" style="display: none;" />
                             <ui:Button name="restart" text="Restart this game" class="menu-item button" />
                             <ui:Button name="hub" text="Back to hub" class="menu-item button" />
                             <ui:Button name="quit" text="Quit" class="menu-item button" />

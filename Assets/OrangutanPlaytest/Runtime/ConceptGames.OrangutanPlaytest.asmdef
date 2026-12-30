@@ -1,7 +1,7 @@
 {
     "name": "ConceptGames.OrangutanPlaytest",
     "rootNamespace": "Orangutan.Playtest",
-    "references": ["ConceptGames.Shared", "ConceptGames.OrangutanSandbox.Coop", "Unity.Netcode.Runtime", "Unity.Services.Core", "Unity.Services.Core.Environments", "Unity.Services.Authentication", "Unity.Services.Multiplayer"],
+    "references": ["ConceptGames.Shared", "ConceptGames.OrangutanSandbox.Coop", "Unity.Netcode.Runtime", "Unity.Services.Core", "Unity.Services.Core.Environments", "Unity.Services.Authentication", "Unity.Services.Multiplayer", "Unity.Networking.Transport", "Unity.InputSystem"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

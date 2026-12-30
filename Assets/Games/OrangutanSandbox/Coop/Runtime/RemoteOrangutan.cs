@@ -105,7 +105,7 @@ namespace OrangutanSandbox.Coop
         {
             if (snapshot.IsValid(game.Level.Grips.Count))
             {
-                track.Add(snapshot, CoopTime.Now);
+                track.Add(snapshot, CoopTime.Heard);
             }
         }
 

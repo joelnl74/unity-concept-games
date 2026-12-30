@@ -44,7 +44,7 @@ namespace OrangutanSandbox
         void SawLanding(Vector3 at)
         {
             var eye = who.transform.position + Vector3.up * 1.5f;
-            if ((at - eye).magnitude > config.ApplaudRange || Physics.Linecast(eye, at + Vector3.up * 1.6f, Layers.World, QueryTriggerInteraction.Ignore)) return;
+            if (who.IsAway || (at - eye).magnitude > config.ApplaudRange || Physics.Linecast(eye, at + Vector3.up * 1.6f, Layers.World, QueryTriggerInteraction.Ignore)) return;
             stage = at;
             applaudAt = Time.time + Random.Range(0.1f, 0.6f);
         }

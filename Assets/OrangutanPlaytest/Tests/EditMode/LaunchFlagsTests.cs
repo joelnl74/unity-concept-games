@@ -44,6 +44,14 @@ namespace Orangutan.Playtest.Tests
         }
 
         [Test]
+        public void TwoWindowsCanBeTwoPlayersOnline()
+        {
+            Assert.AreEqual("a", LaunchFlags.Read(new[] { "game", "-osLocal", "-osProfile", "a" }).Profile);
+            Assert.AreEqual("", LaunchFlags.Read(new[] { "game", "-osProfile", "a" }).Profile, "only for the two-window test");
+            Assert.AreEqual("", LaunchFlags.Read(new[] { "game", "-osLocal", "-osProfile", "somebody" }).Profile, "Unity allows 30 characters in all");
+        }
+
+        [Test]
         public void AMissingPortIsReported()
         {
             StringAssert.Contains("-osPort", LaunchFlags.Read(new[] { "game", "-osLocal", "-osPort" }).PortProblem);

@@ -28,6 +28,15 @@ namespace OrangutanSandbox
             stayUntil = stoleAt = float.MaxValue;       // it goes on with what it does until the host says otherwise
         }
 
+        /// <summary>The host is gone and the flock of this window decides from now on.</summary>
+        public void EndMirror()
+        {
+            IsMirror = flock.IsMirror = false;
+            stayUntil = Time.time + timeAway;
+            stoleAt = Time.time;
+            off = Vector3.zero;
+        }
+
         /// <summary>What the host's gull does, and from where.</summary>
         public void Follow(Mode mode, Vector3 position, Vector3 speed, PropItem prey, bool isStruck)
         {
@@ -59,13 +68,17 @@ namespace OrangutanSandbox
             }
         }
 
-        /// <summary>The feathers and cries that go with it, as in TakeOff, Hit, Steal and Grab.</summary>
+        /// <summary>The feathers and cries that go with it, as in TakeOff, Hit, Steal, Grab and SetOff.</summary>
         private void Announce(Mode mode, bool isStruck)
         {
             var at = transform.position;
             if (mode == Mode.Swoop)
             {
                 game.Audio.PlayAt("gull_cry", at, 0.8f, 0.1f);
+            }
+            if (mode == Mode.Round && (Now == Mode.Sit || Now == Mode.Sleep))
+            {
+                game.Audio.PlayAt("gull_flap", at, 0.4f, 0.2f);
             }
             if (mode != Mode.Burst)
             {

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace OrangutanSandbox.Coop
 {
     /// <summary>
-    /// One townsperson as the host has them: 15 bytes, 6 more while they look at something, 4 more while they roll over the pavement
+    /// One townsperson as the host has them, in the street or indoors for the night: 15 bytes, 6 more while they look at something, 4 more while they roll over the pavement
     /// and 1 more while they dive. The clock is told once for all of a message.
     /// </summary>
     public struct PersonSnapshot : INetworkSerializable, ITimedMotion
@@ -20,7 +20,9 @@ namespace OrangutanSandbox.Coop
             null, "voice_hm", "folk_gasp", "folk_whoa", "folk_grumble", "folk_film", "folk_boing", "folk_hum", "folk_hello", "folk_clap", "folk_hey", "folk_thanks"
         };
 
-        private byte index;
+        private const byte AwayFlag = 128;
+
+        private byte index;         // and whether they are indoors
         private uint bits;
         private ushort x, y, z;
         private uint speed;
@@ -31,7 +33,8 @@ namespace OrangutanSandbox.Coop
         private byte dodge;
 
         public ushort Clock { get; set; }
-        public int Index => index;
+        public int Index => index & ~AwayFlag;
+        public bool IsAway => (index & AwayFlag) != 0;
         public Vector3 Position => Quantize.Place(x, y, z);
         public Vector3 Velocity => Quantize.Speed(speed);
         public float Yaw => Quantize.Turn(yaw, 8);
@@ -63,13 +66,13 @@ namespace OrangutanSandbox.Coop
         public static PersonSnapshot Take(int index, Townsperson person, ushort clock)
         {
             var view = person.View;
-            var s = new PersonSnapshot { index = (byte)index, Clock = clock };
+            var s = new PersonSnapshot { index = (byte)(index | (person.IsAway ? AwayFlag : 0)), Clock = clock };
             int sound = Mathf.Max(0, System.Array.IndexOf(Sounds, person.LastSound));
             s.bits = (uint)view.State | (uint)view.Reaction << ReactionShift | (uint)view.Step << StepShift | (uint)sound << SoundShift |
                 (view.IsAboutToTidy ? TidyFlag : 0) | (view.Stares ? StareFlag : 0) | (view.IsDown ? DownFlag : 0) | (view.IsChasing ? ChaseFlag : 0) |
                 (view.HasGivenUp ? GaveUpFlag : 0) | (view.HasLifted ? LiftFlag : 0) | (person.SoundsPlayed % 2 == 1 ? OddFlag : 0);
             Quantize.Place(person.transform.position, out s.x, out s.y, out s.z);
-            s.speed = Quantize.Speed(person.Body.linearVelocity);
+            s.speed = Quantize.Speed(person.IsAway ? Vector3.zero : person.Body.linearVelocity);
             s.yaw = (byte)Quantize.Turn(view.Yaw, 8);
             s.glance = (sbyte)Mathf.Clamp(Mathf.RoundToInt(view.Glance), -127, 127);
             Quantize.Place(view.Look, out s.lookX, out s.lookY, out s.lookZ);
@@ -79,7 +82,7 @@ namespace OrangutanSandbox.Coop
         }
 
         /// <summary>The same behaviour, which must not get lost on the way.</summary>
-        public bool ActsLike(in PersonSnapshot o) => bits == o.bits;
+        public bool ActsLike(in PersonSnapshot o) => bits == o.bits && IsAway == o.IsAway;
 
         /// <summary>Nothing anybody would notice has changed.</summary>
         public bool ShowsTheSame(in PersonSnapshot o)

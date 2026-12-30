@@ -51,5 +51,28 @@ namespace OrangutanSandbox
         [Min(0f)] public float CarryTime = 7f;
         [Tooltip("...and then eats it, s. After that it is back where it belongs.")]
         [Min(0f)] public float EatTime = 3f;
+
+        [Header("Night")]
+        [Tooltip("Share of the gulls that sleep at night, as far as there are roosts for them. The others carry on as by day.")]
+        [Range(0f, 1f)] public float NightSleepers = 0.8f;
+        [Tooltip("They leave for their roosts within this time after nightfall, shortest and longest, s.")]
+        public Vector2 BedTime = new Vector2(1f, 25f);
+        [Tooltip("They wake up within this time after daybreak, shortest and longest, s.")]
+        public Vector2 WakeTime = new Vector2(1f, 20f);
+        [Tooltip("From landing on a roost until the head is tucked in, s.")]
+        [Min(0f)] public float DozeOff = 2.5f;
+        [Tooltip("Height of their round above a roost, before they come down on it, m.")]
+        [Min(0f)] public float RoostRound = 9f;
+        [Tooltip("An orangutan that walks wakes a sleeping one from this near, m.")]
+        [Min(0f)] public float SleepScare = 2f;
+        [Tooltip("One that runs does so from this near, m.")]
+        [Min(0f)] public float SleepRunScare = 4f;
+        [Min(0f)] public float SleepCartScare = 3f;
+        [Tooltip("A thrown prop wakes them from this near, m.")]
+        [Min(0f)] public float SleepThrowScare = 1.5f;
+        [Tooltip("One that is woken takes other sleepers within this distance along, m.")]
+        [Min(0f)] public float SleepPanic = 2.5f;
+        [Tooltip("Shortest time in the air after being woken, s.")]
+        [Min(0f)] public float SleepAway = 6f;
     }
 }

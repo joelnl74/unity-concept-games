@@ -1,35 +1,40 @@
-/* Style A: cream card, dark teal header and text, yellow for the one thing to press first. */
+/* Style A: cream card, dark teal header and text, yellow for the one thing to press first.
+   The panel is 800 high whatever the window: 1 here is 1.35 pixels at 1920x1080, so 20 is the smallest text (27 pixels). */
 #overlay { flex-grow: 1; align-items: center; justify-content: center; }
-#card { width: 440px; border-radius: 22px; background-color: rgb(250, 243, 226); color: rgb(18, 58, 66); }
+#card { width: 580px; border-radius: 22px; background-color: rgb(250, 243, 226); color: rgb(18, 58, 66); }
 
-.header { padding: 18px 28px 16px 28px; border-top-left-radius: 22px; border-top-right-radius: 22px; background-color: rgb(17, 66, 76); }
+.header { flex-direction: row; align-items: flex-end; justify-content: space-between; padding: 12px 28px 12px 28px; border-top-left-radius: 22px; border-top-right-radius: 22px; background-color: rgb(17, 66, 76); }
 .title { margin: 0; padding: 0; font-size: 34px; -unity-font-style: bold; color: rgb(255, 250, 236); }
-.subtitle { margin: 0; padding: 0; font-size: 15px; color: rgb(168, 218, 209); }
-.body { padding: 20px 28px 16px 28px; }
+.subtitle { margin: 0 0 4px 0; padding: 0; font-size: 20px; color: rgb(168, 218, 209); }
+.body { padding: 16px 28px 12px 28px; }
 
-.section { margin: 18px 0 4px 0; padding: 0; font-size: 16px; -unity-font-style: bold; }
-.hint { margin: 6px 0 0 0; padding: 0; font-size: 14px; color: rgb(78, 108, 110); -unity-text-align: middle-center; }
+.section { margin: 14px 0 2px 0; padding: 0; font-size: 20px; -unity-font-style: bold; }
+.section--first { margin-top: 0; }
+.hint { margin: 4px 0 0 0; padding: 0; font-size: 20px; color: rgb(66, 94, 97); white-space: normal; -unity-text-align: middle-center; }
 .row { flex-direction: row; }
-.status { margin: 18px 0 0 0; padding: 12px 14px; min-height: 64px; border-radius: 12px; background-color: rgb(224, 236, 226); font-size: 15px; white-space: normal; -unity-text-align: middle-left; }
-.revision { margin: 10px 0 0 0; padding: 0; font-size: 12px; color: rgb(98, 124, 124); -unity-text-align: middle-center; }
+.status { margin: 12px 0 0 0; padding: 8px 14px; min-height: 68px; border-radius: 12px; background-color: rgb(224, 236, 226); font-size: 20px; white-space: normal; -unity-text-align: middle-left; }
+.revision { margin: 6px 0 0 0; padding: 0; font-size: 20px; color: rgb(66, 94, 97); -unity-text-align: middle-center; }
+.code { margin: 2px 0 2px 0; padding: 4px; border-radius: 12px; background-color: rgb(17, 66, 76); color: rgb(255, 250, 236); font-size: 58px; -unity-font-style: bold; letter-spacing: 8px; -unity-text-align: middle-center; white-space: pre; }
 
-#card Button { flex-grow: 1; min-height: 42px; margin: 6px 0 0 0; border-width: 2px; border-color: rgb(17, 66, 76); border-radius: 12px; font-size: 16px; background-image: none; background-color: rgb(255, 252, 243); color: rgb(17, 66, 76); transition-property: background-color; transition-duration: 0.12s; }
+#card Button { flex-grow: 1; min-height: 46px; margin: 6px 0 0 0; border-width: 3px; border-color: rgb(17, 66, 76); border-radius: 12px; font-size: 21px; background-image: none; background-color: rgb(255, 252, 243); color: rgb(17, 66, 76); transition-property: background-color, scale; transition-duration: 0.12s; }
 #card Button:hover { background-color: rgb(214, 234, 226); }
 #card Button:active { background-color: rgb(190, 218, 210); }
-#card Button:focus { border-color: rgb(236, 128, 34); }
 #card Button:disabled { opacity: 0.42; }
-#card Button.primary { min-height: 62px; margin-top: 0; border-color: rgb(226, 158, 12); font-size: 23px; -unity-font-style: bold; background-color: rgb(255, 199, 44); }
+#card Button.primary { min-height: 56px; border-color: rgb(226, 158, 12); font-size: 24px; -unity-font-style: bold; background-color: rgb(255, 199, 44); }
 #card Button.primary:hover { background-color: rgb(255, 214, 92); }
 #card Button.primary:active { background-color: rgb(244, 182, 22); }
-#card Button.primary:focus { border-color: rgb(236, 128, 34); }
+/* one thing has the focus: filled, ringed and slightly larger, as in the menus of the town */
+#card Button:focus { border-color: rgb(255, 199, 44); background-color: rgb(17, 66, 76); color: rgb(255, 250, 236); scale: 1.02 1.02; }
 
-#card #hostLocal { flex-basis: 0; margin-right: 5px; }
-#card #joinLocal { flex-basis: 0; margin-left: 5px; }
-#card #join { flex-grow: 0; margin-left: 8px; padding-left: 14px; padding-right: 14px; }
-#invite { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 6px 0 0 0; font-size: 15px; }
-#invite > .unity-label { min-width: 48px; padding-top: 0; -unity-text-align: middle-left; color: rgb(18, 58, 66); }
-#invite > .unity-base-text-field__input { padding-left: 8px; border-width: 2px; border-color: rgb(150, 178, 174); border-radius: 12px; background-color: rgb(255, 252, 243); color: rgb(18, 58, 66); }
-#invite:disabled { opacity: 0.42; }
+#card Button.key { flex-basis: 0; min-height: 40px; margin: 4px 2px 0 2px; padding: 0; font-size: 23px; -unity-font-style: bold; }
+#card Button.key:focus { scale: 1.08 1.08; }
+#card Button.half, #card #hostLocal, #card #joinLocal { flex-basis: 0; margin-left: 2px; margin-right: 2px; }
+
+#help { position: absolute; right: 5%; bottom: 5%; flex-direction: row; align-items: center; padding: 6px 4px 6px 12px; border-radius: 14px; background-color: rgba(9, 34, 40, 0.84); }
+.cg-key { flex-direction: row; align-items: center; margin-right: 16px; }
+.cg-key__chip { margin: 0 8px 0 0; padding: 0 6px; min-width: 30px; height: 30px; border-radius: 7px; background-color: rgb(255, 250, 236); color: rgb(14, 38, 44); font-size: 20px; -unity-font-style: bold; -unity-text-align: middle-center; }
+.cg-key--pad .cg-key__chip { border-radius: 15px; }
+.cg-key__text { margin: 0; padding: 0; color: rgb(255, 250, 236); font-size: 20px; }
 
 /* The bay under the camera's plain sky, so the room needs no light and no models. */
 .bay { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background-color: rgb(43, 128, 173); border-top-width: 10px; border-top-color: rgb(74, 122, 84); }

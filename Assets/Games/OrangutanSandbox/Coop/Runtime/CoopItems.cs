@@ -27,6 +27,8 @@ namespace OrangutanSandbox.Coop
         private float sinceSent;
 
         public IReadOnlyList<SharedItem> Items => items;
+        /// <summary>This window knows where everything is. The guest does once the host has answered; until then it touches nothing.</summary>
+        public bool IsTold { get; private set; }
         /// <summary>Props on the move, which are told about all the time. 0 when everything rests or is held.</summary>
         public int ActiveCount
         {
@@ -60,6 +62,7 @@ namespace OrangutanSandbox.Coop
                 }
             }
             game.Left += OnLeft;
+            IsTold = IsServer;
             if (!IsServer)
             {
                 ArrivedRpc();
@@ -85,12 +88,16 @@ namespace OrangutanSandbox.Coop
                 }
             }
             game.Left -= OnLeft;
+            if (!IsServer)
+            {
+                LetGoOfAll();
+            }
             game = null;
         }
 
         /// <summary>
-        /// A player stands in the town now. They are told about everything that is not where the scene has it: what was sent while
-        /// their town loaded may be lost.
+        /// A player stands in the town now. They are told about every single thing, also what never moved: that is about 2.5 KB, once,
+        /// and leaves no room for a difference nobody thought of. What was sent while their town loaded may be lost.
         /// </summary>
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         private void ArrivedRpc()
@@ -99,13 +106,74 @@ namespace OrangutanSandbox.Coop
             {
                 return;
             }
+            var batch = new Batch<ItemEvent>(CoopTime.Clock);
             foreach (var item in items)
             {
-                if (item.IsChanged)
+                batch.Add(Report(item));
+                if (batch.IsFull)
                 {
-                    ItemEventRpc(Report(item));
+                    TownItemsRpc(batch, false);
+                    batch = new Batch<ItemEvent>(batch.Clock);
                 }
             }
+            foreach (var item in items)
+            {
+                if (item.Prop.Belonging != null && item.Prop.Belonging.Broken && !item.Prop.Belonging.Worn)
+                {
+                    WasBrokenRpc((byte)item.Index);
+                }
+            }
+            TownItemsRpc(batch, true);
+        }
+
+        [Rpc(SendTo.NotServer, InvokePermission = RpcInvokePermission.Server)]
+        private void TownItemsRpc(Batch<ItemEvent> batch, bool isLast)
+        {
+            if (game == null)
+            {
+                return;
+            }
+            double at = CoopTime.Partner.Hear(batch.Clock, CoopTime.Heard);
+            for (int i = 0; i < batch.Count; i++)
+            {
+                Adopt(batch[i], at);
+            }
+            IsTold |= isLast;
+        }
+
+        /// <summary>
+        /// Where the host has it when this window comes in. Whatever this window thought so far does not count, and neither does the
+        /// number of its turn: compared with the 0 of a fresh town, a number above 127 would look like old news for ever.
+        /// </summary>
+        public void Adopt(in ItemEvent report, double at)
+        {
+            if (report.Index >= items.Length)
+            {
+                return;
+            }
+            var item = items[report.Index];
+            item.Turn = report.Turn;
+            byte now = item.WornNow;
+            bool isRight = report.Holder == now && (now != ItemEvent.Nobody || (!item.IsActive && !HasStrayed(item.Prop.transform, report.Position, report.Rotation)));
+            if (!isRight)
+            {
+                Receive(report, at);
+            }
+        }
+
+        /// <summary>It broke long ago, so without the sparks.</summary>
+        [Rpc(SendTo.NotServer, InvokePermission = RpcInvokePermission.Server)]
+        private void WasBrokenRpc(byte index)
+        {
+            if (game != null && index < items.Length && items[index].Prop.Belonging != null)
+            {
+                items[index].Prop.Belonging.Crack();
+            }
+        }
+
+        private static bool HasStrayed(Transform thing, Vector3 from, Quaternion rotation)
+        {
+            return (thing.position - from).sqrMagnitude >= StrayDistance * StrayDistance || Quaternion.Angle(thing.rotation, rotation) >= StrayAngle;
         }
 
         private static ItemEvent Report(SharedItem item)
@@ -131,7 +199,7 @@ namespace OrangutanSandbox.Coop
                 item.Turn++;
             }
             item.HasPending = false;
-            item.IsMine = item.IsActive = item.IsChanged = true;
+            item.IsMine = item.IsActive = true;
             item.Holder = holder;
             item.StrayFor = 0f;
             item.Prop.EndMirror();
@@ -142,7 +210,7 @@ namespace OrangutanSandbox.Coop
         private void OnBlown(PropItem prop)
         {
             var item = byProp[prop];
-            if (!item.IsMine || !item.IsActive)
+            if (IsTold && (!item.IsMine || !item.IsActive))
             {
                 Claim(item);
             }
@@ -151,7 +219,7 @@ namespace OrangutanSandbox.Coop
         private void OnStruck(PropItem prop, Collision c)
         {
             var item = byProp[prop];
-            if ((item.IsMine && item.IsActive) || c.rigidbody == null)
+            if (!IsTold || (item.IsMine && item.IsActive) || c.rigidbody == null)
             {
                 return;
             }
@@ -165,7 +233,7 @@ namespace OrangutanSandbox.Coop
 
         private void LateUpdate()
         {
-            if (!IsSpawned || game == null)
+            if (!IsSpawned || game == null || !IsTold)
             {
                 return;
             }
@@ -254,7 +322,7 @@ namespace OrangutanSandbox.Coop
         private void LookAfter(SharedItem item, float dt)
         {
             var at = item.Prop.transform;
-            if ((at.position - item.RestPosition).sqrMagnitude < StrayDistance * StrayDistance && Quaternion.Angle(at.rotation, item.RestRotation) < StrayAngle)
+            if (!HasStrayed(at, item.RestPosition, item.RestRotation))
             {
                 item.StrayFor = 0f;
                 return;
@@ -359,7 +427,7 @@ namespace OrangutanSandbox.Coop
             {
                 return;
             }
-            double at = CoopTime.Partner.Hear(batch.Clock, CoopTime.Now);
+            double at = CoopTime.Partner.Hear(batch.Clock, CoopTime.Heard);
             for (int i = 0; i < batch.Count; i++)
             {
                 Receive(batch[i], at);
@@ -371,7 +439,7 @@ namespace OrangutanSandbox.Coop
         {
             if (game != null)
             {
-                Receive(report, CoopTime.Partner.Hear(report.Clock, CoopTime.Now));
+                Receive(report, CoopTime.Partner.Hear(report.Clock, CoopTime.Heard));
             }
         }
 
@@ -423,7 +491,6 @@ namespace OrangutanSandbox.Coop
                 return false;
             }
             item.Turn = turn;
-            item.IsChanged = true;
             if (item.IsMine || !item.IsActive)
             {
                 item.IsMine = false;
@@ -592,13 +659,20 @@ namespace OrangutanSandbox.Coop
 
         private RemoteOrangutan Partner() => game.Everyone.Count > 1 ? game.Everyone[1] as RemoteOrangutan : null;
 
-        /// <summary>The guest is gone: what they held falls down here, and what they threw flies on.</summary>
         private void OnLeft(IOrangutan other)
         {
-            if (!IsServer)
+            if (IsServer)
             {
-                return;
+                LetGoOfAll();
             }
+        }
+
+        /// <summary>
+        /// The other player is gone: what they held falls down here, and what they threw flies on. When it was the host, so does
+        /// what the townspeople and gulls held, and everything belongs to this window from now on.
+        /// </summary>
+        private void LetGoOfAll()
+        {
             foreach (var item in items)
             {
                 if (item.HasPending && item.Pending.Holder != ItemEvent.Orangutan)
@@ -613,6 +687,10 @@ namespace OrangutanSandbox.Coop
                     continue;
                 }
                 item.IsMine = true;
+                if (!IsServer && SharedItem.IsInHand(item.Holder))
+                {
+                    PutDown(item, false);
+                }
                 item.Holder = ItemEvent.Nobody;
                 if (item.WornNow == ItemEvent.Nobody)
                 {

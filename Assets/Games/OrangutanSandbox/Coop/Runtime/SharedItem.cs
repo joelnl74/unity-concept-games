@@ -15,8 +15,6 @@ namespace OrangutanSandbox.Coop
         public bool IsMine;
         /// <summary>It is held or moves, so its place is worth telling.</summary>
         public bool IsActive;
-        /// <summary>Not where it was when the town opened.</summary>
-        public bool IsChanged;
         /// <summary>See ItemEvent.</summary>
         public byte Holder;
 

@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 6039541142738591976}
   - component: {fileID: 1992363679215733405}
   - component: {fileID: 527771554236417663}
+  - component: {fileID: 6724914800647984710}
   m_Layer: 0
   m_Name: CoopTown
   m_TagString: Untagged
@@ -54,11 +55,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
   GlobalObjectIdHash: 3724311440
   InScenePlacedSourceGlobalObjectIdHash: 0
+  GhostObject: {fileID: 0}
+  HasGhost: 0
+  HadBridge: 0
+  m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  <InScenePlaced>k__BackingField: 0
+  m_InScenePlaced: 0
   ActiveSceneSynchronization: 0
   SceneMigrationSynchronization: 0
   SpawnWithObservers: 1
@@ -66,6 +71,7 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
+  NetworkObjectBridge: {fileID: 0}
 --- !u!114 &8793943405289045889
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -103,6 +109,7 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
+  m_GenerateAccessibilityHierarchy: 1
 --- !u!114 &6067661565291667323
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -118,6 +125,8 @@ MonoBehaviour:
   document: {fileID: 2670983774844578894}
   safeArea: 0.05
   height: 1.75
+  nearDistance: 4
+  lateText: "no news\u2026"
 --- !u!114 &8920659373382503019
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -187,3 +196,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.OrangutanPlaytest.DayTime::Orangutan.Playtest.CoopDayTime
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &6724914800647984710
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8952940791024060454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a341c1005ebbdb469d950dd1ac81175, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox.Coop::OrangutanSandbox.Coop.CoopCollect
+  ShowTopMostFoldoutHeaderGroup: 1
+  config: {fileID: 11400000, guid: 58850e2de2b103e4b873db526c64be25, type: 2}

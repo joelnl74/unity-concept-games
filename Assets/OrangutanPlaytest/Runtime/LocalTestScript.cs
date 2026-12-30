@@ -15,10 +15,15 @@ namespace Orangutan.Playtest
     // It does nothing unless the player was started with -osLocal and at least one step.
     //   host, join, wave, leave, solo   press that button (it must be visible and enabled)
     //   paired, idle, received=2        wait for that state
+    //   hostOnline=file                 a private game over the internet; the code goes into this file for the other window, never into the log
+    //   giveCode=file                   the host puts it there again for a window that comes back
+    //   joinOnline=file                 wait for that file, take the code, delete the file and join
+    //   code=text                       on the page for it, as if pasted
+    //   press=name                      any other button of the panel
     //   status=text                     wait until the status line contains the text
     //   back                            the pause menu's way out of solo, then wait for a fresh panel
     //   verbose                         Netcode writes everything it does to the log
-    //   town                            the host takes both into the town
+    //   town                            the host goes into the town, with whoever is there
     //   room                            wait for the room after a shared game ended
     //   wait=3, report, shot=file.png, quit
     //   everything in the town: see CoopTestSteps
@@ -31,7 +36,7 @@ namespace Orangutan.Playtest
         [SerializeField, Min(1), Tooltip("Seconds a step may take before the run counts as failed")]
         private float stepTimeoutSeconds = 40f;
 
-        private bool isLeaving, isRunning;
+        private bool isLeaving, isRunning, isPressed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ForgetLastRun()
@@ -61,6 +66,7 @@ namespace Orangutan.Playtest
                 string verb = split < 0 ? step : step.Substring(0, split);
                 string value = split < 0 ? "" : step.Substring(split + 1);
                 float deadline = Time.realtimeSinceStartup + stepTimeoutSeconds;
+                isPressed = false;
                 switch (verb)
                 {
                     case "wait":
@@ -136,6 +142,11 @@ namespace Orangutan.Playtest
                 panel = FindAnyObjectByType<PlaytestPanel>();
                 return panel != null && panel.StatusText.Length > 0;
             }
+            if (verb == "giveCode")
+            {
+                HandOver(value, NetworkManager.Singleton.GetComponent<CoopSession>().InviteText);
+                return true;
+            }
             if (panel == null)
             {
                 return verb == "solo";
@@ -146,7 +157,40 @@ namespace Orangutan.Playtest
                     NetworkManager.Singleton.LogLevel = Unity.Netcode.LogLevel.Developer;
                     return true;
                 case "host": return panel.Press("hostLocal");
-                case "join": return panel.Press("joinLocal");
+                case "join":
+                    if (!panel.Press("joinLocal"))
+                    {
+                        return false;
+                    }
+                    CoopTestSteps.Mark("joins");
+                    return true;
+                case "hostOnline":
+                    isPressed = isPressed || panel.Press("host");
+                    if (panel.InviteText == null)
+                    {
+                        return false;
+                    }
+                    HandOver(value, panel.InviteText);
+                    CoopTestSteps.Mark("hosts online");
+                    return true;
+                case "joinOnline":
+                    if (!File.Exists(value) || (!isPressed && !panel.Press("openJoin")))
+                    {
+                        return false;
+                    }
+                    isPressed = true;
+                    panel.EnterCode(File.ReadAllText(value));
+                    if (!panel.Press("join"))
+                    {
+                        return false;
+                    }
+                    File.Delete(value);
+                    CoopTestSteps.Mark("joins online");
+                    return true;
+                case "code":
+                    panel.EnterCode(value);
+                    return true;
+                case "press": return panel.Press(value);
                 case "wave":
                 case "leave": return panel.Press(verb);
                 case "town": return panel.Press("start");
@@ -159,6 +203,13 @@ namespace Orangutan.Playtest
                 case "status": return panel.StatusText.Contains(value);
                 default: return false;
             }
+        }
+
+        // The other window never reads half a file.
+        private static void HandOver(string file, string text)
+        {
+            File.WriteAllText(file + ".new", text);
+            File.Move(file + ".new", file);
         }
 
         private string Describe()

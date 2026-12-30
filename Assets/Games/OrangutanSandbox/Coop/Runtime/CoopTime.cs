@@ -7,11 +7,17 @@ namespace OrangutanSandbox.Coop
     {
         private static double ahead;        // of the game time. Seen anew whenever a message or a picture asks for the time
 
+        private static FrameLag lag = new FrameLag();
+
         /// <summary>The other window. Its orangutan, cart, props and townspeople share it, so that all are shown at the same moment.</summary>
         public static PeerClock Partner { get; } = new PeerClock();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Begin() => Partner.Forget();
+        private static void Begin()
+        {
+            Partner.Forget();
+            lag = new FrameLag();
+        }
 
         public static double Now
         {
@@ -25,6 +31,12 @@ namespace OrangutanSandbox.Coop
                 return Time.unscaledTimeAsDouble;
             }
         }
+
+        /// <summary>
+        /// When something came in. After a long frame this is later than Now, or the clock of the other window would seem to be ahead and
+        /// everything of theirs would be shown too early for seconds.
+        /// </summary>
+        public static double Heard => Now + lag.At(Time.realtimeSinceStartupAsDouble, Time.unscaledTimeAsDouble);
 
         /// <summary>
         /// For the target of something that is moved by speed. It is set after the bodies took their speed for this step, so they

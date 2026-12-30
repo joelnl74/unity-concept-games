@@ -34,3 +34,14 @@ MonoBehaviour:
   SnackNearPlayer: 22
   CarryTime: 7
   EatTime: 3
+  NightSleepers: 0.8
+  BedTime: {x: 1, y: 25}
+  WakeTime: {x: 1, y: 20}
+  DozeOff: 2.5
+  RoostRound: 9
+  SleepScare: 2
+  SleepRunScare: 4
+  SleepCartScare: 3
+  SleepThrowScare: 1.5
+  SleepPanic: 2.5
+  SleepAway: 6

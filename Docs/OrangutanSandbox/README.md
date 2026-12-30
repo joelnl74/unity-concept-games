@@ -57,6 +57,7 @@ Everything is laid out in `OrangutanSandbox.unity` and set in the Inspector. `Sa
 | CartLoop | The path of the empty cart, drawn as a line | Move, add or delete points |
 | Water | The bay. Height and speed of the waves, how long props float | In the Inspector. Colours and clarity are on `Materials/Water.mat` |
 | PlayArea | The outline nobody can leave, drawn as a red fence | Move, add or delete the corners below **Outline** |
+| Night | `TownNight`: who stays out at night. Below **Doors** where the others go (on the ground, arrow towards the door leaf), below **Roosts** where the gulls sleep (at the height of their feet) | Move, duplicate or delete doors and roosts, change the list |
 | Life | Boat routes, gulls (`Prefabs/Gull`), smoking chimneys, salmon, the fountain | Move, resize, duplicate or delete the objects below it. At most four boats leave a wake |
 | Places | Parking spot, landing of the stunt, places for the debug panel, quays where swimmers climb out | Move |
 
@@ -77,7 +78,8 @@ All of these are assets in `Config`. Edit them in Play mode: most changes apply 
 | `Characters/<Name>` | How likely someone is to look, wave, step aside, nudge, clutch, take a selfie or film |
 | `MischiefConfig` | Walking by, pictures, what knocks a camera away, fetching, snatching and the chase |
 | `Belongings/<Type>` | Name in the prompt, how hard it must fall to break, when the owner has a new one |
-| `GullConfig` | What scares gulls, how they fly, what they steal and how often |
+| `GullConfig` | What scares gulls, how they fly, what they steal and how often; under **Night** how many sleep, when, and how shy they are then |
+| `TownNightConfig` | How many people stay out at night, when the others leave and return, and what counts as being seen |
 | `SandboxRules` | The job, the stunt with its finish and retry, and all their texts |
 | `FeedbackConfig` | Sound, dust and shake per moment |
 | `FxConfig` | How many, how big, how fast and what colour: every effect |
@@ -239,12 +241,24 @@ Every `Townsperson` has limited sight and hearing: Idle > Notice > React > Recov
 - Each prop has one caretaker: whoever lives nearest, up to 13 m away. They put moved props back once these have come to rest. Chain-reaction props have none; only the debug menu resets those.
 - F3 has "Go to the next townsperson", and shows what the nearest one is doing and how aware of you they are.
 
+**At night** (`DayClock.IsNight`, about 19:45 to 6:06) most of them go home. `TownNight` decides who and when, `Townsperson` only walks, goes in and comes out.
+
+- Eight of the 22 stay out (`Stay Out` in `TownNightConfig`), first the ones listed on **World > Night**. They notice, film, and lose cameras and hats as by day.
+- The others walk to the nearest door and wait there until nobody can see them. Out in the street they are only gone after three unseen seconds and with no orangutan within 20 m. `PlayerSight` tells whether something is in view of any player's camera.
+- Nobody leaves without everything they own, or while something in their corner is out of place. Keep someone's hat and they stay up.
+- What gets moved in the corner of somebody who is indoors goes back by itself, once nobody sees it.
+- In the morning they step out unseen, at their own spot or at the door, with whatever was broken or eaten replaced.
+- Someone indoors has `IsAway` set and is switched off, but stays in `Level.People`. Check `IsAway` in anything that goes through that list.
+- **Two players:** the host decides who goes home, for both cameras. The guest's window reports its camera to it (`CameraReport`, ten times a second while it moves). Without news for 1.5 s, everything in a clear line from the guest's orangutan counts as seen. The guest's window waits too: whoever is in its picture stays until the guest looks away (`CoopNight`). When the host leaves, the guest's town goes on with whoever is indoors and asleep at that moment.
+
 ## Gulls
 
 Perched gulls sit where they stand in the scene. Run at them, drive past or throw something and they burst up together, fly rounds and land on the same spot.
 
 - Food that you carried off and left in the open, 2.6 m or more from you, is stolen after a few seconds. Now and then one takes a snack out of someone's hand.
 - Hit or scare the thief and it drops its loot. Eaten food is back on its table.
+- **At night** four in five fly to a roost, tuck their head in and sleep: no thefts, no rounds, no cries. Walk up to within 2 m, run or drive past, or throw something close, and they burst up, circle for a few seconds, and go back to sleep on the same roost. In the morning they return to where they live.
+- A `GullRoost` (below **World > Night > Roosts**) is where the feet go: dock posts, bollards, lamps, parapets, ridges. One gull per roost; with fewer roosts, fewer sleep. The guest of a shared town is told the number of the roost in the order of the scene, so both players need the same scene.
 - Which props are food is a tick box on `Props/<Type>`. `GullFlock` decides who flees and who steals; `Gull` flies.
 
 ## Chain reactions
@@ -307,6 +321,8 @@ Tests use a save of their own (`TestProfiles`), so yours is never touched. `Wear
 `CartDrivingTests` measures the cart: run-up to the café, lap time, kerbs, walls, righting and what the empty cart does during the stunt. Each run logs a `[Cart]` line. The numbers to tune are in `GolfCartConfig`.
 
 `MischiefTests` covers walking by, cameras, snatching and giving back; `GullTests` covers the gulls. Both save pictures with `OSB_SHOTS`.
+
+`NightGullTests` and `NightPeopleTests` cover the night: falling asleep, a woken gull, going home and coming back out of view, and the morning. The view is measured apart from `PlayerSight`. `CoopNightTests` and `CameraReportTests` cover the same with two players. For two real windows, `CoopNightSteps` lists the test steps: they write down who goes home or comes out and whether that window showed it.
 
 `WorldTests` tries to get the orangutan and the cart past the edge at many places, and checks that the water moves, boats ride it and props float.
 

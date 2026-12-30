@@ -129,6 +129,22 @@ namespace OrangutanSandbox
             }
         }
 
+        /// <summary>Everything is on them, broken or not, and no camera is out.</summary>
+        public bool HasAll
+        {
+            get
+            {
+                foreach (var s in slots) if (!s.Item.Worn) return false;
+                return Up == null;
+            }
+        }
+
+        /// <summary>What was broken or eaten is as good as new.</summary>
+        public void Renew()
+        {
+            foreach (var s in slots) if (s.Item.Worn && s.NewOneAt >= 0f) Replace(s.Item);
+        }
+
         // ------------------------------------------------------------------ pictures
         public void Raise(Slot s)
         {

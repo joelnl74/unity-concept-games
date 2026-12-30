@@ -15,7 +15,26 @@ namespace Orangutan.Playtest.Tests
             Assert.AreEqual("Ab3-_9", code);
         }
 
+        [TestCase("K7M2QX")]
+        [TestCase(" k7m 2qx\n")]
+        [TestCase("K7M-2QX")]
+        public void TheCodeAloneIsEnough(string text)
+        {
+            Assert.AreEqual(InviteProblem.None, PlaytestInvite.Read(text, Build, Room, out string code));
+            Assert.AreEqual("K7M2QX", code);
+        }
+
+        [Test]
+        public void ACodeIsShownInTwoHalvesAndReadBack()
+        {
+            Assert.AreEqual("K7M 2QX", PlaytestInvite.Show("K7M2QX"));
+            Assert.AreEqual("LONGER99", PlaytestInvite.Show("LONGER99"));
+        }
+
         [TestCase(null)]
+        [TestCase("K7M2Q")]
+        [TestCase("https://example.com/K7M2QX")]
+        [TestCase("K7M2Q!")]
         [TestCase("")]
         [TestCase("Ab3")]
         [TestCase("abcdef123456:playtest")]

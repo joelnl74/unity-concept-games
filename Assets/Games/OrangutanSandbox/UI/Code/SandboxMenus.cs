@@ -193,6 +193,7 @@ namespace OrangutanSandbox
             Click("settingsBack", () => Show(MenuScreen.Pause));
             Click("logBack", () => Show(MenuScreen.Pause));
             BindCosmetics();
+            BindInvite();
             settings = new SettingsScreen(cards[MenuScreen.Settings], game.Options);
             debug = new DebugScreen(Find<VisualElement>("debug"), game);
             overlay.RegisterCallback<NavigationMoveEvent>(OnMove, TrickleDown.TrickleDown);

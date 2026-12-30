@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace Orangutan.Playtest
 {
     // The start-up options for tests on one computer. Without -osLocal every other option is ignored.
     //   -osLocal            show the two local buttons
     //   -osPort 7801        use another port, the same one in both windows
+    //   -osProfile a        sign in to an online game as somebody else than the other window does
     //   -osHostA, -osJoinB  press that button at once, add -osWave to send one wave when both are there
     //   -osSteps a,b,c      press and wait in order, see LocalTestScript
     //   -osShot file.png    save a picture of the window after the steps
@@ -22,6 +24,8 @@ namespace Orangutan.Playtest
         public bool IsSilent { get; private set; }
         public int? Port { get; private set; }
         public string PortProblem { get; private set; }
+        /// <summary>Added to the sign-in profile, so that two windows on one computer are two players online. Empty for everybody else.</summary>
+        public string Profile { get; private set; } = "";
         public float QuitAfterSeconds { get; private set; }
         public IReadOnlyList<string> Steps { get; private set; } = Array.Empty<string>();
 
@@ -42,6 +46,11 @@ namespace Orangutan.Playtest
             else if (Array.IndexOf(arguments, "-osPort") >= 0)
             {
                 flags.PortProblem = $"-osPort needs a number from {LowestPort} to {HighestPort}. The normal port is used.";
+            }
+            string profile = Value(arguments, "-osProfile");
+            if (Regex.IsMatch(profile ?? "", @"\A[a-z0-9]{1,2}\z"))
+            {
+                flags.Profile = profile;
             }
             if (float.TryParse(Value(arguments, "-osQuitAfter"), NumberStyles.Float, CultureInfo.InvariantCulture, out float seconds))
             {
