@@ -1,0 +1,14 @@
+{
+    "name": "ConceptGames.OrangutanSandbox.Recording",
+    "rootNamespace": "OrangutanSandbox.Recording",
+    "references": ["ConceptGames.OrangutanSandbox", "Unity.Recorder", "Unity.Recorder.Editor"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
