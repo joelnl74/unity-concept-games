@@ -16,8 +16,10 @@ V = Vector
 UP = V((0, 0, 1))
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-MODELS = os.path.join(ROOT, "Assets", "Games", "OrangutanSandbox", "Resources", "OrangutanSandbox", "Models")
-TEX = os.path.join(MODELS, "Textures")
+MODELS = os.environ.get("OSB_MODELS") or os.path.join(ROOT, "Assets", "Games", "OrangutanSandbox", "Resources", "OrangutanSandbox", "Models")
+TEX = os.path.join(ROOT, "Assets", "Games", "OrangutanSandbox", "Resources", "OrangutanSandbox", "Models", "Textures")
+# osb_swing.py makes single pieces for the places to swing from; without it the roofs and the crane draw their own
+SWING = os.path.exists(os.path.join(HERE, "osb_swing.py"))
 
 # ---------------------------------------------------------------- palette
 # name: (hex colour, roughness, metallic, emission strength, texture, metres per texture tile)
@@ -26,7 +28,7 @@ PALETTE = {
     "skin_tan": ("F6AE74", .75), "skin_dark": ("A5583E", .8), "sole": ("8A5A4A", .8),
     "shades": ("0E1014", .12), "frame": ("1B1C20", .5), "mouth": ("7E3A26", .8),
     "cart_green": ("3F7F35", .28), "cart_dark": ("23262A", .6), "cream": ("F4E6C6", .55), "tyre": ("2B2B2E", .9),
-    "cart_paint": ("5D9C3A", .34), "cart_cream": ("EFD9B0", .6), "lamp_glow": ("FFD56A", .4, 0, 1.3), "banner_navy": ("21408A", .75),
+    "cart_paint": ("5D9C3A", .34), "cart_cream": ("EFD9B0", .6), "lamp_glow": ("FFC873", .4, 0, .35), "banner_navy": ("21408A", .75),
     "hub": ("C9CCD0", .35, .6), "lamp_white": ("FFF6D8", .2, 0, 1.2), "lamp_string": ("FFF6D8", .2, 0, 1.2), "lamp_red": ("E8261C", .25, 0, .7),
     "steel": ("8C949C", .35, .7), "black_metal": ("2C3036", .5, .3), "grip": ("FFC02E", .45),
     "awning_yellow": ("FFA51C", .8), "awning_blue": ("2C5FBF", .8), "awning_red": ("E4503E", .8), "white": ("FBF6EA", .75),
@@ -35,7 +37,7 @@ PALETTE = {
     "brick": ("B98A6E", .9, 0, 0, "brick", 2.4), "timber": ("8A5A32", .85), "timber_light": ("C08A4C", .85),
     "asphalt": ("5B5866", .95, 0, 0, "asphalt", 6), "paving": ("D8C8AE", .9, 0, 0, "paving", 4),
     "curb": ("E6DCC8", .9), "paint": ("F7F2E2", .85), "paint_yellow": ("F7B92C", .85),
-    "roof": ("A7A3A6", .95, 0, 0, "gravel", 4), "grass": ("6FA63A", .95, 0, 0, "grass", 9), "dirt": ("B58A56", .95, 0, 0, "dirt", 5),
+    "roof": ("A7A3A6", .95, 0, 0, "gravel", 4), "grass": ("689C3A", .95, 0, 0, "grass", 9), "dirt": ("B58A56", .95, 0, 0, "dirt", 5),
     "sand": ("E9D3A0", .95), "rock": ("8D8A92", .95), "rock_dark": ("6E6C78", .95),
     "leaf_lime": ("A9CC30", .8), "hydrangea": ("F795BD", .75), "hydrangea_deep": ("DE5E96", .8),
     "leaf_a": ("5FA32A", .8), "leaf_b": ("7DBB34", .8), "leaf_c": ("47861F", .85), "leaf_dark": ("3E7A26", .9),
@@ -175,7 +177,8 @@ def make_textures():
     save_tex("dirt", tint("C1955E", .82 + .34 * noise(n, 8, 21)))
     g = noise(n, 5, 31)[..., None]
     g2 = noise(n, 40, 32, 2)[..., None]
-    save_tex("grass", (hexv("5B9433") * (1 - g) + hexv("8FC04A") * g) * (.9 + .2 * g2))
+    save_tex("grass", (hexv("568B35") * (1 - g) + hexv("80AF46") * g) * (.9 + .2 * g2))
+    import osb_town; osb_town.paint_ground()                              # the ground, walls and roofs of the town, over the plain ones above
     make_water()
     make_sky()
     make_sky_clouds()
@@ -586,6 +589,12 @@ class B:
         ax = np.argmax(pn, axis=1)
         uv = np.where((ax == 2)[:, None], co[:, [0, 1]], np.where((ax == 1)[:, None], co[:, [0, 2]], co[:, [1, 2]])) / tile[:, None]
         me.uv_layers.new(name="UVMap").data.foreach_set("uv", uv.astype(np.float32).ravel())
+        shade = getattr(self, "shade", None)
+        if shade:                                                             # read by Foliage.shader: red is how open to the sky, green how much it sways
+            px = np.ones((len(self.v), 4), np.float32); px[:, 1] = 0          # what is not marked stays still
+            for i, (open_, sway) in shade.items():
+                px[i, 0], px[i, 1] = open_, sway
+            me.color_attributes.new("Col", 'FLOAT_COLOR', 'POINT').data.foreach_set("color", px.ravel())
         ob = bpy.data.objects.new(name, me)
         coll.objects.link(ob)
         ob.location = o
@@ -641,4 +650,4 @@ def export(coll, filename, bake):
     bpy.ops.export_scene.fbx(filepath=os.path.join(MODELS, filename), use_selection=True, object_types={'MESH', 'EMPTY'},
                              axis_forward='-Z', axis_up='Y', apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL',
                              bake_space_transform=bake, use_mesh_modifiers=True, mesh_smooth_type='FACE',
-                             add_leaf_bones=False, bake_anim=False, path_mode='RELATIVE')
+                             add_leaf_bones=False, bake_anim=False, path_mode='RELATIVE', colors_type='LINEAR')

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2746308459ce0e34e9ff5cbf62de8598, type: 3}
+  m_Name: GoldCrown
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticDefinition
+  id: head.gold_crown
+  slot: 0
+  localizationKey: cosmetic.gold_crown
+  displayName: Gold Crown
+  sourceText: Sold at the Outfitter
+  icon: {fileID: 2800000, guid: a848f0abcdd1d684cbd3a787eb7d9611, type: 3}
+  wearablePrefab: {fileID: 254419231542809327, guid: 05a0843f6a3476a4f96441192f2a3c76, type: 3}
+  position: {x: 0, y: 0.045, z: -0.006}
+  rotation: {x: -12, y: 0, z: 0}
+  scale: 1
+  hiddenParts: []
+  otherPieces: []
+  hasWideBrim: 0
+  pushedUp: 8
+  isHiddenInCart: 0
+  builtInPart: 
+  canBeTipped: 0
+  tipPoint: {x: 0, y: 0, z: 0}

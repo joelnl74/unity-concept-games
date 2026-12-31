@@ -109,6 +109,9 @@ namespace OrangutanSandbox.Tests
                 }
                 Assert.AreEqual(item == Sunglasses || item.Slot != CosmeticSlot.Eyes && stage.Wearer.At(CosmeticSlot.Eyes)?.Item == Sunglasses, Part("HeadGlasses").enabled, item.name);
             }
+            Assert.IsTrue(Cosmetics.Wear(CosmeticSlot.Feet, stage.Item("feet.blue_sneakers")));
+            CosmeticDefinition apron = Cosmetics.Catalog.Items.First(i => i.Slot == CosmeticSlot.Torso && i.OtherPieces.Count > 0);
+            Assert.IsTrue(Cosmetics.Wear(CosmeticSlot.Torso, apron));
             Transform shoe = stage.Wearer.At(CosmeticSlot.Feet).Pieces[1].transform;
             Assert.IsTrue(shoe.IsChildOf(Part("FootR").transform), "The right shoe is on " + shoe.parent.name);
             Assert.IsTrue(stage.Wearer.At(CosmeticSlot.Torso).Pieces[1].transform.IsChildOf(Part("Pelvis").transform));
@@ -362,6 +365,12 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual(1, Cosmetics.Store.Current.owned.Count);
         }
 
+        private string All(CosmeticSlot slot)
+        {
+            int count = Cosmetics.Catalog.Items.Count(i => i.Slot == slot);
+            return count + " of " + count;
+        }
+
         [UnityTest]
         public IEnumerator TheTabsWorkWithKeysShouldersAndMouse()
         {
@@ -369,12 +378,12 @@ namespace OrangutanSandbox.Tests
             yield return stage.StandAt(Street, 90f);
             OpenWardrobe();
             Assert.AreEqual(CosmeticSlot.Head, Game.Menus.Wardrobe.Slot);
-            StringAssert.Contains("4 of 4", stage.Part<Label>("wardrobeCount").text);
+            StringAssert.Contains(All(CosmeticSlot.Head), stage.Part<Label>("wardrobeCount").text);
             UiPress.Move(stage.Menus, Move.Up);
             Assert.AreEqual("wardrobeTab0", UiPress.Focused(stage.Menus).name);
             UiPress.Move(stage.Menus, Move.Right);
             Assert.AreEqual("wardrobeTab1", UiPress.Focused(stage.Menus).name);
-            StringAssert.Contains("3 of 3", stage.Part<Label>("wardrobeCount").text);
+            StringAssert.Contains(All(CosmeticSlot.Eyes), stage.Part<Label>("wardrobeCount").text);
             UiPress.Move(stage.Menus, Move.Down);
             Assert.AreSame(Game.Menus.Wardrobe.Chosen, UiPress.Focused(stage.Menus));
             Game.Menus.TurnPage(1);

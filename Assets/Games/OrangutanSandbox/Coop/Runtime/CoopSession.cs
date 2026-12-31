@@ -4,6 +4,7 @@ using ConceptGames;
 using Unity.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -16,7 +17,7 @@ namespace OrangutanSandbox.Coop
     /// the guest, the guest plays on alone where they are.
     /// </summary>
     [RequireComponent(typeof(NetworkManager))]
-    public sealed class CoopSession : MonoBehaviour
+    public sealed partial class CoopSession : MonoBehaviour
     {
         public const string FullMessage = "This game already has two players. Ask the host to make room, or play solo.";
         public const string OtherVersionMessage = "The other game is a different build. Both players need the same one.";
@@ -26,7 +27,7 @@ namespace OrangutanSandbox.Coop
         private const string SignMessage = "sign-of-life";
         private const float StartTaken = 1.2f;      // m
 
-        private static string goodbye;
+        [AutoStaticsCleanup] private static string goodbye;
 
         [SerializeField] private NetworkManager manager;
         [SerializeField] private CoopConfig config;

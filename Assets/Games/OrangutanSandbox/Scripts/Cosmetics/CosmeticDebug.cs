@@ -1,12 +1,14 @@
 using System.Collections.Generic;
 using ConceptGames;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace OrangutanSandbox
 {
     /// <summary>The lines of the debug panel for trying out what can be worn without looking for it.</summary>
-    public static class CosmeticDebug
+    public static partial class CosmeticDebug
     {
+        [AutoStaticsCleanup]
         private static int visited = -1;
 
         public static void Add(List<DebugCommand> list, SandboxGame game)

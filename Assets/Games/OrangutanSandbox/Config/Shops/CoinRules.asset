@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca8f6b6fe26983647817eb676e0dcb16, type: 3}
+  m_Name: CoinRules
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CoinRules
+  stunt: 30
+  job: 40
+  givingBack: 4
+  givingBackPause: 120
+  stuntText: +{0} coins for the stunt
+  jobText: +{0} coins for the job
+  givingBackText: +{0} coins as a thank you

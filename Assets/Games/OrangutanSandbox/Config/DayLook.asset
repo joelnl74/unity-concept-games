@@ -119,9 +119,9 @@ MonoBehaviour:
     Reflections: 1
     Edge: {r: 1, g: 1, b: 1, a: 1}
     EdgeStrength: 0
-    Haze: {r: 0.7, g: 0.85, b: 0.95, a: 1}
-    HazeFrom: 70
-    HazeTo: 1150
+    Haze: {r: 0.5, g: 0.75, b: 0.95, a: 1}
+    HazeFrom: 30
+    HazeTo: 700
     SkyTop: {r: 0.1098, g: 0.3843, b: 0.7686, a: 1}
     SkyHigh: {r: 0.2471, g: 0.5725, b: 0.8941, a: 1}
     SkyMiddle: {r: 0.5098, g: 0.7569, b: 0.949, a: 1}
@@ -151,9 +151,9 @@ MonoBehaviour:
     Reflections: 1
     Edge: {r: 1, g: 1, b: 1, a: 1}
     EdgeStrength: 0
-    Haze: {r: 0.7, g: 0.85, b: 0.95, a: 1}
-    HazeFrom: 70
-    HazeTo: 1150
+    Haze: {r: 0.5, g: 0.75, b: 0.95, a: 1}
+    HazeFrom: 30
+    HazeTo: 700
     SkyTop: {r: 0.1098, g: 0.3843, b: 0.7686, a: 1}
     SkyHigh: {r: 0.2471, g: 0.5725, b: 0.8941, a: 1}
     SkyMiddle: {r: 0.5098, g: 0.7569, b: 0.949, a: 1}

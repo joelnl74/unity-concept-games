@@ -3,9 +3,9 @@
 #overlay { flex-grow: 1; align-items: center; justify-content: center; }
 #card { width: 580px; border-radius: 22px; background-color: rgb(250, 243, 226); color: rgb(18, 58, 66); }
 
-.header { flex-direction: row; align-items: flex-end; justify-content: space-between; padding: 12px 28px 12px 28px; border-top-left-radius: 22px; border-top-right-radius: 22px; background-color: rgb(17, 66, 76); }
-.title { margin: 0; padding: 0; font-size: 34px; -unity-font-style: bold; color: rgb(255, 250, 236); }
-.subtitle { margin: 0 0 4px 0; padding: 0; font-size: 20px; color: rgb(168, 218, 209); }
+.header { flex-direction: row; align-items: flex-end; justify-content: space-between; padding: 8px 28px 9px 28px; border-bottom-width: 5px; border-bottom-color: rgb(255, 199, 44); border-top-left-radius: 22px; border-top-right-radius: 22px; background-color: rgb(17, 66, 76); }
+.title { margin: 0; padding: 0; font-size: 42px; -unity-font-style: bold; color: rgb(255, 250, 236); }
+.subtitle { margin: 0 0 7px 0; padding: 0; font-size: 20px; color: rgb(168, 218, 209); }
 .body { padding: 16px 28px 12px 28px; }
 
 .section { margin: 14px 0 2px 0; padding: 0; font-size: 20px; -unity-font-style: bold; }
@@ -35,6 +35,3 @@
 .cg-key__chip { margin: 0 8px 0 0; padding: 0 6px; min-width: 30px; height: 30px; border-radius: 7px; background-color: rgb(255, 250, 236); color: rgb(14, 38, 44); font-size: 20px; -unity-font-style: bold; -unity-text-align: middle-center; }
 .cg-key--pad .cg-key__chip { border-radius: 15px; }
 .cg-key__text { margin: 0; padding: 0; color: rgb(255, 250, 236); font-size: 20px; }
-
-/* The bay under the camera's plain sky, so the room needs no light and no models. */
-.bay { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background-color: rgb(43, 128, 173); border-top-width: 10px; border-top-color: rgb(74, 122, 84); }

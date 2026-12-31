@@ -8,6 +8,7 @@ Mesh names: NC_* has no collision, COL_* is collision only, everything else is s
 """
 import math
 import random
+import osb_golf as G
 from osb_core import *
 
 X0, X1, Y0, Y1, RAD = -70, 86, 0, 54, 15     # loop rectangle and corner radius
@@ -76,17 +77,13 @@ def ground(x, y):
         h = h * (1 - k) + (bz - .10) * k
     d = math.hypot(x - TREEHOUSE[0], y - TREEHOUSE[1])
     k = smooth(17, 11, d)
-    return h * (1 - k) + 10.4 * k
+    return G.shape(x, y, h * (1 - k) + 10.4 * k)
 
 
 # ---------------------------------------------------------------- pieces
 def vines(b, x, y, ztop, length, w=1.0, ny=-1):
-    n = int(length * 11 * w)
-    for i in range(n):
-        t = b.r.random() ** 1.3
-        p = V((x + b.r.uniform(-w, w) * .5 * (1 - t * .6), y + ny * b.r.uniform(.02, .22), ztop - t * length))
-        L = b.r.uniform(.22, .38)
-        b.tuft(p, V((b.r.uniform(-.6, .6), ny * .35, -1)), V((b.r.uniform(-.3, .3), ny, .3)), L, L * .7, .08, b.r.choice(LEAF))
+    import osb_nature as N
+    N.vines(b, x, y, ztop, length, w, ny)
 
 
 def flowers(b, c, rx, ry, n=26, h=.35):
@@ -148,8 +145,10 @@ def window(b, x, y, z, w, h, frame="black_metal", box=False):
         flowers(b, (x, y - .30, z - h / 2 + .12), w * .5, .2, 16, .22)
 
 
-def shop(c, g, name, x0, x1, y0, depth, h, wall, upper, awn, awn2=None, inner="warm_wall", seed=1, win_box=True):
-    """Two-storey shop with an open-looking ground floor behind glass. g collects the glass."""
+def shop(c, g, name, x0, x1, y0, depth, h, wall, upper, awn, awn2=None, inner="warm_wall", seed=1, win_box=True, way=None):
+    """Two-storey shop with an open-looking ground floor behind glass. g collects the glass.
+    way: x of the entrance of the single piece that stands here now (osb_shops.entrance). The front stays open there as far as
+    its door, .74 back, so that nobody stops at a pane that is not to be seen."""
     b = B(seed)
     w, y1, mid = x1 - x0, y0 + depth, (x0 + x1) / 2
     gf = 3.75
@@ -174,16 +173,24 @@ def shop(c, g, name, x0, x1, y0, depth, h, wall, upper, awn, awn2=None, inner="w
         b.cyl((x, y0 + 1.2, 2.55), (x, y0 + 1.2, 2.80), .28, .07, "lamp_white", 12)
     # shopfront
     door = x0 + w * .72
-    b.box((mid, y0 + .1, .38), (w - 1.4, .22, .5), "sign_dark", 0, .03)
+    spans = [(x0 + .7, x1 - .7)] if way is None else [(x0 + .7, way - 1.04), (way + 1.04, x1 - .7)]
+    for a, e in spans:
+        b.box(((a + e) / 2, y0 + .1, .38), (e - a, .22, .5), "sign_dark", 0, .03)
+        g.box(((a + e) / 2, y0 + .1, 1.9), (e - a, .03, 2.7), "glass", 0, 0.002)
     b.box((mid, y0 + .1, 3.28), (w - 1.4, .16, .12), "black_metal", 0, .02)
     n = max(3, round((w - 1.4) / 1.5))
     for i in range(n + 1):
         x = x0 + .7 + (w - 1.4) * i / n
-        b.box((x, y0 + .1, 1.95), (.11, .16, 3.4), "black_metal", 0, .02)
-    b.box((door, y0 + .02, 1.35), (1.15, .14, 2.5), "cedar", 0, .03)
-    b.box((door, y0 - .06, 1.6), (.8, .06, 1.6), "glass_dark", 0, .02)
-    b.box((door + .42, y0 - .12, 1.3), (.05, .08, .4), "hub", 0, .02)
-    g.box((mid, y0 + .1, 1.9), (w - 1.4, .03, 2.7), "glass", 0, 0.002)
+        if way is None or abs(x - way) > 1.04:
+            b.box((x, y0 + .1, 1.95), (.11, .16, 3.4), "black_metal", 0, .02)
+    if way is None:
+        b.box((door, y0 + .02, 1.35), (1.15, .14, 2.5), "cedar", 0, .03)
+        b.box((door, y0 - .06, 1.6), (.8, .06, 1.6), "glass_dark", 0, .02)
+        b.box((door + .42, y0 - .12, 1.3), (.05, .08, .4), "hub", 0, .02)
+    else:                                                                     # the door and the slanted panes beside it
+        g.box((way, y0 + .78, 1.76), (1.40, .10, 3.2), "glass", 0, .002)
+        for s in (-1, 1):
+            g.box((way + s * .88, y0 + .43, 1.76), (.70, .10, 3.2), "glass", s * math.atan2(-.62, .32), .002)
     # upper windows, cornice and parapet
     k = max(2, round(w / 4.2))
     for i in range(k):
@@ -191,6 +198,7 @@ def shop(c, g, name, x0, x1, y0, depth, h, wall, upper, awn, awn2=None, inner="w
         window(b, x0 + w * (i + .5) / k, y1 + .04, gf + (h - gf) * .5, 1.5, 1.5)
         b.box((x0 + w * (i + .5) / k, y1 + .03, 1.6), (1.6, .08, 2.2), "sign_dark", 0, .03)
     b.box((mid, y0 - .10, h - .10), (w + .3, .42, .26), "curb", 0, .05)
+    b.box((mid, y1 + .10, h - .10), (w + .3, .42, .26), "curb", 0, .05)
     b.box((mid, y0 + .15, h + .28), (w + .04, .3, .56), upper, 0, .04)
     b.box((mid, y1 - .15, h + .28), (w + .04, .3, .56), upper, 0, .04)
     for x in (x0 + .15, x1 - .15):
@@ -213,16 +221,6 @@ def shop(c, g, name, x0, x1, y0, depth, h, wall, upper, awn, awn2=None, inner="w
     v.make("NC_Vines_" + name, c, recalc=True)
 
 
-def gantry(b, x, y, zr, zbar, span=4.0, m="black_metal"):
-    """Rooftop frame with a bar across the direction of travel. The yellow sleeve marks the hold."""
-    for s in (-1, 1):
-        b.box((x, y + s * span / 2, (zr + zbar) / 2), (.14, .14, zbar - zr), m, 0, .02)
-        b.box((x, y + s * span / 2, zr + .06), (.5, .5, .12), "concrete_dark", 0, .03)
-        b.cyl((x - .9, y + s * span / 2, zr + .1), (x, y + s * span / 2, zbar - .7), .035, None, m, 8)
-    b.cyl((x, y - span / 2 - .3, zbar), (x, y + span / 2 + .3, zbar), .065, None, m, 12)
-    b.cyl((x, y - .8, zbar), (x, y + .8, zbar), .082, None, "grip", 12)
-
-
 def ac_unit(b, x, y, z, s=1.0):
     b.box((x, y, z + .55 * s), (1.5 * s, 1.1 * s, 1.0 * s), "steel", 0, .06)
     b.cyl((x, y, z + 1.04 * s), (x, y, z + 1.12 * s), .42 * s, None, "black_metal", 18)
@@ -231,59 +229,19 @@ def ac_unit(b, x, y, z, s=1.0):
 
 
 def conifer(seed, h):
-    b = B(seed)
-    b.cyl((0, 0, -.6), (0, 0, h * .5), .035 * h, .018 * h, "bark", 8)
-    tiers = 8
-    for i in range(tiers):
-        t = i / tiers
-        z = h * (.16 + .80 * t)
-        R = h * .215 * (1 - t) ** .85 + .12
-        n = 11 - i // 2
-        off = b.r.random() * 6
-        m = b.r.choice(["pine_a", "pine_b", "pine_c"])
-        top = (0, 0, z + h * .20 * (1 - t * .45))
-        vs = [top, (0, 0, z + .02 * h)]
-        for j in range(n * 2):
-            a = off + math.pi * j / n
-            rr = R * (b.r.uniform(.92, 1.12) if j % 2 == 0 else .62)
-            vs.append((rr * math.cos(a), rr * math.sin(a), z - (.045 * h * (1 - t) if j % 2 == 0 else -.03 * h)))
-        k = n * 2
-        b.add(vs, [[0, 2 + j, 2 + (j + 1) % k] for j in range(k)] + [[1, 2 + (j + 1) % k, 2 + j] for j in range(k)], m)
-    return b
+    import osb_nature as N
+    return N.conifer(seed, h)
 
 
 def big_cedar(seed, h):
     """Tall foreground conifer: drooping rows of the same big pointed leaves as the fur, on a dark core."""
-    b = B(seed)
-    b.cyl((0, 0, -.6), (0, 0, h * .7), .022 * h, .010 * h, "bark", 9)
-    tiers = 11
-    for i in range(tiers):
-        t = i / (tiers - 1)
-        z = h * (.20 + .74 * t)
-        R = h * .155 * (1 - t) ** .8 + .25
-        b.cyl((0, 0, z - R * .30), (0, 0, z + h * .085), R * .62, .03, "pine_c", 9, False)
-        n = max(6, 13 - i // 2)
-        for j in range(n):
-            a = 2 * math.pi * (j + .5 * (i % 2)) / n + b.r.uniform(-.1, .1)
-            d = V((math.cos(a), math.sin(a), 0))
-            r = R * b.r.uniform(.88, 1.14)
-            b.leaf(d * r * .12 + UP * (z + h * .035), d * r + UP * (z - r * .42), d * .45 + UP, r * .62, r * .10, "pine_a", b.r.choice(["pine_a", "pine_b", "pine_b"]), .12)
-    b.leaf((0, 0, h * .93), (0, 0, h * 1.02), (0, -1, 0), .5, 0, "pine_a", "pine_b")
-    return b
+    import osb_nature as N
+    return N.big_cedar(seed, h)
 
 
 def street_tree(seed, h=6.2, limb=None):
-    b = B(seed)
-    b.cyl((0, 0, -.2), (.08, 0, h * .42), .17, .12, "bark", 9)
-    for i in range(4):
-        a = i * 1.6 + seed
-        b.cyl((.08, 0, h * .38), (math.cos(a) * 1.1, math.sin(a) * 1.1, h * .68), .085, .04, "bark", 7)
-    for i in range(6):
-        a = i * 1.047 + seed * .7
-        r = 1.15 if i % 2 else .85
-        b.leaves((math.cos(a) * r, math.sin(a) * r, h * (.70 + .10 * (i % 3) / 2)), (1.05, 1.05, .8), 46, LEAF, .5)
-    b.leaves((0, 0, h * .92), (1.2, 1.2, .85), 60, LEAF, .5)
-    return b
+    import osb_nature as N
+    return N.street_tree(seed, h)
 
 
 def lamp(b, x, y, side, banner=True):
@@ -303,34 +261,14 @@ def lamp(b, x, y, side, banner=True):
 
 
 def boat(seed, L, hull):
-    b = B(seed)
-    n = 9
-    vs, fs = [], []
-    for i in range(n):
-        t = i / (n - 1)
-        w = L * .15 * math.sin(math.pi * min(1, .28 + t * .72)) ** .6 * (1 if t < .98 else .1)
-        y = -L / 2 + L * t
-        sh = .75 + .25 * t * t
-        vs += [(-w, y, sh), (-w * .7, y, -.1), (0, y, -.45 * (1 - t ** 3)), (w * .7, y, -.1), (w, y, sh)]
-    for i in range(n - 1):
-        for j in range(5):
-            a = i * 5 + j
-            k = i * 5 + (j + 1) % 5
-            fs.append([a, k, k + 5, a + 5])
-    fs += [[4, 3, 2, 1, 0], [len(vs) - 5 + j for j in range(5)]]
-    b.add(vs, fs, hull, False)
-    b.box((0, -L * .08, 1.05), (L * .17, L * .36, .5), "white", 0, .12)
-    b.box((0, -L * .08, 1.10), (L * .175, L * .28, .16), "glass_dark", 0, .04)
-    b.cyl((0, L * .06, .8), (0, L * .06, L * 1.18), .07, .04, "white", 8)
-    b.cyl((0, L * .05, 2.0), (0, -L * .40, 1.9), .05, None, "white", 8)
-    b.box((0, -L * .17, 2.12), (.26, L * .44, .24), "hull_blue", 0, .1)
-    for y in (-L * .46, L * .48):
-        b.cyl((0, L * .06, L * 1.16), (0, y, .9), .012, None, "steel", 4)
-    return b
+    import osb_marina
+    return osb_marina.boat(seed, L, hull)
 
 
 def house(b, x, y, z, w, d, h, wall, roof, detail=False):
     """Gabled home. With detail it gets doors, a porch, shutters, trim and a chimney, and returns the chimney's top."""
+    if detail:
+        import osb_town; return osb_town.home(b, x, y, z, w, d, h, wall, roof)
     b.box((x, y, z + h / 2 - 1), (w, d, h + 2), wall, 0, .05)
     b.prism([(x - w / 2 - .4, z + h - .1), (x + w / 2 + .4, z + h - .1), (x, z + h + w * .36)], y - d / 2 - .4, y + d / 2 + .4, roof, 'y')
     if not detail:
@@ -400,7 +338,7 @@ def build():
     g = B(1)
     g.strip(closed, HALF, .02, "asphalt")
     g.add([(X1 + 3.5, -8, .015), (X1 + 34, -8, .015), (X1 + 34, 44, .015), (X1 + 3.5, 44, .015)], [[0, 1, 2, 3]], "asphalt")
-    g.make("Road", c, recalc=False)
+    import osb_town; osb_town.road(g, c, closed)
 
     # --- kerbs, pavements, paint
     b = B(2)
@@ -423,9 +361,8 @@ def build():
         if m.y > -3.5:
             b.box((m.x + n.x * 1.5, m.y + n.y * 1.5, -.05), (L + .5, 2.8, .36), "paving", a, .02)
     b.box((8, -7.15, -.05), (170, 6.05, .38), "deck", 0, .03)
-    b.box((8, -10.3, -1.1), (170, .5, 2.4), "timber", 0, .05)
-    for i in range(43):
-        b.cyl((-76 + i * 4, -10.4, -7), (-76 + i * 4, -10.4, .1), .22, None, "timber", 9)
+    import osb_marina
+    osb_marina.quay_face(c)
     b.make("Promenade", c)
     p = B(4)
     for i in range(0, len(closed) - 1, 2):
@@ -440,15 +377,16 @@ def build():
         p.box((X1 + 13 + i * 3.2, 33, .03), (.14, 6, .014), "paint", 0, .001)
     p.box((X1 + 14.6 + 3.2, 33, .028), (2.8, 5.6, .012), "paint_yellow", 0, .001)
     p.make("NC_RoadPaint", c)
+    osb_town.kerbs(c)
 
     # --- shops. South faces look at the street; grips run west to east
     glass, cafe_glass = B(9), B(9)               # the café is replaced by single pieces (osb_cafe.py), so its share can be switched off
     FY = 9.0
     shop(c, cafe_glass, "Cafe", -46, -29, FY, 15, 7.8, "concrete", "cedar", "awning_yellow", None, "warm_wall", 11, False)
-    shop(c, glass, "Books", -29, -13, FY + .6, 14, 8.8, "brick", "brick", "awning_blue", "white", "shop_red", 12)
-    shop(c, glass, "Outfitter", -8, 9, FY, 16, 8.2, "concrete_dark", "cedar", "awning_yellow", None, "shop_blue", 13)
-    shop(c, glass, "Bakery", 9, 26, FY + .8, 14, 9.4, "concrete", "concrete", "awning_red", "white", "warm_wall", 14)
-    shop(c, glass, "Boathouse", 31, 48, FY, 15, 8.0, "concrete_dark", "cedar", "awning_blue", "white", "shop_blue", 15)
+    shop(c, glass, "Books", -29, -13, FY + .6, 14, 8.8, "brick", "brick", "awning_blue", "white", "shop_red", 12, way=-18.65)
+    shop(c, glass, "Outfitter", -8, 9, FY, 16, 8.2, "concrete_dark", "cedar", "awning_yellow", None, "shop_blue", 13, way=1.7)
+    shop(c, glass, "Bakery", 9, 26, FY + .8, 14, 9.4, "concrete", "concrete", "awning_red", "white", "warm_wall", 14, way=20.85)
+    shop(c, glass, "Boathouse", 31, 48, FY, 15, 8.0, "concrete_dark", "cedar", "awning_blue", "white", "shop_blue", 15, way=36.9)
     glass.make("ShopGlass", c)
     cafe_glass.make("ShopGlass_Cafe", c)
 
@@ -500,24 +438,12 @@ def build():
         lb.make("NC_Letters_" + s.replace("\u00c9", "E"), c, recalc=False)
         bpy.data.meshes.remove(me)
 
-    # rooftop route
-    b = B(21)                                    # the first two are objects of their own: single pieces take their place
-    b.box((-25, FY - .6, 8.35), (.24, 4.6, .24), "black_metal", 0, .03)        # sign beam over the pavement
-    b.cyl((-25, FY - 2.75, 8.35), (-25, FY - 1.55, 8.35), .16, None, "grip", 12)
-    b.cyl((-25, FY - 2.6, 8.4), (-25, FY + 1.4, 9.3), .03, None, "black_metal", 8)
-    b.make("RooftopRoute_SignBeam", c)
+    # rooftop route. What there is to swing from comes as single pieces (osb_swing.py), which are placed on these markers
     grab("beam_books", -25, FY - 2.1, 8.25)
+    grab("roof_books", -17.5, 12, 11.7)
+    grab("alley_west", -10.5, 12.6, 11.6)
     rz = {"books": 8.84, "out": 8.24, "bake": 9.44, "boat": 8.04}
     b = B(21)
-    gantry(b, -17.5, 12, rz["books"], 11.7)
-    b.make("RooftopRoute_FrameBooks", c)
-    grab("roof_books", -17.5, 12, 11.7)
-    b = B(21)
-    b.cyl((-13.3, 12.6, 11.6), (-7.7, 12.6, 11.6), .05, None, "black_metal", 10)  # alley cable bar
-    for x, z in ((-13.3, 8.9), (-7.7, 8.3)):
-        b.box((x, 12.6, (z + 11.7) / 2), (.14, .14, 11.7 - z), "black_metal", 0, .02)
-    b.cyl((-11.1, 12.6, 11.6), (-9.9, 12.6, 11.6), .075, None, "grip", 12)
-    grab("alley_west", -10.5, 12.6, 11.6)
     # outfitter pergola
     for x in (-5.5, -2.2, 1.1, 4.4):
         b.box((x, 13, 11.5), (.16, 5.6, .22), "timber_light", 0, .03)
@@ -525,8 +451,6 @@ def build():
         b.box((-.55, y, 11.3), (11.2, .18, .22), "timber", 0, .03)
         for x in (-5.6, -.55, 4.5):
             b.box((x, y, 9.75), (.2, .2, 3.1), "timber", 0, .03)
-    for x in (-2.2, 4.4):
-        b.box((x, 13, 11.38), (.22, 1.5, .1), "grip", 0, .03)
     grab("pergola_0", -2.2, 13, 11.35)
     grab("pergola_1", 4.4, 13, 11.35)
     ac_unit(b, 6.6, 20, rz["out"])
@@ -535,24 +459,10 @@ def build():
     ac_unit(b, -24, 19, rz["books"], 1.2)
     ac_unit(b, 43, 19, rz["boat"], 1.2)
     ac_unit(b, -40, 19, 7.84, 1.2)
-    gantry(b, 13, 12.4, rz["bake"], 12.5)
     grab("roof_bakery_0", 13, 12.4, 12.5)
-    gantry(b, 21, 11.6, rz["bake"], 12.5)
     grab("roof_bakery_1", 21, 11.6, 12.5)
-    b.cyl((25.7, 11, 11.7), (31.3, 11, 11.7), .05, None, "black_metal", 10)
-    for x, z in ((25.7, 9.4), (31.3, 8.0)):
-        b.box((x, 11, (z + 11.8) / 2), (.14, .14, 11.8 - z), "black_metal", 0, .02)
-    b.cyl((27.9, 11, 11.7), (29.1, 11, 11.7), .075, None, "grip", 12)
     grab("alley_east", 28.5, 11, 11.7)
-    gantry(b, 36.5, 10.6, rz["boat"], 11.0)
     grab("roof_boathouse", 36.5, 10.6, 11.0)
-    # boat hoist reaching over the street: the last hold before the drop
-    b.box((44.5, 11.5, 9.6), (.34, .34, 3.2), "awning_yellow", 0, .04)
-    b.box((44.5, 7.2, 10.9), (.26, 9.4, .30), "awning_yellow", 0, .04)
-    b.cyl((44.5, 11.5, 11.8), (44.5, 3.4, 11.1), .025, None, "black_metal", 6)
-    b.box((44.5, 11.5, 11.4), (.2, .2, .9), "awning_yellow", 0, .03)
-    b.cyl((44.5, 4.4, 10.8), (44.5, 4.4, 8.3), .025, None, "black_metal", 6)
-    b.cyl((44.5, 3.85, 8.2), (44.5, 4.95, 8.2), .085, None, "grip", 12)
     grab("hoist", 44.5, 4.4, 8.2)
     # balcony on the bakery and lower holds on the other awnings
     for tag, xx, fy in (("books", (-26, -21, -16), FY + .6), ("out", (-5, 0.5, 6), FY), ("bakery", (12, 17.5, 23), FY + .8), ("boat", (34, 39.5, 45), FY)):
@@ -562,13 +472,6 @@ def build():
     rail(b, (13.1, FY - .95), (21.9, FY - .95), 5.05)
     grab("balcony_bakery_0", 14.5, FY - .95, 6.12)
     grab("balcony_bakery_1", 20.5, FY - .95, 6.12)
-    # holds under the cornices so every facade can be climbed to the roof
-    for i, (x, y, z) in enumerate(((-37, FY - .45, 7.75), (-21, FY + .15, 8.75), (1, FY - .45, 8.15), (17.5, FY + .35, 9.35), (40, FY - .45, 7.95), (-34, FY + 2, 8.4), (-37, 24.4, 7.6), (0, 25.4, 8.1), (40, 24.4, 7.9))):
-        grab("cornice_%d" % i, x, y, z)
-        b.box((x, y, z), (1.6, .16, .12), "grip", 0, .03)
-    for i, (x, y, z) in enumerate(((-37, 24.45, 4.2), (0, 25.45, 4.2), (40, 24.45, 4.2))):
-        grab("back_%d" % i, x, y, z)
-        b.box((x, y - .1, z), (1.6, .3, .12), "grip", 0, .03)
     # string lights across both alleys
     for x0, x1, y, z in ((-13, -8, 10.2, 5.4), (-13, -8, 15, 5.4), (26, 31, 10.4, 5.4), (26, 31, 15, 5.4)):
         pts = [V((x0 + (x1 - x0) * i / 8, y, z - .5 * math.sin(math.pi * i / 8))) for i in range(9)]
@@ -576,6 +479,7 @@ def build():
         for q in pts[1:-1]:
             b.ball(q - UP * .08, .07, "lamp_string", 7, 5)
     b.make("RooftopRoute", c)
+    osb_town.roofs(c)
 
     # --- street furniture, one object per kind: single pieces (osb_street.py) take their place
     b = B(30)
@@ -588,7 +492,7 @@ def build():
     for x in range(-62, 74, 4):
         if all(abs(x - k) > 3 for k in (-50, 20, 56)):
             b.box((x, -4.45, .55), (.26, .26, .85), "timber", 0, .05)
-            b.box((x, -4.45, .92), (.28, .28, .07), "grip", 0, .02)
+            b.box((x, -4.45, .92), (.28, .28, .07), "steel", 0, .02)
     b.make("StreetFurniture_Bollards", c)
     b = B(30)
     for x in range(-74, 94, 3):          # marina railing
@@ -614,44 +518,14 @@ def build():
     b.make("Lamps", c)
 
     # --- marina
-    b = B(40)
-    for x in (-40, 2, 44):
-        b.box((x, -24, -.75), (3, 27, .24), "deck", 0, .03)
-        for y in (-13, -20, -27, -34):
-            for s in (-1.4, 1.4):
-                b.cyl((x + s, y, -10), (x + s, y, .5), .16, None, "timber", 8)
-        b.box((x, -11.3, -.4), (2.2, 3.4, .16), "deck", 0, .02, .30)
-    b.make("Docks", c)
-    for i, (x, y, L, hull, rz) in enumerate(((-34, -22, 9, "hull_white", 0), (-46, -27, 8, "hull_blue", 3.14), (8.5, -21, 9.5, "hull_blue", 0), (-4.5, -27, 8.5, "hull_white", 0),
-                                             (50.5, -22, 10, "hull_white", 3.14), (37.5, -26, 8, "hull_blue", 0), (24, -46, 11, "hull_white", 1.1), (-22, -52, 10, "hull_white", 2.0), (70, -44, 9, "hull_blue", .6))):
-        o = boat(60 + i, L, hull).make("NC_Boat_%d" % i, c)
-        o.location, o.rotation_euler = (x, y, -1.15), (0, 0, rz)
-    b = B(41)     # maintenance shed and crane in the east yard
-    b.box((X1 + 25, 14, 3.2), (13, 17, 6.4), "house_blue", 0, .08)
-    b.prism([(X1 + 17.7, 6.3), (X1 + 32.3, 6.3), (X1 + 25, 9.4)], 5, 23, "roof_grey", 'y')
-    b.box((X1 + 18.4, 14, 2.4), (.2, 7, 4.6), "white", 0, .04)
-    for i in range(6):
-        b.box((X1 + 18.28, 14, .5 + i * .75), (.08, 6.8, .06), "steel", 0, .01)
-    b.box((X1 + 18.2, 14, 5.6), (.14, 5, .8), "banner_blue", 0, .03)
-    for i, (x, y) in enumerate(((9, -3), (12, -4), (9.5, 24), (30, 28))):
-        b.box((X1 + x, y, .75), (1.7, 1.7, 1.5), "crate", i * .3, .05)
-        b.box((X1 + x, y, .75), (1.76, 1.76, .16), "timber", i * .3, .03)
-    b.box((X1 + 11, -3.4, 2.1), (1.4, 1.4, 1.2), "crate", .5, .05)
-    b.make("MarinaYard", c)
-    b = B(42)
+    import osb_marina
+    osb_marina.section(c, X1)
     cx, cy = X1 + 10, 4
-    b.box((cx, cy, .5), (2.2, 2.2, 1), "concrete_dark", 0, .08)
-    b.box((cx, cy, 5), (.6, .6, 8), "awning_yellow", 0, .06)
-    b.box((cx - 5, cy, 8.8), (14, .45, .55), "awning_yellow", 0, .06)
-    b.box((cx + 1.7, cy, 8.3), (1.4, 1.1, 1.0), "concrete_dark", 0, .08)
-    b.cyl((cx - 11, cy, 8.6), (cx - 11, cy, 6.2), .03, None, "black_metal", 6)
-    b.cyl((cx - 11, cy - .7, 6.1), (cx - 11, cy + .7, 6.1), .085, None, "grip", 12)
-    b.make("MarinaCrane", c)
     grab("crane", cx - 11, cy, 6.1)
     grab("crane_mid", cx - 5, cy, 8.45)
 
     # --- behind the shops: homes, garden, back street
-    b = B(50)
+    b = osb_town.T(50)
     smoke = []
     for i, (x, w, wall, roof) in enumerate(((-52, 8, "house_cream", "roof_red"), (-38, 9, "house_blue", "roof_grey"), (-22, 8, "white", "roof_red"), (-4, 9, "house_cream", "roof_grey"),
                                             (14, 8, "shop_blue", "roof_red"), (32, 9, "house_cream", "roof_grey"), (52, 9, "house_blue", "roof_red"))):
@@ -663,66 +537,19 @@ def build():
         b.box((x, 33.6, .55), (5.4, .5, .9), "leaf_c", 0, .12)
     for i, x in enumerate((-60, -30, 4, 38, 66)):
         house(b, x, 67 + (i % 2) * 2, ground(x, 66), 10, 8, 5, ("house_blue", "house_cream")[i % 2], ("roof_grey", "roof_red")[i % 2], True)
-    b.make("Houses", c)
+    osb_town.homes_done(b, c)
     for i in (0, 3, 5):
         empty("MARK_smoke_%d" % i, smoke[i], c)
 
     # --- treehouse
     tx, ty = TREEHOUSE
     tz = 10.35
-    b = B(55)
-    b.cyl((tx, ty, tz - 1), (tx, ty, tz + 1.4), 2.0, 1.45, "bark", 12)
-    b.cyl((tx, ty, tz + 1.4), (tx + .2, ty, tz + 11), 1.45, .9, "bark", 12)
-    for i in range(7):
-        a = i * .9
-        b.cyl((tx + 1.2 * math.cos(a), ty + 1.2 * math.sin(a), tz + .9), (tx + 3.3 * math.cos(a), ty + 3.3 * math.sin(a), tz - .5), .5, .18, "bark", 8)
-    for i in range(6):
-        a = i * 1.047 + .3
-        b.cyl((tx, ty, tz + 7.5), (tx + 5 * math.cos(a), ty + 5 * math.sin(a), tz + 10.5), .5, .2, "bark", 8)
     pz = tz + 4.2
-    b.cyl((tx, ty, pz - .2), (tx, ty, pz), 5.2, None, "deck", 12, False)
-    for i in range(12):
-        a, d = i * math.pi / 6, (i + 1) * math.pi / 6
-        p, q = (tx + 5 * math.cos(a), ty + 5 * math.sin(a)), (tx + 5 * math.cos(d), ty + 5 * math.sin(d))
-        b.cyl((tx + 1.3 * math.cos(a), ty + 1.3 * math.sin(a), pz - 2.2), (tx + 4.4 * math.cos(a), ty + 4.4 * math.sin(a), pz - .2), .12, None, "timber", 7)
-        if i != 7:
-            rail(b, p, q, pz, 1.3, .95, 2, "timber_light", "timber")
-    b.box((tx + 1.6, ty + 2.2, pz + 1.3), (4.2, 3.4, 2.6), "cedar", 0, .06)
-    b.prism([(ty + .1, pz + 2.5), (ty + 4.3, pz + 2.5), (ty + 2.2, pz + 4.3)], tx - .9, tx + 4.1, "roof_red")
-    b.box((tx + 1.2, ty + .46, pz + 1.0), (1.1, .1, 2.0), "timber", 0, .03)
-    b.box((tx + 2.8, ty + .46, pz + 1.5), (1.0, .1, .9), "lamp_white", 0, .03)
-    # stairs from the clearing
-    a = 7.5 * math.pi / 6
-    foot, top = V((tx + 12.0 * math.cos(a), ty + 12.0 * math.sin(a), tz)), V((tx + 5.0 * math.cos(a), ty + 5.0 * math.sin(a), pz))
-    n = 17
-    for i in range(n):
-        q = foot.lerp(top, (i + .5) / n)
-        b.box((q.x, q.y, q.z), (.62, 1.7, .10), "timber_light", a, .02)
-    side = V((-math.sin(a), math.cos(a), 0)) * .9
-    for s in (-1, 1):
-        b.cyl(foot + side * s, top + side * s, .09, None, "timber", 7)
-        b.cyl(foot + side * s + UP * .9, top + side * s + UP * .9, .05, None, "timber_light", 7)
-    # tool bench
-    b.box((tx - 9, ty + 3.5, tz + .8), (2.8, .9, .1), "timber_light", .5, .02)
-    for sx in (-1.2, 1.2):
-        b.box((tx - 9 + sx * math.cos(.5), ty + 3.5 + sx * math.sin(.5), tz + .35), (.12, .7, .9), "timber", .5, .02)
-    b.box((tx - 9.25, ty + 3.95, tz + 1.6), (2.8, .08, 1.3), "timber", .5, .02)
-    b.make("Treehouse", c)
-    ramp = B(1)     # smooth invisible ramp so the stairs are easy to run up
-    d = V((math.cos(a), math.sin(a), 0))
-    f2, t2 = foot + d * .5 - UP * .1, top - d * .2 + UP * .06
-    ramp.add([f2 - side, f2 + side, t2 + side, t2 - side, f2 - side - UP * .4, f2 + side - UP * .4, t2 + side - UP * .4, t2 - side - UP * .4],
-             [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], "deck")
-    ramp.make("COL_StairRamp", c)
-    b = B(56)
-    for i in range(7):
-        a2 = i * .9
-        r = 5.2 if i else 0
-        b.leaves((tx + r * math.cos(a2), ty + r * math.sin(a2), tz + 11.5 + (i % 2) * 1.2), (3.4, 3.4, 2.2), 120, LEAF, 1.05)
-    b.leaves((tx, ty, tz + 14), (4, 4, 2.4), 140, LEAF, 1.05)
-    b.make("NC_TreehouseLeaves", c)
+    import osb_treehouse as H
+    H.treehouse(c)
 
     # --- trees: hillside, street and a branch route beside the track
+    import osb_nature as N
     pines = [conifer(70 + i, h).make("NC_Pine_%d" % i, c) for i, h in enumerate((11, 14, 9, 17))]
     trunks = B(77)
     first = [True] * 4
@@ -736,10 +563,11 @@ def build():
             o = pines[k]
             first[k] = False
         else:
-            o = bpy.data.objects.new("NC_Pine_%d_%d" % (k, len(placed)), pines[k].data)
+            o = bpy.data.objects.new("NC_Pine_%d_%d" % (k, len(placed)), N.near_pine(k, x, y) or pines[k].data)
             c.objects.link(o)
         o.location, o.rotation_euler, o.scale = (x, y, z), (0, 0, rng.uniform(0, 6.28)), (s, s, s)
-        trunks.cyl((x, y, z), (x, y, z + 5), .4, None, "bark", 6)
+        h = (11, 14, 9, 17)[k] * s                                     # as thick as the trunk you see, up into the boughs
+        trunks.cyl((x, y, z), (x, y, z + .6 * h), .035 * h, .016 * h, "bark", 8)
         placed.append((x, y))
     tries = 0
     while len(placed) < 150 and tries < 6000:
@@ -755,18 +583,19 @@ def build():
         if -46 < x < -26 and 70 < y < 92:
             continue
         pine(x, y)
-    for x, y in ((-10.5, 30), (28.5, 30), (-60, 30), (62, 32), (64, 22), (-61, 20), (57, 16), (72, 44), (-24, 30), (12, 30.5)):
+    for x, y in ((-10.5, 32.2), (28.5, 32.4), (-60, 30), (62, 32), (64, 22), (-61, 20), (57, 16), (72, 44), (-24, 32.3), (12, 32.3)):
         pine(x, y, rng.choice((0, 2)))
     # tall cedars behind the shops and at the end of the street: the skyline above the roofs
     cedars = [big_cedar(170 + i, h).make("NC_Cedar_%d" % i, c) for i, h in enumerate((29, 23))]
-    for i, (x, y) in enumerate(((-27, 29.5), (-17.5, 28.5), (-6, 30), (3.5, 28.5), (19, 29), (27.5, 27.5), (37, 29.5), (47.5, 28), (54, 21), (66, 8.2), (73, 10.5), (62, 15), (71, 21), (104, -6.6), (113, -7), (-34, 28.5), (-46, 29))):
+    for i, (x, y) in enumerate(((-27, 32.4), (-17.5, 32.2), (-6, 32.4), (3.5, 32.2), (19, 32.3), (25.2, 32.2), (37, 32.4), (47.5, 32.2), (54, 21), (66, 8.2), (73, 10.5), (62, 15), (71, 21), (104, -6.6), (113, -7), (-34, 32.3), (-46, 32.3))):
         k = i % 2
         o = cedars[k] if i < 2 else bpy.data.objects.new("NC_Cedar_%d_%d" % (k, i), cedars[k].data)
         if i >= 2:
             c.objects.link(o)
         s = .88 + .24 * ((i * 7) % 5) / 4
         o.location, o.rotation_euler, o.scale = (x, y, KERB), (0, 0, i * 1.3), (s, s, s)
-        trunks.cyl((x, y, 0), (x, y, 5), .45, None, "bark", 7)
+        h = (29, 23)[k] * s
+        trunks.cyl((x, y, 0), (x, y, .6 * h), .022 * h, .0117 * h, "bark", 8)
     trunks.make("COL_Trunks", c)
     trees = [street_tree(80 + i).make("NC_Tree_%d" % i, c) for i in range(3)]
     tr = B(78)
@@ -788,24 +617,7 @@ def build():
         b.cyl((x, y - .1, 3.3), (x, y + 1.7, 3.85), .10, .05, "bark", 8)
         b.leaves((x, y + 1.9, 4.0), (.5, .5, .35), 22, LEAF, .4)
     b.make("NC_BranchHolds_Street", c)
-    dice, b = b.r, B(79)
-    b.r = dice                                   # the same run of random numbers as before the split
-    # big cedars with branch holds along the track
-    for i, (x, y) in enumerate(((-75, 58.5), (-84.5, 70), (-73.5, 80), (-61, 91.5), (-50, 84))):
-        z = ground(x, y)
-        near = min(TRAIL, key=lambda p: math.hypot(x - p.x, y - p.y))
-        d = V((near.x - x, near.y - y, 0)).normalized()
-        b.cyl((x, y, z - .5), (x, y, z + 9), .55, .3, "bark", 10)
-        tip = V((x, y, z + 4.2)) + d * 4.4
-        b.cyl((x, y, z + 4.0), tip, .20, .10, "bark", 8)
-        b.leaves(tip + d * .3 + UP * .15, (.9, .9, .5), 34, LEAF, .55)
-        for j in range(5):
-            aa = j * 1.26 + i
-            b.leaves((x + 1.7 * math.cos(aa), y + 1.7 * math.sin(aa), z + 7.5 + .8 * (j % 2)), (1.7, 1.7, 1.1), 60, LEAF, .7)
-        b.leaves((x, y, z + 9.4), (1.8, 1.8, 1.3), 70, LEAF, .7)
-        h = V((x, y, z + 4.15)) + d * 3.3
-        grab("cedar_%d" % i, h.x, h.y, h.z)
-    b.make("NC_BranchHolds", c)
+    H.cedars_with_holds(c, grab)                 # big cedars with branch holds along the track
 
     # --- the country around, the bay, and what makes the town look lived in
     trees = W.build(c, pines, placed)

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
+using UnityEditor.AssetImporters;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -9,6 +10,8 @@ namespace OrangutanSandbox.EditorTools
     /// <summary>
     /// Finishes the models from Blender while they are imported, so nothing has to be added when the game starts: the block
     /// gets its collision, and the parts of the characters are joined so that forearms follow upper arms and so on.
+    /// Pre-Bake Collision Mesh stays off in the models: in a Unity 6000.7.1f1 build it only slowed the loading of the town
+    /// (from about 0.3 to 0.8 s), because the build marks the meshes but holds no baked collision. Measure in a build first.
     /// </summary>
     public class SandboxModelImport : AssetPostprocessor
     {
@@ -19,18 +22,79 @@ namespace OrangutanSandbox.EditorTools
         /// <summary>LIB_ meshes are parts for prefabs, such as the gull. They are not shown in the block itself.</summary>
         const string PrefabPart = "LIB_", Pool = "NC_Pool";
 
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 11;
         public override int GetPostprocessOrder() => 1100;     // after ConceptModelImport
+
+        /// <summary>Materials whose name starts like this are plants and get the soft, wind-moved shader.</summary>
+        static readonly string[] Plants = { "leaf", "pine", "vine", "needle", "fern", "moss", "hydrangea", "flower" };
+        /// <summary>Plain green paint in the shops, on shirts and signs.</summary>
+        static readonly string[] NotPlants = { "leaf", "leaf_deep" };
+        /// <summary>And these are scenery on the horizon, which the haze must not swallow.</summary>
+        static readonly string[] Horizon = { "mountain", "snow", "far_", "cloud" };
+        const string MaterialPrefix = "OS_", FoliageShader = Folder + "Materials/Foliage.shader", BackdropShader = Folder + "Materials/Backdrop.shader",
+            BeamShader = Folder + "Materials/LightBeam.shader";
+
+        void OnPreprocessMaterialDescription(MaterialDescription description, Material material, AnimationClip[] clips)
+        {
+            if (!assetPath.StartsWith(Folder) || !material.name.StartsWith(MaterialPrefix)) return;
+            string name = material.name.Substring(MaterialPrefix.Length);
+            bool beam = name.EndsWith("_beam");
+            bool plant = !beam && System.Array.IndexOf(NotPlants, name) < 0 && System.Array.Exists(Plants, p => name.StartsWith(p));
+            if (!beam && !plant && !System.Array.Exists(Horizon, p => name.StartsWith(p))) return;
+            string path = beam ? BeamShader : plant ? FoliageShader : BackdropShader;
+            context.DependsOnSourceAsset(path);
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
+            if (shader == null) { context.LogImportWarning("Missing " + path + ": " + material.name + " keeps the plain shader."); return; }
+            var colour = material.GetColor("_BaseColor");
+            material.shader = shader;
+            material.SetColor("_BaseColor", colour);
+            material.enableInstancing = true;
+            if (beam) { material.SetColor("_EmissionColor", Color.black); material.renderQueue = -1; return; }     // dark until its lamp group says otherwise
+            if (!plant) material.SetColor("_EmissionColor", Color.white);     // full daylight: the day clock takes it down from there
+            // moss grows on branches people hang from
+            if (name.StartsWith("moss")) { material.SetFloat("_Sway", 0f); material.SetFloat("_Flutter", 0f); }
+            // light goes right through a cloud: a pale blue belly, never a grey one
+            if (name.StartsWith("cloud")) { material.SetFloat("_Fill", 0.62f); material.SetFloat("_Haze", 0.2f); }
+            // petals let light through without turning green
+            if (name.StartsWith("flower") || name.StartsWith("hydrangea")) material.SetColor("_GlowColor", Color.white);
+        }
+
+        /// <summary>
+        /// A mesh without colours reads as white, which the plant shader would take for "moves freely". Only leaves that were
+        /// marked loose in Blender may move: never a trunk, moss on a branch with a hold, or a book in a leafy green.
+        /// </summary>
+        static void StillWithoutShade(GameObject root)
+        {
+            foreach (var part in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = part.sharedMesh;
+                var drawn = part.GetComponent<MeshRenderer>();
+                if (mesh == null || drawn == null || mesh.HasVertexAttribute(VertexAttribute.Color)) continue;
+                if (!System.Array.Exists(drawn.sharedMaterials, m => m != null && m.shader.name == "OrangutanSandbox/Foliage")) continue;
+                var still = new Color32[mesh.vertexCount];
+                for (int i = 0; i < still.Length; i++) still[i] = new Color32(255, 0, 255, 255);
+                mesh.colors32 = still;
+            }
+        }
+
+        /// <summary>Surfaces are looked at from a low angle all the time: without this, paving and road turn to mush a few metres ahead.</summary>
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith(Folder + "Resources/OrangutanSandbox/Models/Textures/")) return;
+            string name = Path.GetFileNameWithoutExtension(assetPath);
+            if (name != "osb_fur" && name != "osb_sky" && name != "osb_water") ((TextureImporter)assetImporter).anisoLevel = 8;
+        }
 
         void OnPostprocessModel(GameObject root)
         {
             if (!assetPath.StartsWith(Folder)) return;
             switch (Path.GetFileNameWithoutExtension(assetPath))
             {
-                case "Level": FinishLevel(root); break;
+                case "Level": case "Golf": case "Town": FinishLevel(root); break;
                 case "Orangutan": Join(root.transform); ShowCurledHands(root); break;
                 case "People": foreach (Transform person in root.transform) Join(person); break;
             }
+            StillWithoutShade(root);
         }
 
         static void FinishLevel(GameObject root)
@@ -39,7 +103,9 @@ namespace OrangutanSandbox.EditorTools
             {
                 var r = mf.GetComponent<MeshRenderer>();
                 if (mf.name.StartsWith(PrefabPart)) { r.enabled = false; continue; }
-                if (!mf.name.StartsWith("NC_")) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                // a drawn piece with a simple COL_ twin leaves the collision to that one
+                bool twin = root.transform.Find("COL_" + mf.name) != null;
+                if (!twin && !mf.name.StartsWith("NC_")) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
                 if (mf.name.StartsWith("COL_")) r.enabled = false;
                 if (mf.name.StartsWith(Pool)) mf.sharedMesh.colors = new Color[mf.sharedMesh.vertexCount];     // black: the swell of the bay stays out of it
                 if (System.Array.Exists(NoShadow, n => mf.name.StartsWith(n))) r.shadowCastingMode = ShadowCastingMode.Off;

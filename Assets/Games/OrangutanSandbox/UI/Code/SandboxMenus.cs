@@ -71,11 +71,13 @@ namespace OrangutanSandbox
             if (Bind())
             {
                 debug.Tick(Time.unscaledDeltaTime);
+                settings.Tick(Time.unscaledDeltaTime);
             }
         }
 
         private void OnDestroy()
         {
+            settings?.Leave();
             if (labels != null)
             {
                 labels.Changed -= RefreshKeys;
@@ -95,6 +97,10 @@ namespace OrangutanSandbox
                 return;
             }
             lastBackFrame = Time.frameCount;
+            if (settings != null && settings.TakeBack())
+            {
+                return;
+            }
             switch (Screen)
             {
                 case MenuScreen.None:
@@ -102,6 +108,7 @@ namespace OrangutanSandbox
                     break;
                 case MenuScreen.Pause:
                 case MenuScreen.Found:
+                case MenuScreen.Shop:
                     Resume();
                     break;
                 default:
@@ -142,7 +149,12 @@ namespace OrangutanSandbox
                 Focus(wardrobe.Turn(direction));
                 return;
             }
-            if (Screen != MenuScreen.Settings)
+            if (Screen == MenuScreen.Shop)
+            {
+                Focus(shop.Turn());
+                return;
+            }
+            if (Screen != MenuScreen.Settings || settings.IsAsking || settings.IsDeaf)
             {
                 return;
             }
@@ -194,10 +206,14 @@ namespace OrangutanSandbox
             Click("logBack", () => Show(MenuScreen.Pause));
             BindCosmetics();
             BindInvite();
-            settings = new SettingsScreen(cards[MenuScreen.Settings], game.Options);
+            BindShop();
+            settings?.Leave();
+            settings = new SettingsScreen(cards[MenuScreen.Settings], game.Options, game.LocalPlayer);
+            settings.FocusWanted += OnFocusWanted;
             debug = new DebugScreen(Find<VisualElement>("debug"), game);
             overlay.RegisterCallback<NavigationMoveEvent>(OnMove, TrickleDown.TrickleDown);
             overlay.RegisterCallback<NavigationCancelEvent>(OnCancel, TrickleDown.TrickleDown);
+            overlay.RegisterCallback<NavigationSubmitEvent>(OnSubmit, TrickleDown.TrickleDown);
             overlay.RegisterCallback<PointerMoveEvent>(OnPointerMove);
             overlay.RegisterCallback<FocusOutEvent>(OnFocusOut);
             Show(Screen);
@@ -221,21 +237,32 @@ namespace OrangutanSandbox
             }
         }
 
-        private void RefreshKeys() => root?.Query<KeyChip>().ForEach(chip => chip.Refresh(labels));
+        private void RefreshKeys()
+        {
+            root?.Query<KeyChip>().ForEach(chip => chip.Refresh(labels));
+            settings?.Refresh();
+        }
 
         private void Show(MenuScreen next)
         {
             Remember();
             LeaveCosmetics(Screen, next);
+            if (next != MenuScreen.Settings)
+            {
+                settings.Leave();
+            }
+            else if (Screen != next)
+            {
+                settings.Enter();
+            }
             Screen = next;
             overlay.style.display = IsOpen ? DisplayStyle.Flex : DisplayStyle.None;
             foreach (var card in cards)
             {
                 card.Value.style.display = card.Key == next ? DisplayStyle.Flex : DisplayStyle.None;
             }
-            changeHelp.style.display = next == MenuScreen.Settings ? DisplayStyle.Flex : DisplayStyle.None;
-            pageHelp.style.display = next == MenuScreen.Settings || next == MenuScreen.Wardrobe ? DisplayStyle.Flex : DisplayStyle.None;
-            backHelp.text = next == MenuScreen.Pause ? "Resume" : next == MenuScreen.Found ? "Keep for later" : "Back";
+            ShowHelp(next);
+            backHelp.text = next == MenuScreen.Pause ? "Resume" : next == MenuScreen.Found ? "Keep for later" : next == MenuScreen.Shop ? "Leave" : "Back";
             if (next == MenuScreen.Settings)
             {
                 settings.Refresh();
@@ -251,6 +278,13 @@ namespace OrangutanSandbox
                 return;
             }
             FocusCurrent();
+        }
+
+        private void ShowHelp(MenuScreen screen)
+        {
+            bool isPlain = !settings.IsAsking;      // a question has nothing to change and no pages
+            changeHelp.style.display = screen == MenuScreen.Settings && isPlain ? DisplayStyle.Flex : DisplayStyle.None;
+            pageHelp.style.display = screen == MenuScreen.Settings && isPlain || screen == MenuScreen.Wardrobe || screen == MenuScreen.Shop ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         // ------------------------------------------------------------------ focus
@@ -286,7 +320,7 @@ namespace OrangutanSandbox
             {
                 return;
             }
-            cards[Screen].Query(className: Item).ForEach(e =>
+            (Screen == MenuScreen.Settings ? settings.FocusRoot : cards[Screen]).Query(className: Item).ForEach(e =>
             {
                 bool otherTab = Screen == MenuScreen.Settings && settings.IsTab(e) && e != settings.Tab;
                 if (!otherTab && e.enabledInHierarchy && IsDisplayed(e))
@@ -314,6 +348,7 @@ namespace OrangutanSandbox
             e.Focus();
             if (Screen == MenuScreen.Settings && settingsScroll.Contains(e))
             {
+                settingsScroll.ScrollTo(SettingsScreen.WithHeading(e));
                 settingsScroll.ScrollTo(e);
             }
         }
@@ -322,10 +357,19 @@ namespace OrangutanSandbox
         {
             e.StopPropagation();
             root.focusController.IgnoreEvent(e);
+            if (settings.IsDeaf)
+            {
+                return;
+            }
             var focused = root.focusController.focusedElement as VisualElement;
             if (Screen == MenuScreen.Wardrobe)
             {
                 Focus(wardrobe.Move(e.direction, focused));
+                return;
+            }
+            if (Screen == MenuScreen.Shop)
+            {
+                Focus(shop.Move(e.direction, focused));
                 return;
             }
             bool page = e.direction == NavigationMoveEvent.Direction.Next || e.direction == NavigationMoveEvent.Direction.Previous;
@@ -341,6 +385,10 @@ namespace OrangutanSandbox
                 {
                     row.Step(side);
                 }
+                else if (focused is BindingRow keys)
+                {
+                    keys.Step(side);
+                }
                 else if (Screen == MenuScreen.Settings && settings.IsTab(focused))
                 {
                     TurnPage(side);
@@ -354,8 +402,35 @@ namespace OrangutanSandbox
                 return;
             }
             CollectItems();
+            if (items.Count == 0)
+            {
+                return;
+            }
             int at = items.IndexOf(focused);
-            Focus(items[at < 0 ? 0 : (at + step + items.Count) % items.Count]);
+            var next = items[at < 0 ? 0 : (at + step + items.Count) % items.Count];
+            if (next is BindingRow below)
+            {
+                below.Column = focused is BindingRow above ? above.Column : 0;
+            }
+            Focus(next);
+        }
+
+        /// <summary>A question opened or closed on the settings card.</summary>
+        private void OnFocusWanted(VisualElement e)
+        {
+            ShowHelp(Screen);
+            if (Screen == MenuScreen.Settings)
+            {
+                Focus(e);
+            }
+        }
+
+        private void OnSubmit(NavigationSubmitEvent e)
+        {
+            if (settings.IsDeaf)
+            {
+                e.StopImmediatePropagation();
+            }
         }
 
         private void OnCancel(NavigationCancelEvent e)

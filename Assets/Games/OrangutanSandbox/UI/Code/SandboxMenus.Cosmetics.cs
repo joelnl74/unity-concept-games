@@ -47,7 +47,7 @@ namespace OrangutanSandbox
 
         private void LeaveCosmetics(MenuScreen now, MenuScreen next)
         {
-            if (now == next || now != MenuScreen.Found && now != MenuScreen.Wardrobe)
+            if (now == next || now != MenuScreen.Found && now != MenuScreen.Wardrobe && now != MenuScreen.Shop)
             {
                 return;
             }
@@ -55,12 +55,16 @@ namespace OrangutanSandbox
             {
                 wardrobe.Close();
             }
+            else if (now == MenuScreen.Shop)
+            {
+                shop.Close();
+            }
             game.Cosmetics.View.Close(next == MenuScreen.None);
         }
 
         private void EnterCosmetics(MenuScreen next)
         {
-            bool isBeside = next == MenuScreen.Found || next == MenuScreen.Wardrobe;
+            bool isBeside = next == MenuScreen.Found || next == MenuScreen.Wardrobe || next == MenuScreen.Shop;
             overlay.EnableInClassList(Clear, isBeside);
             if (!isBeside)
             {
@@ -71,6 +75,12 @@ namespace OrangutanSandbox
                 wardrobe.Open();
                 remembered[next] = wardrobe.Chosen;
                 return;     // the wardrobe opens the view for the place it shows
+            }
+            if (next == MenuScreen.Shop)
+            {
+                shop.Open(counter);
+                remembered[next] = shop.First;
+                return;
             }
             game.Cosmetics.View.Open(found.Item.Slot);
         }

@@ -2,6 +2,7 @@
     <ui:Template name="Settings" src="Settings.uxml" />
     <ui:Template name="Found" src="Found.uxml" />
     <ui:Template name="Wardrobe" src="Wardrobe.uxml" />
+    <ui:Template name="Shop" src="Shop.uxml" />
     <ui:Style src="Menus.uss" />
     <ui:Style src="Cosmetics.uss" />
     <ui:VisualElement name="overlay" class="overlay">
@@ -28,6 +29,7 @@
                 <ui:Instance template="Settings" class="fill" picking-mode="Ignore" />
                 <ui:Instance template="Found" class="fill wear-place" picking-mode="Ignore" />
                 <ui:Instance template="Wardrobe" class="fill wear-place" picking-mode="Ignore" />
+                <ui:Instance template="Shop" class="fill wear-place" picking-mode="Ignore" />
                 <ui:VisualElement name="log" class="card card--wide">
                     <ui:VisualElement class="card__head">
                         <ui:Label text="Event log" class="card__title" />

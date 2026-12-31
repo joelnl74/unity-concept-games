@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c6b72ad13c456449bf9d8ff013734da, type: 3}
+  m_Name: Books
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.ShopDefinition
+  displayName: Books
+  greeting: Psst. Whisper, please.
+  goods:
+  - outfit: {fileID: 0}
+    prop: {fileID: 11400000, guid: bb9ca89b248b783468f3fd16a46ebd6e, type: 2}
+    propName: Book
+    propIcon: {fileID: 2800000, guid: 8988676b582bd5a46b7ecf76837a3628, type: 3}
+    price: 20
+  - outfit: {fileID: 11400000, guid: afcadd8aff9de9f498e7a68791dfc834, type: 2}
+    prop: {fileID: 0}
+    propName: 
+    propIcon: {fileID: 0}
+    price: 35
+  wishes:
+  - prop: {fileID: 11400000, guid: bb9ca89b248b783468f3fd16a46ebd6e, type: 2}
+    title: Book
+    icon: {fileID: 2800000, guid: 8988676b582bd5a46b7ecf76837a3628, type: 3}
+    pays: 8
+  - prop: {fileID: 11400000, guid: 6d461d7cc28a394409e3fd21de7ea0c3, type: 2}
+    title: Camera
+    icon: {fileID: 2800000, guid: 611afa8b6adde104d82c7c79b4687cce, type: 3}
+    pays: 12
+  - prop: {fileID: 11400000, guid: beba8fc3c1d868444bd35b70ab02a36e, type: 2}
+    title: Phone
+    icon: {fileID: 2800000, guid: 0534241efe3eccf4cba555dbc067a473, type: 3}
+    pays: 10
+  resale: 0.5

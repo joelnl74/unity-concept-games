@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2746308459ce0e34e9ff5cbf62de8598, type: 3}
+  m_Name: HeroCape
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticDefinition
+  id: back.hero_cape
+  slot: 3
+  localizationKey: cosmetic.hero_cape
+  displayName: Hero Cape
+  sourceText: Sold at the Outfitter
+  icon: {fileID: 2800000, guid: ef6c41f15c2a0724db2afa5e71ce3d60, type: 3}
+  wearablePrefab: {fileID: 3654430875522681541, guid: b2338d0218246304d905ba41beb24675, type: 3}
+  position: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0}
+  scale: 1
+  hiddenParts: []
+  otherPieces: []
+  hasWideBrim: 0
+  pushedUp: 0
+  isHiddenInCart: 1
+  builtInPart: 
+  canBeTipped: 0
+  tipPoint: {x: 0, y: 0, z: 0}

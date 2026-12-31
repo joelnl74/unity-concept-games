@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using OrangutanSandbox.Coop;
 using Unity.Netcode;
+using Unity.Scripting.LifecycleManagement;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Core.Environments;
@@ -18,7 +19,7 @@ namespace Orangutan.Playtest
     /// the room, in the town or because it broke, the session is closed too.
     /// Codes, tokens and player ids are never written to the log.
     /// </summary>
-    public sealed class RelayGames : IPrivateGames
+    public sealed partial class RelayGames : IPrivateGames
     {
         private const float QuitSeconds = 3f;
         private const float SlowDownSeconds = 3f;
@@ -26,10 +27,10 @@ namespace Orangutan.Playtest
         // crashed back in at once: the service only notices after a while that the old one is gone.
         private const int SpareSeats = 2;
 
-        // The services exist once per process, longer than this object.
-        private static string startedFor;
-        private static int gamesOpened;
-        private static Task closing = Task.CompletedTask;
+        // The services exist once per game started, longer than this object. In the Editor they begin anew with every Play Mode, and so do these.
+        [AutoStaticsCleanup] private static string startedFor;
+        [AutoStaticsCleanup] private static int gamesOpened;
+        [AutoStaticsCleanup] private static Task closing = Task.CompletedTask;
 
         private readonly NetworkManager manager;
         private readonly CoopSession coop;
@@ -52,14 +53,6 @@ namespace Orangutan.Playtest
         private static string NewSessionType() => "town" + ++gamesOpened;
 
         private string Target => Application.cloudProjectId + "/" + cloud.EnvironmentName;
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Forget()
-        {
-            startedFor = null;
-            gamesOpened = 0;
-            closing = Task.CompletedTask;
-        }
 
         public async Task<string> HostAsync(CancellationToken cancel)
         {

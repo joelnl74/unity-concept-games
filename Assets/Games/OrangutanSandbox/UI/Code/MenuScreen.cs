@@ -8,6 +8,8 @@ namespace OrangutanSandbox
         Log,
         /// <summary>Something was just found.</summary>
         Found,
-        Wardrobe
+        Wardrobe,
+        /// <summary>At the counter of a shop.</summary>
+        Shop
     }
 }

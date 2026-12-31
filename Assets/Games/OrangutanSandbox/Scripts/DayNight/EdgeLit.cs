@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -10,22 +11,16 @@ namespace OrangutanSandbox
     /// strong and which colour is in the Day Look, by day it is off. Put it on the root of the figure.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class EdgeLit : MonoBehaviour
+    public sealed partial class EdgeLit : MonoBehaviour
     {
         private const float Fill = 0.3f;
-        private static readonly List<EdgeLit> all = new List<EdgeLit>();
+        [AutoStaticsCleanup] private static readonly List<EdgeLit> all = new List<EdgeLit>();
 
         private readonly SphericalHarmonicsL2[] light = new SphericalHarmonicsL2[1];
         private MaterialPropertyBlock block;
         private Renderer[] renderers;
         private LightProbeUsage[] usual;
         private bool isOn;
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ForgetLastGame()
-        {
-            all.Clear();
-        }
 
         private void Awake()
         {

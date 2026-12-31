@@ -49,7 +49,7 @@ namespace OrangutanSandbox.EditorTools.Tests
             Object.DestroyImmediate(Object.FindAnyObjectByType<LapObjective>().gameObject);
             List<Finding> found = new List<Finding>();
             CosmeticChecks.CheckPlaces(found);
-            Assert.AreEqual(1, found.Count(f => f.Problem.Contains("cannot be found or earned")));
+            Assert.AreEqual(1, found.Count(f => f.Problem.Contains("cannot be found, earned or bought")));
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 

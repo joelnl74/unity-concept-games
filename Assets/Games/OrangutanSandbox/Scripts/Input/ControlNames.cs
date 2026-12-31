@@ -43,9 +43,11 @@ namespace OrangutanSandbox
             { "leftAlt", "Alt" }, { "rightAlt", "Right Alt" }, { "escape", "Esc" }, { "enter", "Enter" }, { "pageUp", "Page up" }, { "pageDown", "Page down" },
             { "upArrow", "Up" }, { "downArrow", "Down" }, { "leftArrow", "Left" }, { "rightArrow", "Right" },
             { "delta", "Mouse" }, { "leftButton", "LMB" }, { "rightButton", "RMB" }, { "middleButton", "MMB" },
+            { "backButton", "Mouse 4" }, { "forwardButton", "Mouse 5" },
         };
 
         private static readonly string[] DirectionOrder = { "up", "left", "down", "right" };
+        private static readonly int[] Parts = new int[DirectionOrder.Length];
         private static readonly string[] Families = { "keyboard", "xbox", "playstation", "generic" };
 
         public static string FamilyOf(PromptDevice device) => Families[(int)device];
@@ -64,7 +66,7 @@ namespace OrangutanSandbox
                         return OfParts(action, i + 1, device);
                     }
                 }
-                else if (!bindings[i].isPartOfComposite && InputRebinds.IsFor(bindings[i], scheme))
+                else if (!bindings[i].isPartOfComposite && InputRebinds.IsFor(bindings[i], scheme) && !string.IsNullOrEmpty(bindings[i].effectivePath))
                 {
                     return OfBinding(action, i, device);
                 }
@@ -72,9 +74,10 @@ namespace OrangutanSandbox
             return new ControlName(Unbound, Families[(int)device] + "/none");
         }
 
-        public static ControlName OfBinding(InputAction action, int index, PromptDevice device)
+        public static ControlName OfBinding(InputAction action, int index, PromptDevice device) => OfPath(action.bindings[index].effectivePath, device);
+
+        public static ControlName OfPath(string path, PromptDevice device)
         {
-            string path = action.bindings[index].effectivePath;
             if (string.IsNullOrEmpty(path))
             {
                 return new ControlName(Unbound, Families[(int)device] + "/none");
@@ -95,7 +98,7 @@ namespace OrangutanSandbox
                     }
                 }
                 // knows the player's keyboard: the key called w here says Z on a French one
-                return new ControlName(action.GetBindingDisplayString(index, out _, out _), key);
+                return new ControlName(InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice, Keyboard.current), key);
             }
             for (int i = 0; i < Buttons.GetLength(0); i++)
             {
@@ -113,9 +116,10 @@ namespace OrangutanSandbox
             var key = new StringBuilder(Families[(int)device]).Append('/');
             bool isShort = true;
             var bindings = action.bindings;
-            for (int n = 0; first + n < bindings.Count && bindings[first + n].isPartOfComposite; n++)
+            int count = PutInOrder(action, first);
+            for (int n = 0; n < count; n++)
             {
-                var part = OfBinding(action, PartAt(action, first, n), device);
+                var part = OfBinding(action, FilledFor(action, Parts[n]), device);
                 isShort &= part.Text.Length == 1;
                 text.Append(n > 0 ? "/" : "").Append(part.Text);
                 key.Append(n > 0 ? "+" : "").Append(part.GlyphKey, part.GlyphKey.IndexOf('/') + 1, part.GlyphKey.Length - part.GlyphKey.IndexOf('/') - 1);
@@ -124,21 +128,36 @@ namespace OrangutanSandbox
             return new ControlName(isShort ? name.Replace("/", "") : name, key.ToString());
         }
 
-        /// <summary>The n-th part to name. People say WASD and not WSAD, whatever the order in the asset.</summary>
-        private static int PartAt(InputAction action, int first, int n)
+        /// <summary>The parts to name, in <see cref="Parts"/>. People say WASD and not WSAD, whatever the order in the asset.</summary>
+        private static int PutInOrder(InputAction action, int first)
         {
-            if (n < DirectionOrder.Length)
+            int count = 0;
+            var bindings = action.bindings;
+            foreach (string direction in DirectionOrder)
             {
-                var bindings = action.bindings;
                 for (int i = first; i < bindings.Count && bindings[i].isPartOfComposite; i++)
                 {
-                    if (string.Equals(bindings[i].name, DirectionOrder[n], StringComparison.OrdinalIgnoreCase))
+                    if (count < Parts.Length && string.Equals(bindings[i].name, direction, StringComparison.OrdinalIgnoreCase))
                     {
-                        return i;
+                        Parts[count++] = i;
                     }
                 }
             }
-            return first + n;
+            return count;
+        }
+
+        /// <summary>This key, or the second one for the same direction when the player gave this one away.</summary>
+        private static int FilledFor(InputAction action, int part)
+        {
+            var bindings = action.bindings;
+            for (int i = part; i < bindings.Count; i++)
+            {
+                if (bindings[i].isPartOfComposite && bindings[i].name == bindings[part].name && !string.IsNullOrEmpty(bindings[i].effectivePath))
+                {
+                    return i;
+                }
+            }
+            return part;
         }
 
         private static string ControlPart(string path)

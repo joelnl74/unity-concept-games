@@ -40,9 +40,6 @@
 .option:focus .option__fill { background-color: var(--osb-focus-line); }
 .osb-high-contrast .option:focus .option__fill { background-color: rgb(255, 255, 255); }
 
-.binding { flex-direction: row; align-items: center; padding: 4px 12px 4px 22px; }
-.binding .osb-chip { margin-right: 0; border-width: 2px; border-color: var(--osb-item-line); }
-
 .log .unity-scroll-view__content-container { padding: 18px 32px 18px 32px; }
 .log-line { flex-direction: row; align-items: center; margin-bottom: 10px; }
 .log-line .log-line__time { width: auto; min-width: 100px; margin: 0 0 0 14px; font-size: var(--osb-text-s); color: var(--osb-ink-soft); }

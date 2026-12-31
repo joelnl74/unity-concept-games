@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c6b72ad13c456449bf9d8ff013734da, type: 3}
+  m_Name: Bakery
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.ShopDefinition
+  displayName: Bakery
+  greeting: Warm from the oven! Paws off the cakes.
+  goods:
+  - outfit: {fileID: 0}
+    prop: {fileID: 11400000, guid: 4f0bf301f31309c4c97392080601a2b6, type: 2}
+    propName: Donut
+    propIcon: {fileID: 2800000, guid: dfcbe3a5bdea8154fbaffa9ab07a005a, type: 3}
+    price: 7
+  - outfit: {fileID: 0}
+    prop: {fileID: 11400000, guid: e0bf131883f048b488df35ce25bedd76, type: 2}
+    propName: Bread
+    propIcon: {fileID: 2800000, guid: 220d0e0df1310334ab506ded9acb2d15, type: 3}
+    price: 10
+  - outfit: {fileID: 11400000, guid: eb4b9e9d66a9dc8449a464e7dfcef809, type: 2}
+    prop: {fileID: 0}
+    propName: 
+    propIcon: {fileID: 0}
+    price: 45
+  wishes:
+  - prop: {fileID: 11400000, guid: e0bf131883f048b488df35ce25bedd76, type: 2}
+    title: Bread
+    icon: {fileID: 2800000, guid: 220d0e0df1310334ab506ded9acb2d15, type: 3}
+    pays: 4
+  - prop: {fileID: 11400000, guid: 4f0bf301f31309c4c97392080601a2b6, type: 2}
+    title: Donut
+    icon: {fileID: 2800000, guid: dfcbe3a5bdea8154fbaffa9ab07a005a, type: 3}
+    pays: 3
+  - prop: {fileID: 11400000, guid: 5f825fad2cf9ad04788c688be9817260, type: 2}
+    title: Apple
+    icon: {fileID: 2800000, guid: b4b56d04964db8343a0728fddcd2e4e0, type: 3}
+    pays: 2
+  - prop: {fileID: 11400000, guid: 2984aa3b4ede07742b5116ea9dea48b7, type: 2}
+    title: Banana
+    icon: {fileID: 2800000, guid: 084e367b37651cf4485d4c52f8e00b8d, type: 3}
+    pays: 2
+  - prop: {fileID: 11400000, guid: 15726d54b38e8e3448a5b210d8c70cde, type: 2}
+    title: Crate of apples
+    icon: {fileID: 2800000, guid: 3076811b78bc09b44b59e2705572ddaa, type: 3}
+    pays: 6
+  resale: 0.5

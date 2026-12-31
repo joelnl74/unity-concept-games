@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8170375991164275438
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3804474910049247904, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+      propertyPath: m_IsKinematic
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6240362977964068222, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+      propertyPath: m_Name
+      value: DonutStock
+      objectReference: {fileID: 0}
+    - target: {fileID: 7750080733776411739, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7750080733776411739, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7750080733776411739, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7750080733776411739, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7750080733776411739, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7750080733776411739, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7750080733776411739, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7750080733776411739, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7750080733776411739, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7750080733776411739, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 623006199314654528, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6240362977964068222, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3556398039081081676}
+  m_SourcePrefab: {fileID: 100100000, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+--- !u!1 &2880395817350727568 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6240362977964068222, guid: 753823d3cfc935143a2e047ca9a3dd4a, type: 3}
+  m_PrefabInstance: {fileID: 8170375991164275438}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3556398039081081676
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2880395817350727568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a53524f1c39daee47bef640bddef1dba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.ShopStock
+  restockAfter: 60
+  keepNear: 12

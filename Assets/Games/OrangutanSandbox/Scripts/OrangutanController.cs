@@ -890,7 +890,7 @@ namespace OrangutanSandbox
             float best = OnFeet ? 1.9f : 2.2f;
             foreach (var p in game.Level.Props)
             {
-                if (p == null || p.Held) continue;
+                if (p == null || p.Held || p.IsForSale) continue;
                 float d = (p.Centre - Centre).magnitude - (p.IsBlower ? 0.5f : 0f);
                 if (d < best) { best = d; NearProp = p; }
             }
@@ -994,7 +994,7 @@ namespace OrangutanSandbox
         // ------------------------------------------------------------------ props and the leaf blower
         public void PressInteract()
         {
-            if (game.TryCollect(this)) return;
+            if (game.TryCollect(this) || game.TryShop(this)) return;
             switch (Interaction)
             {
                 case Interaction.LeaveCart: if (Mathf.Abs(cart.Speed) < 30f) LeaveCart(cart.Body.linearVelocity * 0.6f, false); break;
@@ -1003,6 +1003,7 @@ namespace OrangutanSandbox
                     var returned = Carried;
                     Carried = null;
                     NearPerson.Things.TakeBack(returned.Belonging);
+                    game.TellGaveBack(NearPerson);
                     break;
                 case Interaction.Snatch:
                     Carried = NearPerson.Things.Snatch(NearPerson.Things.Loot, transform).Item;
@@ -1025,6 +1026,15 @@ namespace OrangutanSandbox
             game.Audio.Play("throw", 0.6f, 0.1f);
             pose.PlayThrow();
             DropCarried(aim * power + Velocity * 0.7f);
+        }
+
+        /// <summary>Something handed over a counter. False when the hands are full.</summary>
+        public bool Receive(PropItem p)
+        {
+            if (Carried != null || !game.MayCarry) return false;
+            Carried = p;
+            Carried.PickUp(pose.CarryHand);
+            return true;
         }
 
         /// <summary>Lets go of a prop that is about to be moved elsewhere.</summary>

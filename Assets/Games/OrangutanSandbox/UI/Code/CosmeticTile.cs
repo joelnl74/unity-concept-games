@@ -53,10 +53,13 @@ namespace OrangutanSandbox
             picture.style.backgroundImage = new StyleBackground(icon);
         }
 
-        public void Mark(bool isChosen, bool isWorn)
+        public void Mark(bool isChosen, bool isWorn) => Mark(isChosen, isWorn ? "Wearing" : "");
+
+        /// <summary>The note is the line below the name.</summary>
+        public void Mark(bool isChosen, string note)
         {
             EnableInClassList(On, isChosen);
-            mark.text = isWorn ? "Wearing" : "";
+            mark.text = note;
         }
 
         private void OnSubmit(NavigationSubmitEvent e)

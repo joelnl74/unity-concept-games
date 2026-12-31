@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace CleanTheFlue
@@ -7,7 +8,8 @@ namespace CleanTheFlue
     /// Loads the generated textures and sounds from Assets/Resources and builds materials.
     /// Everything is created in code so the prototype needs no hand-made prefabs or materials.
     /// </summary>
-    public static class GameAssets
+    [AutoStaticsCleanup]
+    public static partial class GameAssets
     {
         static readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
         static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();

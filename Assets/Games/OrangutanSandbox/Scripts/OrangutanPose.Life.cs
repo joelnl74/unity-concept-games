@@ -378,6 +378,10 @@ namespace OrangutanSandbox
         /// <summary>Picks somebody to look at for a while, and notices what is worth a reaction.</summary>
         void LookAround(float t)
         {
+            if (game == null)
+            {
+                return;     // nobody is around on the first screen
+            }
             var here = transform.position;
             Transform best = null;
             float score = 0f, height = 0f;

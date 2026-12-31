@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c6b72ad13c456449bf9d8ff013734da, type: 3}
+  m_Name: Cafe
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.ShopDefinition
+  displayName: "Caf\xE9"
+  greeting: Fresh coffee! Please do not swing from the lamps.
+  goods:
+  - outfit: {fileID: 0}
+    prop: {fileID: 11400000, guid: ecfba7e4f28bd1b45b713271284abc3c, type: 2}
+    propName: Coffee
+    propIcon: {fileID: 2800000, guid: f8eb1053a7bdccf4a918fe613ec87c3d, type: 3}
+    price: 8
+  - outfit: {fileID: 11400000, guid: 47f69eccf90a842458350b93fb997127, type: 2}
+    prop: {fileID: 0}
+    propName: 
+    propIcon: {fileID: 0}
+    price: 25
+  wishes:
+  - prop: {fileID: 11400000, guid: ecfba7e4f28bd1b45b713271284abc3c, type: 2}
+    title: Coffee
+    icon: {fileID: 2800000, guid: f8eb1053a7bdccf4a918fe613ec87c3d, type: 3}
+    pays: 3
+  - prop: {fileID: 11400000, guid: 4f0bf301f31309c4c97392080601a2b6, type: 2}
+    title: Donut
+    icon: {fileID: 2800000, guid: dfcbe3a5bdea8154fbaffa9ab07a005a, type: 3}
+    pays: 3
+  - prop: {fileID: 11400000, guid: e4877b4053d63a04f8079ccc7f669b13, type: 2}
+    title: Ice cream
+    icon: {fileID: 2800000, guid: 0b6d76cb54e323c499cb3b54132ca307, type: 3}
+    pays: 3
+  - prop: {fileID: 11400000, guid: 5f825fad2cf9ad04788c688be9817260, type: 2}
+    title: Apple
+    icon: {fileID: 2800000, guid: b4b56d04964db8343a0728fddcd2e4e0, type: 3}
+    pays: 2
+  - prop: {fileID: 11400000, guid: 2984aa3b4ede07742b5116ea9dea48b7, type: 2}
+    title: Banana
+    icon: {fileID: 2800000, guid: 084e367b37651cf4485d4c52f8e00b8d, type: 3}
+    pays: 2
+  resale: 0.5

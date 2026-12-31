@@ -66,3 +66,15 @@ MonoBehaviour:
     text: Ctrl
     shape: 0
     picture: {fileID: 0}
+  - action: 14
+    text: W
+    shape: 0
+    picture: {fileID: 0}
+  - action: 15
+    text: S
+    shape: 0
+    picture: {fileID: 0}
+  - action: 16
+    text: AD
+    shape: 0
+    picture: {fileID: 0}

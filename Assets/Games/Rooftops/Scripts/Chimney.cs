@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace CleanTheFlue.Rooftops
@@ -58,7 +59,7 @@ namespace CleanTheFlue.Rooftops
 
         RoofSootBlock[,,] grid;
         readonly Dictionary<Collider, RoofSootBlock> byCollider = new Dictionary<Collider, RoofSootBlock>();
-        static readonly Collider[] overlap = new Collider[512];
+        [NoAutoStaticsCleanup] static readonly Collider[] overlap = new Collider[512];
         Material[] tierMats;
         int seed;
         (string name, int value, FindShape shape)[] findSpecs;

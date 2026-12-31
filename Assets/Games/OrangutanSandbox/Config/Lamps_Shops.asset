@@ -26,3 +26,7 @@ MonoBehaviour:
     Lit: {r: 1.5, g: 0.85, b: 0.32, a: 1}
   - Material: {fileID: 5024584026442713090, guid: d784444c2a9548b438f15f462c94a836, type: 3}
     Lit: {r: 0.42, g: 0.31, b: 0.16, a: 1}
+  - Material: {fileID: 7409355905678516983, guid: af53e039bcd9f2e47ab6774a77dfc359, type: 3}
+    Lit: {r: 2.3, g: 1.7, b: 0.95, a: 1}
+  - Material: {fileID: 5024584026442713090, guid: af53e039bcd9f2e47ab6774a77dfc359, type: 3}
+    Lit: {r: 0.42, g: 0.31, b: 0.16, a: 1}

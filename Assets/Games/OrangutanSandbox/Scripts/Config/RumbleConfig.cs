@@ -16,8 +16,30 @@ namespace OrangutanSandbox
             new(Moment.CartImpact, 0.7f, 0.5f, 0.22f, new Vector2(1.5f, 12f)),
         };
 
+        [SerializeField, Tooltip("Coming down on the feet after a jump. A landing below the lower speed is not felt; hard ones are listed above.")]
+        private RumblePulse landing = new(0.25f, 0.08f, 0.08f, new Vector2(4f, 10f));
+
+        [SerializeField, Tooltip("Played once when the player changes the strength in the settings.")]
+        private RumblePulse sample = new(0.5f, 0.35f, 0.2f, new Vector2(0f, 1f));
+
         [SerializeField, Range(0f, 1f), Tooltip("Share of the strength left at the lowest speed of a moment.")]
         private float weakest = 0.35f;
+
+        [SerializeField, Range(0.1f, 0.9f), Tooltip("Strength of the setting Low. Full is 1.")]
+        private float lowStrength = 0.45f;
+
+        public float LowStrength => lowStrength;
+        public RumblePulse Sample => sample;
+
+        /// <summary>The same for a landing on the feet.</summary>
+        public bool TryGetLanding(float speed, out float low, out float high, out float seconds)
+        {
+            float share = Mathf.Lerp(weakest, 1f, Mathf.InverseLerp(landing.Speeds.x, landing.Speeds.y, speed));
+            low = landing.Low * share;
+            high = landing.High * share;
+            seconds = landing.Seconds;
+            return speed > landing.Speeds.x;
+        }
 
         /// <summary>Motor strengths for something that happened at this speed. False when it is not to be felt.</summary>
         public bool TryGet(Moment moment, float speed, out float low, out float high, out float seconds)

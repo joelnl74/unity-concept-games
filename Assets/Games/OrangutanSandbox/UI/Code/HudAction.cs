@@ -18,6 +18,9 @@ namespace OrangutanSandbox
         Back,
         Change,         // left and right on a setting
         NextPage,
-        Drop            // let go, climb down over an edge
+        Drop,           // let go, climb down over an edge
+        Throttle,
+        Brake,          // and drive backwards
+        Steer
     }
 }

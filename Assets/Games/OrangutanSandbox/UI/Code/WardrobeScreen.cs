@@ -17,7 +17,7 @@ namespace OrangutanSandbox
 
         private readonly PlayerCosmetics cosmetics;
         private const string TabOn = "wear__tab--on";
-        private const string CountText = "{0} of {1} found";
+        private const string CountText = "{0} of {1} yours";
 
         private readonly List<CosmeticTile> tiles = new();
         private readonly List<Button> tabs = new();

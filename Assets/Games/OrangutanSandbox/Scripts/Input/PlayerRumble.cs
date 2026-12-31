@@ -6,7 +6,7 @@ namespace OrangutanSandbox
 {
     /// <summary>
     /// Lets the player feel the key moments in the controller they hold. Silent while they play with keyboard and mouse, and
-    /// the motors stop by themselves on pause, on losing focus, when the scene closes and when the controller goes.
+    /// the motors stop by themselves in the menu, on losing focus, when the scene or the window closes and when the controller goes.
     /// </summary>
     public sealed class PlayerRumble : MonoBehaviour
     {
@@ -16,8 +16,18 @@ namespace OrangutanSandbox
 
         private UnityEngine.InputSystem.Gamepad pad;
         private float low, high, secondsLeft;
+        private bool isSample;
 
         public bool IsRunning => pad != null;
+        public RumbleConfig Config => config;
+
+        /// <summary>Shows how strong the chosen strength is. The only thing that can be felt in a menu.</summary>
+        public void PlaySample()
+        {
+            Stop();
+            Shake(config.Sample.Low, config.Sample.High, config.Sample.Seconds);
+            isSample = IsRunning;
+        }
 
         /// <summary>The person at this machine plays another orangutan now.</summary>
         public void Follow(PlayerInputReader reader)
@@ -29,12 +39,14 @@ namespace OrangutanSandbox
         private void OnEnable()
         {
             feedback.Happened += OnHappened;
+            feedback.Landed += OnLanded;
             ConceptRuntime.PauseChanged += OnPauseChanged;
         }
 
         private void OnDisable()
         {
             feedback.Happened -= OnHappened;
+            feedback.Landed -= OnLanded;
             ConceptRuntime.PauseChanged -= OnPauseChanged;
             Stop();
         }
@@ -46,7 +58,8 @@ namespace OrangutanSandbox
                 return;
             }
             secondsLeft -= Time.unscaledDeltaTime;
-            if (secondsLeft <= 0f || player.LastDevice != pad || !player.HasFocus)
+            // with two players the menu does not stop the time, so a blocked player counts as paused
+            if (secondsLeft <= 0f || player.LastDevice != pad || !player.HasFocus || player.IsBlocked && !isSample)
             {
                 Stop();
             }
@@ -60,6 +73,8 @@ namespace OrangutanSandbox
                 Stop();
             }
         }
+
+        private void OnApplicationQuit() => Stop();
 
         private void OnApplicationPause(bool isPaused)
         {
@@ -79,9 +94,26 @@ namespace OrangutanSandbox
 
         private void OnHappened(Moment moment, float speed)
         {
+            if (CanFeel && config.TryGet(moment, speed, out float moreLow, out float moreHigh, out float seconds))
+            {
+                Shake(moreLow, moreHigh, seconds);
+            }
+        }
+
+        private void OnLanded(float speed)
+        {
+            if (CanFeel && config.TryGetLanding(speed, out float moreLow, out float moreHigh, out float seconds))
+            {
+                Shake(moreLow, moreHigh, seconds);
+            }
+        }
+
+        private bool CanFeel => !ConceptRuntime.Paused && !player.IsBlocked;
+
+        private void Shake(float moreLow, float moreHigh, float seconds)
+        {
             float strength = player.Options.Rumble;
-            if (strength <= 0f || !player.HasFocus || ConceptRuntime.Paused || player.LastDevice is not UnityEngine.InputSystem.Gamepad now
-                || !config.TryGet(moment, speed, out float moreLow, out float moreHigh, out float seconds))
+            if (strength <= 0f || !player.HasFocus || player.LastDevice is not UnityEngine.InputSystem.Gamepad now)
             {
                 return;
             }
@@ -104,6 +136,7 @@ namespace OrangutanSandbox
             }
             pad = null;
             low = high = secondsLeft = 0f;
+            isSample = false;
         }
     }
 }

@@ -19,7 +19,7 @@ Open it from the hub, or with **Concept Games > Open Orangutan Sandbox**.
 
 The hand is chosen automatically, and the free hand keeps carrying.
 
-**Signature stunt:** drive east past the café, press Space beside the awning, swing over the rooftops, then drop from the yellow boat hoist into the cart, which keeps rolling along the loop.
+**Signature stunt:** drive east past the café, press Space beside the awning, swing over the rooftops, then drop from the teal boat hoist into the cart, which keeps rolling along the loop.
 
 - **A result to beat:** the banner shows the holds and the time of this run next to the bests. A faster run or one with more holds is a best, and the banner says which. Bests are kept in PlayerPrefs (`StuntBests`), like the shared settings.
 - **Timing pays off:** let go while swinging towards the next hold and the flight is fast; let go while swinging away from it and it is a slow, high lob.
@@ -103,7 +103,7 @@ Names in the Blender level:
 | `PROP_<Type>_nnn`, `NPC_<Type>_nnn` | Where a prefab with that name goes |
 | `MARK_<name>` | Start positions, parking spot, treehouse. Copied to the scene once |
 
-Meshes starting with `NC_` have no collision; `COL_` meshes are collision only. Some prefixes do more:
+Meshes starting with `NC_` have no collision; `COL_` meshes are collision only. In `Level`, `Golf` and `Town` a drawn mesh with a `COL_` twin of the same name leaves the collision to that twin. Some prefixes do more:
 
 | Mesh | Meaning |
 |---|---|
@@ -124,6 +124,9 @@ Blender X is Unity X, and Blender Y is Unity Z.
 - **Land:** `land(x, y)` gives the height everywhere, from the hills to the bottom of the bay. One grid makes both the solid near part (`Terrain`) and the background (`NC_FarLand`), so there is no seam.
 - **Edge:** `PlayArea` puts an unseen wall on its outline, on layer 11, which the camera and the aim ignore. Always give it a visible reason: the fences, quay and thickets from `edge()` stand on the same line (`EDGE` in `osb_world.py`). Anyone who gets past is put back on the road.
 - **Life:** has no effect on play.
+- **Who makes what:** plants, stones, clouds and the far land are in `osb_nature.py`, boats and quay in `osb_marina.py`, the treehouse and its trees in `osb_treehouse.py`, the golf course in `osb_golf.py`, homes, square and street furniture in `osb_town.py`. The golf course and the single town pieces have their own files, `Golf.fbx` and `Town.fbx`, and stand in the scene as prefabs (`Prefabs/Golf`, `Prefabs/Town`).
+- **Climbing:** what you see is what you hold. Stones and trunks have a simple collision of the same shape (`COL_Stones`, `COL_ShoreRocks`, `COL_Trunks`, `COL_HoldTrunks`); leaves have none.
+- **Lost and Found:** each lost object is a `FindDefinition` in `Config/Finds` with its prefab in `Prefabs/Finds`. They stand in the scene under **LostAndFound**, named by place ID. **Check The Scene** reports one that floats, is sunk in, cannot be seen from close by or has no place ID of its own; `FindReachTests` climbs to each of them. Picking them up is not made yet.
 
 ### Water
 
@@ -189,6 +192,15 @@ Everything can be set in `Config/MotionConfig.asset` under *Life*. `Idle Moves` 
 
 ### Look and light
 
+- **Shaders by name:** `SandboxModelImport` picks the shader from the Blender material name.
+
+  | Name begins or ends with | Shader | Remarks |
+  |---|---|---|
+  | `leaf`, `pine`, `vine`, `needle`, `fern`, `moss`, `hydrangea`, `flower` | `Foliage` | Light comes through; sways only where Blender marked it (`shade`: red is how open to the sky, green how loose). Exactly `leaf` and `leaf_deep` are plain paint |
+  | `mountain`, `snow`, `far_`, `cloud` | `Backdrop` | Takes only part of the haze |
+  | ends with `_beam` | `LightBeam` | Turning beam of the lighthouse, dark until its lamp group is on |
+
+- **Lamps:** a material whose name ends with `_glow` belongs in a **Lamp Group** in `Config`, or it looks the same day and night.
 - **Fur:** `leaf()` in `osb_core.py` is one large pointed tuft. `fur()` in `osb_actors.py` lays them in overlapping rows. Keep them few and big, so the outline shows separate points.
 - **Light:** the sun is the **Sun** object. Its direction must match `SUN_PITCH, SUN_YAW` in `osb_core.py`, which place the glow in the painted sky.
 - **Shared settings:** while the scene is open, `SandboxLight` raises the shadow and anti-aliasing quality of `ConceptURP`, then puts it back. The camera also uses that asset's second renderer, `ConceptURP_Outdoor_Renderer`, which adds ambient occlusion.
@@ -225,6 +237,8 @@ The effects have two scripts: `osb_fx.py` writes the small shapes in `FxShapes.f
 ```powershell
 blender -b --factory-startup --python Art/OrangutanSandbox/osb_fx.py
 ```
+
+`osb_golf`, `osb_town`, `osb_finds` and `osb_street` build their own file the same way. Set `OSB_MODELS` to a folder to export there instead of into the project.
 
 The scripts replace the objects in their collections, so put lasting changes in the scripts. Materials are reused: delete one from the .blend before rebuilding if you changed its colour in `osb_core.py`.
 
@@ -293,6 +307,8 @@ Pause > **Wardrobe** shows the orangutan beside five tabs: Head, Eyes, Body, Bac
 | Trail Pack | Back | Bring the red toolbox from the roof of the Outfitter to the bench at the treehouse |
 | Blue Sneakers | Feet | Land the signature stunt |
 
+Nine more outfits are sold in the [shops](#shops).
+
 - **Where it is set up:** items are `CosmeticDefinition` assets in `Config/Cosmetics`, listed in `CosmeticCatalog` with the tabs and the starters. The places are prefabs in `Prefabs/Cosmetics`, laid out below `WearSpots` in the scene. Move them there.
 - **A new item to find:** make a definition, add it at the end of the catalog, and place a `CosmeticPickup`. No code.
 - **A new item to earn:** place a `DeliveryObjective`, `LapObjective` or `StuntObjective` and set its item, text and amounts in the Inspector. Another kind of job is a small class that derives from `CosmeticObjective`.
@@ -305,6 +321,27 @@ Pause > **Wardrobe** shows the orangutan beside five tabs: Head, Eyes, Body, Bac
 - **Debug panel (F3):** "Go to the next thing to wear" and "Own everything to wear". The second one is saved in your own profile.
 
 Tests use a save of their own (`TestProfiles`), so yours is never touched. `WearablesTests` takes or earns every item where it is. The project check reports an item that has no model, no tab or no place in the town. With `OSB_SHOTS` set, `WearablePictureTests` writes pictures of the outfits.
+
+## Shops
+
+The Café, Books, Outfitter, Bakery and Boathouse are open. The door swings open for whoever comes near. Press Interact at the counter to buy or sell. Alone the game pauses meanwhile, in co-op it goes on.
+
+**Coins** come from play only: a signature stunt pays 30, a job for something to wear 40, giving a belonging back 4 (the same person pays again after two minutes). They are saved with the owned items, for each player separately. There is no real money in it.
+
+| Shop | Outfits (coins) | Goods (coins) | Buys what you carry (pays) |
+|---|---|---|---|
+| Outfitter | Knit Beanie 30, Striped Scarf 40, Top Hat 90, Hero Cape 120, Gold Crown 300 | | Hat 8, handbag 14, parasol 10 |
+| Café | Bow Tie 25 | Coffee 8 | Coffee, donut or ice cream 3, apple or banana 2 |
+| Books | Heart Glasses 35 | Book 20 | Book 8, camera 12, phone 10 |
+| Bakery | Chef Hat 45 | Donut 7, bread 10 | Bread 4, donut 3, apple or banana 2, crate 6 |
+| Boathouse | Rain Boots 60 | Bucket 15, life ring 45 | Bucket 5, life ring 18, crate 5, box 4, cone 4 |
+
+- **Hidden and earned items are never for sale**, and only an outfit from a shop can be sold again, for half its price. `ShopTests` checks the first.
+- **Where it is set up:** one `ShopDefinition` per shop in `Config/Shops` holds the goods, prices and what it buys. `CoinRules` holds what play pays. No code needed for a new price or a new good.
+- **Goods on the counter** are real things in the town (`Prefabs/Shops/<Name>Stock`), listed on the `ShopCounter`. They cannot be picked up until they are paid for, and a sold thing goes back to its own place after a while. A shop never sells for less than any shop pays.
+- **The red toolbox is not bought anywhere**, because the Trail Pack job needs it.
+- **Doors:** `ShopDoor` is solid only while it is shut and nobody is near. That keeps the camera in the room without ever pushing anybody.
+- **Models:** `osb_shopwear.py` (outfits and goods), `osb_shopicons.py` (pictures of things to trade), `osb_shop_rooms.py` (collision of the four row houses), `osb_shops.py` and `osb_cafe.py` (what you see).
 
 ## Tests
 

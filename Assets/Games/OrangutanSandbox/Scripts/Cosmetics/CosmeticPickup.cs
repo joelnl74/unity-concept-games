@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace OrangutanSandbox
@@ -7,8 +8,9 @@ namespace OrangutanSandbox
     /// Something to find, lying at one place in the town. It only knows what it is and how it looks; PlayerCosmetics asks for
     /// it. The crate always stays: only the item on it goes, and only in the window of the player who owns it.
     /// </summary>
-    public sealed class CosmeticPickup : MonoBehaviour
+    public sealed partial class CosmeticPickup : MonoBehaviour
     {
+        [AutoStaticsCleanup]
         private static readonly List<CosmeticPickup> All = new List<CosmeticPickup>();
 
         [SerializeField, Tooltip("Names this place, such as marina.shed.crate_01. Every place has its own, and it stays the same for good.")]
@@ -43,9 +45,6 @@ namespace OrangutanSandbox
         }
 
         public void Show(bool isThere) => display.SetActive(isThere);
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Forget() => All.Clear();
 
         private void OnEnable() => All.Add(this);
 

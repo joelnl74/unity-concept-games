@@ -28,6 +28,9 @@ namespace OrangutanSandbox
         /// </summary>
         public event Action<Moment, float> Happened;
 
+        /// <summary>The feet are on something again after a jump or fall, at this speed in m/s. Raised for soft landings too.</summary>
+        public event Action<float> Landed;
+
         SandboxGame game;
         OrangutanPose pose;
         readonly bool[,] on = new bool[6, 3];
@@ -54,6 +57,8 @@ namespace OrangutanSandbox
         }
 
         // ------------------------------------------------------------------ the moments
+        public void Touchdown(float impact) => Landed?.Invoke(impact);
+
         public void Grab(Vector3 hand, Vector3 velocity, bool branch)
         {
             Happened?.Invoke(Moment.Grab, velocity.magnitude);

@@ -66,3 +66,15 @@ MonoBehaviour:
     text: Circle
     shape: 5
     picture: {fileID: 0}
+  - action: 14
+    text: R2
+    shape: 0
+    picture: {fileID: 0}
+  - action: 15
+    text: L2
+    shape: 0
+    picture: {fileID: 0}
+  - action: 16
+    text: L
+    shape: 0
+    picture: {fileID: 0}

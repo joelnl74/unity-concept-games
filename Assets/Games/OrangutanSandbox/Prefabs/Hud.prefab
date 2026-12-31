@@ -142,6 +142,13 @@ MonoBehaviour:
     text: Jump and grab a hold
   - action: 4
     text: Drive the cart, pick things up
+  firstDrive:
+  - action: 14
+    text: Accelerate
+  - action: 16
+    text: Steer
+  - action: 15
+    text: Brake, drive backwards
   hintPatience: 18
   mapCamera: {fileID: 1687773294899889660}
   mapView: 62
@@ -169,6 +176,7 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
+  m_GenerateAccessibilityHierarchy: 1
 --- !u!114 &7891807610713562129
 MonoBehaviour:
   m_ObjectHideFlags: 0

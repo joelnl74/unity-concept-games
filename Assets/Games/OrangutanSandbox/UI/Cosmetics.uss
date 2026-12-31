@@ -43,3 +43,11 @@
 .osb-high-contrast .tile:focus .tile__plate { background-color: rgb(70, 70, 70); }
 .osb-high-contrast .wear .wear__other { border-color: rgb(255, 255, 255); background-color: rgb(0, 0, 0); color: rgb(255, 255, 255); }
 .osb-high-contrast .wear .wear__other:focus { border-color: var(--osb-accent); background-color: rgb(70, 70, 70); }
+
+/* The shop: the wardrobe card with a purse. */
+.shop__purse { flex-shrink: 0; flex-direction: row; align-self: center; align-items: center; margin-top: 8px; padding: 4px 22px 4px 12px; border-radius: 26px; background-color: rgb(22, 68, 77); }
+.wear .shop__coins { font-size: var(--osb-text-m); -unity-font-style: bold; color: var(--osb-accent); }
+.coin { flex-shrink: 0; width: 30px; height: 30px; margin-right: 10px; border-width: 5px; border-radius: 15px; border-color: rgb(196, 132, 20); background-color: rgb(255, 206, 74); }
+.wear .shop__status { min-height: 76px; margin-top: 12px; color: rgb(255, 250, 236); }
+.wear__main:disabled { opacity: 0.45; }
+.osb-high-contrast .shop__purse { background-color: rgb(0, 0, 0); }

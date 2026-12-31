@@ -33,8 +33,11 @@ namespace OrangutanSandbox.Tests
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Watch()
         {
-            if (StyleCapture.Active) SceneManager.sceneLoaded += (_, _) => Stay(StyleCapture.Width, StyleCapture.Height);
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            if (StyleCapture.Active) SceneManager.sceneLoaded += OnSceneLoaded;
         }
+
+        static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Stay(StyleCapture.Width, StyleCapture.Height);
 
         /// <summary>From now on the game behaves as in a window of this size. Give it two frames before a picture.</summary>
         public static void Stay(int width, int height)

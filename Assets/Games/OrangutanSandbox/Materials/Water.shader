@@ -235,6 +235,9 @@ Shader "OrangutanSandbox/Water"
                 float3 h = normalize(sun.direction + view);
                 float3 ns = normalize(float3(-slope.x * 1.25, 1, -slope.y * 1.25));
                 float glint = pow(saturate(dot(ns, h)), 420) * 5 + pow(saturate(dot(ns, h)), 60) * 0.22;
+                // the moon draws a broken, pale path; as strong as the sun it would be a white patch
+                float day = smoothstep(0.25, 0.75, hour.g);
+                glint = lerp(glint * 0.65 * (0.25 + 1.5 * r2.a * r1.a) + pow(saturate(dot(ns, h)), 60) * 0.10, glint, day);
                 col += sun.color * (glint * sun.shadowAttenuation * (1 - hit.a * 0.6));
 
                 // ---- foam: a lapping line where the water meets something, and lace on the crests

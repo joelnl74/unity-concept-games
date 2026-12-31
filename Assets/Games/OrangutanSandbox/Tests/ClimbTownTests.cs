@@ -91,7 +91,7 @@ namespace OrangutanSandbox.Tests
             {
                 if (grip.name.StartsWith("awning") || grip.name.StartsWith("cafe_awning") || grip.name.StartsWith("balcony"))
                 {
-                    grip.gameObject.SetActive(false);       // most of these are going, and the edge itself has to do
+                    grip.gameObject.SetActive(false);       // only the cafe has any, for the stunt: the edge itself has to do
                 }
             }
             List<string> wrong = new List<string>();

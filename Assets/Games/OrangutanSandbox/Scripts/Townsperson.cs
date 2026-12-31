@@ -117,7 +117,7 @@ namespace OrangutanSandbox
         void Start()
         {
             foreach (var p in game.Level.Props)
-                if (p != null && !p.IsBlower && p.Chain == null && p.Belonging == null && Mathf.Abs(p.Home.y - home.y) < 1.5f && Flat(p.Home - home).magnitude < config.Patch && LivesNearest(p)) mine.Add(p);
+                if (p != null && !p.IsBlower && p.Chain == null && p.Belonging == null && !p.IsShopStock && Mathf.Abs(p.Home.y - home.y) < 1.5f && Flat(p.Home - home).magnitude < config.Patch && LivesNearest(p)) mine.Add(p);
         }
 
         /// <summary>One caretaker per prop, so two people never pull at the same chair.</summary>
@@ -324,18 +324,23 @@ namespace OrangutanSandbox
             }
         }
 
-        void PickWatched()
+        /// <summary>Also says whether that one is in sight, so that nobody has to look a second time.</summary>
+        bool PickWatched()
         {
             var all = game.Everyone;
-            if (all.Count < 2) return;
+            if (all.Count < 2) return Sees(Watched);
             float best = float.MaxValue;
+            bool isSeen = false;
             for (int i = 0; i < all.Count; i++)
             {
-                float d = (all[i].Centre - transform.position).magnitude + (Sees(all[i]) ? 0f : 1000f);
+                bool sees = Sees(all[i]);
+                float d = (all[i].Centre - transform.position).magnitude + (sees ? 0f : 1000f);
                 if (d >= best) continue;
                 best = d;
                 watched = all[i];
+                isSeen = sees;
             }
+            return isSeen;
         }
 
         bool Sees(IOrangutan ape) => CanSee(ape.Centre) || CanSee(ape.Centre + Vector3.up * 0.45f);
@@ -344,10 +349,10 @@ namespace OrangutanSandbox
         {
             SeesApe = false;
             if (game.Everyone.Count == 0) return;       // a shared town that waits for its players
-            PickWatched();
+            bool isSeen = PickWatched();
             var ape = Watched;
             float d = (ape.Centre - transform.position).magnitude;
-            SeesApe = Sees(ape);
+            SeesApe = isSeen;
             bool steps = ape.State == ApeState.Ground && d < Flat(ape.Velocity).magnitude * config.StepNoise || ape.Blowing && d < config.BlowerNoise;
             if (SeesApe)
             {

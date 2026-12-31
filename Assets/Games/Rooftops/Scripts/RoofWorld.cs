@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace CleanTheFlue.Rooftops
@@ -83,6 +84,7 @@ namespace CleanTheFlue.Rooftops
         static readonly int[] Contracts = { 0, 60, 200, 500, 1200, 3000 };
         static readonly float[] ValueMults = { 1f, 1.3f, 1.7f, 2.2f, 2.8f, 3.5f };
         static readonly float[] Hardness = { 0f, 0.03f, 0.06f, 0.1f, 0.14f, 0.18f };
+        [NoAutoStaticsCleanup]
         static readonly (string, int, FindShape)[][] Finds =
         {
             new[] { ("Tin soldier", 40, FindShape.Soldier), ("Penny from 1890", 25, FindShape.Penny) },

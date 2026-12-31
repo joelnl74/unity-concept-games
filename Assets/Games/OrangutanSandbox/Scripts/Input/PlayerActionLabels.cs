@@ -1,4 +1,5 @@
 using System;
+using UnityEngine.InputSystem;
 
 namespace OrangutanSandbox
 {
@@ -58,6 +59,13 @@ namespace OrangutanSandbox
             return ControlNames.Of(reader.Actions.FindAction(PathOf(action), true), device);
         }
 
+        /// <summary>One key or button of one action, for the list where the player changes them.</summary>
+        public static ActionGlyph GlyphOf(InputAction action, int binding, PromptDevice device)
+        {
+            var name = ControlNames.OfBinding(action, binding, device);
+            return new ActionGlyph(HudAction.None, name.Text, ShapeOf(name.GlyphKey));
+        }
+
         public void Dispose()
         {
             reader.DeviceChanged -= Tell;
@@ -97,6 +105,9 @@ namespace OrangutanSandbox
             HudAction.Change => InputNames.Navigate,
             HudAction.NextPage => InputNames.NextPage,
             HudAction.Drop => InputNames.Drop,
+            HudAction.Throttle => InputNames.Throttle,
+            HudAction.Brake => InputNames.Brake,
+            HudAction.Steer => InputNames.Steer,
             _ => throw new ArgumentOutOfRangeException(nameof(action), action, "No input action belongs to this prompt.")
         };
 

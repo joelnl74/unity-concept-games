@@ -43,3 +43,8 @@
 .prompt__point { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; --shape-fill: var(--osb-plate-text); --shape-line: rgb(17, 48, 55); --shape-line-width: 2; }
 .prompt__card { position: absolute; left: 24px; bottom: 22px; flex-direction: row; align-items: center; padding: 5px 20px 5px 7px; border-radius: 30px; border-color: var(--osb-plate-text); }
 .prompt__text { font-size: var(--osb-text-m); -unity-font-style: bold; }
+
+/* Coins, over the map. Shown for a while after they change, and at a counter. */
+.purse { position: absolute; left: 0; bottom: 214px; flex-direction: row; align-items: center; padding: 6px 22px 7px 12px; }
+.purse__coin { flex-shrink: 0; width: 28px; height: 28px; margin-right: 10px; border-width: 5px; border-radius: 14px; border-color: rgb(196, 132, 20); background-color: rgb(255, 206, 74); }
+.purse__text { font-size: var(--osb-text-m); -unity-font-style: bold; }

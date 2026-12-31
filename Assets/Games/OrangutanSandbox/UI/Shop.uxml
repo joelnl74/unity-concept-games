@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:osb="OrangutanSandbox">
+    <ui:VisualElement name="shop" class="wear">
+        <ui:Label name="shopTitle" text="Outfitter" class="wear__title" />
+        <ui:Label name="shopGreeting" text="Welcome!" class="wear__count" />
+        <ui:VisualElement class="shop__purse">
+            <ui:VisualElement class="coin" />
+            <ui:Label name="shopCoins" text="120" class="shop__coins" />
+        </ui:VisualElement>
+        <ui:VisualElement class="wear__tabs">
+            <ui:Button name="shopBuy" text="Buy" class="menu-item tab wear__tab" />
+            <ui:Button name="shopSell" text="Sell" class="menu-item tab wear__tab" />
+        </ui:VisualElement>
+        <ui:ScrollView name="shopScroll" class="wear__scroll" horizontal-scroller-visibility="Hidden" focusable="false">
+            <ui:VisualElement name="shopTiles" class="wear__tiles">
+                <osb:CosmeticTile name="good0" title="Knit Beanie" />
+            </ui:VisualElement>
+        </ui:ScrollView>
+        <ui:Label name="shopStatus" class="wear__status shop__status" />
+        <ui:VisualElement class="wear__row">
+            <ui:Button name="shopConfirm" text="Buy for 30" class="menu-item button wear__main" />
+            <ui:Button name="shopLeave" text="Leave" class="menu-item button wear__other" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

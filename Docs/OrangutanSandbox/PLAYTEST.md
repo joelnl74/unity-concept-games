@@ -41,3 +41,7 @@ These are proposals, not known industry values. Agree on them before the first p
 - If the job was never finished, judge signal 3 from your notes.
 - The game shows its keys at the start and beside props, and "Cause chaos downtown" after the job. "Unprompted" here means that no person gave them the idea.
 - Five players show what goes wrong, not percentages. If a signal misses by one player, test more people before changing the design.
+
+## The picture behind the first screen
+
+The town behind the two orangutans is a picture, so the first screen opens at once and never starts the town. After the town has changed, take it anew with **Concept Games > Orangutan Playtest > Take The Picture Behind The First Screen**. The sea, the boats and the jetty in front of it are real; outfits and what the orangutans do are set on **Orangutan Left** and **Orangutan Right** in the scene.

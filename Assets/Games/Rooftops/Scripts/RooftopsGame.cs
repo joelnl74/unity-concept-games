@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ConceptGames;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace CleanTheFlue.Rooftops
@@ -11,10 +12,10 @@ namespace CleanTheFlue.Rooftops
     /// and builds the world in code; the UI and the input are objects of the scene. Loop: sweep flues > haul soot to the hopper > upgrade > take bigger contracts >
     /// automate with rotary machines and a soot line of chutes and downpipes that ship bags to the merchant's cart.
     /// </summary>
-    public class RooftopsGame : MonoBehaviour, IConceptGame
+    public partial class RooftopsGame : MonoBehaviour, IConceptGame
     {
         public const float SweptGoal = 0.9f;
-        public static RooftopsGame Instance { get; private set; }
+        [AutoStaticsCleanup] public static RooftopsGame Instance { get; private set; }
 
         [SerializeField, Tooltip("The UI object below this one.")] RooftopsUI ui;
         [SerializeField, Tooltip("The Input object below this one.")] RooftopsInput input;

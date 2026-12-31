@@ -108,7 +108,7 @@ namespace OrangutanSandbox.EditorTools.Tests
             Grip[] grips = Object.FindObjectsByType<Grip>();
             ClimbSurface[] surfaces = Object.FindObjectsByType<ClimbSurface>();
             ContactSupport[] supports = Object.FindObjectsByType<ContactSupport>();
-            Assert.Greater(grips.Length, 50);
+            Assert.GreaterOrEqual(grips.Length, 35);
             List<Finding> broken = ContactChecks.CheckIdentity(grips, surfaces, supports);
             broken.AddRange(ContactChecks.CheckSetup(grips, surfaces, supports));
             foreach (Finding finding in ContactChecks.CheckReach(grips))

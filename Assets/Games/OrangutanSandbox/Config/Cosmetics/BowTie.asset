@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2746308459ce0e34e9ff5cbf62de8598, type: 3}
+  m_Name: BowTie
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticDefinition
+  id: torso.bow_tie
+  slot: 2
+  localizationKey: cosmetic.bow_tie
+  displayName: Bow Tie
+  sourceText: "Sold at the Caf\xE9"
+  icon: {fileID: 2800000, guid: 4f326b8f2fe7d5646b3b55e3ee10b305, type: 3}
+  wearablePrefab: {fileID: 4440423432156187962, guid: 20c0778b4a0179e4383887f8e9e981a2, type: 3}
+  position: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0}
+  scale: 1
+  hiddenParts: []
+  otherPieces: []
+  hasWideBrim: 0
+  pushedUp: 0
+  isHiddenInCart: 0
+  builtInPart: 
+  canBeTipped: 0
+  tipPoint: {x: 0, y: 0, z: 0}

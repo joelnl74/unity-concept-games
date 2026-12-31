@@ -155,6 +155,51 @@ namespace OrangutanSandbox
             return true;
         }
 
+        /// <summary>Pays for it and keeps it, in one step. False when that could not be saved or paid; nothing has changed then.</summary>
+        public bool Buy(CosmeticDefinition item, int price)
+        {
+            if (item == null || Owns(item) || store.Current.coins < price || !store.Commit(profile =>
+            {
+                profile.AddCoins(-price);
+                profile.Add(item.Id);
+            }))
+            {
+                return false;
+            }
+            Refresh();
+            return true;
+        }
+
+        /// <summary>Gives it away for coins, in one step. What was worn comes off. False when nothing has changed.</summary>
+        public bool Sell(CosmeticDefinition item, int price)
+        {
+            if (item == null || !store.Current.Owns(item.Id))
+            {
+                return false;
+            }
+            bool wasWorn = Worn(item.Slot) == item;
+            string bare = catalog.StarterAt(item.Slot) != null ? PlayerProfile.Nothing : null;
+            if (!store.Commit(profile =>
+            {
+                profile.AddCoins(price);
+                profile.Remove(item.Id);
+                if (wasWorn)
+                {
+                    profile.Wear(item.Slot, bare);
+                }
+            }))
+            {
+                return false;
+            }
+            Refresh();
+            EndPreview();
+            if (wasWorn)
+            {
+                WornChanged?.Invoke(item.Slot, null);
+            }
+            return true;
+        }
+
         /// <summary>The wardrobe has shown it.</summary>
         public void SeenNewest() => Newest = null;
 

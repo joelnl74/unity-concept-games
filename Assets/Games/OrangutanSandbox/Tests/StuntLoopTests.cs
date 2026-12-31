@@ -381,7 +381,7 @@ namespace OrangutanSandbox.Tests
             game.Cam.Yaw = 180f;
             ape.Teleport(new Vector3(-30f, 1.8f, 1.5f));
             yield return Until(() => ape.State == ApeState.Ground, 3f, "Never landed");
-            ape.HangFrom(game.Level.Grips.First(g => g.Name == "awning_books_1"));
+            ape.HangFrom(game.Level.Grips.First(g => g.Name == "lamp_1"));
             yield return new WaitForSeconds(0.2f);
             ape.Teleport(new Vector3(-20f, 1.8f, 1.5f));
             yield return Until(() => ape.State == ApeState.Ground, 3f, "Never landed");

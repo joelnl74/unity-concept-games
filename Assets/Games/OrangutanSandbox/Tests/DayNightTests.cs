@@ -146,9 +146,9 @@ namespace OrangutanSandbox.Tests
             Same(new Color(0.47f, 0.55f, 0.72f), RenderSettings.ambientSkyColor);
             Same(new Color(0.54f, 0.56f, 0.65f), RenderSettings.ambientEquatorColor);
             Same(new Color(0.52f, 0.46f, 0.41f), RenderSettings.ambientGroundColor);
-            Same(new Color(0.7f, 0.85f, 0.95f), RenderSettings.fogColor);
-            Assert.AreEqual(70f, RenderSettings.fogStartDistance, 0.01f);
-            Assert.AreEqual(1150f, RenderSettings.fogEndDistance, 0.01f);
+            Same(new Color(0.5f, 0.75f, 0.95f), RenderSettings.fogColor);
+            Assert.AreEqual(30f, RenderSettings.fogStartDistance, 0.01f);
+            Assert.AreEqual(700f, RenderSettings.fogEndDistance, 0.01f);
             Assert.AreEqual(0f, look.Now.DawnGrade + look.Now.GoldenGrade + look.Now.NightGrade, "no other colour grading by day");
         }
 

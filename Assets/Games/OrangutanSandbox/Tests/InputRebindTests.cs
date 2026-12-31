@@ -133,6 +133,118 @@ namespace OrangutanSandbox.Tests
             yield break;
         }
 
+        int Slot(string name, string scheme, int n = 0, string part = null)
+        {
+            var found = new List<int>();
+            InputRebinds.FindBindings(Find(name), scheme, part, found);
+            return found[n];
+        }
+
+        RebindAnswer Ask(string name, string scheme, string path, int n = 0, string part = null) =>
+            binds.Check(Find(name), Slot(name, scheme, n, part), path, conflicts, out blocker);
+
+        InputRebindConflict blocker;
+
+        [UnityTest]
+        public IEnumerator ASwapNeverMakesANewConflict()
+        {
+            // throwing on foot has the trigger, which accelerates in the cart: getting out cannot have that
+            Assert.AreEqual(RebindAnswer.Crossed, Ask(InputNames.Use, InputNames.Gamepad, "<Gamepad>/buttonWest"));
+            Assert.AreEqual("Interact", conflicts[0].Action.name);
+            Assert.AreEqual("Throttle", blocker.Action.name);
+            Assert.IsFalse(binds.TrySet(Find(InputNames.Use), Slot(InputNames.Use, InputNames.Gamepad), "<Gamepad>/buttonWest", true, conflicts));
+            Assert.AreEqual("<Gamepad>/rightTrigger", ButtonOf(InputNames.Use));
+            Assert.AreEqual("<Gamepad>/buttonWest", ButtonOf(InputNames.Interact));
+            Assert.AreEqual(RebindAnswer.Taken, Ask(InputNames.Traverse, InputNames.Gamepad, "<Gamepad>/buttonWest"));
+            Assert.AreEqual(RebindAnswer.Free, Ask(InputNames.Traverse, InputNames.Gamepad, "<Gamepad>/select"));
+            Assert.AreEqual(RebindAnswer.Same, Ask(InputNames.Drop, InputNames.KeyboardMouse, "<Keyboard>/c"), "It is the second key of the same thing");
+            foreach (string path in new[] { "<Keyboard>/escape", "<Keyboard>/f3", "<Keyboard>/backquote" })
+                Assert.AreEqual(RebindAnswer.Reserved, Ask(InputNames.Traverse, InputNames.KeyboardMouse, path), path);
+            Assert.AreEqual(RebindAnswer.Reserved, Ask(InputNames.Traverse, InputNames.Gamepad, "<Gamepad>/start"));
+            Assert.IsFalse(InputRebinds.CanRebind(Find(InputNames.Pause)) || InputRebinds.CanRebind(Find(InputNames.Submit)) || InputRebinds.CanRebind(Find(InputNames.Cancel)));
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator NothingIsLeftWithoutAKey()
+        {
+            // an empty second key has nothing to give in return
+            Assert.AreEqual(RebindAnswer.OnlyOne, Ask(InputNames.Traverse, InputNames.KeyboardMouse, "<Keyboard>/e", 1));
+            Assert.AreEqual("Interact", blocker.Action.name);
+            Assert.IsFalse(binds.TrySet(Find(InputNames.Traverse), Slot(InputNames.Traverse, InputNames.KeyboardMouse, 1), "<Keyboard>/e", true, conflicts));
+            Assert.AreEqual("<Keyboard>/e", KeyOf(InputNames.Interact));
+            // dropping has two
+            Assert.IsTrue(binds.TrySet(Find(InputNames.Traverse), Slot(InputNames.Traverse, InputNames.KeyboardMouse, 1), "<Keyboard>/leftCtrl", true, conflicts));
+            Assert.AreEqual("", KeyOf(InputNames.Drop));
+            Assert.AreEqual("C", ControlNames.Of(Find(InputNames.Drop), PromptDevice.KeyboardMouse).Text, "The prompt shows the empty one");
+            Assert.AreEqual(RebindAnswer.OnlyOne, Ask(InputNames.Interact, InputNames.KeyboardMouse, "<Keyboard>/c", 1));
+            // a file somebody wrote by hand
+            string id = Find(InputNames.Traverse).bindings[Slot(InputNames.Traverse, InputNames.KeyboardMouse)].id.ToString();
+            Assert.IsTrue(binds.FromJson(InputNames.KeyboardMouse, "{\"version\":1,\"bindings\":[{\"id\":\"" + id + "\",\"path\":\"\"}]}"));
+            Assert.AreEqual("<Keyboard>/space", KeyOf(InputNames.Traverse), "Jumping has no key at all");
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator ResettingOneGivesTheOtherItsKeyBack()
+        {
+            var traverse = Find(InputNames.Traverse);
+            binds.TrySet(traverse, Slot(InputNames.Traverse, InputNames.KeyboardMouse), "<Keyboard>/e", true, conflicts);
+            Assert.IsTrue(binds.HasOwn(traverse, InputNames.KeyboardMouse, null) && !binds.HasOwn(traverse, InputNames.Gamepad, null));
+            Assert.AreEqual(RebindAnswer.Taken, binds.Reset(traverse, InputNames.KeyboardMouse, null, false, conflicts, out _));
+            Assert.AreEqual("<Keyboard>/e", KeyOf(InputNames.Traverse));
+            Assert.AreEqual(RebindAnswer.Free, binds.Reset(traverse, InputNames.KeyboardMouse, null, true, conflicts, out _));
+            Assert.AreEqual("<Keyboard>/space", KeyOf(InputNames.Traverse));
+            Assert.AreEqual("<Keyboard>/e", KeyOf(InputNames.Interact));
+            Assert.IsFalse(binds.HasOwn(Find(InputNames.Interact), InputNames.KeyboardMouse, null));
+
+            // one direction of walking, and nothing else of it
+            var move = Find(InputNames.Move);
+            binds.TrySet(move, Slot(InputNames.Move, InputNames.KeyboardMouse, 0, "up"), "<Keyboard>/i", false, conflicts);
+            binds.TrySet(move, Slot(InputNames.Move, InputNames.KeyboardMouse, 0, "left"), "<Keyboard>/j", false, conflicts);
+            binds.Reset(move, InputNames.KeyboardMouse, "up", false, conflicts, out _);
+            Assert.AreEqual("WJSD", ControlNames.Of(move, PromptDevice.KeyboardMouse).Text);
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator SticksChangePlaces()
+        {
+            binds.AreSticksSwapped = true;
+            var again = new InputRebinds(stage.Reader.Actions, Store);
+            stage.Reader.Actions.RemoveAllBindingOverrides();
+            Assert.IsFalse(again.AreSticksSwapped);
+            again.Load();
+            Assert.IsTrue(again.AreSticksSwapped, "Not saved");
+            stage.Tilt(pad.rightStick, Vector2.up);
+            yield return null;
+            Assert.Greater(stage.Reader.Current.Move.y, 0.9f);
+            Assert.AreEqual(Vector2.zero, stage.Reader.Current.Look);
+            stage.Tilt(pad.rightStick, Vector2.right);
+            yield return null;
+            Assert.Greater(stage.Reader.Current.Steer, 0.9f);
+            stage.Tilt(pad.rightStick, Vector2.zero);
+            stage.Tilt(pad.leftStick, Vector2.right);
+            yield return null;
+            Assert.Greater(stage.Reader.Current.Look.x, 0f);
+            Assert.AreEqual(Vector2.zero, stage.Reader.Current.Move);
+            again.Reset(InputNames.Gamepad);
+            Assert.IsFalse(again.AreSticksSwapped);
+        }
+
+        [UnityTest]
+        public IEnumerator EveryKeyHasAName()
+        {
+            foreach (string path in new[] { "<Keyboard>/numpad5", "<Keyboard>/capsLock", "<Keyboard>/tab", "<Keyboard>/rightShift", "<Mouse>/backButton", "<Mouse>/forwardButton", "<Keyboard>/f5", "<Keyboard>/slash" })
+            {
+                string text = ControlNames.OfPath(path, PromptDevice.KeyboardMouse).Text;
+                Debug.Log("[Input] " + path + " is called " + text);
+                Assert.IsTrue(text.Length is > 0 and < 14 && !text.Contains("<") && text != "none", path + ": " + text);
+            }
+            Assert.AreEqual("AD", ControlNames.Of(Find(InputNames.Steer), PromptDevice.KeyboardMouse).Text);
+            yield break;
+        }
+
         [UnityTest]
         public IEnumerator DamagedOrNewerFilesLeaveTheStandardKeys()
         {

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23f7de97a99a55c48abcef4cc25edfb1, type: 3}
+  m_Name: DiscoBall
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.FindDefinition
+  id: lost.disco_ball
+  localizationKey: find.disco_ball
+  displayName: Retired Disco Ball
+  description: Still turns heads. No longer turns.
+  prefab: {fileID: 2974441175500474182, guid: f63c46775ac34434bbe3ae8845d4d211, type: 3}
+  shelfPlace: 13

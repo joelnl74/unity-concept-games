@@ -118,6 +118,10 @@ def props():
     save("hit_coffee", mix((ring(.09, (520, 50, 1), (1250, 70, .5)), 0), (.5 * hiss(.18, 600, 3200, 4, .03), .04)), .5)
     save("hit_handbag", mix((hiss(.16, 90, 700, 6), 0), (.35 * ring(.12, (1900, 45, 1), (3300, 60, .6)), .03)), .55)
     save("hit_toolbox", mix((ring(.42, (233, 11, 1), (612, 15, .8), (1490, 21, .5)), 0), (.45 * ring(.16, (2380, 34, 1), (3650, 42, .6)), .045), (.35 * ring(.14, (2720, 38, 1), (4100, 46, .5)), .12), (.3 * hiss(.07, 700, 5000), 0)), .7)      # a tin box full of loose tools
+    # what the shops sell
+    save("hit_book", mix((hiss(.05, 500, 3200, 9, .001), 0), (.9 * sweep(210, 95, .12, .5) * env(.12, .002, 6), 0), (.35 * hiss(.16, 1800, 6000, 3, .02), .04)), .6)      # a flat slap, then the pages
+    save("hit_bread", mix((hiss(.12, 250, 1300, 7), 0), (.45 * sweep(260, 150, .1) * env(.1), .005), (.3 * hiss(.06, 2200, 6500, 8), .02)), .45)      # a crust over something soft
+    save("hit_lifering", mix((ring(.2, (145, 22, 1), (330, 32, .6)), 0), (.5 * hiss(.1, 300, 1800, 7), 0), (.35 * ring(.14, (170, 28, 1), (390, 40, .5)), .09)), .65)      # hollow foam that bounces once
 
 
 def main():

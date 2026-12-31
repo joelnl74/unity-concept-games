@@ -112,12 +112,12 @@ namespace OrangutanSandbox.Tests
             UiPress.Move(menus, NavigationMoveEvent.Direction.Down);
             yield return Settle();
             StyleCapture.Shot("ui_settings_sound");
-            string[] names = { "display", "access", "controls" };
+            string[] names = { "display", "access", "camera", "controls" };
             for (int i = 0; i < names.Length; i++)
             {
                 UiPress.Move(menus, NavigationMoveEvent.Direction.Next);
-                if (i < 2) UiPress.Move(menus, NavigationMoveEvent.Direction.Down);
-                if (i == 2) keys.Use(PromptDevice.PlayStation);
+                if (i < 3) UiPress.Move(menus, NavigationMoveEvent.Direction.Down);
+                if (i == 3) keys.Use(PromptDevice.PlayStation);
                 yield return Settle();
                 StyleCapture.Shot("ui_settings_" + names[i]);
             }

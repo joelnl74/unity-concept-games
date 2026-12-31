@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using ConceptGames;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -16,7 +17,7 @@ namespace OrangutanSandbox
     /// game from outside, so it cannot change how anything plays. How to use it: Docs/OrangutanSandbox/PLAYTEST.md.
     /// </summary>
     [DefaultExecutionOrder(10000)]      // looks after everybody else has moved
-    public class PlaytestLog : MonoBehaviour
+    public partial class PlaytestLog : MonoBehaviour
     {
         const string FolderName = "Orangutan Sandbox playtest logs";
         const float RetryWindow = 60f;      // s; a leap this soon after the last attempt ended is a retry
@@ -47,12 +48,13 @@ namespace OrangutanSandbox
         }
 
         // ------------------------------------------------------------------ the switch
-        static PlaytestLog current;
+        [AutoStaticsCleanup] static PlaytestLog current;
 
         /// <summary>Tests use a name and a folder of their own, so they never touch the player's.</summary>
+        [AutoStaticsCleanup]
         public static string Setting = "orangutan.playtestlog";
         public static string Folder { get => folder ?? Path.Combine(Application.persistentDataPath, FolderName); set => folder = value; }
-        static string folder;
+        [AutoStaticsCleanup] static string folder;
 
         /// <summary>The file being written, or null when nothing is.</summary>
         public static string CurrentFile => current != null && current.file != null ? current.file.Path : null;

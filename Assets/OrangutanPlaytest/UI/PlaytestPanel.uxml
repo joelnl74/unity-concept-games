@@ -1,7 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:cg="ConceptGames">
     <Style src="PlaytestPanel.uss" />
     <ui:VisualElement name="overlay" picking-mode="Ignore">
-        <ui:VisualElement class="bay" picking-mode="Ignore" />
         <ui:VisualElement name="card">
             <ui:VisualElement class="header">
                 <ui:Label text="Orangutan" class="title" />

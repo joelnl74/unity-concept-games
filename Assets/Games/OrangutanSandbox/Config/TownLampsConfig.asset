@@ -22,6 +22,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7c1580816e1a9b04ab7ceb4d90568715, type: 2}
   - {fileID: 11400000, guid: 9d94e24937b456e4da501933072448bb, type: 2}
   - {fileID: 11400000, guid: 70e02878a84d2f445a7a16da997d5935, type: 2}
+  - {fileID: 11400000, guid: 30c0406ae4818ee4b82af4e70d24026d, type: 2}
+  - {fileID: 11400000, guid: 5e72d8268f18cdb48bc6f275c335a768, type: 2}
+  - {fileID: 11400000, guid: ba072b96eaba36643abcbff8765d5ce7, type: 2}
+  - {fileID: 11400000, guid: f706abdc245a98944979d1648e29add0, type: 2}
+  - {fileID: 11400000, guid: fab15ed944017cd4aaaaa258d4311b4e, type: 2}
   mostLights: 16
   ahead: 12
   farthest: 60

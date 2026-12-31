@@ -65,6 +65,7 @@ namespace OrangutanSandbox.Tests
             {
                 if (part.name.StartsWith("Shop_") || part.name == "ShopGlass")
                 {
+                    part.gameObject.SetActive(old);     // their collision is in the buildings now
                     part.GetComponent<MeshRenderer>().enabled = old;
                 }
                 else if (part.name.StartsWith("NC_Sign_") || part.name.StartsWith("NC_Letters_"))

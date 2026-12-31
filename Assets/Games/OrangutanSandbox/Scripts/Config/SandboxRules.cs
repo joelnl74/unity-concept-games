@@ -9,6 +9,12 @@ namespace OrangutanSandbox
         [Header("Valet job")]
         public string JobTitle = "Valet Service";
         public string JobText = "Return the golf cart";
+        [Tooltip("In the cart and nearer to the parking spot than this, the job says how far there is to go, m.")]
+        [Min(0f)] public float ParkingHelpRadius = 25f;
+        [Tooltip("{0} metres to go.")]
+        public string ParkThereText = "Park on the yellow spot: {0} m";
+        [Tooltip("Close enough, but still rolling.")]
+        public string StopHereText = "Right here. Stop!";
         public string JobDoneBanner = "VALET SERVICE";
         public string JobDoneText = "Cart returned. Mostly in one piece.";
         [Tooltip("How close to the parking spot the cart must stand, m.")]

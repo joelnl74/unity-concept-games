@@ -28,6 +28,10 @@ namespace OrangutanSandbox
         public Belonging Belonging { get; private set; }
         /// <summary>Somebody picked it up and left it lying about.</summary>
         public bool Handled { get; private set; }
+        /// <summary>In a shop and not paid for: it cannot be picked up.</summary>
+        public bool IsForSale => stock != null && stock.IsForSale;
+        /// <summary>A shop brings a new one, so nobody in the street has to put it back.</summary>
+        public bool IsShopStock => stock != null;
         /// <summary>In the bay. It bobs about for a while and is then put back.</summary>
         public bool Afloat => afloatFor > 0f;
         /// <summary>No longer where it belongs, or lying on its side.</summary>
@@ -40,6 +44,7 @@ namespace OrangutanSandbox
         SandboxGame game;
         Collider[] colliders;
         Renderer look;
+        ShopStock stock;
         Transform homeParent;
         Vector3 home;
         Quaternion homeRot;
@@ -50,6 +55,7 @@ namespace OrangutanSandbox
         {
             game = g;
             Belonging = GetComponent<Belonging>();
+            stock = GetComponent<ShopStock>();
             homeParent = Belonging != null ? g.Level.transform : transform.parent;      // loose, it no longer follows its owner
             home = transform.position;
             homeRot = transform.rotation;

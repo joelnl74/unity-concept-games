@@ -23,6 +23,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b9ed2f431366dd244a62d684da00dd7f, type: 2}
   - {fileID: 11400000, guid: 794939a24e2d06d468c67c46f750fafa, type: 2}
   - {fileID: 11400000, guid: 582ed02295fc39c4c80e3f331901e971, type: 2}
+  - {fileID: 11400000, guid: df52c4fe55fe37d4986c46d5c6dd4df6, type: 2}
+  - {fileID: 11400000, guid: e4443221e47996f4f9398d918d44e2ab, type: 2}
+  - {fileID: 11400000, guid: eb4b9e9d66a9dc8449a464e7dfcef809, type: 2}
+  - {fileID: 11400000, guid: 9e50d048c53dcfe49822ad2cc0109288, type: 2}
+  - {fileID: 11400000, guid: afcadd8aff9de9f498e7a68791dfc834, type: 2}
+  - {fileID: 11400000, guid: 47f69eccf90a842458350b93fb997127, type: 2}
+  - {fileID: 11400000, guid: 69452b34c0d8be54e82837bee3f5fe28, type: 2}
+  - {fileID: 11400000, guid: 2e43fc8dbda1cb4448b29df3452cb91b, type: 2}
+  - {fileID: 11400000, guid: 1bffde77d907df94f9bdebe6e5db7125, type: 2}
   starters:
   - {fileID: 11400000, guid: 9842960f6a8f5094b80ce4f1d7f93175, type: 2}
   slots:

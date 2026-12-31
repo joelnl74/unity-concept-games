@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
@@ -8,11 +9,11 @@ namespace ConceptGames
     /// Lives across scene loads and owns everything shared: toasts, settings, the pause menu, the debug panel and the keys for
     /// them. Comes from the prefab Shared/Resources/ConceptShared/ConceptServices, by itself.
     /// </summary>
-    public class ConceptServices : MonoBehaviour
+    public partial class ConceptServices : MonoBehaviour
     {
         private const string PrefabPath = "ConceptShared/ConceptServices";
 
-        private static ConceptServices instance;
+        [AutoStaticsCleanup] private static ConceptServices instance;
 
         [SerializeField, Tooltip("Services.uxml, above the documents of the games.")]
         private UIDocument document;

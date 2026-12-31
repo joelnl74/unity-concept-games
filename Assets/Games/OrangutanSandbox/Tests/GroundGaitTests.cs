@@ -355,7 +355,7 @@ namespace OrangutanSandbox.Tests
         public IEnumerator CarriesASmallThingOnThreeLimbs()
         {
             yield return Load();
-            PropItem prop = game.Level.Props.Where(p => !p.IsBlower && p.Belonging == null && p.Body.mass < 5f).OrderBy(p => p.Body.mass).Skip(2).First();
+            PropItem prop = game.Level.Props.Where(p => !p.IsBlower && !p.IsShopStock && p.Belonging == null && p.Body.mass < 5f).OrderBy(p => p.Body.mass).Skip(2).First();
             prop.transform.position = ape.Centre + Vector3.forward * 0.7f;
             yield return Wait(0.1f);
             ape.PressInteract();
@@ -494,7 +494,7 @@ namespace OrangutanSandbox.Tests
         public IEnumerator RisesForHeavyThingsAndAimsTheBlower()
         {
             yield return Load();
-            PropItem heavy = game.Level.Props.Where(p => !p.IsBlower && p.Belonging == null && p.Body.mass > 5f).OrderBy(p => p.Body.mass).First();
+            PropItem heavy = game.Level.Props.Where(p => !p.IsBlower && !p.IsShopStock && p.Belonging == null && p.Body.mass > 5f).OrderBy(p => p.Body.mass).First();
             PropItem blower = game.Level.Props.First(p => p.IsBlower);
             foreach (PropItem prop in new[] { heavy, blower })
             {

@@ -18,6 +18,7 @@ namespace OrangutanSandbox
         private readonly VectorShape shape = new();
         private readonly VisualElement picture = new();
         private int deviceShown = -1;
+        private bool isFixed;
 
         public KeyChip()
         {
@@ -37,9 +38,26 @@ namespace OrangutanSandbox
         /// <summary>What the chip says in words, also when it shows a shape or picture.</summary>
         public string Text { get; private set; }
 
+        /// <summary>Shows this and no action: for lists of keys, which change by themselves and not with the prompts.</summary>
+        public void Show(PromptDevice device, ActionGlyph glyph)
+        {
+            isFixed = true;
+            DressAs((int)device);
+            Fill(glyph);
+        }
+
         public void Refresh(IActionLabels labels)
         {
-            int device = (int)labels.Device;
+            if (isFixed)
+            {
+                return;
+            }
+            DressAs((int)labels.Device);
+            Fill(labels.GlyphOf(Action));
+        }
+
+        private void DressAs(int device)
+        {
             if (device != deviceShown)
             {
                 if (deviceShown >= 0)
@@ -49,7 +67,6 @@ namespace OrangutanSandbox
                 AddToClassList(DeviceClass[device]);
                 deviceShown = device;
             }
-            Fill(labels.GlyphOf(Action));
         }
 
         private void Fill(ActionGlyph glyph)

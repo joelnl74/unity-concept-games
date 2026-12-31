@@ -12,11 +12,17 @@ namespace OrangutanSandbox
 
         private readonly Material material;
         private Color shown;
+#if UNITY_EDITOR
+        private readonly bool hadChanges;
+#endif
 
         public GlowMaterial(Material material)
         {
             this.material = material;
             Own = shown = material.GetColor(Emission);
+#if UNITY_EDITOR
+            hadChanges = UnityEditor.EditorUtility.IsDirty(material);
+#endif
         }
 
         /// <summary>The glow it was made with, which is what it shows by day.</summary>
@@ -30,6 +36,13 @@ namespace OrangutanSandbox
             }
             shown = glow;
             material.SetColor(Emission, glow);
+#if UNITY_EDITOR
+            // saving the project while it is night in the game must not write the night glow into the asset
+            if (!hadChanges)
+            {
+                UnityEditor.EditorUtility.ClearDirty(material);
+            }
+#endif
         }
 
         public void PutBack()

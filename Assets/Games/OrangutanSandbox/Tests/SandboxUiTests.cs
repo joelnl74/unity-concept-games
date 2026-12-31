@@ -259,12 +259,18 @@ namespace OrangutanSandbox.Tests
             game.Ape.ExternalMove = Vector3.zero;
             Assert.AreEqual("Jump and grab a hold", hint.text);
             game.Ape.HangFrom(game.Level.Grips[0]);
-            yield return StyleCapture.Wait(0.3f);
+            yield return StyleCapture.Wait(0.5f);
+            Assert.IsNull(game.Hud.HintShown, "Hanging there, nothing can be picked up");
+            game.Ape.Teleport(game.Cart.SeatPosition + Vector3.right * 4f);
+            yield return StyleCapture.Wait(1f);
             Assert.AreEqual("Drive the cart, pick things up", hint.text);
             game.Ape.Teleport(game.Cart.SeatPosition + Vector3.up * 1.2f);
             yield return StyleCapture.Wait(1.5f);
             Assert.AreEqual(ApeState.Cart, game.Ape.State);
-            Assert.IsFalse(UiScreen.IsShown(hint));
+            Assert.AreEqual("Accelerate", hint.text, "The first time at the wheel comes with its own hints");
+            game.Ape.Teleport(game.Cart.SeatPosition + Vector3.right * 4f);
+            yield return StyleCapture.Wait(1f);
+            Assert.IsFalse(UiScreen.IsShown(hint), "They stay after getting out");
         }
 
         [UnityTest]
@@ -415,11 +421,11 @@ namespace OrangutanSandbox.Tests
             Press(Move.Down);
             Submit();
             yield return Frames(3);
-            for (int page = 0; page < 4; page++)
+            for (int page = 0; page < 5; page++)
             {
                 var tab = Focused;
                 var seen = new List<string>();
-                for (int i = 0; i < 20; i++)
+                for (int i = 0; i < 40; i++)
                 {
                     Press(Move.Down);
                     yield return Frames(2);
@@ -488,7 +494,11 @@ namespace OrangutanSandbox.Tests
                 ("sound", () => Menu(MenuScreen.Settings, 0)),
                 ("display", () => Menu(MenuScreen.Settings, 1)),
                 ("access", () => Menu(MenuScreen.Settings, 2)),
-                ("controls", () => Menu(MenuScreen.Settings, 3)),
+                ("camera", () => Menu(MenuScreen.Settings, 3)),
+                ("keys", () => Controls(0)),
+                ("buttons", () => Controls(1)),
+                ("waiting", () => Asking("keyTraverse")),
+                ("fixed", () => Asking("keyPause")),
                 ("log", () => Menu(MenuScreen.Log, 0)),
             };
             foreach (var (name, make) in states)
@@ -506,6 +516,11 @@ namespace OrangutanSandbox.Tests
                                 yield return Real(0.4f);        // the colours fade over
                             }
                             if (name == "hud") yield return Busy(who);
+                            if (name == "waiting")
+                            {
+                                yield return make();        // gives up after some seconds
+                                yield return Real(0.3f);    // the button in focus fades in
+                            }
                             PanelShot.Stay(size.x, size.y);
                             yield return Frames(4);
                             string at = name + " " + size.x + "x" + size.y + " " + text + " %" + (contrast ? " high contrast" : "") + ": ";
@@ -553,6 +568,21 @@ namespace OrangutanSandbox.Tests
             UiPress.Submit(menus.Q(screen == MenuScreen.Log ? "openLog" : "openSettings"));
             if (screen == MenuScreen.Settings) game.Menus.Settings.Open(page);
             yield return Frames(3);
+        }
+
+        IEnumerator Controls(int list)
+        {
+            yield return Menu(MenuScreen.Settings, 4);
+            game.Menus.Settings.Controls.ShowList(list);
+            yield return Frames(2);
+        }
+
+        IEnumerator Asking(string row)
+        {
+            yield return Controls(0);
+            menus.Q(row).Focus();
+            Submit();
+            yield return Frames(2);
         }
     }
 }

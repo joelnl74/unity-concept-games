@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Globalization;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace OrangutanSandbox.Coop
@@ -13,12 +14,12 @@ namespace OrangutanSandbox.Coop
     ///   asleep=n, awake              wait until so many gulls sleep here, or none
     ///   rouse=gap                    walk up to a sleeping gull this near, wait until it flies here, go away and wait until it sleeps again
     /// </summary>
-    public static class CoopNightSteps
+    public static partial class CoopNightSteps
     {
         private const float LowEnough = 2.5f, StepsBack = 12f;      // m
         private static readonly string[] Verbs = { "nightwatch", "nightresult", "indoors", "outdoors", "asleep", "awake", "rouse" };
 
-        private static CoopNightWatch watch;
+        [AutoStaticsCleanup] private static CoopNightWatch watch;
 
         public static bool Knows(string verb) => Array.IndexOf(Verbs, verb) >= 0;
 

@@ -1,22 +1,23 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace OrangutanSandbox.Coop
 {
     /// <summary>The clock of this window: running on while paused, and evenly in physics steps too.</summary>
-    public static class CoopTime
+    public static partial class CoopTime
     {
-        private static double ahead;        // of the game time. Seen anew whenever a message or a picture asks for the time
+        [AutoStaticsCleanup] private static double ahead;        // of the game time. Seen anew whenever a message or a picture asks for the time
 
-        private static FrameLag lag = new FrameLag();
+        [AutoStaticsCleanup] private static FrameLag lag = new FrameLag();
 
         /// <summary>The other window. Its orangutan, cart, props and townspeople share it, so that all are shown at the same moment.</summary>
+        [NoAutoStaticsCleanup]
         public static PeerClock Partner { get; } = new PeerClock();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Begin()
         {
             Partner.Forget();
-            lag = new FrameLag();
         }
 
         public static double Now

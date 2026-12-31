@@ -33,6 +33,14 @@ namespace OrangutanSandbox
         [SerializeField, Min(0.02f), Tooltip("Seconds.")]
         private float mouseSwitchTime = 0.3f;
 
+        [Header("Changing keys and speeds in the settings")]
+        [SerializeField, Range(0.05f, 0.5f), Tooltip("How much one press changes a speed. 0.1 is 10 %.")]
+        private float speedStep = 0.1f;
+        [SerializeField, Min(3f), Tooltip("Seconds the page waits for the new key or button before it gives up.")]
+        private float rebindTime = 8f;
+        [SerializeField, Range(0.05f, 1f), Tooltip("The menu hears nothing for this long after a key was picked, seconds. Otherwise the same press would also move through the menu.")]
+        private float rebindQuiet = 0.25f;
+
         public Vector2 MouseDegreesPerCount => mouseDegreesPerCount;
         public StickShape Move => move;
         public StickShape Look => look;
@@ -41,5 +49,8 @@ namespace OrangutanSandbox
         public float StickSwitch => stickSwitch;
         public float MouseSwitchCounts => mouseSwitchCounts;
         public float MouseSwitchTime => mouseSwitchTime;
+        public float SpeedStep => speedStep;
+        public float RebindTime => rebindTime;
+        public float RebindQuiet => rebindQuiet;
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ConceptGames;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace OrangutanSandbox
@@ -9,13 +10,20 @@ namespace OrangutanSandbox
     /// comes near, says what to do. Everybody at a machine of their own earns it for themselves, once: PlayerCosmetics saves
     /// it and ignores a second time. What has to be done is up to the class that derives from this.
     /// </summary>
-    public abstract class CosmeticObjective : MonoBehaviour
+    public abstract partial class CosmeticObjective : MonoBehaviour
     {
         private const float RetryTime = 5f;
         /// <summary>The player has left once this many times further away, so that standing on the border is not coming and going.</summary>
         private const float LeaveFactor = 1.3f;
+        /// <summary>Faster than this at the wheel nobody reads, m/s.</summary>
+        private const float ReadingSpeed = 1f;
 
+        [AutoStaticsCleanup]
         private static readonly List<CosmeticObjective> All = new List<CosmeticObjective>();
+
+        /// <summary>Until then one of them is still being read, so the next one waits.</summary>
+        [AutoStaticsCleanup]
+        private static float isReadUntil;
 
         [Header("What is earned")]
         [SerializeField, Tooltip("What the player gets.")]
@@ -38,6 +46,7 @@ namespace OrangutanSandbox
         private float tellTime = 7f;
 
         private bool isNear = true;     // whoever starts here has not come to see it
+        private bool isWaiting;         // near, but the player has no eyes for it yet
         private float toldAt = float.NegativeInfinity;
         private float giveAt = float.PositiveInfinity;
 
@@ -52,14 +61,15 @@ namespace OrangutanSandbox
         /// <summary>Called in every frame while the player has not earned it. True when the job is done.</summary>
         protected abstract bool Advance(SandboxGame game);
 
-        protected void Tell(SandboxGame game, string text) => game.Toast(text, ToastKind.Info, tellTime);
+        protected void Tell(SandboxGame game, string text)
+        {
+            isReadUntil = Time.time + tellTime;
+            game.Toast(text, ToastKind.Info, tellTime);
+        }
 
         protected virtual void OnEnable() => All.Add(this);
 
         protected virtual void OnDisable() => All.Remove(this);
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Forget() => All.Clear();
 
         private void Update()
         {
@@ -102,10 +112,17 @@ namespace OrangutanSandbox
             bool wasNear = isNear;
             float range = tellRange * (wasNear ? LeaveFactor : 1f);
             isNear = (game.Ape.transform.position - transform.position).sqrMagnitude < range * range;
-            if (wasNear || !isNear || Time.time - toldAt < tellPause)
+            if (!wasNear && isNear && Time.time - toldAt >= tellPause)
+            {
+                isWaiting = true;
+            }
+            isWaiting &= isNear;
+            bool isBusy = game.Ape.State == ApeState.Cart && Mathf.Abs(game.Cart.Speed) > ReadingSpeed;
+            if (!isWaiting || isBusy || Time.time < isReadUntil)
             {
                 return;
             }
+            isWaiting = false;
             toldAt = Time.time;
             Tell(game, taskText);
         }

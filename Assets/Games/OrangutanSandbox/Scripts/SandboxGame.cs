@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using ConceptGames;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace OrangutanSandbox
@@ -15,7 +16,7 @@ namespace OrangutanSandbox
     {
         const float LandedInCartVolume = 0.8f, JobDoneVolume = 0.7f;
 
-        public static SandboxGame Instance { get; private set; }
+        [AutoStaticsCleanup] public static SandboxGame Instance { get; private set; }
 
         [Tooltip("The job, the stunt and their texts.")]
         [SerializeField] SandboxRules rules;
@@ -152,6 +153,7 @@ namespace OrangutanSandbox
 
         public void OnApeLanded(float impact)
         {
+            Feedback.Touchdown(impact);
             // a short touch on a roof keeps the stunt and its count alive; the street ends it
             float y = Ape.transform.position.y;
             if (y < rules.StreetHeight)
@@ -264,6 +266,7 @@ namespace OrangutanSandbox
             Hud.Objective(rules.FreePlayTitle, rules.FreePlayText);
             Hud.Banner(rules.JobDoneBanner, rules.JobDoneText);
             Audio.Play("fanfare", JobDoneVolume, 0f);
+            JobFinished?.Invoke();
         }
 
         /// <summary>The R key: another try at the stunt during one and shortly after it, otherwise the cart comes to the orangutan.</summary>

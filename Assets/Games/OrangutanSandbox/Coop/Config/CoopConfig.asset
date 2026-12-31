@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CoopConfig
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox.Coop::OrangutanSandbox.Coop.CoopConfig
   maxPlayers: 2
-  protocol: 5
+  protocol: 6
   tickRate: 30
   signInterval: 0.5
   lateAfter: 2.5

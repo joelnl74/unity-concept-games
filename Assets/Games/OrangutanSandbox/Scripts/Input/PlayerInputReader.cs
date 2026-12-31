@@ -151,6 +151,15 @@ namespace OrangutanSandbox
             Rebinds.Load();
         }
 
+        /// <summary>The same person plays with this one from now on, so it takes over their keys, speeds and other choices.</summary>
+        public void TakeOver(PlayerInputReader from)
+        {
+            Prepare();
+            from.Prepare();
+            Options.CopyFrom(from.Options);
+            Rebinds.CopyFrom(from.Rebinds);
+        }
+
         /// <summary>
         /// Gives this player these devices and no others. Without a call, or with null, they may use everything that is
         /// plugged in, which is right as long as one person plays at this machine.

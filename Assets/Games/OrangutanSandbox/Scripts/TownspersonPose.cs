@@ -309,7 +309,7 @@ namespace OrangutanSandbox
             {
                 bool selfie = who.Reaction == Reaction.Selfie;
                 things.Raised.localPosition = raisedAt + (selfie ? selfieReach : Vector3.zero);
-                things.Raised.localRotation = Quaternion.Euler(selfie ? 8f : -Mathf.Clamp(PitchTo(who.Look), -20f, 35f), 0f, 0f) * (selfie && up.Spot.name == "Chest" ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity);
+                things.Raised.localRotation = Quaternion.Euler(selfie ? 8f : -Mathf.Clamp(PitchTo(who.Look), -20f, 35f), 0f, 0f) * (selfie && up.IsOnChest ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity);
             }
             things.Close.localPosition = closeAt + new Vector3(0f, shake * 0.05f * Mathf.Sin(Time.time * 30f), 0f);
             foreach (var s in things.Slots) if (s.Upright) s.Spot.rotation = visual.rotation;

@@ -66,3 +66,15 @@ MonoBehaviour:
     text: B
     shape: 0
     picture: {fileID: 0}
+  - action: 14
+    text: RT
+    shape: 0
+    picture: {fileID: 0}
+  - action: 15
+    text: LT
+    shape: 0
+    picture: {fileID: 0}
+  - action: 16
+    text: LS
+    shape: 0
+    picture: {fileID: 0}

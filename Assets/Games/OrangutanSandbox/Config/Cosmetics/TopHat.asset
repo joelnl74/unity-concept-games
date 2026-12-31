@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2746308459ce0e34e9ff5cbf62de8598, type: 3}
+  m_Name: TopHat
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticDefinition
+  id: head.top_hat
+  slot: 0
+  localizationKey: cosmetic.top_hat
+  displayName: Top Hat
+  sourceText: Sold at the Outfitter
+  icon: {fileID: 2800000, guid: b6444519198df104cac7f5976df372a5, type: 3}
+  wearablePrefab: {fileID: 772088270154528290, guid: 3bd790579be7af049939ff122f7c0d83, type: 3}
+  position: {x: 0, y: 0.02, z: -0.006}
+  rotation: {x: -12, y: 0, z: 0}
+  scale: 1
+  hiddenParts:
+  - HeadCrown
+  otherPieces: []
+  hasWideBrim: 0
+  pushedUp: 8
+  isHiddenInCart: 0
+  builtInPart: 
+  canBeTipped: 1
+  tipPoint: {x: 0.185, y: 0.005, z: 0.15}

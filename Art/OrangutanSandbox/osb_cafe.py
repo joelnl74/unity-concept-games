@@ -566,7 +566,21 @@ def base(c):
     k.hull((-HX + .8, .2, GF / 2), (1.6, .4, GF))
     k.hull((HX - .5, .2, GF / 2), (1.0, .4, GF))
     k.hull(((WIN0 + WIN1) / 2, .2, (3.42 + GF) / 2), (WIN1 - WIN0, .4, GF - 3.42))
-    k.hull((0, (.10 + DEPTH) / 2, GF / 2), (2 * HX, DEPTH - .10, GF))          # closed at the front of the window frames
+    # the room can be walked into: walls, floor and ceiling round it, the shop window as one pane on each side of the door
+    k.hull((0, (6.6 + DEPTH) / 2, GF / 2), (2 * HX, DEPTH - 6.6, GF))
+    for s in (-1, 1):
+        k.hull((s * (HX + 8.2) / 2, 3.4, GF / 2), (HX - 8.2, 6.6, GF))
+    k.hull((0, 3.35, .09), (2 * HX - .2, 6.5, .18))
+    k.hull((0, 3.35, (3.52 + GF) / 2), (2 * HX - .2, 6.5, GF - 3.52))
+    for a, d in ((WIN0, DOOR[0] + .08), (DOOR[1] - .08, WIN1)):
+        k.hull(((a + d) / 2, GLASS_Y, 1.80), (d - a, .20, 3.24))
+    k.hull((sum(DOOR) / 2, GLASS_Y, 3.02), (DOOR[1] - DOOR[0], .20, .80))
+    k.hull((.9, 4.70, .75), (6.86, .86, 1.14))                                # counter, and what stands on it
+    k.hull((-.9, 4.72, 1.64), (1.94, .60, .64))
+    k.hull((2.75, 4.76, 1.66), (1.75, .56, .70))
+    for x in (-1.7, -.6, .5):
+        k.hull((x, 3.86, .53), (.30, .30, .70))
+    k.hull((.6, 6.45, 2.0), (7.6, .34, .9))
     k.hull(((WIN0 + WIN1) / 2, .20, .09), (WIN1 - WIN0, .42, .18))
     k.make("COL_Cafe_Base", c)
 
@@ -597,7 +611,9 @@ def front(c):
             continue
         for lo, hi in ((zs[0], zs[1]), (zs[1], zs[2]), (zs[2], z1)):
             pane(a, d, lo, hi)
-    # door: cedar frame round a tall pane
+    # door: cedar frame round a tall pane. A piece of its own, because it swings: its pivot is the hinge, on the left
+    house, panes = b, g
+    b = g = K(7)
     dx, w = sum(DOOR) / 2, DOOR[1] - DOOR[0] - .19
     lo, hi, yd = .20, zs[2] - .07, y - .03
     for s in (-1, 1):
@@ -609,6 +625,10 @@ def front(c):
     for s in (-1, 1):
         b.rod((dx + w / 2 - .11, yd - .05, 1.25 + s * .20), (dx + w / 2 - .11, yd - .11, 1.25 + s * .20), .012, "hub", 6, .003)
     b.rod((dx + w / 2 - .11, yd - .11, .98), (dx + w / 2 - .11, yd - .11, 1.52), .018, "hub", 8)
+    b.v = [p - V((dx - w / 2, yd, 0)) for p in b.v]
+    print("[note] hinge of Cafe: %.3f %.3f" % (dx - w / 2, yd))
+    b.make("Cafe_Door", c)
+    b, g = house, panes
     b.rbox((dx, y - .02, .20), (DOOR[1] - DOOR[0] - .1, .42, .04), "steel", .01)
     # pane of the pastry case on the counter
     g.quad([(-1.81, 4.42, 1.39), (.01, 4.42, 1.39), (.01, 4.47, 1.91), (-1.81, 4.47, 1.91)], (0, -1, .1), "glass")
@@ -995,26 +1015,6 @@ def plants(c):
         b.make("Cafe_Vine_" + n, c)
 
 
-# ---------------------------------------------------------------- roof route
-def roof_route(c):
-    b = K(19)                                                                # sign beam: pivot at the end inside the wall
-    b.rbox((0, -2.3, 0), (.24, 4.6, .24), "black_metal", .035)
-    b.rod((0, -4.45, 0), (0, -3.25, 0), .16, "grip", 16, .02)
-    for y in (-4.45, -3.25):
-        b.rod((0, y - .025, 0), (0, y + .025, 0), .175, "black_metal", 16, .012)
-    b.rod((0, -4.3, .05), (0, -.3, .95), .03, "black_metal", 8)
-    b.make("Roof_SignBeam", c)
-    b, m = K(21), "black_metal"
-    zb, span = 2.86, 4.0
-    for s in (-1, 1):
-        b.rbox((0, s * span / 2, zb / 2), (.14, .14, zb), m, .025)
-        b.rbox((0, s * span / 2, .06), (.5, .5, .12), STONE, .03)
-        b.rod((-.9, s * span / 2, .1), (0, s * span / 2, zb - .7), .035, m, 8)
-    b.rod((0, -span / 2 - .3, zb), (0, span / 2 + .3, zb), .065, m, 14, .015)
-    b.rod((0, -.8, zb), (0, .8, zb), .082, "grip", 14, .015)
-    b.make("Roof_Frame", c)
-
-
 def build():
     c = collection("Cafe")
     base(c)
@@ -1026,6 +1026,5 @@ def build():
     lamps(c)
     table_set(c)
     plants(c)
-    roof_route(c)
     export(c, "Cafe.fbx", True)
     return {"objects": len(c.objects), "tris": sum(len(p.vertices) - 2 for o in c.objects for p in o.data.polygons)}

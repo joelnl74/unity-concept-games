@@ -22,8 +22,12 @@ namespace OrangutanSandbox
 
         private PlayerActionLabels labels;
         private ConceptServices services;
+        private PlayerRumble rumble;
 
         public PlayerInputReader Player => player;
+
+        /// <summary>Null where nothing vibrates.</summary>
+        public PlayerRumble Rumble => rumble != null || TryGetComponent(out rumble) ? rumble : null;
 
         /// <summary>For the HUD and menus of this person.</summary>
         public PlayerActionLabels Labels => labels ??= new PlayerActionLabels(player);
@@ -52,12 +56,13 @@ namespace OrangutanSandbox
                 player.ControllerLost -= OnControllerLost;
                 reader.ControllerLost += OnControllerLost;
             }
+            reader.TakeOver(player);
+            player = reader;        // before the labels: who listens to them asks for the player at once
             Labels.Follow(reader);
-            if (TryGetComponent(out PlayerRumble rumble))
+            if (Rumble != null)
             {
-                rumble.Follow(reader);
+                Rumble.Follow(reader);
             }
-            player = reader;
         }
 
         private void OnEnable()

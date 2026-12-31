@@ -1,9 +1,10 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace OrangutanSandbox
 {
     /// <summary>The best stunts so far. Saved in PlayerPrefs like the shared settings, so they are still there the next time.</summary>
-    public static class StuntBests
+    public static partial class StuntBests
     {
         const string PlayerPrefix = "concept.orangutan-sandbox.";
 
@@ -11,6 +12,7 @@ namespace OrangutanSandbox
         /// Where the bests are kept. The tests give this another value (TestBests), so a test run never touches the bests of
         /// whoever plays on this computer.
         /// </summary>
+        [AutoStaticsCleanup]
         public static string Prefix { get; set; } = PlayerPrefix;
 
         static string HoldsKey => Prefix + "stunt-holds";
@@ -44,8 +46,5 @@ namespace OrangutanSandbox
             PlayerPrefs.DeleteKey(HoldsKey);
             PlayerPrefs.DeleteKey(SecondsKey);
         }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void UsePlayerBests() => Prefix = PlayerPrefix;
     }
 }

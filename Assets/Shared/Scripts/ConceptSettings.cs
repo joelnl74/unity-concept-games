@@ -1,10 +1,12 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace ConceptGames
 {
     /// <summary>Player settings shared by every concept game, saved in PlayerPrefs.</summary>
-    public static class ConceptSettings
+    [AutoStaticsCleanup]
+    public static partial class ConceptSettings
     {
         const string Prefix = "concept.";
         static bool loaded;

@@ -19,6 +19,10 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="map__ring" />
             </ui:VisualElement>
+            <ui:VisualElement name="purse" class="osb-plate purse">
+                <ui:VisualElement class="purse__coin" />
+                <ui:Label name="purseText" text="120" class="purse__text" />
+            </ui:VisualElement>
             <ui:VisualElement name="toasts" class="toasts">
                 <ui:VisualElement class="osb-plate toast"><ui:Label class="osb-kind" /><ui:Label class="toast__text" /></ui:VisualElement>
                 <ui:VisualElement class="osb-plate toast"><ui:Label class="osb-kind" /><ui:Label class="toast__text" /></ui:VisualElement>

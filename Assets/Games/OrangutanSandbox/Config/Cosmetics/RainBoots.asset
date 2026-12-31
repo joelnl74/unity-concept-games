@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2746308459ce0e34e9ff5cbf62de8598, type: 3}
+  m_Name: RainBoots
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticDefinition
+  id: feet.rain_boots
+  slot: 4
+  localizationKey: cosmetic.rain_boots
+  displayName: Yellow Rain Boots
+  sourceText: Sold at the Boathouse
+  icon: {fileID: 2800000, guid: cdcdd19d73d35c74296b044d87910879, type: 3}
+  wearablePrefab: {fileID: 1834428048983266986, guid: 3c3bb2bf9c80f384c9e08f96a1f05545, type: 3}
+  position: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0}
+  scale: 1
+  hiddenParts:
+  - FootL
+  - FootR
+  otherPieces:
+  - prefab: {fileID: 2348758601400782936, guid: 0ff5c7f1298612b498664bded2d1660d, type: 3}
+    socket: 4
+    position: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  hasWideBrim: 0
+  pushedUp: 0
+  isHiddenInCart: 0
+  builtInPart: 
+  canBeTipped: 0
+  tipPoint: {x: 0, y: 0, z: 0}

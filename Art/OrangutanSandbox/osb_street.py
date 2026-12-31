@@ -195,29 +195,8 @@ def bunch(b, C, r, rz, low, high, lean=(0, 0, 0), rows=ROWS, keep=None):
 
 def tree(c, name, seed, limb=False):
     """Street tree, 6.6 m. The bark is no wider than the collision that COL_TreeTrunks of the level gives every trunk."""
-    b = S(seed)
-    fork = 2.35
-    b.tube([(0, 0, -.12), (0, 0, .05), (.01, 0, .35), (.03, .01, 1.3), (.03, .01, fork), (.03, 0, fork + .5)], [.25, .215, .175, .155, .160, .10], "bark", 10, (False, True))
-    low, high = 3.3, 6.75
-    # lower ring, upper ring, top: (angle, distance from the trunk, height, size)
-    turn = b.r.random() * 1.2 if not limb else math.radians(90 + 36)
-    dome = [(turn + i * 1.2566 + b.r.uniform(-.10, .10), 1.58 + b.r.uniform(-.12, .12), 4.18 + b.r.uniform(-.16, .16), .86 + b.r.uniform(-.05, .05)) for i in range(5)]
-    dome += [(turn + .6 + i * 1.571 + b.r.uniform(-.15, .15), .88 + b.r.uniform(-.08, .08), 5.12 + b.r.uniform(-.14, .18), .80 + b.r.uniform(-.05, .05)) for i in range(4)]
-    dome += [(b.r.random() * 6, .12, 6.00, .78)]
-    keep = None
-    if limb:                                                                # nothing hangs where the hands and the arms go
-        dome = [(a, d, z + (.36 if i in (0, 4) else 0), s) for i, (a, d, z, s) in enumerate(dome)]
-        keep = lambda p: not (abs(p.x) < .55 and p.y > .25 and p.z < 3.95) and not (abs(p.x) < 1.0 and p.y > .1 and p.z < 3.62)
-    for i, (a, d, z, s) in enumerate(dome):
-        C = V((d * math.cos(a), d * math.sin(a), z))
-        if i < 9:
-            base = fork - .10 + (.12 * (i % 3) if i < 5 else .45)
-            knee = V((C.x * .42, C.y * .42, base + (z - base) * .52))
-            b.tube([(.03 + C.x * .02, C.y * .02, base), (C.x * .16 + .02, C.y * .16, base + (z - base) * .22), knee, C - UP * .15], [.095, .080, .058, .030] if i < 5 else [.070, .060, .045, .025], "bark", 6, (False, False))
-        bunch(b, C, s, s * .84, low, high, keep=keep)
-    if limb:
-        b.tube([(0, -.1, 3.16), (0, .5, 3.343), (0, 1.1, 3.527), (0, 1.7, 3.71), (0, 1.98, 3.84)], [.10, .083, .067, .05, .022], "bark", 8, (False, True))
-        bunch(b, (0, 1.95, 3.86), .52, .42, low, high, rows=((5, 6, 62, .88, 1.14), (6, 40, 100, .84, 1.22), (6, 78, 140, .70, 1.05)), keep=lambda p: not (p.y < 1.45 and p.z < 3.85))
+    import osb_nature as N
+    b = N.broadleaf(seed, limb)
     b.make(name, c)
     k = S()
     k.cyl((0, 0, -.1), (0, 0, 3), .2, None, "bark", 6)

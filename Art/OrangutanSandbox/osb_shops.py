@@ -164,9 +164,10 @@ PIER, RECESS = .70, .17
 class Shop:
     """Sizes of one shop. w, depth, h: as in osb_level.shop(). hide: height below which a neighbour covers the left and right wall."""
 
-    def __init__(self, name, w, depth, h, wall, paint, light, trim=STONE, side=None, hide=(0, 0), wins=4, seed=1):
+    def __init__(self, name, w, depth, h, wall, paint, light, trim=STONE, side=None, hide=(0, 0), wins=4, seed=1, open=(0, 0)):
         self.name, self.X, self.D, self.H, self.wall, self.paint, self.light, self.trim = name, w / 2, depth, h, wall, paint, light, trim
         self.side, self.hide, self.seed = side or wall, hide, seed
+        self.open = open                                                      # how much of a covered wall shows at the street and at the back
         self.base = None                                                      # another material for the ground floor
         self.winx = [-w / 2 + w * (i + .5) / wins for i in range(wins)]
         self.winz = GF + (h - GF) * .52
@@ -243,6 +244,10 @@ def shell(b, g, s, lit, curtain, room, floor="deck", frame=None, planks=False, q
         for z0, z1, m in ((0, 3.8, s.base or s.side), (3.8, top, s.side)):
             if z1 > cover:
                 b.panel((sg * X, 0, 0), U, N, u0, u1, max(cover, z0), z1, m)
+            if cover > z0:
+                for a, e in ((0, s.open[0]), (D - s.open[1], D)):
+                    if e > a:
+                        b.panel((sg * X, 0, 0), U, N, *sorted((sg * a, sg * e)), z0, min(cover, z1), m)
         if not cover:
             b.rbox((sg * (X + .02), D / 2, .30), (.10, D + .04, .60), s.trim, .03, hide=(0, -sg))
             b.rbox((sg * (X + .02), D / 2, 3.80), (.10, D + .04, .30), s.trim, .03, hide=(0, -sg))
@@ -354,8 +359,9 @@ def entrance(b, g, s, x, leaf, w=1.24, back=.62, sign=True):
     g.quad([(x - w / 2, y1, 2.76), (x + w / 2, y1, 2.76), (x + w / 2, y1, 3.26), (x - w / 2, y1, 3.26)], (0, -1, 0), "glass")
     b.rbox((x, (y0 + y1) / 2 - .10, .19), (2 * half, back + .34, .10), s.trim, .03)  # threshold
     b.slab((x, y0 + .22, .245), (1.0, .50, .03), "@slate", "FTLR")
-    # the leaf: wide stiles, a tall pane, a panel below
+    # the leaf: wide stiles, a tall pane, a panel below. A piece of its own, because it swings: its pivot is the hinge, on the right
     lo, hi, lw, y = .25, 2.63, w - .03, y1 + .02
+    b = g = Q(1)
     for sg in (-1, 1):
         b.rbox((x + sg * (lw / 2 - .085), y, (lo + hi) / 2), (.17, .10, hi - lo), leaf, .02)
     b.rbox((x, y, hi - .09), (lw - .30, .09, .18), leaf, .02)
@@ -370,6 +376,10 @@ def entrance(b, g, s, x, leaf, w=1.24, back=.62, sign=True):
         b.text("OPEN", .16, (x, y - .075, 1.86), "@" + (s.light if s.paint == "white" else s.paint), .01, .006, 0, 2)
         for sg in (-1, 1):
             b.rod((x + sg * .18, y - .06, 1.98), (x, y - .06, 2.16), .006, "@iron", 4, caps=False)
+    door = Q(1)
+    door.merge(b, at(-(x + lw / 2), -y, 0))
+    s.door = door
+    print("[note] hinge of %s: %.3f %.3f" % (s.name, x + lw / 2, y))
 
 
 def sign_board(c, s, name, w, h, size, board, border, space=1.12):
@@ -634,6 +644,7 @@ def bookstore(c):
     bay(b, g, s, ends[0] + .38, ends[1] - .30, 4)
     bay(b, g, s, ends[2] + .30, ends[3] - .38, 2)
     entrance(b, g, s, dx, "@red")
+    s.door.make("Shop_Books_Door", c)
     b.rbox(((s.W0 + s.W1) / 2, .08, 3.50), (s.W1 - s.W0, .34, .26), "@navy", .03, hide=(1, 1))
     b.rbox(((s.W0 + s.W1) / 2, -.09, 3.42), (s.W1 - s.W0, .05, .05), "@brass", .014, hide=(1, 1))
     for x in (-X + .35, X - .35):                                             # lanterns on the piers
@@ -692,16 +703,16 @@ def bookstore(c):
             lying(i, x, 2.75, z, .42 - .03 * k, .30, .075, .3 * k, ("teal", "orange", "cream")[k])
             z += .075
     # counter with a till, on the right at the back
-    i.rbox((4.75, 4.05, .68), (3.2, .62, 1.0), "@oak", .025)
+    i.rbox((4.75, 3.55, .68), (3.2, .62, 1.0), "@oak", .025)
     for k in range(4):
-        i.rbox((3.55 + .80 * k, 3.73, .68), (.66, .04, .72), "@oak_light", .016, hide=(1, 1))
-    i.rbox((4.75, 4.03, 1.22), (3.4, .78, .08), "@walnut", .022)
-    i.rbox((4.2, 4.05, 1.36), (.42, .36, .20), "@red", .04)
-    i.rbox((4.2, 4.13, 1.58), (.38, .10, .28), "@red_light", .03, 0, -.25)
-    i.slab((4.2, 4.06, 1.60), (.28, .02, .16), "@mint", "F", 0, -.25)
+        i.rbox((3.55 + .80 * k, 3.23, .68), (.66, .04, .72), "@oak_light", .016, hide=(1, 1))
+    i.rbox((4.75, 3.53, 1.22), (3.4, .78, .08), "@walnut", .022)
+    i.rbox((5.7, 3.55, 1.36), (.42, .36, .20), "@red", .04)
+    i.rbox((5.7, 3.63, 1.58), (.38, .10, .28), "@red_light", .03, 0, -.25)
+    i.slab((5.7, 3.56, 1.60), (.28, .02, .16), "@mint", "F", 0, -.25)
     z = 1.26
     for k in range(5):
-        lying(i, 5.5, 4.0, z, .40 - .02 * k, .29, .075, .2 * k - .3, SPINES[k * 3 % 17])
+        lying(i, 5.05, 3.5, z, .40 - .02 * k, .29, .075, .2 * k - .3, SPINES[k * 3 % 17])
         z += .075
     i.merge(bookcase(3.1, 2.35, 88, 4), at(4.75, y1 - .31, .18))
     # reading corner by the window
@@ -943,7 +954,7 @@ def folded(i, x0, x1, y, z, r, d=.26):
 
 
 def outfitter(c):
-    s = Shop("Outfitter", 17, 16, 8.2, "cedar", "green", "green_light", hide=(0, 8.2), seed=13)
+    s = Shop("Outfitter", 17, 16, 8.2, "cedar", "green", "green_light", hide=(0, 8.2), seed=13, open=(.9, 1.3))
     s.room, s.base = 5.2, STONE
     b, g = Q(151), Q(152)
     shell(b, g, s, (0, 2), ("@sun", "@cream"), "warm_wall", frame="@green", planks=True, quoins=False)
@@ -957,6 +968,7 @@ def outfitter(c):
     for sg in (-1, 1):
         b.rbox((sg * (s.X - .13), -.02, 6.0), (.30, .14, 4.0), "@oak_dark", .03, hide=(1, 1))
     L, R = front(b, g, s, 1.2, 4, 3, "@orange")
+    s.door.make("Shop_Outfitter_Door", c)
     b.make("Shop_Outfitter_House", c)
 
     i, r = Q(153), random.Random(8)
@@ -1214,6 +1226,7 @@ def bakery(c):
             for k in range(7):
                 b.slab((x + sg * 1.22, -.085, s.winz - .78 + .26 * k), (.30, .045, .11), "@red_light", "FTB", 0, .5)
     L, R = front(b, g, s, 3.35, 5, 2, "@white")
+    s.door.make("Shop_Bakery_Door", c)
     b.make("Shop_Bakery_House", c)
 
     i, r = Q(253), random.Random(9)
@@ -1496,6 +1509,7 @@ def boathouse(c):
         life_ring(b, at(sg * 4.25, -.10, 6.05), .40, .10)
         b.rbox((sg * (s.X + .02), .14, 5.88), (.10, .30, 3.8), "@white", .03, hide=(0, -sg))
     L, R = front(b, g, s, -2.6, 2, 5, "@teal")
+    s.door.make("Shop_Boathouse_Door", c)
     b.make("Shop_Boathouse_House", c)
 
     i, r = Q(353), random.Random(10)

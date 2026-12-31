@@ -166,7 +166,7 @@ namespace OrangutanSandbox.EditorTools.Tests
         public void ADuplicateHoldInTheSceneFailsUntilItGetsANameOfItsOwn()
         {
             EditorSceneManager.OpenScene(ProjectCheck.ScenePath);
-            Grip hold = GameObject.Find("Game/World/Grips/awning_out_0").GetComponent<Grip>();
+            Grip hold = GameObject.Find("Game/World/Grips/lamp_0").GetComponent<Grip>();
             Grip copy = Object.Instantiate(hold, hold.transform.parent);
             copy.name = hold.name;
             List<Finding> errors = Errors(ProjectCheck.CheckOpenScenes());
@@ -175,10 +175,10 @@ namespace OrangutanSandbox.EditorTools.Tests
             {
                 Finding found = errors.Single(e => e.Where == one);
                 Assert.AreEqual(ProjectCheck.ScenePath, found.Asset);
-                Assert.AreEqual("Game/World/Grips/awning_out_0[" + one.transform.GetSiblingIndex() + "]", found.ObjectPath);
+                Assert.AreEqual("Game/World/Grips/lamp_0[" + one.transform.GetSiblingIndex() + "]", found.ObjectPath);
                 Assert.AreEqual("Contact Id", found.Field);
             }
-            copy.name = "awning_out_0b";
+            copy.name = "lamp_0b";
             AssertNoErrors(ProjectCheck.CheckOpenScenes());
         }
 

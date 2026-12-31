@@ -86,7 +86,9 @@ namespace OrangutanSandbox.Tests
         public IEnumerator BlockIsComplete()
         {
             yield return Load();
-            Assert.Greater(game.Level.Grips.Count, 50);
+            // holds are for swinging. Walls, balconies and the edges of the awnings are climbed, so none of those has points of its own
+            Assert.GreaterOrEqual(game.Level.Grips.Count, 35);
+            CollectionAssert.IsEmpty(game.Level.Grips.Select(g => g.Name).Where(n => n.StartsWith("awning_") || n.StartsWith("balcony_bakery")));
             Assert.Greater(game.Level.Loop.Length, 300f);
             Assert.Greater(game.Level.Props.Count, 40);
             Assert.AreEqual(22, game.Level.People.Count);

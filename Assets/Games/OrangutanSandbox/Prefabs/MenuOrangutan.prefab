@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &5561862587146359360
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3481647501896837993, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+      propertyPath: m_Name
+      value: MenuOrangutan
+      objectReference: {fileID: 0}
+    - target: {fileID: 3977427865384088808, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3977427865384088808, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3977427865384088808, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3977427865384088808, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3977427865384088808, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3977427865384088808, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3977427865384088808, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3977427865384088808, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3977427865384088808, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3977427865384088808, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 341660405186671142, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+    - {fileID: 6301832086215472304, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+    - {fileID: 1635684350204191190, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+    - {fileID: 5004844547512213929, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+    - {fileID: 5458806917176753244, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+    - {fileID: 4738225003804082555, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+    m_RemovedGameObjects:
+    - {fileID: 909364046255483708, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3481647501896837993, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4007965263362957207}
+  m_SourcePrefab: {fileID: 100100000, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+--- !u!114 &1987275892947078046 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6249743300466186718, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+  m_PrefabInstance: {fileID: 5561862587146359360}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9042946004542503209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e748a200c9de794bb574e1f357f445f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.OrangutanPose
+--- !u!114 &8244814903073436369 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4558984186902159505, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+  m_PrefabInstance: {fileID: 5561862587146359360}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9042946004542503209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc42949d2557b7045a6b2f1b34203f22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.CosmeticWearer
+--- !u!1 &9042946004542503209 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3481647501896837993, guid: f3dfa688718ecd24ba9bc19442e92b14, type: 3}
+  m_PrefabInstance: {fileID: 5561862587146359360}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4007965263362957207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9042946004542503209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1fffaa45d168044b800be04acb8374e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.MenuOrangutan
+  pose: {fileID: 1987275892947078046}
+  wearer: {fileID: 8244814903073436369}
+  tuning: {fileID: 11400000, guid: c27f4b90a81e4d53b6f0e2d9715ac834, type: 2}
+  looksAt: {fileID: 0}
+  outfit: []
+  hasBareEyes: 0
+  acts: 0800000001000000i
+  startsAfter: 0.5
+  pause: 1

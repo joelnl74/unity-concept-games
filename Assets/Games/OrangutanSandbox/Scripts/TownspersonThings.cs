@@ -28,6 +28,8 @@ namespace OrangutanSandbox
             [System.NonSerialized] public float SkipUntil;
             /// <summary>On them and in working order.</summary>
             public bool Has => Item.Worn && !Item.Broken && NewOneAt < 0f;
+            /// <summary>The spot is the one named Chest. Read once, because reading a name makes garbage.</summary>
+            public bool IsOnChest { get; set; }
         }
 
         const float Arm = 0.62f;
@@ -64,7 +66,7 @@ namespace OrangutanSandbox
             game = g;
             who = owner;
             photos = owner.Photos;
-            foreach (var s in slots) { s.Item.Init(g, this); PutOn(s); }
+            foreach (var s in slots) { s.IsOnChest = s.Spot.name == "Chest"; s.Item.Init(g, this); PutOn(s); }
         }
 
         void PutOn(Slot s)

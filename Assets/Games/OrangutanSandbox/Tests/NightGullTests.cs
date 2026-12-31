@@ -232,7 +232,7 @@ namespace OrangutanSandbox.Tests
             yield return Until(() =>
             {
                 AssertNobodySharesAPost();
-                return gulls.Select((g, i) => !g.Perches || g.Now == Gull.Mode.Sit && (g.transform.position - homes[i]).magnitude < 0.2f).All(ok => ok);
+                return gulls.Select((g, i) => g.Perches ? g.Now == Gull.Mode.Sit && (g.transform.position - homes[i]).magnitude < 0.2f : g.Now == Gull.Mode.Round).All(ok => ok);
             }, 90f);
             var wrong = new List<string>();
             for (int i = 0; i < gulls.Length; i++)

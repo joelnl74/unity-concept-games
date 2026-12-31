@@ -6,6 +6,7 @@ using System.Linq;
 using ConceptGames;
 using OrangutanSandbox.Coop;
 using Unity.Netcode;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -27,10 +28,10 @@ namespace Orangutan.Playtest
     //   room                            wait for the room after a shared game ended
     //   wait=3, report, shot=file.png, quit
     //   everything in the town: see CoopTestSteps
-    public sealed class LocalTestScript : MonoBehaviour
+    public sealed partial class LocalTestScript : MonoBehaviour
     {
         private const string Tag = "[os-test] ";
-        private static bool hasRun;
+        [AutoStaticsCleanup] private static bool hasRun;
 
         [SerializeField] private PlaytestPanel panel;
         [SerializeField, Min(1), Tooltip("Seconds a step may take before the run counts as failed")]
@@ -39,12 +40,6 @@ namespace Orangutan.Playtest
         private bool isLeaving, isRunning, isPressed;
         private float nextTry;
         private int tries;
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ForgetLastRun()
-        {
-            hasRun = false;
-        }
 
         private IEnumerator Start()
         {

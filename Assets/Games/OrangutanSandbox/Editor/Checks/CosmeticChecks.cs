@@ -56,13 +56,14 @@ namespace OrangutanSandbox.EditorTools
                 }
             }
             CosmeticObjective[] objectives = Object.FindObjectsByType<CosmeticObjective>(FindObjectsInactive.Include);
+            ShopCounter[] counters = Object.FindObjectsByType<ShopCounter>(FindObjectsInactive.Include);
             foreach (PlayerCosmetics player in Object.FindObjectsByType<PlayerCosmetics>(FindObjectsInactive.Include))
             {
                 foreach (CosmeticDefinition item in player.Catalog.Items.Where(i => i != null && !player.Catalog.IsStarter(i)))
                 {
-                    if (!places.Any(p => p.Item == item) && !objectives.Any(o => o.Item == item))
+                    if (!places.Any(p => p.Item == item) && !objectives.Any(o => o.Item == item) && !counters.Any(c => c.Shop != null && c.Shop.Sells(item)))
                     {
-                        found.Add(Finding.On(player, FindingSeverity.Warning, "Catalog", item.DisplayName + " cannot be found or earned anywhere in this scene.", "place a CosmeticPickup or an objective for it."));
+                        found.Add(Finding.On(player, FindingSeverity.Warning, "Catalog", item.DisplayName + " cannot be found, earned or bought anywhere in this scene.", "place a CosmeticPickup or an objective for it, or sell it in a shop."));
                     }
                 }
             }

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 using System.Threading;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace OrangutanSandbox
@@ -11,7 +12,7 @@ namespace OrangutanSandbox
     /// the old one in one step; the old one stays as a backup. What is in memory only changes when that worked, so the game
     /// never shows something that is not saved. Settings and best scores stay in PlayerPrefs, as before.
     /// </summary>
-    public sealed class ProfileStore
+    public sealed partial class ProfileStore
     {
         private const string FileName = "profile.json";
         private const string BackupEnding = ".bak", NewEnding = ".tmp", BrokenEnding = ".broken", NewerEnding = ".newer";
@@ -21,6 +22,7 @@ namespace OrangutanSandbox
         /// <summary>Together well under a tenth of a second, and only when saving fails.</summary>
         private const int Attempts = 5, PauseMilliseconds = 15;
 
+        [AutoStaticsCleanup]
         private static string folder;
 
         private readonly string file;
@@ -93,9 +95,6 @@ namespace OrangutanSandbox
             Current = next;
             return true;
         }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void UsePlayerFolder() => folder = null;
 
         private static string PlayerFolder()
         {

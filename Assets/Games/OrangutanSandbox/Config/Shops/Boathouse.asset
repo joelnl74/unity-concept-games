@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c6b72ad13c456449bf9d8ff013734da, type: 3}
+  m_Name: Boathouse
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.ShopDefinition
+  displayName: Boathouse
+  greeting: Ahoy! Mind the wet floor.
+  goods:
+  - outfit: {fileID: 0}
+    prop: {fileID: 11400000, guid: 2298c39a8cf2e184a94dd444068df392, type: 2}
+    propName: Bucket
+    propIcon: {fileID: 2800000, guid: 7d42c73da95a2194d81c75716e476e50, type: 3}
+    price: 15
+  - outfit: {fileID: 0}
+    prop: {fileID: 11400000, guid: b4cbd7f266f1a864386bf3f10a7131dc, type: 2}
+    propName: Life ring
+    propIcon: {fileID: 2800000, guid: 349d9fbba7d03ac4d82c03b13ddd072e, type: 3}
+    price: 45
+  - outfit: {fileID: 11400000, guid: 1bffde77d907df94f9bdebe6e5db7125, type: 2}
+    prop: {fileID: 0}
+    propName: 
+    propIcon: {fileID: 0}
+    price: 60
+  wishes:
+  - prop: {fileID: 11400000, guid: 2298c39a8cf2e184a94dd444068df392, type: 2}
+    title: Bucket
+    icon: {fileID: 2800000, guid: 7d42c73da95a2194d81c75716e476e50, type: 3}
+    pays: 5
+  - prop: {fileID: 11400000, guid: b4cbd7f266f1a864386bf3f10a7131dc, type: 2}
+    title: Life ring
+    icon: {fileID: 2800000, guid: 349d9fbba7d03ac4d82c03b13ddd072e, type: 3}
+    pays: 18
+  - prop: {fileID: 11400000, guid: 15726d54b38e8e3448a5b210d8c70cde, type: 2}
+    title: Crate of apples
+    icon: {fileID: 2800000, guid: 3076811b78bc09b44b59e2705572ddaa, type: 3}
+    pays: 5
+  - prop: {fileID: 11400000, guid: 57f4e8f54be844d499f3911393164a53, type: 2}
+    title: Parcel
+    icon: {fileID: 2800000, guid: 4dcb19b33341ad94e9e99c50710c859c, type: 3}
+    pays: 4
+  - prop: {fileID: 11400000, guid: 64f8ee34fde37994c90e8783e786c093, type: 2}
+    title: Traffic cone
+    icon: {fileID: 2800000, guid: 84a50592319bd164fa150fa298c705b0, type: 3}
+    pays: 4
+  resale: 0.5

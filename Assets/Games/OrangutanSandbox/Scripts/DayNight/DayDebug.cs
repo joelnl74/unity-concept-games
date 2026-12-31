@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using ConceptGames;
 
+using Unity.Scripting.LifecycleManagement;
 namespace OrangutanSandbox
 {
     /// <summary>The time in the debug panel (F3): jump to an hour, stop it, let it run faster.</summary>
     internal static class DayDebug
     {
+        [NoAutoStaticsCleanup]
         private static readonly (string Label, float Hour)[] Hours =
         {
             ("6:30", 6.5f), ("12:00", 12f), ("15:00", 15f), ("18:30", 18.5f), ("20:00", 20f), ("23:00", 23f)

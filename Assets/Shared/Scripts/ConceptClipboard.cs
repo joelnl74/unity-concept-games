@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace ConceptGames
@@ -6,9 +7,9 @@ namespace ConceptGames
     /// Text the player copies or pastes. A run without a window, which is a test or a build, keeps it to itself: whoever works on the
     /// same computer meanwhile must not lose what they copied.
     /// </summary>
-    public static class ConceptClipboard
+    public static partial class ConceptClipboard
     {
-        private static string own = "";
+        [AutoStaticsCleanup] private static string own = "";
 
         public static string Text
         {
@@ -25,8 +26,5 @@ namespace ConceptGames
                 }
             }
         }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Forget() => own = "";
     }
 }

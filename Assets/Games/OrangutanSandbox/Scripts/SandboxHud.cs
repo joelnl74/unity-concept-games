@@ -29,6 +29,9 @@ namespace OrangutanSandbox
         [Tooltip("How long the job stays on screen after it changes or is asked for.")]
         [SerializeField, Min(1f)] float jobTime = 12f;
 
+        [Tooltip("How long the coins stay on screen after they change.")]
+        [SerializeField, Min(1f)] float purseTime = 5f;
+
         [Header("First steps")]
         [Tooltip("Shown one at a time. Each goes away once the player has done it.")]
         [SerializeField] HudHint[] firstSteps =
@@ -36,6 +39,13 @@ namespace OrangutanSandbox
             new HudHint(HudAction.Move, "Move"),
             new HudHint(HudAction.Traverse, "Jump and grab a hold"),
             new HudHint(HudAction.Interact, "Drive the cart, pick things up"),
+        };
+        [Tooltip("The same at the wheel, the first time the player drives.")]
+        [SerializeField] HudHint[] firstDrive =
+        {
+            new HudHint(HudAction.Throttle, "Accelerate"),
+            new HudHint(HudAction.Steer, "Steer"),
+            new HudHint(HudAction.Brake, "Brake, drive backwards"),
         };
         [Tooltip("Seconds until a hint nobody follows makes room for the next one.")]
         [SerializeField, Min(1f)] float hintPatience = 18f;
@@ -55,16 +65,20 @@ namespace OrangutanSandbox
         IActionLabels labels;
 
         VisualElement root, layer, safe, mapWindow, promptCard, speechCard;
-        HudPart job, map, mapPicture, apeArrow, cartDot, goalDot, partnerDot, prompt, diamond, speech, banner, hint;
-        Label jobTitle, jobText, promptText, speechText, bannerTitle, bannerText, hintText;
+        HudPart job, map, mapPicture, apeArrow, cartDot, goalDot, partnerDot, prompt, diamond, speech, banner, hint, purse;
+        Label jobTitle, jobText, promptText, speechText, bannerTitle, bannerText, hintText, purseText;
         KeyChip promptKey, hintKey;
+        int coinsShown = -1;
+        float purseUntil;
 
         Texture2D mapTexture;
         Vector2 mapCentre;
         float mapWorld, mapScale, mapUntil;
         Townsperson speaker;
         HudAction promptAction;
-        TeachingHints teaching;
+        readonly ParkingGuide parking = new();
+        TeachingHints teaching, driving;        // the first steps and the first drive; each waits while the other one fits
+        bool hasDriven, isTeaching, wasInCart;
         string title = "", task = "", promptVerb;
         float speechUntil, bannerAt = -10f, hintUntil, jobUntil;
 
@@ -148,6 +162,9 @@ namespace OrangutanSandbox
             hint = new HudPart(Find<VisualElement>("hint"));
             hintKey = Find<KeyChip>("hintKey");
             hintText = Find<Label>("hintText");
+            purse = new HudPart(Find<VisualElement>("purse"));
+            purseText = Find<Label>("purseText");
+            coinsShown = -1;
             toasts.Bind(Find<VisualElement>("toasts"));
             promptVerb = null;
             jobTitle.text = title;
@@ -252,7 +269,8 @@ namespace OrangutanSandbox
         public void Hint(string text, float seconds, HudAction action = HudAction.None)
         {
             if (!Bind()) return;
-            teaching = null;
+            teaching = driving = null;
+            isTeaching = false;
             SetHint(action, text);
             hintUntil = Time.time + seconds;
         }
@@ -314,6 +332,8 @@ namespace OrangutanSandbox
             UpdateBanner();
             UpdateSpeech(screen, inside, dt);
             UpdateHint(dt);
+            UpdatePurse();
+            UpdateJob();
             var show = game.Options.Job;
             var menu = game.Menus.Screen;       // the pause menu reminds of the job; the wide cards need its place
             bool wanted = show == HudShow.Always || show == HudShow.WhenNeeded && (Time.time < jobUntil || menu == MenuScreen.Pause);
@@ -321,11 +341,39 @@ namespace OrangutanSandbox
             toasts.Tick(Time.unscaledDeltaTime);
         }
 
+        /// <summary>The job comes back for whoever sits down in the cart, and near the end of it says how far there is to go.</summary>
+        void UpdateJob()
+        {
+            bool isInCart = ape.State == ApeState.Cart;
+            if (isInCart && !wasInCart && game.MissionActive) ShowJob();
+            wasInCart = isInCart;
+            string help = parking.Say(game, ape);
+            if (help != null) jobUntil = Mathf.Max(jobUntil, Time.time + 1f);
+            string line = help ?? task;
+            if (jobText.text != line) jobText.text = line;
+        }
+
         Rect Share(Rect card, Vector2 from)
         {
             var all = layer.layout.size;
             if (!(all.x > 1f) || !(card.width > 1f)) return default;        // not laid out yet
             return new Rect((card.position + from) / all, card.size / all);
+        }
+
+        /// <summary>The coins: for a while after they change, and at a counter. The shop has them on its own card.</summary>
+        void UpdatePurse()
+        {
+            if (!game.HasShops) return;
+            int now = game.Wallet.Coins;
+            if (now != coinsShown)
+            {
+                if (coinsShown >= 0) purseUntil = Time.unscaledTime + purseTime;
+                coinsShown = now;
+                purseText.text = now.ToString();
+            }
+            var menu = game.Menus.Screen;
+            bool wanted = Time.unscaledTime < purseUntil || menu == MenuScreen.Pause || game.CounterInReach != null;
+            purse.Fade(wanted && (menu == MenuScreen.None || menu == MenuScreen.Pause), FadeRate, Time.unscaledDeltaTime);
         }
 
         /// <summary>The prompt stays with its hold, so the job gives way when a hold is in that corner.</summary>
@@ -374,24 +422,41 @@ namespace OrangutanSandbox
             banner.Size(1f - 0.12f * left * left);
         }
 
+        /// <summary>The lesson that fits what the player is doing now, or null when a hint would only be in the way.</summary>
+        TeachingHints Lesson()
+        {
+            if (ape.State == ApeState.Cart) return ape.RidesAlong ? null : driving;
+            if (teaching == null || !teaching.IsRunning || ape.Carried != null) return null;        // what is in the hand has its own sign
+            bool canInteract = ape.OnFeet || ape.State == ApeState.Air;
+            return teaching.Current.Action != HudAction.Interact || canInteract ? teaching : null;
+        }
+
+        void Teach(TeachingHints lesson, bool isShown, float dt) => lesson.Tick(ape, game.Cart, view.transform.eulerAngles.y, dt, isShown);
+
         void UpdateHint(float dt)
         {
-            // seated in a shared town the first steps wait: they are about walking, and the leap has its own sign
-            if (teaching != null && !(game.IsShared && ape.State == ApeState.Cart))
+            if (!hasDriven && ape.State == ApeState.Cart && !ape.RidesAlong)
             {
-                bool was = teaching.IsRunning;
-                teaching.Tick(ape, view.transform.eulerAngles.y, dt);
-                if (!teaching.IsRunning)
-                {
-                    if (was) hintUntil = 0f;
-                    teaching = null;
-                }
-                else
-                {
-                    if (hintKey.Action != teaching.Current.Action) SetHint(teaching.Current.Action, teaching.Current.Text);
-                    hintUntil = Time.time + 0.1f;
-                }
+                hasDriven = true;
+                driving = new TeachingHints(firstDrive, hintPatience);
             }
+            var lesson = Lesson();
+            if (teaching != null) Teach(teaching, lesson == teaching, dt);
+            if (driving != null && lesson == driving) Teach(driving, true, dt);
+            if (teaching != null && !teaching.IsRunning) teaching = null;
+            if (driving != null && !driving.IsRunning) driving = null;
+            lesson = Lesson();
+            if (lesson != null)
+            {
+                var now = lesson.Current;
+                if (hintKey.Action != now.Action || hintText.text != now.Text) SetHint(now.Action, now.Text);
+                hintUntil = Time.time + 0.1f;
+            }
+            else if (isTeaching)
+            {
+                hintUntil = 0f;
+            }
+            isTeaching = lesson != null;
             if (game.InputBlocked) hint.Show(false);        // the menu has its own line of keys in this place
             else hint.Fade(Time.time < hintUntil, FadeRate, dt);
         }
@@ -418,6 +483,7 @@ namespace OrangutanSandbox
                 else if (use == Interaction.GiveBack) { action = HudAction.Interact; verb = "Give it back"; at = ape.NearPerson.transform.position + Vector3.up * 1.9f; isGrab = false; }
                 else if (use == Interaction.PickUp && (ape.OnFeet || isParked)) { action = HudAction.Interact; verb = ape.NearProp.IsBlower ? "Leaf blower" : "Pick up"; at = ape.NearProp.Centre + Vector3.up * 0.25f; isGrab = false; }
                 if (game.PickupInReach is { } find) { action = HudAction.Interact; verb = "Take " + find.Item.DisplayName; at = find.Point + Vector3.up * 0.25f; isGrab = false; }
+                else if (game.CounterInReach is { } counter) { action = HudAction.Interact; verb = ape.Carried != null && counter.Shop.WishFor(ape.Carried) != null ? "Sell or shop" : "Shop"; at = counter.SignPoint; isGrab = false; }
                 if (verb == null && ape.CanClimbDown) { action = HudAction.Drop; verb = "Climb down"; at = ape.DownPoint; isGrab = false; }
                 if (verb == null && ape.Carried != null) { action = HudAction.Use; verb = ape.Carried.IsBlower ? "Blow" : "Throw"; at = ape.Centre + Vector3.up * 1.15f; }
             }

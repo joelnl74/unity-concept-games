@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:osb="OrangutanSandbox">
     <ui:Style src="Menus.uss" />
-    <ui:VisualElement name="settings" class="card card--wide">
+    <ui:Style src="Settings.uss" />
+    <ui:VisualElement name="settings" class="card card--wide settings">
         <ui:VisualElement class="card__head">
             <ui:Label text="Settings" class="card__title" />
         </ui:VisualElement>
@@ -8,6 +9,7 @@
             <ui:Button name="soundTab" text="Sound" class="menu-item tab" />
             <ui:Button name="displayTab" text="Display" class="menu-item tab" />
             <ui:Button name="accessTab" text="Accessibility" class="menu-item tab" />
+            <ui:Button name="cameraTab" text="Camera" class="menu-item tab" />
             <ui:Button name="controlsTab" text="Controls" class="menu-item tab" />
         </ui:VisualElement>
         <ui:ScrollView name="settingsScroll" class="card__scroll" horizontal-scroller-visibility="Hidden" focusable="false">
@@ -28,21 +30,82 @@
                 <osb:OptionRow name="contrast" label="High contrast" />
                 <osb:OptionRow name="calm" label="Reduce motion" />
                 <osb:OptionRow name="shake" label="Screen shake" />
+                <osb:OptionRow name="holdUse" label="Leaf blower button" />
+                <osb:OptionRow name="holdBrake" label="Handbrake button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="cameraPage" class="page">
+                <ui:Label text="Mouse" class="heading" />
+                <osb:OptionRow name="mouseSpeedX" label="Speed, sideways" />
+                <osb:OptionRow name="mouseSpeedY" label="Speed, up and down" />
+                <osb:OptionRow name="mouseInvert" label="Invert up and down" />
+                <ui:Label text="Controller" class="heading" />
+                <osb:OptionRow name="stickSpeedX" label="Speed, sideways" />
+                <osb:OptionRow name="stickSpeedY" label="Speed, up and down" />
+                <osb:OptionRow name="stickInvert" label="Invert up and down" />
+                <ui:Button name="cameraReset" text="Reset camera settings" class="menu-item button" />
             </ui:VisualElement>
             <ui:VisualElement name="controlsPage" class="page">
-                <ui:Label name="controlsNote" text="The controls of the device you are using. They cannot be changed yet." class="note" />
-                <ui:VisualElement name="bindMove" class="menu-item binding" focusable="true"><ui:Label text="Move" class="option__name" /><osb:KeyChip action="Move" /></ui:VisualElement>
-                <ui:VisualElement name="bindLook" class="menu-item binding" focusable="true"><ui:Label text="Look around" class="option__name" /><osb:KeyChip action="Look" /></ui:VisualElement>
-                <ui:VisualElement name="bindTraverse" class="menu-item binding" focusable="true"><ui:Label text="Jump, grab, let go" class="option__name" /><osb:KeyChip action="Traverse" /></ui:VisualElement>
-                <ui:VisualElement name="bindInteract" class="menu-item binding" focusable="true"><ui:Label text="Drive, pick up, drop" class="option__name" /><osb:KeyChip action="Interact" /></ui:VisualElement>
-                <ui:VisualElement name="bindUse" class="menu-item binding" focusable="true"><ui:Label text="Throw, blow" class="option__name" /><osb:KeyChip action="Use" /></ui:VisualElement>
-                <ui:VisualElement name="bindHandbrake" class="menu-item binding" focusable="true"><ui:Label text="Handbrake" class="option__name" /><osb:KeyChip action="Handbrake" /></ui:VisualElement>
-                <ui:VisualElement name="bindCallCart" class="menu-item binding" focusable="true"><ui:Label text="Call the cart" class="option__name" /><osb:KeyChip action="CallCart" /></ui:VisualElement>
-                <ui:VisualElement name="bindPause" class="menu-item binding" focusable="true"><ui:Label text="Pause" class="option__name" /><osb:KeyChip action="Pause" /></ui:VisualElement>
+                <osb:OptionRow name="device" label="Show" />
+                <ui:VisualElement name="keyboardList">
+                    <ui:Label text="Everywhere" class="heading" />
+                    <osb:BindingRow name="keyTraverse" label="Jump, grab, let go" action="Gameplay/Traverse" />
+                    <osb:BindingRow name="keyInteract" label="Drive, pick up, put down" action="Gameplay/Interact" />
+                    <osb:BindingRow name="keyCallCart" label="Call the cart, try again" action="Gameplay/CallCart" />
+                    <ui:Label text="On foot" class="heading" />
+                    <osb:BindingRow name="keyForward" label="Walk forward" action="Gameplay/Move" part="up" />
+                    <osb:BindingRow name="keyBack" label="Walk back" action="Gameplay/Move" part="down" />
+                    <osb:BindingRow name="keyLeft" label="Walk left" action="Gameplay/Move" part="left" />
+                    <osb:BindingRow name="keyRight" label="Walk right" action="Gameplay/Move" part="right" />
+                    <osb:BindingRow name="keyDrop" label="Drop, climb down" action="Gameplay/Drop" />
+                    <osb:BindingRow name="keyUse" label="Throw, blow" action="Gameplay/Use" />
+                    <ui:Label text="In the cart" class="heading" />
+                    <osb:BindingRow name="keyThrottle" label="Accelerate" action="Cart/Throttle" />
+                    <osb:BindingRow name="keyBrake" label="Brake, drive backwards" action="Cart/Brake" />
+                    <osb:BindingRow name="keySteerLeft" label="Steer left" action="Cart/Steer" part="left" />
+                    <osb:BindingRow name="keySteerRight" label="Steer right" action="Cart/Steer" part="right" />
+                    <osb:BindingRow name="keyHandbrake" label="Handbrake" action="Cart/Handbrake" />
+                    <osb:BindingRow name="keyCartUse" label="Throw, blow while driving" action="Cart/Use" />
+                    <ui:Label text="Always the same" class="heading" />
+                    <osb:BindingRow name="keyLook" label="Look around" action="Gameplay/Look" is-fixed="true" />
+                    <osb:BindingRow name="keyPause" label="Open the menu" action="Always/Pause" is-fixed="true" />
+                    <osb:BindingRow name="keySubmit" label="Select in a menu" action="UI/Submit" is-fixed="true" />
+                    <osb:BindingRow name="keyCancel" label="One step back" action="UI/Cancel" is-fixed="true" />
+                </ui:VisualElement>
+                <ui:VisualElement name="controllerList">
+                    <osb:OptionRow name="vibration" label="Vibration" />
+                    <osb:OptionRow name="sticks" label="Sticks" />
+                    <ui:Label text="Everywhere" class="heading" />
+                    <osb:BindingRow name="padTraverse" label="Jump, grab, let go" action="Gameplay/Traverse" />
+                    <osb:BindingRow name="padInteract" label="Drive, pick up, put down" action="Gameplay/Interact" />
+                    <osb:BindingRow name="padCallCart" label="Call the cart, try again" action="Gameplay/CallCart" />
+                    <ui:Label text="On foot" class="heading" />
+                    <osb:BindingRow name="padDrop" label="Drop, climb down" action="Gameplay/Drop" />
+                    <osb:BindingRow name="padUse" label="Throw, blow" action="Gameplay/Use" />
+                    <ui:Label text="In the cart" class="heading" />
+                    <osb:BindingRow name="padThrottle" label="Accelerate" action="Cart/Throttle" />
+                    <osb:BindingRow name="padBrake" label="Brake, drive backwards" action="Cart/Brake" />
+                    <osb:BindingRow name="padHandbrake" label="Handbrake" action="Cart/Handbrake" />
+                    <osb:BindingRow name="padCartUse" label="Throw, blow while driving" action="Cart/Use" />
+                    <ui:Label text="Always the same" class="heading" />
+                    <osb:BindingRow name="padPause" label="Open the menu" action="Always/Pause" is-fixed="true" />
+                    <osb:BindingRow name="padSubmit" label="Select in a menu" action="UI/Submit" is-fixed="true" />
+                    <osb:BindingRow name="padCancel" label="One step back" action="UI/Cancel" is-fixed="true" />
+                </ui:VisualElement>
+                <ui:Button name="resetBindings" text="Reset all keys" class="menu-item button" />
             </ui:VisualElement>
         </ui:ScrollView>
         <ui:VisualElement class="card__foot">
             <ui:Button name="settingsBack" text="Back" class="menu-item button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="ask" class="ask">
+            <ui:VisualElement class="ask__card">
+                <ui:Label name="askTitle" text="Jump, grab, let go" class="ask__title" />
+                <ui:Label name="askText" text="Press the new key or mouse button. Esc cancels." class="ask__text" />
+                <ui:VisualElement name="askTime" class="ask__time"><ui:VisualElement name="askTimeLeft" class="ask__time-left" /></ui:VisualElement>
+                <ui:Button name="askFirst" text="Cancel" class="menu-item button" />
+                <ui:Button name="askSecond" text="Choose another" class="menu-item button" />
+                <ui:Button name="askThird" text="Swap" class="menu-item button" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

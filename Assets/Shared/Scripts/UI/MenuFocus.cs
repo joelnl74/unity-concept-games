@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -10,12 +11,12 @@ namespace ConceptGames
     /// "cg-item". One item always has the focus, so the menu works with keys or a controller alone. The order is the order in
     /// the UXML and wraps; a screen with a second dimension passes its own rule. UI Toolkit's directional search is not used.
     /// </summary>
-    public sealed class MenuFocus
+    public sealed partial class MenuFocus
     {
         public const string ItemClass = "cg-item";
 
         // a menu that closes gives the focus back to the one below it, also when that belongs to another document
-        private static readonly List<MenuFocus> Stack = new();
+        [AutoStaticsCleanup] private static readonly List<MenuFocus> Stack = new();
 
         private readonly VisualElement screen;
         private readonly Action back;
@@ -48,9 +49,6 @@ namespace ConceptGames
         public VisualElement Focused => screen.focusController?.focusedElement as VisualElement;
 
         private bool IsOnTop => IsOpen && Stack[Stack.Count - 1] == this;
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Forget() => Stack.Clear();
 
         /// <summary>Starts at the item that had the focus last time, or at "first".</summary>
         public void Open(VisualElement first = null)

@@ -15,11 +15,17 @@ namespace OrangutanSandbox
 
         private static readonly string[] Schemes = { InputNames.KeyboardMouse, InputNames.Gamepad };
 
+        private const string LeftStick = "<Gamepad>/leftStick", RightStick = "<Gamepad>/rightStick";
+
+        private static readonly string[] MouseButtons = { "<Mouse>/leftButton", "<Mouse>/rightButton", "<Mouse>/middleButton", "<Mouse>/backButton", "<Mouse>/forwardButton" };
+
         // in the cart these do nothing, so the cart may use the same buttons
         private static readonly string[] OnlyOnFoot = { InputNames.Move, InputNames.Drop, InputNames.Use };
 
         private readonly InputActionAsset actions;
         private readonly string store;
+        private readonly List<InputRebindConflict> crossed = new();
+        private readonly List<int> slots = new();
         private bool saves = true;
 
         /// <summary>"actions" is one player's own copy, never the asset itself. "store" is the start of the keys in PlayerPrefs.</summary>
@@ -40,11 +46,22 @@ namespace OrangutanSandbox
             return binding.groups != null && Array.IndexOf(binding.groups.Split(InputBinding.Separator), scheme) >= 0;
         }
 
-        /// <summary>Menus and the detection of the device in use keep their bindings, so nobody can lock themselves out.</summary>
-        public static bool CanRebind(InputAction action)
+        /// <summary>The pause key, the menus and the detection of the device in use keep their bindings, so nobody can lock themselves out.</summary>
+        public static bool CanRebind(InputAction action) => action.actionMap.name is InputNames.GameplayMap or InputNames.CartMap;
+
+        /// <summary>Keys and buttons that always open the menu or the debug panel. Nothing else can have them.</summary>
+        public bool IsReserved(string path) => Answers(InputNames.Pause, path) || Answers(InputNames.Debug, path);
+
+        private bool Answers(string name, string path)
         {
-            string map = action.actionMap.name;
-            return map == InputNames.GameplayMap || map == InputNames.CartMap || PathOf(action) is InputNames.Pause or InputNames.Debug;
+            foreach (var binding in actions.FindAction(name, true).bindings)
+            {
+                if (Overlaps(binding.effectivePath, path))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>Which binding of an action to change. "part" is up, down, left or right for a direction made of keys. -1 if there is none.</summary>
@@ -61,6 +78,21 @@ namespace OrangutanSandbox
                 }
             }
             return -1;
+        }
+
+        /// <summary>All bindings of an action, or of one of its directions, on this kind of device: the first key, the second key.</summary>
+        public static void FindBindings(InputAction action, string scheme, string part, List<int> found)
+        {
+            found.Clear();
+            var bindings = action.bindings;
+            for (int i = 0; i < bindings.Count; i++)
+            {
+                var b = bindings[i];
+                if (!b.isComposite && IsFor(b, scheme) && (b.isPartOfComposite ? string.Equals(b.name, part, StringComparison.OrdinalIgnoreCase) : string.IsNullOrEmpty(part)))
+                {
+                    found.Add(i);
+                }
+            }
         }
 
         /// <summary>Every binding that would answer to the same control at the same time.</summary>
@@ -93,8 +125,58 @@ namespace OrangutanSandbox
         }
 
         /// <summary>
+        /// What would happen if this binding got that control. "conflicts" are the bindings that have it now. When they cannot
+        /// take the old control in return, "blocker" says why: the action that would be left without any, or the one that
+        /// needs the old control at the same time.
+        /// </summary>
+        public RebindAnswer Check(InputAction action, int binding, string path, List<InputRebindConflict> conflicts, out InputRebindConflict blocker)
+        {
+            blocker = default;
+            conflicts.Clear();
+            if (IsReserved(path))
+            {
+                return RebindAnswer.Reserved;
+            }
+            FindConflicts(action, binding, path, conflicts);
+            bool wasOwn = conflicts.RemoveAll(c => IsSameUse(action, binding, c.Action, c.Binding)) > 0;
+            if (conflicts.Count == 0)
+            {
+                return wasOwn ? RebindAnswer.Same : RebindAnswer.Free;
+            }
+            return CheckSwap(action, binding, conflicts, ref blocker);
+        }
+
+        private RebindAnswer CheckSwap(InputAction action, int binding, List<InputRebindConflict> conflicts, ref InputRebindConflict blocker)
+        {
+            string old = action.bindings[binding].effectivePath;
+            foreach (var conflict in conflicts)
+            {
+                if (string.IsNullOrEmpty(old))
+                {
+                    if (!HasAnother(conflict.Action, conflict.Binding))
+                    {
+                        blocker = conflict;
+                        return RebindAnswer.OnlyOne;
+                    }
+                    continue;
+                }
+                FindConflicts(conflict.Action, conflict.Binding, old, crossed);
+                foreach (var third in crossed)
+                {
+                    bool isPartOfSwap = third.Action == action && third.Binding == binding || conflicts.Contains(third);
+                    if (!isPartOfSwap)
+                    {
+                        blocker = third;
+                        return RebindAnswer.Crossed;
+                    }
+                }
+            }
+            return RebindAnswer.Taken;
+        }
+
+        /// <summary>
         /// Binds a control. When it is taken nothing changes and the answer is false, unless "swap" is on: then the action that
-        /// had it gets the old control of this one, so that none is ever left without.
+        /// had it gets the old control of this one, so that none is ever left without. It stays false when that is impossible.
         /// </summary>
         public bool TrySet(InputAction action, int binding, string path, bool swap, List<InputRebindConflict> conflicts)
         {
@@ -102,19 +184,56 @@ namespace OrangutanSandbox
             {
                 throw new ArgumentException(PathOf(action) + " cannot be rebound.", nameof(action));
             }
-            FindConflicts(action, binding, path, conflicts);
-            if (conflicts.Count > 0 && !swap)
+            var answer = Check(action, binding, path, conflicts, out _);
+            if (answer == RebindAnswer.Same)
+            {
+                return true;
+            }
+            if (answer != RebindAnswer.Free && !(answer == RebindAnswer.Taken && swap))
             {
                 return false;
             }
-            string old = action.bindings[binding].effectivePath;
+            Exchange(action, binding, path, conflicts);
+            Finish();
+            return true;
+        }
+
+        private static void Exchange(InputAction action, int binding, string path, List<InputRebindConflict> conflicts)
+        {
+            string old = action.bindings[binding].effectivePath ?? "";
             foreach (var conflict in conflicts)
             {
                 Override(conflict.Action, conflict.Binding, old);
             }
             Override(action, binding, path);
-            Finish();
-            return true;
+        }
+
+        /// <summary>
+        /// The walking stick and the looking stick change places, also for steering. One choice and not three bindings, because
+        /// each stick alone could only go where the other one still is.
+        /// </summary>
+        public bool AreSticksSwapped
+        {
+            get => PadPathOf(InputNames.Look) == LeftStick;
+            set
+            {
+                SetPad(InputNames.Move, value ? RightStick : LeftStick);
+                SetPad(InputNames.Steer, value ? RightStick : LeftStick);
+                SetPad(InputNames.Look, value ? LeftStick : RightStick);
+                Finish();
+            }
+        }
+
+        private string PadPathOf(string name)
+        {
+            var action = actions.FindAction(name, true);
+            return action.bindings[FindBinding(action, InputNames.Gamepad)].effectivePath;
+        }
+
+        private void SetPad(string name, string path)
+        {
+            var action = actions.FindAction(name, true);
+            Override(action, FindBinding(action, InputNames.Gamepad), path);
         }
 
         /// <summary>
@@ -128,13 +247,19 @@ namespace OrangutanSandbox
             action.Disable();
             var wait = action.PerformInteractiveRebinding(binding)
                 .WithControlsHavingToMatchPath(isController ? "<Gamepad>" : "<Keyboard>")
+                .WithExpectedControlType("Button")
                 .WithControlsExcluding("<Keyboard>/anyKey")
+                .WithControlsExcluding(LeftStick)       // they walk and look, see AreSticksSwapped
+                .WithControlsExcluding(RightStick)
                 .WithCancelingThrough(isController ? "<Gamepad>/start" : "<Keyboard>/escape")
                 .OnMatchWaitForAnother(0.1f)
                 .OnApplyBinding((_, _) => { });     // the page decides, after looking at conflicts
             if (!isController)
             {
-                wait.WithControlsHavingToMatchPath("<Mouse>/leftButton").WithControlsHavingToMatchPath("<Mouse>/rightButton").WithControlsHavingToMatchPath("<Mouse>/middleButton");
+                foreach (string button in MouseButtons)
+                {
+                    wait.WithControlsHavingToMatchPath(button);
+                }
             }
             void End(string path)
             {
@@ -159,6 +284,51 @@ namespace OrangutanSandbox
                 }
             }
             Finish();
+        }
+
+        /// <summary>
+        /// Gives one action, or one of its directions, its delivered controls back. Something else may have them by now: then
+        /// it answers like <see cref="Check"/> and changes nothing, unless "swap" is on and a swap is possible.
+        /// </summary>
+        public RebindAnswer Reset(InputAction action, string scheme, string part, bool swap, List<InputRebindConflict> conflicts, out InputRebindConflict blocker)
+        {
+            blocker = default;
+            FindBindings(action, scheme, part, slots);
+            foreach (int slot in slots)
+            {
+                if (action.bindings[slot].hasOverrides)
+                {
+                    var answer = Check(action, slot, action.bindings[slot].path ?? "", conflicts, out blocker);
+                    if (answer is RebindAnswer.Crossed or RebindAnswer.OnlyOne || answer == RebindAnswer.Taken && !swap)
+                    {
+                        return answer;
+                    }
+                }
+            }
+            foreach (int slot in slots)
+            {
+                if (action.bindings[slot].hasOverrides)
+                {
+                    string path = action.bindings[slot].path ?? "";
+                    Check(action, slot, path, conflicts, out _);
+                    Exchange(action, slot, path, conflicts);
+                }
+            }
+            Finish();
+            return RebindAnswer.Free;
+        }
+
+        public bool HasOwn(InputAction action, string scheme, string part)
+        {
+            FindBindings(action, scheme, part, slots);
+            foreach (int slot in slots)
+            {
+                if (action.bindings[slot].hasOverrides)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public void ResetAll()
@@ -205,13 +375,26 @@ namespace OrangutanSandbox
                         var saved = file.bindings.Find(b => b.id == id);
                         if (saved != null && IsFor(bindings[i], scheme))
                         {
-                            Override(action, i, saved.path);
+                            Override(action, i, saved.path ?? "");
                         }
+                    }
+                    if (file != null && CanRebind(action) && IsAnyEmpty(action, scheme))
+                    {
+                        Clear(action, scheme);      // a file somebody wrote by hand: nothing may be left without a control
                     }
                 }
             }
             Changed?.Invoke();
             return file != null;
+        }
+
+        /// <summary>The same bindings as another player's, without saving them again.</summary>
+        public void CopyFrom(InputRebinds other)
+        {
+            foreach (string scheme in Schemes)
+            {
+                FromJson(scheme, other.ToJson(scheme));
+            }
         }
 
         public void Load()
@@ -242,6 +425,43 @@ namespace OrangutanSandbox
         // ------------------------------------------------------------------ details
         private static string PathOf(InputAction action) => action.actionMap.name + "/" + action.name;
 
+        /// <summary>The first and the second key for one thing, for example both keys for walking left.</summary>
+        private static bool IsSameUse(InputAction a, int first, InputAction b, int second)
+        {
+            return a == b && SchemeOf(a.bindings[first]) == SchemeOf(b.bindings[second]) && PartOf(a.bindings[first]) == PartOf(b.bindings[second]);
+        }
+
+        private static string PartOf(InputBinding binding) => binding.isPartOfComposite ? binding.name.ToLowerInvariant() : "";
+
+        private static string SchemeOf(InputBinding binding) => IsFor(binding, InputNames.Gamepad) ? InputNames.Gamepad : InputNames.KeyboardMouse;
+
+        /// <summary>Whether something is left for the same use when this binding goes.</summary>
+        private static bool HasAnother(InputAction action, int binding)
+        {
+            var bindings = action.bindings;
+            for (int i = 0; i < bindings.Count; i++)
+            {
+                if (i != binding && !bindings[i].isComposite && !string.IsNullOrEmpty(bindings[i].effectivePath) && IsSameUse(action, i, action, binding))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsAnyEmpty(InputAction action, string scheme)
+        {
+            var bindings = action.bindings;
+            for (int i = 0; i < bindings.Count; i++)
+            {
+                if (!bindings[i].isComposite && IsFor(bindings[i], scheme) && string.IsNullOrEmpty(bindings[i].effectivePath) && !HasAnother(action, i))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Whether both actions can be of use at the same moment. On foot and in the cart never are.</summary>
         private static bool CanMeet(InputAction a, InputAction b)
         {
@@ -269,7 +489,7 @@ namespace OrangutanSandbox
 
         private static void Override(InputAction action, int binding, string path)
         {
-            if (action.bindings[binding].path == path)
+            if ((action.bindings[binding].path ?? "") == path)
             {
                 action.RemoveBindingOverride(binding);
             }

@@ -26,3 +26,6 @@ MonoBehaviour:
   stickSwitch: 0.3
   mouseSwitchCounts: 40
   mouseSwitchTime: 0.3
+  speedStep: 0.1
+  rebindTime: 8
+  rebindQuiet: 0.25

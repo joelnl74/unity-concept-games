@@ -33,4 +33,15 @@ MonoBehaviour:
     high: 0.5
     seconds: 0.22
     speeds: {x: 1.5, y: 12}
+  landing:
+    low: 0.25
+    high: 0.08
+    seconds: 0.08
+    speeds: {x: 4, y: 10}
+  sample:
+    low: 0.5
+    high: 0.35
+    seconds: 0.2
+    speeds: {x: 0, y: 1}
   weakest: 0.35
+  lowStrength: 0.45

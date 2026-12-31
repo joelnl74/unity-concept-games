@@ -56,13 +56,33 @@ namespace OrangutanSandbox
         /// <summary>0 is off, 1 is as designed.</summary>
         public float Rumble { get => rumble; set { rumble = Mathf.Clamp01(value); Save("rumble", rumble); Tell(); } }
 
+        /// <summary>The same choices as another player's, without saving them again.</summary>
+        public void CopyFrom(InputOptions other)
+        {
+            mouseSpeed = other.mouseSpeed;
+            stickSpeed = other.stickSpeed;
+            invertMouseX = other.invertMouseX;
+            invertMouseY = other.invertMouseY;
+            invertStickX = other.invertStickX;
+            invertStickY = other.invertStickY;
+            toggleUse = other.toggleUse;
+            toggleHandbrake = other.toggleHandbrake;
+            rumble = other.rumble;
+            Tell();
+        }
+
         /// <summary>From here on changes stay in this object. For tests and for a guest on someone else's machine.</summary>
         public void StopSaving() => saves = false;
 
-        public void Reset()
+        public void ResetLook()
         {
             MouseSpeed = StickSpeed = Vector2.one;
             InvertMouseX = InvertMouseY = InvertStickX = InvertStickY = false;
+        }
+
+        public void Reset()
+        {
+            ResetLook();
             ToggleUse = ToggleHandbrake = false;
             Rumble = 1f;
         }

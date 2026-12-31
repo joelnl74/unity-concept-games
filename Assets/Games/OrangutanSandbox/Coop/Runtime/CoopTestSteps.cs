@@ -6,7 +6,9 @@ using System.Text;
 using ConceptGames;
 using Unity.Netcode;
 using Unity.Profiling;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace OrangutanSandbox.Coop
 {
@@ -41,6 +43,8 @@ namespace OrangutanSandbox.Coop
     ///   places=file.csv              write where every prop lies and who has it, and what the people and gulls do
     ///   snatch=n, giveback=n         take something from a townsperson, bring it back to them
     ///   hour=20, hourspeed=20        only the host: stop the clock of the town there, let it run this fast
+    ///   coins=50                     that many coins more in this window
+    ///   sell=Bakery                  go to that counter and sell what it carries; buy=Bakery:1 buys the n-th thing on the list
     ///   quiet                        wait until no prop is on the move
     ///   here                         wait until this window was told everything about the town, and write down when that was
     ///   wear=id, bare=slot           own that item and put it on; take off what is worn there
@@ -50,22 +54,23 @@ namespace OrangutanSandbox.Coop
     ///   kill                         end this window at once, as a crash does
     ///   and those about the night and the connection, see CoopNightSteps and CoopNetSteps
     /// </summary>
-    public static class CoopTestSteps
+    public static partial class CoopTestSteps
     {
         private static readonly string[] Verbs =
         {
             "both", "alone", "start", "at", "go", "walk", "jump", "hang", "pump", "climb", "ground", "look", "stage", "log", "logoff", "uncap", "measure", "pause", "resume", "exit",
             "sit", "out", "leap", "drive", "round", "dropin", "call", "cart", "take", "throw", "putdown", "blow", "watch", "visit", "push", "quiet", "stunt", "escort", "places", "snatch", "giveback", "hour", "hourspeed",
-            "here", "wear", "bare", "sees", "collect", "mine", "kill"
+            "here", "wear", "bare", "sees", "collect", "mine", "kill", "coins", "sell", "buy"
         };
         private const string TestBests = "concept.orangutan-sandbox.window-test.";
         private const float LookAhead = 4f;     // m along the road
         private const long StartDelay = 3000;   // ms
 
-        private static CoopTestLog log;
-        private static long startedAt;
+        [AutoStaticsCleanup] private static CoopTestLog log;
+        [AutoStaticsCleanup] private static long startedAt;
 
         /// <summary>What the log follows.</summary>
+        [AutoStaticsCleanup]
         public static PropItem Watched { get; private set; }
 
         public static bool Knows(string verb) => Array.IndexOf(Verbs, verb) >= 0 || CoopNightSteps.Knows(verb) || CoopNetSteps.Knows(verb);
@@ -429,6 +434,13 @@ namespace OrangutanSandbox.Coop
                     Mark("is killed");
                     System.Diagnostics.Process.GetCurrentProcess().Kill();
                     break;
+                case "coins":
+                    game.Wallet.Add((int)Number(0));
+                    break;
+                case "sell":
+                case "buy":
+                    yield return Trade(game, parts[0], verb == "sell" ? -1 : (int)Number(1));
+                    break;
                 case "visit":
                     ape.Teleport(game.Level.People[(int)Number(0)].transform.position + new Vector3(-Number(1), 0.2f, 0f));
                     yield return null;
@@ -498,6 +510,48 @@ namespace OrangutanSandbox.Coop
                 text.Append(wearer.At(slot)?.Item.Id ?? "-").Append(' ');
             }
             return text.ToString().TrimEnd();
+        }
+
+        /// <summary>Walks up to the counter and presses the buttons of the shop menu. Good -1 sells what is in the hand.</summary>
+        private static IEnumerator Trade(SandboxGame game, string shop, int good)
+        {
+            foreach (var counter in ShopCounter.Placed)
+            {
+                if (counter.Shop.name == shop)
+                {
+                    game.Ape.Teleport(counter.transform.position + Vector3.up * 0.1f);
+                }
+            }
+            while (game.CounterInReach == null || game.CounterInReach.Shop.name != shop)
+            {
+                yield return null;
+            }
+            game.Ape.PressInteract();
+            yield return new WaitForSecondsRealtime(0.5f);
+            Press(good < 0 ? "shopSell" : "good" + good);
+            yield return new WaitForSecondsRealtime(0.5f);
+            if (good < 0)
+            {
+                Press("shopConfirm");
+            }
+            Mark((good < 0 ? "sells" : "buys") + " at " + shop + ": " + game.Menus.Shop.Status + " Coins: " + game.Wallet.Coins + ", in the hand: " + (game.Ape.Carried != null ? game.Ape.Carried.Type : "nothing"));
+            game.Menus.Resume();
+            yield return null;
+        }
+
+        private static void Press(string element)
+        {
+            foreach (var document in UnityEngine.Object.FindObjectsByType<UIDocument>())
+            {
+                if (document.rootVisualElement?.Q(element) is { } found)
+                {
+                    using var press = NavigationSubmitEvent.GetPooled();
+                    press.target = found;
+                    found.SendEvent(press);
+                    return;
+                }
+            }
+            Debug.LogError("[os-test] The shop menu has no " + element);
         }
 
         private static PropItem Find(SandboxGame game, string[] parts)

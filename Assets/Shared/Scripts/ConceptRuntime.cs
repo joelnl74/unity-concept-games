@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -25,6 +26,7 @@ namespace ConceptGames
         public const string HubScene = "Hub";
         public const string HubScenePath = "Assets/Hub/Hub.unity";
 
+        [NoAutoStaticsCleanup]
         public static readonly List<ConceptInfo> Games = new List<ConceptInfo>
         {
             new ConceptInfo
@@ -139,7 +141,8 @@ namespace ConceptGames
     }
 
     /// <summary>Scene flow, pause state and time scale shared by the hub and every game.</summary>
-    public static class ConceptRuntime
+    [AutoStaticsCleanup]
+    public static partial class ConceptRuntime
     {
         public static IConceptGame Current { get; private set; }
         public static bool Paused { get; private set; }
