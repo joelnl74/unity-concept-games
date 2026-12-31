@@ -206,6 +206,42 @@ namespace Orangutan.Playtest.Tests
             AssertSame(Soon);
         }
 
+        /// <summary>Nothing is sent about it: both windows count how long it has been standing there.</summary>
+        [UnityTest]
+        public IEnumerator BothWindowsShowTheSameMomentOfTheClipWhileItWaits()
+        {
+            yield return Open();
+            Town.ClipChoice.Idle = true;
+            MakePartner(Town.Ape.transform.position);
+            foreach (Vector3 way in new[] { Vector3.right, Vector3.left })
+            {
+                Town.Ape.ExternalMove = way;
+                yield return Watch(0.8f);
+                Assert.IsNull(own.Playing);
+                Assert.IsNull(shown.Playing, "it waits while it walks");
+                Town.Ape.ExternalMove = Vector3.zero;
+                yield return Watch(3f, () => own.Playing != null && shown.Playing != null);
+                float apart = 0f;
+                int same = 0, other = 0;
+                yield return Watch(9f, () =>
+                {
+                    if (own.Playing == shown.Playing && own.Playing != null)
+                    {
+                        apart = Mathf.Max(apart, Mathf.Abs(own.PlayingAge - shown.PlayingAge) % (own.Playing.Seconds - Soon));
+                        same++;
+                    }
+                    else
+                    {
+                        other++;
+                    }
+                    return false;
+                });
+                Debug.Log($"[CoopIdle] clip while it waits: {apart:0.00} s apart, the same clip in {same} frames and another one in {other}");
+                Assert.Less(apart, Soon);
+                Assert.Less(other, same * 0.1f);
+            }
+        }
+
         [UnityTest]
         public IEnumerator WhoComesLateSeesItSitting()
         {

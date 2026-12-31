@@ -14,6 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropDefinition
   TypeName: Table
   HitSound: {fileID: 8300000, guid: fe44a4de497c5f94d8465278c2c920ec, type: 3}
+  Food: 0
+  id: prop.table
+  displayName: Table
+  use: Throw it to make some noise.
+  icon: {fileID: 2800000, guid: be53862bfebadb14d95197cc33cfbe47, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0
@@ -25,3 +30,6 @@ MonoBehaviour:
   DustHit: 7
   NoisePerSpeed: 1.2
   NoiseMax: 12
+  Bits: 0
+  BitsColor: {r: 1, g: 1, b: 1, a: 1}
+  BitsHit: 4.5

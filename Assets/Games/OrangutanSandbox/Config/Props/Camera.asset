@@ -15,7 +15,12 @@ MonoBehaviour:
   TypeName: Camera
   HitSound: {fileID: 8300000, guid: f3085b4ef003a6d419d782c4c9a1a98c, type: 3}
   Food: 0
+  id: prop.camera
+  displayName: Camera
+  use: It belongs to somebody. Give it back, or see what a shop pays.
+  icon: {fileID: 2800000, guid: 611afa8b6adde104d82c7c79b4687cce, type: 3}
   IsBlower: 0
+  IsCamera: 1
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0
   RollStopSpeed: 0
@@ -26,3 +31,6 @@ MonoBehaviour:
   DustHit: 7
   NoisePerSpeed: 0.5
   NoiseMax: 4
+  Bits: 0
+  BitsColor: {r: 1, g: 1, b: 1, a: 1}
+  BitsHit: 4.5

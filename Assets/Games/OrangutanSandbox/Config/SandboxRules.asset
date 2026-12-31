@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.SandboxRules
   JobTitle: Valet Service
   JobText: Return the golf cart
+  ParkingHelpRadius: 25
+  ParkThereText: 'Park on the yellow spot: {0} m'
+  StopHereText: Right here. Stop!
   JobDoneBanner: VALET SERVICE
   JobDoneText: Cart returned. Mostly in one piece.
   ParkingRadius: 2.2
@@ -54,6 +57,11 @@ MonoBehaviour:
   TooHeavyText: Too heavy to climb with. Put it down first.
   ShimmyHint: Move along the edge, hand over hand
   ShimmyHintTime: 5
+  HoldToSwingHint: Hold to swing on from hold to hold
+  PressToSwingHint: Press to swing on from hold to hold
+  LetGoToFlyHint: Let go of the button to fly off
+  PressToFlyHint: Press again to fly off
+  SwingOnHintTime: 5
   CartDeliveredText: Cart delivered to the nearest bit of road.
   CartSunkText: The harbour crew fished the cart out. Again.
   CouncilAfter: 3

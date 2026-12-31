@@ -45,10 +45,11 @@ namespace OrangutanSandbox.Tests
             Assert.IsFalse(File.Exists(Cosmetics.Store.FilePath), "Starting the game wrote a save");
 
             yield return stage.StandAt(Street, 90f);
-            OpenWardrobe();
-            UiPress.Move(stage.Menus, Move.Next);
-            Assert.AreEqual(CosmeticSlot.Eyes, Game.Menus.Wardrobe.Slot);
-            Assert.AreSame(Sunglasses, Game.Menus.Wardrobe.Chosen.Item);
+            stage.OpenClothes();
+            UiPress.Submit(stage.Part<Button>("wardrobeTab1"));
+            Game.Menus.Backpack.First.Focus();
+            Assert.AreEqual(CosmeticSlot.Eyes, Game.Menus.Backpack.Wardrobe.Slot);
+            Assert.AreSame(Sunglasses, Game.Menus.Backpack.Wardrobe.Chosen.Item);
             Assert.AreEqual("Equipped", stage.Part<Button>("wardrobeEquip").text);
             UiPress.Move(stage.Menus, Move.Left);
             AssertGlasses(false);
@@ -56,8 +57,8 @@ namespace OrangutanSandbox.Tests
             UiPress.Cancel(stage.Menus);
             AssertGlasses(true);        // it was only a look
 
-            UiPress.Submit(stage.Part<Button>("openWardrobe"));
-            Assert.AreEqual(CosmeticSlot.Eyes, Game.Menus.Wardrobe.Slot, "It opens where it was closed");
+            stage.OpenClothes();
+            Assert.AreEqual(CosmeticSlot.Eyes, Game.Menus.Backpack.Wardrobe.Slot, "It opens where it was closed");
             UiPress.Move(stage.Menus, Move.Left);
             UiPress.Submit(UiPress.Focused(stage.Menus));
             Game.Menus.Resume();
@@ -376,8 +377,8 @@ namespace OrangutanSandbox.Tests
         {
             stage.GiveAll();
             yield return stage.StandAt(Street, 90f);
-            OpenWardrobe();
-            Assert.AreEqual(CosmeticSlot.Head, Game.Menus.Wardrobe.Slot);
+            stage.OpenClothes();
+            Assert.AreEqual(CosmeticSlot.Head, Game.Menus.Backpack.Wardrobe.Slot);
             StringAssert.Contains(All(CosmeticSlot.Head), stage.Part<Label>("wardrobeCount").text);
             UiPress.Move(stage.Menus, Move.Up);
             Assert.AreEqual("wardrobeTab0", UiPress.Focused(stage.Menus).name);
@@ -385,20 +386,27 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual("wardrobeTab1", UiPress.Focused(stage.Menus).name);
             StringAssert.Contains(All(CosmeticSlot.Eyes), stage.Part<Label>("wardrobeCount").text);
             UiPress.Move(stage.Menus, Move.Down);
-            Assert.AreSame(Game.Menus.Wardrobe.Chosen, UiPress.Focused(stage.Menus));
-            Game.Menus.TurnPage(1);
-            Game.Menus.TurnPage(1);
-            Assert.AreEqual(CosmeticSlot.Back, Game.Menus.Wardrobe.Slot);
+            Assert.AreSame(Game.Menus.Backpack.Wardrobe.Chosen, UiPress.Focused(stage.Menus));
+            UiPress.Move(stage.Menus, Move.Up);
+            UiPress.Move(stage.Menus, Move.Right);
+            UiPress.Move(stage.Menus, Move.Right);
+            UiPress.Move(stage.Menus, Move.Down);
+            Assert.AreEqual(CosmeticSlot.Back, Game.Menus.Backpack.Wardrobe.Slot);
             UiPress.Move(stage.Menus, Move.Right);
             Assert.IsNotNull(stage.Wearer.At(CosmeticSlot.Back));
             yield return CosmeticStage.Settle(1f);
             Vector3 toCamera = Game.Cam.Cam.transform.position - Ape.Centre;
             Assert.Greater(Vector3.Angle(toCamera, Quaternion.Euler(0f, Ape.Facing, 0f) * Vector3.forward), 90f, "A pack is seen from behind");
             UiPress.Submit(stage.Part<Button>("wardrobeTab4"));
-            Assert.AreEqual(CosmeticSlot.Feet, Game.Menus.Wardrobe.Slot);
+            Assert.AreEqual(CosmeticSlot.Feet, Game.Menus.Backpack.Wardrobe.Slot);
             Assert.IsNull(stage.Wearer.At(CosmeticSlot.Back), "What was only tried on stayed on");
+            stage.Part<Button>("wardrobeTab4").Focus();
+            UiPress.Move(stage.Menus, Move.Right);
+            Assert.AreEqual(CosmeticSlot.Head, Game.Menus.Backpack.Wardrobe.Slot, "It goes round");
             Game.Menus.TurnPage(1);
-            Assert.AreEqual(CosmeticSlot.Head, Game.Menus.Wardrobe.Slot, "It goes round");
+            Assert.AreEqual(BackpackTab.Collection, Game.Menus.Backpack.Tab, "The shoulders turn the pages of the backpack");
+            Game.Menus.TurnPage(-1);
+            Assert.AreEqual(CosmeticSlot.Head, Game.Menus.Backpack.Wardrobe.Slot);
             Game.Menus.Resume();
         }
 
@@ -409,12 +417,12 @@ namespace OrangutanSandbox.Tests
             Game.Options.TextSize = text;
             Game.Options.HighContrast = contrast;
             stage.GiveAll();
-            OpenWardrobe();
+            stage.OpenClothes();
             for (int i = 0; i < Cosmetics.Catalog.Slots.Count; i++)
             {
+                UiPress.Submit(stage.Part<Button>("wardrobeTab" + i));
                 yield return CosmeticStage.Settle(0.4f);
-                CollectionAssert.IsEmpty(UiScreen.Problems(stage.Menus, stage.Part<VisualElement>("safe").worldBound), Game.Menus.Wardrobe.Slot.ToString());
-                Game.Menus.TurnPage(1);
+                CollectionAssert.IsEmpty(UiScreen.Problems(stage.Menus, stage.Part<VisualElement>("safe").worldBound), Game.Menus.Backpack.Wardrobe.Slot.ToString());
             }
             Game.Menus.Resume();
         }
@@ -449,13 +457,6 @@ namespace OrangutanSandbox.Tests
             prop.PickUp(prop.transform.parent);
             prop.Release(into + Vector3.up * 0.7f, Vector3.zero);
             yield return null;
-        }
-
-        private void OpenWardrobe()
-        {
-            Game.ToggleMenu();
-            UiPress.Submit(stage.Part<Button>("openWardrobe"));
-            Assert.AreEqual(MenuScreen.Wardrobe, Game.Menus.Screen);
         }
 
         private void AssertGlasses(bool areOn)

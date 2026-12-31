@@ -44,6 +44,9 @@ namespace OrangutanSandbox
         /// <summary>Next or previous page in a menu: 1 or -1.</summary>
         public event Action<int> PageTurned;
 
+        /// <summary>The key of the backpack.</summary>
+        public event Action BackpackAsked;
+
         /// <summary>This person plays another orangutan from now on. HUD and menus keep their labels, which follow along.</summary>
         public void Follow(PlayerInputReader reader)
         {
@@ -95,6 +98,10 @@ namespace OrangutanSandbox
             {
                 services.PressDebug();
             }
+            if (input.Backpack)
+            {
+                BackpackAsked?.Invoke();
+            }
             if (input.Page != 0)
             {
                 PageTurned?.Invoke(input.Page);
@@ -114,7 +121,14 @@ namespace OrangutanSandbox
                     PauseReason = null;
                 }
             }
-            game.Toast(controllerLostText, ToastKind.Warning, controllerLostTime);
+            if (PauseReason != null)
+            {
+                game.Hud.Toasts.Note(controllerLostText, ToastKind.Warning);     // the pause card says it, and nobody needs to read it again afterwards
+            }
+            else
+            {
+                game.Toast(controllerLostText, ToastKind.Warning, controllerLostTime);
+            }
             ControllerLost?.Invoke(controllerLostText);
         }
 

@@ -63,11 +63,11 @@ namespace OrangutanSandbox.Tests
             Assert.IsTrue(Page.IsListening, "It does not wait for a key");
             Has("askFirst", "while waiting");
             StringAssert.Contains("Esc", Page.Ask.Text);
-            yield return stage.Key(Key.F);
+            yield return stage.Key(Key.G);
             yield return stage.Heard();
             Assert.IsFalse(Page.IsAsking);
-            Assert.AreEqual("F", stage.KeyOf("keyTraverse"));
-            Assert.AreEqual("F", Prompt(HudAction.Traverse), "The prompts show the old key");
+            Assert.AreEqual("G", stage.KeyOf("keyTraverse"));
+            Assert.AreEqual("G", Prompt(HudAction.Traverse), "The prompts show the old key");
             Has("keyTraverse", "after a key");
             Assert.AreEqual("Reset", stage.KeyOf("keyTraverse", BindingRow.ResetColumn));
 
@@ -80,7 +80,7 @@ namespace OrangutanSandbox.Tests
                 Has("keyTraverse", "after picking " + name);
                 Assert.AreEqual(name, stage.KeyOf("keyTraverse"));
             }
-            Assert.AreEqual("F", stage.KeyOf("keyBack", 1), "The swap gave walking back something else");
+            Assert.AreEqual("G", stage.KeyOf("keyBack", 1), "The swap gave walking back something else");
 
             // cancel
             yield return stage.Key(Key.Enter, Key.Escape);
@@ -108,9 +108,9 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual("Space", Prompt(HudAction.Interact));
 
             // a second key
-            yield return stage.Key(Key.RightArrow, Key.Enter, Key.G);
+            yield return stage.Key(Key.RightArrow, Key.Enter, Key.H);
             yield return stage.Heard();
-            Assert.AreEqual("G", stage.KeyOf("keyTraverse", 1));
+            Assert.AreEqual("H", stage.KeyOf("keyTraverse", 1));
 
             // reset this one: the other one gets its key back in return
             yield return stage.Key(Key.RightArrow, Key.Enter);
@@ -155,22 +155,22 @@ namespace OrangutanSandbox.Tests
             yield return OpenControls();
             Page.ShowList(0);
             stage.Row("keyTraverse").Focus();
-            yield return stage.Key(Key.Enter, Key.F);
+            yield return stage.Key(Key.Enter, Key.G);
             yield return stage.Heard();
             Game.Menus.Resume();
             yield return SettingsStage.Frames(3);
             int presses = 0;
-            foreach (var key in new[] { Key.Space, Key.F })
+            foreach (var key in new[] { Key.Space, Key.G })
             {
                 InputSystem.QueueStateEvent(stage.Keys, new KeyboardState(key));
                 for (int i = 0; i < 3; i++)
                 {
                     yield return null;
-                    if (stage.Reader.Current.Traverse) presses++;
+                    if (stage.Reader.Current.Traverse.Pressed) presses++;
                 }
                 InputSystem.QueueStateEvent(stage.Keys, new KeyboardState());
                 yield return SettingsStage.Frames(2);
-                Assert.AreEqual(key == Key.F ? 1 : 0, presses, key.ToString());
+                Assert.AreEqual(key == Key.G ? 1 : 0, presses, key.ToString());
             }
         }
 
@@ -450,9 +450,9 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual(1f, Time.timeScale);
             float before = Time.time;
             stage.Row("keyTraverse").Focus();
-            yield return stage.Key(Key.Enter, Key.F);
+            yield return stage.Key(Key.Enter, Key.G);
             yield return stage.Heard();
-            Assert.AreEqual("F", Prompt(HudAction.Traverse));
+            Assert.AreEqual("G", Prompt(HudAction.Traverse));
             Assert.Greater(Time.time, before + 0.1f, "The town stands still");
             Assert.AreEqual(default(InputFrame).Move, stage.Reader.Current.Move);
             Assert.AreEqual(ApeState.Ground, Game.Ape.State, "It jumped while the player was in the menu");
@@ -464,7 +464,7 @@ namespace OrangutanSandbox.Tests
             Assert.IsTrue(Page.IsListening);
             Game.LocalPlayer.Follow(other);
             Assert.IsFalse(Page.IsListening, "It listens for somebody who is gone");
-            Assert.AreEqual("F", Prompt(HudAction.Traverse), "The new orangutan forgot the keys");
+            Assert.AreEqual("G", Prompt(HudAction.Traverse), "The new orangutan forgot the keys");
             Assert.IsNotNull(stage.Focused);
             Game.LocalPlayer.Follow(Game.Ape.Input);
             Object.Destroy(other.gameObject);

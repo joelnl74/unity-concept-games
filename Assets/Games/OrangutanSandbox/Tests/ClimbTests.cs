@@ -511,7 +511,7 @@ namespace OrangutanSandbox.Tests
             var motors = new ClimbMotor[2];
             for (int i = 0; i < 2; i++)
             {
-                motors[i] = new ClimbMotor(ape.Tuning.Climb);
+                motors[i] = new ClimbMotor(ape.Tuning.Climb, ape.Size);
                 Vector3 centre = ClimbStage.Far + new Vector3(i * 2f - 1f, 1.5f, 0.5f);
                 Assert.IsTrue(motors[i].Probe.FindWall(centre, Vector3.forward, 1.2f, true, out Vector3 point, out Vector3 normal, out Collider wall));
                 motors[i].Take(wall, centre, normal, point, Vector3.zero, 1.2f);

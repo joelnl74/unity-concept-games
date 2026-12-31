@@ -126,6 +126,7 @@ namespace OrangutanSandbox
             look.y = AsideWhileDrinking(look.y);
             lookNow = Vector3.Lerp(lookNow, look, k);
             SetQ(head, Quaternion.Inverse(model.rotation) * facing * Quaternion.Euler(lookNow), Mathf.Max(k, 1f - bodyOff.magnitude * 4f));
+            ClipTorso(facing);
         }
 
         /// <summary>The back follows its keys exactly, except for a moment after coming from another state.</summary>

@@ -7,7 +7,7 @@ namespace OrangutanSandbox
     public sealed class FoundScreen
     {
         private const string Title = "{0} found";
-        private const string NotSaved = "That could not be saved. It is still in your wardrobe.";
+        private const string NotSaved = "That could not be saved. It is still in your backpack.";
         private const string EquipText = "Equip now", AgainText = "Try again";
 
         private readonly PlayerCosmetics cosmetics;

@@ -14,6 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropDefinition
   TypeName: Bucket
   HitSound: {fileID: 8300000, guid: 2570362b0dfc59542a00f013baaf999b, type: 3}
+  Food: 0
+  id: prop.bucket
+  displayName: Bucket
+  use: Hang it on your tool rack, sell it, or throw it.
+  icon: {fileID: 2800000, guid: 7d42c73da95a2194d81c75716e476e50, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0
@@ -25,3 +30,6 @@ MonoBehaviour:
   DustHit: 7
   NoisePerSpeed: 1.2
   NoiseMax: 12
+  Bits: 0
+  BitsColor: {r: 1, g: 1, b: 1, a: 1}
+  BitsHit: 4.5

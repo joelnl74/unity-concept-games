@@ -14,6 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropDefinition
   TypeName: Chair
   HitSound: {fileID: 8300000, guid: 0f60103d9b3482b4babb6b6d2e23c749, type: 3}
+  Food: 0
+  id: prop.chair
+  displayName: Chair
+  use: Throw it to make some noise.
+  icon: {fileID: 2800000, guid: cf8c038b76813b6449b5d0c033b8d7c2, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0
@@ -25,3 +30,6 @@ MonoBehaviour:
   DustHit: 7
   NoisePerSpeed: 1.2
   NoiseMax: 12
+  Bits: 0
+  BitsColor: {r: 1, g: 1, b: 1, a: 1}
+  BitsHit: 4.5

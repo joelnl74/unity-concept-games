@@ -94,9 +94,10 @@ namespace Orangutan.Playtest.Tests
         }
 
         [UnityTest]
-        public IEnumerator TheOtherWindowSeesItDrinkAndTheCanBeingCrushed()
+        public IEnumerator TheOtherWindowSeesItDrinkAndTheCanBeingCrushed([Values(false, true)] bool isClip)
         {
             yield return Open();
+            Town.ClipChoice.Drink = isClip;
             yield return MakePartnerWithCan();
             yield return Watch(0.5f);
             Assert.IsTrue(own.Drink());
@@ -125,9 +126,10 @@ namespace Orangutan.Playtest.Tests
         }
 
         [UnityTest]
-        public IEnumerator WalkingOffEndsItInTheOtherWindowAndTheCanStaysFull()
+        public IEnumerator WalkingOffEndsItInTheOtherWindowAndTheCanStaysFull([Values(false, true)] bool isClip)
         {
             yield return Open();
+            Town.ClipChoice.Drink = isClip;
             yield return MakePartnerWithCan();
             yield return Watch(0.5f);
             own.Drink();
@@ -157,9 +159,10 @@ namespace Orangutan.Playtest.Tests
         }
 
         [UnityTest]
-        public IEnumerator WhoComesWhileItDrinksSeesTheRestOfIt()
+        public IEnumerator WhoComesWhileItDrinksSeesTheRestOfIt([Values(false, true)] bool isClip)
         {
             yield return Open();
+            Town.ClipChoice.Drink = isClip;
             yield return new WaitForSeconds(0.5f);
             own.Drink();
             yield return WaitFor(() => own.DrinkAge > 1.6f);

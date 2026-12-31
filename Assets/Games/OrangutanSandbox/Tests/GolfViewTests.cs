@@ -53,7 +53,7 @@ namespace OrangutanSandbox.Tests
             StyleCapture.Cost(Place + "t1_vault" + Name(night));
         }
 
-        /// <summary>The same target at the stone bank: there it is a jump over the rail.</summary>
+        /// <summary>The same target at the stone bank: over the rail and down to the path.</summary>
         [UnityTest]
         public IEnumerator BankJump([Values(false, true)] bool night)
         {

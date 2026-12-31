@@ -14,6 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropDefinition
   TypeName: Cone
   HitSound: {fileID: 8300000, guid: f3fbb406d6465044a88efdbf3eec6d06, type: 3}
+  Food: 0
+  id: prop.cone
+  displayName: Traffic cone
+  use: A shop in town pays coins for it.
+  icon: {fileID: 2800000, guid: 84a50592319bd164fa150fa298c705b0, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0
@@ -25,3 +30,6 @@ MonoBehaviour:
   DustHit: 7
   NoisePerSpeed: 1.2
   NoiseMax: 12
+  Bits: 0
+  BitsColor: {r: 1, g: 1, b: 1, a: 1}
+  BitsHit: 4.5

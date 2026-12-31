@@ -19,9 +19,26 @@ namespace OrangutanSandbox
         [Tooltip("Gulls steal it when somebody leaves it lying about.")]
         public bool Food;
 
+        [Header("In the backpack")]
+        [SerializeField, Tooltip("For saves, such as prop.toolbox. Never change it once players can have stored one.")]
+        private string id = "";
+        [SerializeField, Tooltip("What the player reads.")]
+        private string displayName = "";
+        [SerializeField, TextArea(1, 2), Tooltip("One line about what it is good for.")]
+        private string use = "";
+        [SerializeField, Tooltip("Square picture with a transparent background.")]
+        private Texture2D icon;
+
+        public string Id => id;
+        public string DisplayName => displayName;
+        public string Use => use;
+        public Texture2D Icon => icon;
+
         [Header("Handling")]
         [Tooltip("A leaf blower: held by its handle, and Throw blows instead.")]
         public bool IsBlower;
+        [Tooltip("Takes pictures: held up to look through it, and Throw presses the button instead.")]
+        public bool IsCamera;
         [Tooltip("Where the hand holds a leaf blower, from its origin.")]
         public Vector3 Handle = new Vector3(0f, 0.16f, 0f);
 

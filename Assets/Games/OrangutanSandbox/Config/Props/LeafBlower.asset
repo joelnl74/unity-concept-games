@@ -14,6 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropDefinition
   TypeName: LeafBlower
   HitSound: {fileID: 8300000, guid: f7ee838922cf07a4f8cb5ea0e9359866, type: 3}
+  Food: 0
+  id: prop.leaf_blower
+  displayName: Leaf blower
+  use: Blows leaves, hats and parasols away. It fits on your tool rack.
+  icon: {fileID: 2800000, guid: 580bfe5352be6bd41a43faeebb8ffcfb, type: 3}
   IsBlower: 1
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0
@@ -25,3 +30,6 @@ MonoBehaviour:
   DustHit: 7
   NoisePerSpeed: 1.2
   NoiseMax: 12
+  Bits: 0
+  BitsColor: {r: 1, g: 1, b: 1, a: 1}
+  BitsHit: 4.5

@@ -70,6 +70,40 @@ namespace OrangutanSandbox.Tests
             }
         }
 
+        /// <summary>And in the clips made by hand: waiting, scratching, looking at a can, drinking it and wiping the mouth.</summary>
+        [UnityTest]
+        public IEnumerator Clips([Values(0, 1)] int index)
+        {
+            foreach (string id in Outfits[index])
+            {
+                Assert.IsTrue(stage.Cosmetics.Wear(stage.Item(id).Slot, stage.Item(id)), id);
+            }
+            Ape.GetComponent<HatTip>().Cancel();
+            OrangutanPose pose = stage.Wearer.Pose;
+            stage.Game.ClipChoice.Drink = stage.Game.ClipChoice.Idle = true;
+            yield return stage.StandAt(Street, 200f);
+            foreach (ActClip clip in new[] { pose.Clips.Idle, pose.Clips.IdleMoment })
+            {
+                yield return InputStage.Until(() => pose.Playing == clip && pose.PlayingAge > 1.2f, 14f);
+                Assert.AreSame(clip, pose.Playing);
+                Shot("clip" + index + "_" + clip.name + "_front", new Vector3(0.5f, 0f, 1f), 0.15f);
+                Shot("clip" + index + "_" + clip.name + "_side", new Vector3(1f, 0f, -0.35f), 0.4f);
+                StyleCapture.Release();
+            }
+            PropItem can = stage.Game.Level.Props.First(p => p.Drink != null && !p.IsShopStock);
+            Ape.Receive(can);
+            yield return StyleCapture.Wait(1f);
+            Assert.IsTrue(pose.Drink());
+            foreach (float age in new[] { 0.35f, 1.4f, 2.1f })
+            {
+                yield return InputStage.Until(() => pose.DrinkAge > age, 4f);
+                Assert.IsTrue(pose.IsDrinking);
+                Shot("clip" + index + "_drink" + age.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "_front", new Vector3(-0.5f, 0f, 1f), 0.15f);
+                Shot("clip" + index + "_drink" + age.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "_side", new Vector3(1f, 0f, 0.3f), 0.2f);
+                StyleCapture.Release();
+            }
+        }
+
         /// <summary>The shoes from the side, close to the street, through one slow step.</summary>
         [UnityTest]
         public IEnumerator Steps()

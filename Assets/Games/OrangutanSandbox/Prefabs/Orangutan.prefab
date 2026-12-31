@@ -263,6 +263,7 @@ Transform:
   m_Children:
   - {fileID: 1724594425823618756}
   - {fileID: 6743307739710538263}
+  - {fileID: 1579749710197324804}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &4738225003804082555
@@ -327,6 +328,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e748a200c9de794bb574e1f357f445f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.OrangutanPose
+  clipRig: {fileID: 4309055140173555981}
+  clips: {fileID: 11400000, guid: 4dc6dad2c2cb9b54c93f935df0604ca8, type: 2}
   LastHand: 1
   visual: {fileID: 1724594425823618756}
   model: {fileID: 6094465922661145839}
@@ -709,3 +712,76 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -6278727841712271168, guid: a0ec26b68a9222941bb211606c5ce270, type: 3}
   m_PrefabInstance: {fileID: 5987919477118712580}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &6361550171363705502
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3977427865384088808}
+    m_Modifications:
+    - target: {fileID: 4445076333820346862, guid: 412ab7d3f7da2b84581ae2fd8d9d3952, type: 3}
+      propertyPath: m_Name
+      value: OrangutanClipRig
+      objectReference: {fileID: 0}
+    - target: {fileID: 5594774555561557658, guid: 412ab7d3f7da2b84581ae2fd8d9d3952, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5594774555561557658, guid: 412ab7d3f7da2b84581ae2fd8d9d3952, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5594774555561557658, guid: 412ab7d3f7da2b84581ae2fd8d9d3952, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5594774555561557658, guid: 412ab7d3f7da2b84581ae2fd8d9d3952, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5594774555561557658, guid: 412ab7d3f7da2b84581ae2fd8d9d3952, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5594774555561557658, guid: 412ab7d3f7da2b84581ae2fd8d9d3952, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5594774555561557658, guid: 412ab7d3f7da2b84581ae2fd8d9d3952, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5594774555561557658, guid: 412ab7d3f7da2b84581ae2fd8d9d3952, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5594774555561557658, guid: 412ab7d3f7da2b84581ae2fd8d9d3952, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5594774555561557658, guid: 412ab7d3f7da2b84581ae2fd8d9d3952, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 412ab7d3f7da2b84581ae2fd8d9d3952, type: 3}
+--- !u!4 &1579749710197324804 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5594774555561557658, guid: 412ab7d3f7da2b84581ae2fd8d9d3952, type: 3}
+  m_PrefabInstance: {fileID: 6361550171363705502}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4309055140173555981 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7170877383902768019, guid: 412ab7d3f7da2b84581ae2fd8d9d3952, type: 3}
+  m_PrefabInstance: {fileID: 6361550171363705502}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85536a0ae94910647942e9485a167169, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.ClipRig

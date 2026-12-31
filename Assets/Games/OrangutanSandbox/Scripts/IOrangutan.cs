@@ -15,6 +15,8 @@ namespace OrangutanSandbox
         float StateTime { get; }
         Vector3 Centre { get; }
         Vector3 Velocity { get; }
+        /// <summary>How fast the ground it stands on moves itself, m/s.</summary>
+        Vector3 GroundVelocity => Vector3.zero;
         /// <summary>False while something else, such as a test, moves it.</summary>
         bool enabled { get; }
         /// <summary>Where its player wants to go, at most 1 long.</summary>
@@ -55,6 +57,10 @@ namespace OrangutanSandbox
 
         PropItem Carried { get; }
         bool Blowing { get; }
+        /// <summary>It looks through the camera it carries.</summary>
+        bool IsPhotographing => false;
+        /// <summary>It holds that camera out and looks into it.</summary>
+        bool IsSelfie => false;
         OrangutanTuning Tuning { get; }
     }
 }

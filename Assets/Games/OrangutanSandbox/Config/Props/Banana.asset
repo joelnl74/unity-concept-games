@@ -15,6 +15,10 @@ MonoBehaviour:
   TypeName: Banana
   HitSound: {fileID: 8300000, guid: dde4edeba9289254fa2be63e66eaf02f, type: 3}
   Food: 1
+  id: prop.banana
+  displayName: Banana
+  use: Belongs in the basket outside the shop with the ship's wheel. Shops pay coins for it, too.
+  icon: {fileID: 2800000, guid: 084e367b37651cf4485d4c52f8e00b8d, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0

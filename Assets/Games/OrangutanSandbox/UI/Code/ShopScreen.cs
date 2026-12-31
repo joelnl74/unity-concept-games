@@ -321,7 +321,7 @@ namespace OrangutanSandbox
                 }
                 game.Wallet.Tell();
                 counter.Keeper.Thank();
-                return "Sold! It is in your wardrobe now.";
+                return "Sold! It is in your backpack now.";
             }
             ShopStock stock = counter.StockOf(entry.Good.Prop);
             if (stock == null)

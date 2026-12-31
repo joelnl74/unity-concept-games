@@ -3,15 +3,50 @@ using UnityEngine.UIElements;
 
 namespace OrangutanSandbox
 {
-    /// <summary>The card for something found, and the wardrobe. Both leave the orangutan in view beside them.</summary>
+    /// <summary>The card for something found, and the backpack. Both leave the orangutan in view beside them.</summary>
     public sealed partial class SandboxMenus
     {
         private const string Clear = "overlay--clear";
 
-        private WardrobeScreen wardrobe;
+        private BackpackScreen backpack;
+        private bool isBackpackDirect;      // opened with its own key, so closing it goes back to the game
         private FoundScreen found;
 
-        public WardrobeScreen Wardrobe => wardrobe;
+        /// <summary>Null in a scene with nothing to own.</summary>
+        public BackpackScreen Backpack => backpack;
+
+        /// <summary>The key of the backpack: opens it from the game or the pause menu, and goes back to where that was.</summary>
+        public void ToggleBackpack()
+        {
+            if (!Bind() || backpack == null)
+            {
+                return;
+            }
+            if (Screen == MenuScreen.Backpack)
+            {
+                Back();
+            }
+            else if (Screen == MenuScreen.None)
+            {
+                remembered.Clear();
+                isBackpackDirect = true;
+                Show(MenuScreen.Backpack);
+                if (StopsTime)
+                {
+                    ConceptRuntime.SetPaused(true);
+                }
+            }
+            else if (Screen == MenuScreen.Pause && !leaving.IsOpen)
+            {
+                ShowBackpack();
+            }
+        }
+
+        private void ShowBackpack()
+        {
+            isBackpackDirect = false;
+            Show(MenuScreen.Backpack);
+        }
 
         /// <summary>Something was found and is owned now. Asks whether to wear it.</summary>
         public void ShowFound(CosmeticDefinition item)
@@ -32,28 +67,30 @@ namespace OrangutanSandbox
         private void BindCosmetics()
         {
             cards[MenuScreen.Found] = Find<VisualElement>("found");
-            cards[MenuScreen.Wardrobe] = Find<VisualElement>("wardrobe");
-            Button open = Find<Button>("openWardrobe");
+            cards[MenuScreen.Backpack] = Find<VisualElement>("backpack");
+            Button open = Find<Button>("openBackpack");
             PlayerCosmetics cosmetics = game.Cosmetics;
             open.style.display = cosmetics != null ? DisplayStyle.Flex : DisplayStyle.None;
             if (cosmetics == null)
             {
                 return;
             }
-            open.clicked += () => Show(MenuScreen.Wardrobe);
+            open.clicked += ShowBackpack;
             found = new FoundScreen(cards[MenuScreen.Found], cosmetics, Resume);
-            wardrobe = new WardrobeScreen(cards[MenuScreen.Wardrobe], cosmetics, () => Show(MenuScreen.Pause));
+            backpack?.Close();       // the one on the page before
+            backpack = new BackpackScreen(cards[MenuScreen.Backpack], game, Back);
+            backpack.Turned += () => ShowHelp(Screen);
         }
 
         private void LeaveCosmetics(MenuScreen now, MenuScreen next)
         {
-            if (now == next || now != MenuScreen.Found && now != MenuScreen.Wardrobe && now != MenuScreen.Shop)
+            if (now == next || now != MenuScreen.Found && now != MenuScreen.Backpack && now != MenuScreen.Shop)
             {
                 return;
             }
-            if (now == MenuScreen.Wardrobe)
+            if (now == MenuScreen.Backpack)
             {
-                wardrobe.Close();
+                backpack.Close();
             }
             else if (now == MenuScreen.Shop)
             {
@@ -64,17 +101,17 @@ namespace OrangutanSandbox
 
         private void EnterCosmetics(MenuScreen next)
         {
-            bool isBeside = next == MenuScreen.Found || next == MenuScreen.Wardrobe || next == MenuScreen.Shop;
+            bool isBeside = next == MenuScreen.Found || next == MenuScreen.Backpack || next == MenuScreen.Shop;
             overlay.EnableInClassList(Clear, isBeside);
             if (!isBeside)
             {
                 return;
             }
-            if (next == MenuScreen.Wardrobe)
+            if (next == MenuScreen.Backpack)
             {
-                wardrobe.Open();
-                remembered[next] = wardrobe.Chosen;
-                return;     // the wardrobe opens the view for the place it shows
+                backpack.Open();
+                remembered[next] = backpack.First;
+                return;     // its pages open the view for what they show
             }
             if (next == MenuScreen.Shop)
             {

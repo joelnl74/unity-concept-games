@@ -21,6 +21,8 @@ namespace OrangutanSandbox
         Drop,           // let go, climb down over an edge
         Throttle,
         Brake,          // and drive backwards
-        Steer
+        Steer,
+        Aim,            // raise and lower a camera
+        TurnCamera      // for a selfie
     }
 }

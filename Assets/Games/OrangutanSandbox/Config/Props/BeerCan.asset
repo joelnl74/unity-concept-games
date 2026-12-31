@@ -15,6 +15,10 @@ MonoBehaviour:
   TypeName: Can of beer
   HitSound: {fileID: 8300000, guid: 0b3106fab3f87f44cb99fc5f1d19bd71, type: 3}
   Food: 0
+  id: prop.beer_can
+  displayName: Can of beer
+  use: Drink it, then throw the can.
+  icon: {fileID: 2800000, guid: 018fb880bb537b24aaa7e65a1fb8f5fc, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0

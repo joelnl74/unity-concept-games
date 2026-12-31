@@ -15,6 +15,10 @@ MonoBehaviour:
   TypeName: Bread
   HitSound: {fileID: 8300000, guid: 726507cc9d794d339d56f2135c641d55, type: 3}
   Food: 1
+  id: prop.bread
+  displayName: Bread
+  use: A shop in town pays coins for it, if the gulls do not get it first.
+  icon: {fileID: 2800000, guid: 220d0e0df1310334ab506ded9acb2d15, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0

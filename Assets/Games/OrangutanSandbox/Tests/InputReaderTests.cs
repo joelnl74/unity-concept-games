@@ -85,7 +85,7 @@ namespace OrangutanSandbox.Tests
             yield return Gives("Move", keys.dKey, f => f.Move, Vector2.right);
             yield return Gives("Move", keys.upArrowKey, f => f.Move, Vector2.up);
             yield return Gives("Move", keys.leftArrowKey, f => f.Move, Vector2.left);
-            yield return PressedOnce("Traverse", keys.spaceKey, f => f.Traverse);
+            yield return PressedOnce("Traverse", keys.spaceKey, f => f.Traverse.Pressed);
             yield return PressedOnce("Drop", keys.leftCtrlKey, f => f.Drop);
             yield return PressedOnce("Drop", keys.cKey, f => f.Drop);
             yield return PressedOnce("Interact", keys.eKey, f => f.Interact);
@@ -150,7 +150,7 @@ namespace OrangutanSandbox.Tests
             Assert.IsFalse(Now.IsLooking);
             stage.Tilt(pad.leftStick, Vector2.zero);
             yield return null;
-            yield return PressedOnce("Traverse", pad.buttonSouth, f => f.Traverse);
+            yield return PressedOnce("Traverse", pad.buttonSouth, f => f.Traverse.Pressed);
             yield return PressedOnce("Drop", pad.buttonEast, f => f.Drop);
             yield return PressedOnce("Interact", pad.buttonWest, f => f.Interact);
             yield return PressedOnce("CallCart", pad.buttonNorth, f => f.CallCart);
@@ -199,7 +199,7 @@ namespace OrangutanSandbox.Tests
                 for (float end = Time.time + 0.4f; Time.time < end;)
                 {
                     yield return null;
-                    if (Now.Traverse) seen++;
+                    if (Now.Traverse.Pressed) seen++;
                     bool isUp = stage.Ape.State != ApeState.Ground;
                     if (isUp && !wasUp) jumps++;
                     wasUp = isUp;
@@ -216,16 +216,16 @@ namespace OrangutanSandbox.Tests
             Assert.IsTrue(ConceptRuntime.Paused);
             stage.Down(pad.buttonSouth);        // "Resume"
             yield return null;
-            Assert.IsFalse(Now.Traverse, "The game hears buttons under a menu");
+            Assert.IsFalse(Now.Traverse.Pressed, "The game hears buttons under a menu");
             game.Menus.Resume();
             for (int i = 0; i < 5; i++)
             {
                 yield return null;
-                Assert.IsFalse(Now.Traverse, "Confirming Resume jumped");
+                Assert.IsFalse(Now.Traverse.Pressed, "Confirming Resume jumped");
             }
             stage.Up(pad.buttonSouth);
             yield return null;
-            yield return PressedOnce("Traverse", pad.buttonSouth, f => f.Traverse);
+            yield return PressedOnce("Traverse", pad.buttonSouth, f => f.Traverse.Pressed);
         }
 
         [UnityTest]
@@ -247,7 +247,7 @@ namespace OrangutanSandbox.Tests
         public IEnumerator HoldsCanBeToggles()
         {
             reader.Options.ToggleUse = reader.Options.ToggleHandbrake = true;
-            reader.SetContext(true, true);
+            reader.SetContext(true, true, true);
             yield return stage.Tap(pad.leftShoulder);
             yield return stage.Tap(pad.rightTrigger);
             yield return null;
@@ -260,9 +260,37 @@ namespace OrangutanSandbox.Tests
             yield return stage.Tap(pad.leftShoulder);
             yield return stage.Tap(pad.rightTrigger);
             yield return null;
-            reader.SetContext(false, false);    // out of the cart, blower put down
+            reader.SetContext(false, false, false);    // out of the cart, blower put down
             yield return null;
             Assert.IsFalse(Now.Handbrake || Now.Use.Held, "A toggle outlived what it was for");
+        }
+
+        [UnityTest]
+        public IEnumerator TheTraverseButtonIsHeldOrTogglesOrNeither()
+        {
+            reader.Options.KeepMoving = KeepMovingMode.Hold;
+            stage.Down(pad.buttonSouth);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(Now.Traverse.Held && !Now.Traverse.Pressed);
+            stage.Up(pad.buttonSouth);
+            yield return null;
+            yield return null;
+            Assert.IsFalse(Now.Traverse.Held);
+            reader.Options.KeepMoving = KeepMovingMode.Toggle;
+            reader.SetContext(false, false, true);
+            yield return stage.Tap(pad.buttonSouth);
+            yield return null;
+            Assert.IsTrue(Now.Traverse.Held, "One press keeps it down");
+            stage.Down(pad.buttonSouth);
+            yield return null;
+            Assert.IsFalse(Now.Traverse.Held || Now.Traverse.Pressed, "The next one only ends it");
+            stage.Up(pad.buttonSouth);
+            yield return stage.Tap(pad.buttonSouth);
+            yield return null;
+            reader.SetContext(false, false, false);     // back on its feet
+            yield return null;
+            Assert.IsFalse(Now.Traverse.Held, "A toggle outlived the flight");
         }
 
         // ------------------------------------------------------------------ looking around
@@ -502,8 +530,8 @@ namespace OrangutanSandbox.Tests
             stage.Down(keys.wKey);
             stage.Down(keys.spaceKey);
             yield return null;
-            Assert.IsTrue(reader.Current.Traverse && reader.Current.Move.y > 0.9f);
-            Assert.IsFalse(other.Current.Traverse || other.Current.Move != Vector2.zero, "The second player hears the first one's keys");
+            Assert.IsTrue(reader.Current.Traverse.Pressed && reader.Current.Move.y > 0.9f);
+            Assert.IsFalse(other.Current.Traverse.Pressed || other.Current.Move != Vector2.zero, "The second player hears the first one's keys");
             stage.Down(pad.buttonWest);
             stage.Tilt(pad.leftStick, Vector2.left);
             stage.Slide(mouse, new Vector2(30f, 0f));
@@ -519,10 +547,10 @@ namespace OrangutanSandbox.Tests
             // somebody else's controller belongs to neither
             stage.Down(second.buttonSouth);
             yield return null;
-            Assert.IsFalse(reader.Current.Traverse || other.Current.Traverse);
+            Assert.IsFalse(reader.Current.Traverse.Pressed || other.Current.Traverse.Pressed);
 
             // bindings are apart too
-            Assert.IsTrue(other.Rebinds.TrySet(other.Actions.FindAction(InputNames.CallCart), 1, "<Gamepad>/select", false, new List<InputRebindConflict>()));
+            Assert.IsTrue(other.Rebinds.TrySet(other.Actions.FindAction(InputNames.CallCart), 1, "<Gamepad>/leftStickPress", false, new List<InputRebindConflict>()));
             Assert.AreEqual("<Gamepad>/buttonNorth", reader.Actions.FindAction(InputNames.CallCart).bindings[1].effectivePath);
 
             // off, as on somebody else's machine
@@ -539,7 +567,7 @@ namespace OrangutanSandbox.Tests
         public IEnumerator LosingFocusLetsGoOfEverything()
         {
             reader.Options.ToggleHandbrake = true;
-            reader.SetContext(true, true);
+            reader.SetContext(true, true, true);
             stage.Down(keys.wKey);
             stage.Down(mouse.leftButton);
             stage.Tilt(pad.rightStick, Vector2.right);
@@ -555,10 +583,10 @@ namespace OrangutanSandbox.Tests
             }
             reader.SendMessage("OnApplicationFocus", true);
             yield return null;
-            Assert.IsFalse(Now.Use.Held || Now.Use.Pressed || Now.Traverse || Now.Handbrake, "Something pressed before is back");
+            Assert.IsFalse(Now.Use.Held || Now.Use.Pressed || Now.Traverse.Pressed || Now.Handbrake, "Something pressed before is back");
             stage.Up(pad.buttonSouth);
             yield return null;
-            yield return PressedOnce("Traverse", pad.buttonSouth, f => f.Traverse);
+            yield return PressedOnce("Traverse", pad.buttonSouth, f => f.Traverse.Pressed);
         }
 
         [UnityTest]
@@ -583,7 +611,7 @@ namespace OrangutanSandbox.Tests
             LogAssert.ignoreFailingMessages = true;     // the fixture checks a cache that only it switches on, and finds the old tilt in it
             InputSystem.AddDevice(pad);
             yield return null;
-            yield return PressedOnce("Traverse", pad.buttonSouth, f => f.Traverse);
+            yield return PressedOnce("Traverse", pad.buttonSouth, f => f.Traverse.Pressed);
 
             // a controller nobody was using
             var spare = InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
@@ -605,7 +633,7 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual(default(InputFrame), Now);
             InputSystem.AddDevice(pad);
             yield return null;
-            yield return PressedOnce("Traverse", pad.buttonSouth, f => f.Traverse);
+            yield return PressedOnce("Traverse", pad.buttonSouth, f => f.Traverse.Pressed);
         }
 
         [UnityTest]

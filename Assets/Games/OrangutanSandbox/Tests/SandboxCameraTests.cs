@@ -304,9 +304,24 @@ namespace OrangutanSandbox.Tests
 
         /// <summary>Drops from the hoist into the cart at many moments. The camera has to come down past the beam without a jump.</summary>
         [UnityTest, Timeout(600000)]
-        public IEnumerator DropFromTheHoistIsSmooth([Values(6f, 9f, 12f)] float speed)
+        public IEnumerator DropFromTheHoistIsSmooth([Values(6f, 9f, 12f)] float speed) =>
+            DropFromTheHoist("drops_" + speed + ".txt", speed, 60, 16, i => i / 2 * 0.15f, i => 60f + i % 4 * 20f, i => i % 2 == 0 ? 3.1f : 3.6f);
+
+        /// <summary>
+        /// The same around the moment at which the beam comes in between while the orangutan already falls: half a second after the
+        /// offer, frame by frame, with the cart arriving a little later each time. At 30 pictures a second
+        /// also in the finest steps where the lower bar of the hoist once held the camera up for a fifth of a second.
+        /// </summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator DropPastTheHoistBeamIsSmooth([Values(60, 30)] int fps) =>
+            DropFromTheHoist("drops_beam_" + fps + ".txt", 6f, fps, fps == 30 ? 176 : 88, i => i < 88 ? 0.4f + i % 8 / 60f : i % 2 == 0 ? 0.48f : 0.5167f,
+                i => 120f, i => i < 88 ? 3.5f + i / 8 * 0.02f : 3.6f + (i - 88) * 0.0015f);
+
+        IEnumerator DropFromTheHoist(string file, float speed, int fps, int count, System.Func<int, float> after, System.Func<int, float> yaw, System.Func<int, float> start)
         {
             yield return Load();
+            Time.captureFramerate = fps;
+            float limit = 0.5f * 60f / fps;     // for one picture, so it is the same speed at every rate
             var ape = game.Ape;
             var cart = game.Cart;
             var loop = game.Level.Loop;
@@ -315,18 +330,18 @@ namespace OrangutanSandbox.Tests
             var log = new List<string>();
             float worst = 0f;
             int drops = 0, jumps = 0;
-            for (int i = 0; i < 16; i++)
+            for (int i = 0; i < count; i++)
             {
-                float delay = i / 2 * 0.15f;
+                float delay = after(i);
                 ape.ExternalMove = Vector3.zero;
                 ape.Teleport(game.Level.Roofs);      // out of the cart first
                 yield return new WaitForSeconds(0.2f);
                 ape.HangFrom(game.Level.Grips.First(g => g.Name == "roof_boathouse"));
-                game.Cam.Yaw = 60f + i % 4 * 20f;
+                game.Cam.Yaw = yaw(i);
                 game.Cam.Pitch = 9f;
                 game.Cam.Snap();
                 cart.SetOccupied(true, false);
-                cart.ResetNear(loop.At(below - speed * (i % 2 == 0 ? 3.1f : 3.6f)));
+                cart.ResetNear(loop.At(below - speed * start(i)));
                 yield return null;
                 cart.Body.linearVelocity = cart.transform.forward * speed;
                 cart.SetOccupied(false, true);
@@ -352,21 +367,22 @@ namespace OrangutanSandbox.Tests
                     yield return null;
                 }
                 probe.EachFrame = null;
-                if (dropped) { drops++; if (most > 0.5f) jumps++; }
+                if (dropped) { drops++; if (most > limit) jumps++; }
                 worst = Mathf.Max(worst, most);
                 log.Add("drop " + delay.ToString("0.00") + " s after the offer: " + (dropped ? "largest jolt " + most.ToString("0.00") + " m at " + at : "no drop, offered " + (offered >= 0f)));
             }
-            log.Add("ALL: " + drops + " drops, over 0.5 m in " + jumps + ", worst " + worst.ToString("0.00") + " m");
-            probe.Save("drops_" + speed + ".txt", log);
-            Assert.GreaterOrEqual(drops, 10, "Too few drops to judge\n" + string.Join("\n", log));
-            Assert.Less(worst, 0.5f, "The camera jumped past the beam\n" + string.Join("\n", log));
+            log.Add("ALL: " + drops + " drops, over " + limit.ToString("0.0") + " m in " + jumps + ", worst " + worst.ToString("0.00") + " m");
+            probe.Save(file, log);
+            Assert.GreaterOrEqual(drops, count * 5 / 8, "Too few drops to judge\n" + string.Join("\n", log));
+            Assert.Less(worst, limit, "The camera jumped past the beam\n" + string.Join("\n", log));
         }
 
         /// <summary>Leaps out of the driving cart to the awnings, at many moments. The camera ends up below them and may not lose the orangutan on the way.</summary>
-        [UnityTest]
-        public IEnumerator LeapFromTheCartStaysInView()
+        [UnityTest, Timeout(600000)]
+        public IEnumerator LeapFromTheCartStaysInView([Values(60, 30)] int fps)
         {
             yield return Load();
+            Time.captureFramerate = fps;
             var ape = game.Ape;
             var cart = game.Cart;
             var log = new List<string>();
@@ -421,13 +437,13 @@ namespace OrangutanSandbox.Tests
                     leaps++;
                     if (ape.State == ApeState.Climb || ape.State == ApeState.Swing) caught++;
                     to += " > " + ape.State + " " + ape.Centre.ToString("F1");
-                    if (most > 0.15f || jolt > 0.5f) rough++;
+                    if (most > 0.15f || jolt > 0.5f * 60f / fps) rough++;
                     longest = Mathf.Max(longest, most);
                     worst = Mathf.Max(worst, jolt);
                     log.Add("speed " + speed + " from x " + x + " to " + to + ": out of sight for " + most.ToString("0.00") + " s " + by + ", largest jolt " + jolt.ToString("0.00") + " m " + joltAt);
                 }
             log.Add("ALL: " + leaps + " leaps, " + caught + " caught hold, " + rough + " rough, out of sight for at most " + longest.ToString("0.00") + " s, largest jolt " + worst.ToString("0.00") + " m");
-            probe.Save("leaps.txt", log);
+            probe.Save("leaps_" + fps + ".txt", log);
             Assert.GreaterOrEqual(leaps, 20, "Too few leaps to judge\n" + string.Join("\n", log));
             Assert.LessOrEqual(longest, 0.2f, "The orangutan went out of sight\n" + string.Join("\n", log));
             // most of these end below the cloth, and a camera that was above it has to come down through it once. Where the cart is

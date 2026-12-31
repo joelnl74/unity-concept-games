@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace OrangutanSandbox
 {
-    /// <summary>Sound, dust and shake for the six key moments. The debug panel (F3) switches parts of them off for a comparison.</summary>
+    /// <summary>Sound, dust and shake for the key moments. The debug panel (F3) switches parts of them off for a comparison.</summary>
     [CreateAssetMenu(menuName = "Orangutan Sandbox/Feedback Config", fileName = "FeedbackConfig")]
     public class FeedbackConfig : ScriptableObject
     {
@@ -28,6 +28,11 @@ namespace OrangutanSandbox
         public MomentSettings HardLanding = new MomentSettings { Sound = "land_hard", Volume = 1f, Dust = 10, DustSize = 0.28f };
         public MomentSettings MissedGrab = new MomentSettings { Sound = "grab_miss", Volume = 0.6f, Dust = 6, DustSize = 0.2f };
         public MomentSettings CartImpact = new MomentSettings { Sound = "crash", Volume = 1f, Dust = 4, DustSize = 0.25f };
+        [Tooltip("A picture taken by an orangutan. It makes no dust.")]
+        public MomentSettings Photo = new MomentSettings { Sound = "camera_shutter", Volume = 0.7f };
+        [Tooltip("Size of its flash. 1 is a good camera.")]
+        [Range(0f, 2f)] public float PhotoFlash = 1f;
+        [Range(0f, 2f), Tooltip("For a selfie or a finger on the glass. More than a little and it is white.")] public float WeakFlash = 0.03f;
 
         [Header("Bigger versions")]
         [Tooltip("Dust when the landing in the cart completes the stunt.")]

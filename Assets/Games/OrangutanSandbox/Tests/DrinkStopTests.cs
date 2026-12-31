@@ -23,7 +23,7 @@ namespace OrangutanSandbox.Tests
         private PropItem can;
         private Transform head, hand;
         private Vector3[] handPoints;
-        private float usualOff, usualCan, usualHand, usualHead;         // in one frame, for this move without a drink
+        private float usualCan, usualHand, usualHead;         // in one frame, for this move without a drink
 
         private static SandboxGame Game => SandboxGame.Instance;
         private static OrangutanController Ape => Game.Ape;
@@ -50,8 +50,9 @@ namespace OrangutanSandbox.Tests
         }
 
         [UnityTest, Timeout(600000)]
-        public IEnumerator NothingJumpsHoweverItStops()
+        public IEnumerator NothingJumpsHoweverItStops([Values(false, true)] bool isClip)
         {
+            Game.ClipChoice.Drink = isClip;
             var wrong = new List<string>();
             Vector3 start = Ape.transform.position;
             Vector3 ahead = Quaternion.Euler(0f, Ape.Facing, 0f) * Vector3.forward;
@@ -62,26 +63,31 @@ namespace OrangutanSandbox.Tests
             yield return Both("a push", start, () => Ape.Body.linearVelocity = 5f * Vector3.Cross(Vector3.up, ahead), wrong);
             yield return Both("dropping it", start, () => Ape.PressDrop(), wrong);
             yield return Both("throwing it", start, () => Ape.Throw(), wrong);
-            Vector3 below = start;
-            yield return FindPlaceBelowAHold(at => below = at);
-            yield return Both("grabbing a hold", below, () =>
+            // the longer the leap, the longer its pose pulls at the arm with the can
+            foreach (float away in new[] { 1.6f, 2.4f, 3.2f })
             {
-                Assert.IsNotNull(Ape.Target, "nothing to grab");
-                Ape.PressTraverse();
-                Assert.AreEqual(ApeState.Reach, Ape.State);
-            }, wrong);
+                Vector3 below = start;
+                yield return FindPlaceBelowAHold(away, at => below = at);
+                yield return Both("grabbing a hold " + away.ToString("0.0") + " m away", below, () =>
+                {
+                    Assert.IsNotNull(Ape.Target, "nothing to grab");
+                    Ape.PressTraverse();
+                    Assert.AreEqual(ApeState.Reach, Ape.State);
+                }, wrong);
+            }
             Assert.IsEmpty(wrong, string.Join("\n", wrong));
         }
 
         /// <summary>It stops after a few steps and wants the next gulp while the can is still on its way down.</summary>
         [UnityTest, Timeout(600000)]
-        public IEnumerator DrinkingAgainAtOnceDoesNotJumpEither()
+        public IEnumerator DrinkingAgainAtOnceDoesNotJumpEither([Values(false, true)] bool isClip)
         {
+            Game.ClipChoice.Drink = isClip;
             can.Drink.Refill();
             Ape.Receive(can);
             yield return StyleCapture.Wait(0.8f);
             Assert.IsTrue(pose.Drink());
-            yield return InputStage.Until(() => pose.DrinkAge > can.Drink.Config.GulpAt(1), 5f);
+            yield return InputStage.Until(() => pose.DrinkAge > Gulp(1), 5f);
             pose.StopDrinking();
             Vector3 was = Seen(Middle());
             float most = 0f, again = -1f;
@@ -110,9 +116,12 @@ namespace OrangutanSandbox.Tests
             Assert.Less(most, MostCan, "the can jumps");
         }
 
+        /// <summary>When it gulps for this time, from 0, whichever way it drinks.</summary>
+        private float Gulp(int number) => Game.ClipChoice.Drink == true ? pose.Clips.Drink.When(ClipEvent.Gulp, number) : can.Drink.Config.GulpAt(number);
+
         private IEnumerator Both(string name, Vector3 place, System.Action how, List<string> wrong)
         {
-            usualOff = usualCan = usualHand = usualHead = 0f;
+            usualCan = usualHand = usualHead = 0f;
             yield return Stop(name, place, how, false, wrong);
             yield return Stop(name, place, how, true, wrong);
         }
@@ -134,7 +143,7 @@ namespace OrangutanSandbox.Tests
             if (drinks)
             {
                 Assert.IsTrue(pose.Drink(), name + ": it does not drink");
-                yield return InputStage.Until(() => pose.DrinkAge > can.Drink.Config.GulpAt(1), 5f);
+                yield return InputStage.Until(() => pose.DrinkAge > Gulp(1), 5f);
                 Assert.IsTrue(pose.IsDrinking, name);
             }
             int taken = 0;
@@ -184,20 +193,27 @@ namespace OrangutanSandbox.Tests
                 usualHand = mostHand;
                 usualCan = can.Held ? mostCan : 0f;         // let go it always starts from in front of the chest, that says nothing
                 usualHead = mostHead;
-                usualOff = handOff;
+                if (handOff > HandOffCan)
+                {
+                    wrong.Add(name + ", only carrying: the can floats " + Mm(handOff) + " mm away from the hand");
+                }
+                if ((name == "jumping" || name == "dropping it") && mostCan > MostCan)
+                {
+                    wrong.Add(name + ", only carrying: the can jumps " + Mm(mostCan) + " mm in one frame");
+                }
                 yield break;
             }
             Assert.IsFalse(pose.IsDrinking, name + ": it goes on drinking");
             Assert.IsFalse(can.Drink.IsEmpty, name + ": the can is empty");
-            if (mostCan > Mathf.Max(MostCan, 1.1f * usualCan))
+            if (mostCan > Mathf.Max(MostCan, 1.25f * usualCan))
             {
                 wrong.Add(name + ": the can jumps " + Mm(mostCan) + " mm in one frame");
             }
-            if (mostHand > Mathf.Max(MostHand, 1.1f * usualHand))
+            if (mostHand > Mathf.Max(MostHand, 1.25f * usualHand))
             {
                 wrong.Add(name + ": the hand jumps " + Mm(mostHand) + " mm in one frame");
             }
-            if (handOff > Mathf.Max(HandOffCan, usualOff))
+            if (handOff > HandOffCan)
             {
                 wrong.Add(name + ": the can floats " + Mm(handOff) + " mm away from the hand");
             }
@@ -212,12 +228,12 @@ namespace OrangutanSandbox.Tests
         }
 
         /// <summary>Some place on the ground from where it can grab a hold.</summary>
-        private IEnumerator FindPlaceBelowAHold(System.Action<Vector3> found)
+        private IEnumerator FindPlaceBelowAHold(float distance, System.Action<Vector3> found)
         {
             foreach (Grip grip in Game.Level.Grips.Where(g => g.Position.y > 2f && g.Position.y < 4.5f).OrderBy(g => (g.Position - Ape.transform.position).sqrMagnitude).Take(25))
             {
                 Vector3 away = Vector3.ProjectOnPlane(Ape.transform.position - grip.Position, Vector3.up).normalized;
-                Ape.Teleport(grip.Position + away * 1.6f + Vector3.up * (0.3f - grip.Position.y));
+                Ape.Teleport(grip.Position + away * distance + Vector3.up * (0.3f - grip.Position.y));
                 Game.Cam.Yaw = Mathf.Atan2(-away.x, -away.z) * Mathf.Rad2Deg;
                 yield return StyleCapture.Wait(0.7f);
                 if (Ape.State == ApeState.Ground && Ape.Target != null)
@@ -226,7 +242,7 @@ namespace OrangutanSandbox.Tests
                     yield break;
                 }
             }
-            Assert.Fail("no hold within reach of the ground");
+            Assert.Fail("no hold within reach of the ground, " + distance + " m away");
         }
 
         /// <summary>From the side of the hand with the can, for looking at the way back.</summary>

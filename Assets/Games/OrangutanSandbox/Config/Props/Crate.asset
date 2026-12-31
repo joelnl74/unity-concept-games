@@ -15,6 +15,10 @@ MonoBehaviour:
   TypeName: Crate
   HitSound: {fileID: 8300000, guid: 136acfbf18f4ece4da898ddba9f06670, type: 3}
   Food: 0
+  id: prop.crate
+  displayName: Crate of apples
+  use: A shop in town pays coins for it.
+  icon: {fileID: 2800000, guid: 3076811b78bc09b44b59e2705572ddaa, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0

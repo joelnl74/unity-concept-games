@@ -61,9 +61,9 @@ namespace OrangutanSandbox.Tests
             Assert.IsTrue(Game.Cam.enabled, "The camera was not given back");
 
             Game.ToggleMenu();
-            UiPress.Submit(stage.Part<Button>("openWardrobe"));
-            Assert.AreEqual(MenuScreen.Wardrobe, Game.Menus.Screen);
-            Assert.AreSame(stage.Cap, Game.Menus.Wardrobe.Chosen.Item, "The wardrobe opens with what is new");
+            UiPress.Submit(stage.Part<Button>("openBackpack"));
+            Assert.AreEqual(BackpackTab.Clothes, Game.Menus.Backpack.Tab);
+            Assert.AreSame(stage.Cap, Game.Menus.Backpack.Wardrobe.Chosen.Item, "The backpack opens with what is new");
             Assert.AreEqual("Found at the marina", stage.Part<Label>("wardrobeSource").text);
         }
 
@@ -81,7 +81,7 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual(0, told, "A preview was told to the other players");
             UiPress.Cancel(stage.Menus);
             Assert.AreEqual(MenuScreen.Pause, Game.Menus.Screen);
-            Assert.AreEqual("openWardrobe", UiPress.Focused(stage.Menus).name);
+            Assert.AreEqual("openBackpack", UiPress.Focused(stage.Menus).name);
             AssertBare();
             Assert.AreEqual(0, told);
         }
@@ -98,7 +98,7 @@ namespace OrangutanSandbox.Tests
             UiPress.Submit(UiPress.Focused(stage.Menus));
             Assert.AreSame(stage.Cap, Saved);
             UiPress.Move(stage.Menus, Move.Right);
-            Assert.AreEqual("wardrobeBack", UiPress.Focused(stage.Menus).name);
+            Assert.AreEqual("packBack", UiPress.Focused(stage.Menus).name);
             UiPress.Submit(UiPress.Focused(stage.Menus));
             Game.Menus.Resume();
             AssertWorn();
@@ -107,8 +107,7 @@ namespace OrangutanSandbox.Tests
             yield return stage.Load();
             AssertWorn();
             Cosmetics.WornChanged += (_, item) => told.Add(item);
-            Game.ToggleMenu();
-            UiPress.Submit(stage.Part<Button>("openWardrobe"));
+            stage.OpenClothes();
             Assert.AreEqual("tile1", UiPress.Focused(stage.Menus).name);
             UiPress.Move(stage.Menus, Move.Left);
             Assert.AreEqual("Take off", stage.Part<Button>("wardrobeEquip").text);
@@ -145,7 +144,7 @@ namespace OrangutanSandbox.Tests
             {
                 LogAssert.Expect(LogType.Warning, new Regex("could not be saved"));
                 UiPress.Submit(UiPress.Focused(stage.Menus));
-                StringAssert.Contains("could not be saved", Game.Menus.Wardrobe.Status);
+                StringAssert.Contains("could not be saved", Game.Menus.Backpack.Wardrobe.Status);
                 Assert.AreEqual("Try again", stage.Part<Button>("wardrobeEquip").text);
                 Assert.IsNull(Cosmetics.Worn(CosmeticSlot.Head));
             }
@@ -378,7 +377,7 @@ namespace OrangutanSandbox.Tests
             Game.Menus.Resume();
             Game.ToggleMenu();
             yield return Read("pause");
-            UiPress.Submit(stage.Part<Button>("openWardrobe"));
+            stage.OpenClothes();
             UiPress.Move(stage.Menus, Move.Right);
             UiPress.Submit(UiPress.Focused(stage.Menus));
             yield return Read("wardrobe");
@@ -398,9 +397,10 @@ namespace OrangutanSandbox.Tests
             UiPress.Move(stage.Menus, Move.Down);
             UiPress.Move(stage.Menus, Move.Down);
             UiPress.Move(stage.Menus, Move.Down);
-            Assert.AreEqual("openWardrobe", UiPress.Focused(stage.Menus).name);
+            Assert.AreEqual("openBackpack", UiPress.Focused(stage.Menus).name);
             UiPress.Submit(UiPress.Focused(stage.Menus));
-            Assert.AreEqual(MenuScreen.Wardrobe, Game.Menus.Screen);
+            Assert.AreEqual(MenuScreen.Backpack, Game.Menus.Screen);
+            stage.OpenClothes();
             yield return CosmeticStage.Settle(0.1f);
         }
 

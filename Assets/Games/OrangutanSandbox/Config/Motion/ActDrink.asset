@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bdaca593a5d7d24ca4f9b5cc23ad379, type: 3}
+  m_Name: ActDrink
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.ActClip
+  clip: {fileID: -623603649343465320, guid: 8e70cd5ff73f45345bdbb18255b81626, type: 3}
+  parts: 15
+  hand: 1
+  mayWalk: 0
+  blendIn: 0.25
+  blendOut: 0.35
+  breakOff: 0.2
+  followsLook: 0.6
+  moments:
+  - What: 0
+    At: 0.42
+  - What: 1
+    At: 0.9
+  - What: 1
+    At: 1.24
+  - What: 2
+    At: 2.46
+  - What: 3
+    At: 2.68
+  openHands: []
+  atLips: {x: 0.62, y: 0.84, z: 1.58, w: 1.78}

@@ -5,11 +5,11 @@ using UnityEngine.UIElements;
 namespace OrangutanSandbox
 {
     /// <summary>
-    /// The wardrobe: a tab for each place on the body, and there nothing and everything that is owned, two in a row. Moving to
-    /// a tile shows it on the orangutan, Equip keeps it. Only what was confirmed is saved, so going back always ends with what
-    /// was worn before.
+    /// The clothes in the backpack: a tab for each place on the body, and there nothing and everything that is owned, two in a
+    /// row. Moving to a tile shows it on the orangutan, Equip keeps it. Only what was confirmed is saved, so going back always
+    /// ends with what was worn before.
     /// </summary>
-    public sealed class WardrobeScreen
+    public sealed class WardrobeScreen : BackpackPage
     {
         private const int Columns = 2, RowsInView = 2;
         private const string EquipText = "Equip", TakeOffText = "Take off", WornText = "Equipped", AgainText = "Try again";
@@ -27,23 +27,20 @@ namespace OrangutanSandbox
         private readonly Label source;
         private readonly Label status;
         private readonly Button equip;
-        private readonly Button back;
         private CosmeticSlot slot;
         private int chosen, page;
 
-        public WardrobeScreen(VisualElement root, PlayerCosmetics cosmetics, Action close)
+        public WardrobeScreen(VisualElement root, Button equip, PlayerCosmetics cosmetics) : base(root)
         {
+            this.equip = equip;
             this.cosmetics = cosmetics;
             grid = root.Q("wardrobeTiles");
             scroll = root.Q<ScrollView>("wardrobeScroll");
             source = root.Q<Label>("wardrobeSource");
             status = root.Q<Label>("wardrobeStatus");
-            equip = root.Q<Button>("wardrobeEquip");
-            back = root.Q<Button>("wardrobeBack");
             count = root.Q<Label>("wardrobeCount");
             MakeTabs(root.Q("wardrobeTabs"));
             equip.clicked += Confirm;
-            back.clicked += close;
         }
 
         /// <summary>The tile that is shown on the orangutan. The focus starts here.</summary>
@@ -51,9 +48,12 @@ namespace OrangutanSandbox
 
         public string Status => status.text;
         public CosmeticSlot Slot => slot;
+        public override VisualElement Top => tabs[page];
+        public override VisualElement Current => Chosen;
+        public override Button Main => equip;
 
         /// <summary>Starts with what was found last, once, and otherwise with what is worn.</summary>
-        public void Open()
+        public override void Open()
         {
             CosmeticDefinition newest = cosmetics.Newest;
             cosmetics.SeenNewest();
@@ -68,23 +68,19 @@ namespace OrangutanSandbox
         }
 
         /// <summary>The next or previous place on the body. What was only tried on goes back. Returns where the focus goes.</summary>
-        public VisualElement Turn(int direction)
+        private VisualElement TurnPlace(int direction)
         {
             page = (page + direction + tabs.Count) % tabs.Count;
             ShowPage(null);
-            return Chosen;
+            return tabs[page];
         }
 
         /// <summary>Shows what is worn and saved, whatever was tried on.</summary>
-        public void Close() => cosmetics.EndPreview();
+        public override void Close() => cosmetics.EndPreview();
 
         /// <summary>Where the focus goes from here. Going to a tile chooses it; the mouse only chooses with a click.</summary>
-        public VisualElement Move(NavigationMoveEvent.Direction direction, VisualElement focused)
+        public override VisualElement Move(NavigationMoveEvent.Direction direction, VisualElement focused)
         {
-            if (direction == NavigationMoveEvent.Direction.Next || direction == NavigationMoveEvent.Direction.Previous)
-            {
-                return Turn(direction == NavigationMoveEvent.Direction.Next ? 1 : -1);
-            }
             int at = focused is CosmeticTile tile ? tiles.IndexOf(tile) : -1;
             bool isForward = direction == NavigationMoveEvent.Direction.Right;
             bool isSideways = isForward || direction == NavigationMoveEvent.Direction.Left;
@@ -92,18 +88,9 @@ namespace OrangutanSandbox
             {
                 if (isSideways)
                 {
-                    Turn(isForward ? 1 : -1);
-                    return tabs[page];
+                    return TurnPlace(isForward ? 1 : -1);
                 }
-                return direction == NavigationMoveEvent.Direction.Down ? Chosen : equip;
-            }
-            if (at < 0)
-            {
-                if (isSideways)
-                {
-                    return focused == equip ? back : equip;
-                }
-                return direction == NavigationMoveEvent.Direction.Down ? tabs[page] : Chosen;
+                return direction == NavigationMoveEvent.Direction.Down ? Chosen : null;
             }
             int next = at + (isSideways ? 1 : Columns) * (isForward || direction == NavigationMoveEvent.Direction.Down ? 1 : -1);
             if (!isSideways && next >= tiles.Count && at / Columns < (tiles.Count - 1) / Columns)
@@ -112,7 +99,7 @@ namespace OrangutanSandbox
             }
             if (next < 0 || next >= tiles.Count)
             {
-                return isSideways ? focused : next < 0 ? tabs[page] : equip;
+                return isSideways ? focused : next < 0 ? tabs[page] : null;
             }
             Choose(next);
             return tiles[next];
@@ -128,6 +115,7 @@ namespace OrangutanSandbox
                 tab.AddToClassList("menu-item");
                 tab.AddToClassList("tab");
                 tab.AddToClassList("wear__tab");
+                tab.AddToClassList("pack__sub");
                 tab.clicked += () =>
                 {
                     page = index;
@@ -196,10 +184,18 @@ namespace OrangutanSandbox
         {
             chosen = index < 0 ? 0 : index;
             cosmetics.Preview(slot, Chosen.Item);
-            status.text = "";
+            Say("");
             source.text = Chosen.Item != null ? Chosen.Item.SourceText : cosmetics.Catalog.BareTextOf(slot);
             scroll.ScrollTo(Chosen);
             Refresh();
+        }
+
+        /// <summary>What just happened stands in the place of where the item came from.</summary>
+        private void Say(string news)
+        {
+            status.text = news;
+            status.style.display = news == "" ? DisplayStyle.None : DisplayStyle.Flex;
+            source.style.display = news == "" ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private void Refresh()
@@ -220,7 +216,7 @@ namespace OrangutanSandbox
             }
             bool isSaved = cosmetics.Wear(slot, Chosen.Item);
             Refresh();
-            status.text = isSaved ? Saved : NotSaved;
+            Say(isSaved ? Saved : NotSaved);
             if (!isSaved)
             {
                 equip.text = AgainText;

@@ -21,6 +21,7 @@ namespace OrangutanSandbox
         const float LongestWait = 0.05f;        // s, for a limb at speed that has to get up onto an edge before it lands
         const float FoldSpeed = 3f;             // m/s, an arm or leg gets shorter no faster than this on its way to the ground
         const float LastLook = 0.09f;           // s before it lands, from when on a limb at speed keeps to the ground that is really under it
+        const float LandsWithin = 8f;           // degrees, a limb that still has further to turn does not land yet
         const float TooFar = 1.12f;             // times its length: even a limb that has to wait for its turn lets go now
 
         readonly GaitClock clock = new GaitClock();
@@ -97,7 +98,7 @@ namespace OrangutanSandbox
             }
             lastFacing = ape.Facing;
             lastPlace = transform.position;
-            strideSpeed = Vector3.ProjectOnPlane(ape.Velocity, Vector3.up);
+            strideSpeed = Vector3.ProjectOnPlane(ape.Velocity - ape.GroundVelocity, Vector3.up);
             yawRate = brake = blockedFor = upright = 0f;
             groundedFor = -smoothVel.y > RealFall ? 0f : motion.GatherSeconds;
             isMoving = isBraking = isBlocked = false;
@@ -149,12 +150,12 @@ namespace OrangutanSandbox
 
         void ReadMotion(Quaternion facing, float dt)
         {
-            groundSpeed = Vector3.ProjectOnPlane(ape.Velocity, Vector3.up);
+            groundSpeed = Vector3.ProjectOnPlane(ape.Velocity - ape.GroundVelocity, Vector3.up);
             hasStick = ape.enabled && ape.MoveInput.sqrMagnitude > 0.01f;
             wantedSpeed = hasStick ? Mathf.Min(1f, ape.MoveInput.magnitude) * ape.RunLimit : 0f;
 
             // pushing against a wall: the stick says run, but nothing moves
-            float travelled = Vector3.ProjectOnPlane(transform.position - lastPlace, Vector3.up).magnitude / dt;
+            float travelled = Vector3.ProjectOnPlane(transform.position - lastPlace - ape.GroundVelocity * dt, Vector3.up).magnitude / dt;
             lastPlace = transform.position;
             blockedFor = hasStick && travelled < 0.25f * wantedSpeed ? blockedFor + dt : 0f;
             isBlocked = blockedFor > 0.2f;
@@ -371,7 +372,7 @@ namespace OrangutanSandbox
                 step.LandNormal = target.Normal;
                 step.HasLand = true;
             }
-            if (left <= 0f && isGround && ape.enabled)
+            if (left <= 0f && isGround && ape.enabled && step.Behind <= LandsWithin)
             {
                 if (GaitGround.Below(step.Land + Vector3.up * motion.ProbeUp, motion.ProbeUp + motion.ProbeDown, out var hit))
                 {
@@ -438,7 +439,9 @@ namespace OrangutanSandbox
                 float landing = (landJoint - root - coming * Mathf.Max(left, 0f)).magnitude;
                 span = Mathf.Min(span, landing + FoldSpeed * Mathf.Max(left, 0f));
             }
-            joint = root + way * (span / Mathf.Max(far, 1e-3f));
+            // from behind to far ahead it goes down round the shoulder or the hip, as fast as a limb can
+            float turnRate = Mathf.Lerp(motion.LimbTurn.x, motion.LimbTurn.y, 2f * run);
+            joint = root + Round(n, way, turnRate, dt, out step.Behind) * span;
             TurnHint(n, facing, joint, dt);
             Bend(n, model.InverseTransformPoint(joint), step.Hint, 1f, isHand ? motion.HandOverreach : 1f);
             turnNow[n] = SinceRest(n, turn);

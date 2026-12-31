@@ -44,6 +44,10 @@ namespace OrangutanSandbox
         [Tooltip("Upward kick when a front wheel meets a kerb at top speed, m/s.")]
         [Min(0f)] public float KerbHop = 2.4f;
 
+        [Header("Getting in")]
+        [Tooltip("From the outside of the cart to the middle of the orangutan, at most, m.")]
+        [Range(0.5f, 3f)] public float EnterReach = 1.7f;
+
         [Header("Falling over")]
         [Tooltip("Seconds on its side before the cart hops back up.")]
         [Min(0f)] public float RightingDelay = 0.25f;

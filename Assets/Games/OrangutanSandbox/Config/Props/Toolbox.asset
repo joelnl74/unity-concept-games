@@ -15,6 +15,10 @@ MonoBehaviour:
   TypeName: Toolbox
   HitSound: {fileID: 8300000, guid: 2d764bd19f26c0b478aa5a21e02ce2bb, type: 3}
   Food: 0
+  id: prop.toolbox
+  displayName: Toolbox
+  use: Belongs on the workbench at your treehouse. It fits on your tool rack, too.
+  icon: {fileID: 2800000, guid: 9c78947cddce17746a85a9a7be15eddf, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0
@@ -26,3 +30,6 @@ MonoBehaviour:
   DustHit: 7
   NoisePerSpeed: 1.2
   NoiseMax: 12
+  Bits: 0
+  BitsColor: {r: 1, g: 1, b: 1, a: 1}
+  BitsHit: 4.5

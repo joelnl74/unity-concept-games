@@ -2671,6 +2671,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b76d4927edeca5b4f9cd158cbe8f081d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.SandboxGame
+  photos: {fileID: 1185851040}
   cosmetics: {fileID: 695171590}
   wallet: {fileID: 664637083}
   rules: {fileID: 11400000, guid: bc708c5d625623a4db9eec1b460eaf21, type: 2}
@@ -2710,6 +2711,7 @@ Transform:
   - {fileID: 867582343}
   - {fileID: 1041295452}
   - {fileID: 1335839883}
+  - {fileID: 1185851041}
   - {fileID: 1028595055}
   - {fileID: 608594828}
   - {fileID: 1021618490}
@@ -15496,8 +15498,8 @@ MonoBehaviour:
   config: {fileID: 11400000, guid: 77f8816092cbd3a4b99af85a24860f99, type: 2}
   view: {fileID: 695171591}
   notSavedText: '{0} could not be saved. Try again.'
-  foundText: '{0} found. It is in your wardrobe.'
-  earnedText: '{0} earned! Put it on in the wardrobe.'
+  foundLine: '{0} found. It is in your backpack.'
+  earnedLine: '{0} earned! It is in your backpack.'
 --- !u!114 &695171591
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26936,6 +26938,87 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!1001 &1185851039
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 98785786}
+    m_Modifications:
+    - target: {fileID: 283177941380477002, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 283177941380477002, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 283177941380477002, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 283177941380477002, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 283177941380477002, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 283177941380477002, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 283177941380477002, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 283177941380477002, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 283177941380477002, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 283177941380477002, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1781130494415149063, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+      propertyPath: m_Name
+      value: Viewfinder
+      objectReference: {fileID: 0}
+    - target: {fileID: 2543147669603041431, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+      propertyPath: game
+      value: 
+      objectReference: {fileID: 98785785}
+    - target: {fileID: 6188383357871913953, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+      propertyPath: game
+      value: 
+      objectReference: {fileID: 98785785}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+--- !u!114 &1185851040 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2543147669603041431, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+  m_PrefabInstance: {fileID: 1185851039}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 821415a59197184478c90ea277dff569, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.Viewfinder
+--- !u!4 &1185851041 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 283177941380477002, guid: dc148f3c593ae5a4c8bc71e283c59e64, type: 3}
+  m_PrefabInstance: {fileID: 1185851039}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1187497870
 GameObject:
   m_ObjectHideFlags: 0

@@ -16,6 +16,15 @@ MonoBehaviour:
   releaseBlendSeconds: 0.1
   stateChangeBlendSeconds: 0.08
   breakDistance: 0.6
+  limbTurn: {x: 1600, y: 3200}
+  takeOffSeconds: 0.12
+  reachBehind: 0.2
+  swingTurnIn: 70
+  swingTurnRate: 540
+  swingTurnBelow: 75
+  swingInSeconds: 0.14
+  grabHangBack: 1
+  grabSlowSeconds: 0.08
   limbSoftness: 0.018
   stretchSoftness: 0.04
   jointPlay: 0.02

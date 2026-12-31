@@ -1,0 +1,172 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace OrangutanSandbox.Tests
+{
+    /// <summary>Faults found while playing, each on a small stage of its own, so that they do not come back.</summary>
+    public sealed class TraversalFaultTests
+    {
+        private ClimbStage stage;
+        private OrangutanController ape;
+
+        private Vector3 At => ape.transform.position - ClimbStage.Far;
+        private string Where => ape.State + " at " + At.ToString("F2") + ", offer " + ape.Offer + ", target " + (ape.Target != null ? ape.Target.name : "none");
+
+        [SetUp]
+        public void SetUp() => stage = new ClimbStage();
+
+        [TearDown]
+        public void CleanUp()
+        {
+            if (ape != null)
+            {
+                ape.GetComponent<OrangutanPose>().enabled = false;      // the floor under its feet is about to go
+            }
+            stage.CleanUp();
+        }
+
+        private IEnumerator Load()
+        {
+            yield return stage.Load();
+            ape = stage.Ape;
+        }
+
+        private void Ready()
+        {
+            stage.Game.Level.Collect();
+            Physics.SyncTransforms();
+        }
+
+        /// <summary>1. Pressed at the top of the jump, the chest is level with the front of the eave.</summary>
+        [UnityTest]
+        public IEnumerator AnEaveIsClimbedFromItsFront([Values(0.13f, 0.26f)] float thick, [Values(2.1f, 2.5f, 2.8f)] float height)
+        {
+            yield return Load();
+            GameObject roof = stage.Box("Roof", Vector3.zero, new Vector3(5f, thick, 3f));
+            roof.transform.SetPositionAndRotation(ClimbStage.Far + new Vector3(0f, height + 0.6f, 2.2f), Quaternion.Euler(-26f, 0f, 0f));
+            Ready();
+            yield return stage.Stand(new Vector3(0f, 0f, 0.1f), 0f);
+            ape.ExternalMove = Vector3.forward * 0.3f;
+            ape.PressTraverse();
+            yield return ClimbStage.Until(() => ape.State == ApeState.Air, 0.3f);
+            yield return ClimbStage.Until(() => ape.Velocity.y < 0.5f && ape.Offer == TraverseOffer.Climb, 1f);
+            Assert.AreEqual(TraverseOffer.Climb, ape.Offer, "Set up: " + Where);
+            ape.PressTraverse();
+            ape.ExternalMove = Vector3.forward;
+            yield return ClimbStage.Until(() => ape.State == ApeState.Ground && At.y > height - 0.2f, 3f);
+            Assert.AreEqual(ApeState.Ground, ape.State, Where);
+            Assert.Greater(At.y, height - 0.2f, Where);
+        }
+
+        /// <summary>2. Stands still on a floor that moves sideways.</summary>
+        [UnityTest]
+        public IEnumerator GroundThatMovesTakesItAlong()
+        {
+            yield return Load();
+            GameObject floor = stage.Box("Raft", new Vector3(0f, 0.5f, 0f), new Vector3(4f, 1f, 4f));
+            Rigidbody body = floor.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            ClimbStage.Support(floor, "test_raft", SupportMotion.Rigidbody);
+            Ready();
+            yield return stage.Stand(Vector3.up, 0f);
+            float began = At.x - (body.position.x - ClimbStage.Far.x);
+            for (int i = 0; i < Mathf.RoundToInt(2f / Time.fixedDeltaTime); i++)
+            {
+                body.MovePosition(body.position + Vector3.right * (2f * Time.fixedDeltaTime));
+                yield return new WaitForFixedUpdate();
+            }
+            Assert.AreEqual(ApeState.Ground, ape.State, Where);
+            Assert.AreEqual(began, At.x - (body.position.x - ClimbStage.Far.x), 0.1f, "It stays on its spot: " + Where);
+            Assert.AreEqual(2f, ape.Velocity.x, 0.2f);
+        }
+
+        /// <summary>4. Along a bar with nothing on either side: it does not land on what it hung from.</summary>
+        [UnityTest]
+        public IEnumerator AlongABarItDoesNotHopOntoTheBar()
+        {
+            yield return Load();
+            stage.Box("Bar", new Vector3(0f, 5f, 0f), new Vector3(0.24f, 0.24f, 5f)).AddComponent<NotClimbable>();
+            Grip hold = stage.Hold("Bar hold", new Vector3(0f, 5f, 0f));
+            Ready();
+            ape.HangFrom(hold);
+            ape.ExternalMove = Vector3.forward;
+            yield return ClimbStage.Wait(0.4f);
+            ape.PressTraverse();
+            bool isOnIt = false;
+            yield return ClimbStage.Until(() =>
+            {
+                isOnIt |= ape.State == ApeState.Ground && At.y > 4.5f;
+                return isOnIt || ape.State == ApeState.Ground;
+            }, 3f);
+            Assert.IsFalse(isOnIt, "It stands on the bar: " + Where);
+        }
+
+        /// <summary>4. A hold under a ceiling: the floor above it is no place to hop to. From the edge of the same slab it is.</summary>
+        [UnityTest]
+        public IEnumerator NobodyHopsThroughACeiling([Values(false, true)] bool isAtTheEdge)
+        {
+            const float Top = 5.8f;
+            yield return Load();
+            stage.Box("Slab", new Vector3(0f, Top - 0.2f, isAtTheEdge ? 4.2f : 0f), new Vector3(8f, 0.4f, 8f)).AddComponent<NotClimbable>();
+            Grip hold = stage.Hold("Under the slab", new Vector3(0f, 5f, 0f));
+            Ready();
+            ape.HangFrom(hold);
+            ape.ExternalMove = Vector3.forward;
+            yield return ClimbStage.Wait(0.4f);
+            ape.PressTraverse();
+            float highest = 0f;
+            yield return ClimbStage.Until(() =>
+            {
+                highest = Mathf.Max(highest, At.y);
+                return ape.State == ApeState.Ground;
+            }, 3f);
+            Assert.AreEqual(ApeState.Ground, ape.State, Where);
+            Assert.AreEqual(isAtTheEdge, highest > Top - 0.2f, "Highest " + highest.ToString("F2") + ": " + Where);
+        }
+
+        /// <summary>5. A rail on a bank, round stones behind it and a drop of 2.4 m, as on the golf course.</summary>
+        [UnityTest]
+        public IEnumerator ARailOnABankIsVaulted()
+        {
+            yield return Load();
+            stage.Box("Bank", new Vector3(0f, 1.2f, -5f), new Vector3(6f, 2.4f, 12.4f));
+            stage.Box("Rail", new Vector3(0f, 2.9f, 0.9f), new Vector3(6f, 1f, 0.12f));
+            for (float x = -2.8f; x < 3f; x += 0.4f)
+            {
+                GameObject stone = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                stone.transform.SetParent(stage.Thing("Stone", new Vector3(x, 2.25f, 1.45f)).transform, false);
+                stone.transform.localScale = Vector3.one * 0.5f;
+            }
+            Ready();
+            yield return stage.Stand(new Vector3(0f, 2.4f, -6f), 0f);
+            ape.ExternalMove = Vector3.forward;
+            yield return ClimbStage.Until(() => ape.Offer == TraverseOffer.Vault || At.z > 0f, 3f);
+            Assert.AreEqual(TraverseOffer.Vault, ape.Offer, Where);
+            ape.PressTraverse();
+            yield return ClimbStage.Until(() => ape.State == ApeState.Vault, 0.3f);
+            Assert.AreEqual(ApeState.Vault, ape.State, Where);
+            yield return ClimbStage.Until(() => ape.State == ApeState.Ground, 2f);
+            Assert.AreEqual(ApeState.Ground, ape.State, Where);
+            Assert.Less(At.y, 0.2f, "Down on the path: " + Where);
+        }
+
+        /// <summary>9. A bar well behind a fence: the fence comes first. A bar right over it still wins.</summary>
+        [UnityTest]
+        public IEnumerator AHoldFurtherOnDoesNotStopTheVault([Values(4.3f, 5.5f)] float bar)
+        {
+            yield return Load();
+            stage.Box("Fence", new Vector3(0f, 0.45f, 4f), new Vector3(6f, 0.9f, 0.12f));
+            stage.Hold("Bar", new Vector3(0f, 2.6f, bar));
+            Ready();
+            yield return stage.Stand(Vector3.zero, 0f);
+            ape.ExternalMove = Vector3.forward;
+            bool isOffered = false;
+            yield return ClimbStage.Until(() => (isOffered |= ape.Offer == TraverseOffer.Vault) || At.z > 3.4f, 2f);
+            Assert.AreEqual(bar > 5f, isOffered, Where);
+        }
+    }
+}

@@ -138,6 +138,14 @@ namespace OrangutanSandbox.Tests
                     Film("5_miss", 1, 4, 8, 14, 22);
                     yield return new WaitForSeconds(0.5f);
                     break;
+                case Moment.Photo:
+                    ape.Teleport(open);
+                    PhotoStage.Give(game);
+                    ape.RaiseCamera();
+                    yield return Until(() => game.Photos.Shoot(), 3f);
+                    yield return new WaitForSeconds(0.4f);
+                    ape.LowerCamera();
+                    break;
                 case Moment.CartImpact:
                     ape.Teleport(game.Cart.SeatPosition + Vector3.up * 1.2f);
                     yield return Until(() => ape.State == ApeState.Cart, 3f);
@@ -346,7 +354,7 @@ namespace OrangutanSandbox.Tests
             Assert.IsTrue(game.InputBlocked);
             yield return null;
             yield return null;
-            Assert.AreEqual(6, game.Feedback.Rows.Count);
+            Assert.AreEqual(7, game.Feedback.Rows.Count);
             var panel = game.Menus.GetComponent<UIDocument>().rootVisualElement.Q("debug");
             Assert.AreEqual(DisplayStyle.Flex, panel.resolvedStyle.display);
             foreach (var row in game.Feedback.Rows)

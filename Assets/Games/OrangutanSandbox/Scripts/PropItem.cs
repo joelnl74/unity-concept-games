@@ -20,6 +20,7 @@ namespace OrangutanSandbox
         public string Type => definition.TypeName;
         public Rigidbody Body { get; private set; }
         public bool IsBlower => definition.IsBlower;
+        public bool IsCamera => definition.IsCamera;
         public bool Held { get; private set; }
         public Vector3 Centre => Body.worldCenterOfMass;
         public StreetChain Chain { get; set; }      // the chain reaction it belongs to, if any

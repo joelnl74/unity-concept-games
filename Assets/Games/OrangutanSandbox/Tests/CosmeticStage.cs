@@ -120,6 +120,19 @@ namespace OrangutanSandbox.Tests
             Cosmetics.Wear(CosmeticSlot.Head, Cap);
         }
 
+        /// <summary>The clothes in the backpack, by way of the pause menu.</summary>
+        public void OpenClothes()
+        {
+            Game.Menus.Open();
+            UiPress.Submit(Part<Button>("openBackpack"));
+            Assert.AreEqual(MenuScreen.Backpack, Game.Menus.Screen);
+            if (Game.Menus.Backpack.Tab != BackpackTab.Clothes)
+            {
+                UiPress.Submit(Part<Button>("packClothes"));
+                Game.Menus.Backpack.First.Focus();
+            }
+        }
+
         public T Part<T>(string name) where T : VisualElement => Menus.Q<T>(name);
 
         /// <summary>Real time, because the menus stop the clock of the game.</summary>

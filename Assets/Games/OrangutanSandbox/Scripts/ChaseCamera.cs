@@ -49,10 +49,9 @@ namespace OrangutanSandbox
         Vector3 lastEye;                    // where the camera was last frame, without shake
         float slidFor;                      // seconds spent going round something that is in the way
         float turnRate;                     // degrees per second at which the player looks round, evened out
-        float rounding;                     // above 0 while it is on a way round that it chose, and just after
         Vector3 aside;                      // the way round it, and how far it still has to go that way
         float asideLeft;
-        bool leads;                         // the way round goes all the way, not just past the next edge
+        const float AsideSpeed = 9f;        // metres per second, as long as the orangutan is in sight
         Vector3 lastBody, restAt;           // where the orangutan has been on this hold lately, and how fast
         float restSpeed, hiddenFor;
         Vector2 detour;                     // yaw and pitch added to see around something
@@ -120,7 +119,7 @@ namespace OrangutanSandbox
         {
             focus = restAt = lastBody = game.Ape.Centre;
             focusVel = glide = glideVel = Vector3.zero;
-            yawVel = pitchVel = hiddenFor = onWall = turnRate = rounding = 0f;
+            yawVel = pitchVel = hiddenFor = onWall = turnRate = 0f;
             restSpeed = 10f;
             detour = Vector2.zero;
             settled = tracking = Leading = ledHere = false;
@@ -185,6 +184,14 @@ namespace OrangutanSandbox
             var ahead = flat * 0.2f;
             if (ape.OnFeet && flat.sqrMagnitude > 4f && !Physics.Raycast(ape.Centre, flat, ahead.magnitude + 0.4f, Layers.World, QueryTriggerInteraction.Ignore))
                 soon = Mathf.Min(soon, Mathf.Max(1.2f, Reachable(body + ahead, ape.Centre + ahead, focus + ahead, rot, side, wantDist, out _)));
+            // and for whoever falls past an awning: the camera is close by when the cloth comes in between, so it has little way to make up
+            if (ape.State == ApeState.Air && v.y < -1f)
+                for (float t = 0.1f; t < 0.25f; t += 0.1f)
+                {
+                    var fall = v * t + Vector3.down * (0.5f * ape.Tuning.Gravity * t * t);
+                    if (Physics.Raycast(ape.Centre, fall, fall.magnitude + 0.4f, Layers.World, QueryTriggerInteraction.Ignore)) break;
+                    soon = Mathf.Min(soon, Mathf.Max(1.2f, Reachable(body + fall, ape.Centre + fall, focus + fall, rot, side, wantDist, out _)));
+                }
             dist = clear < dist ? clear : Mathf.Lerp(dist, soon, Smooth(soon < dist ? 12f : 4f, dt));
             float at = PullIn(dist, origin, rot * Vector3.back);
             // on its way out it has to hop over the bar the orangutan hangs from, or it would stay stuck in front of it
@@ -240,10 +247,10 @@ namespace OrangutanSandbox
             lastOffset = offset;
             settled = true;
             glide = Vector3.ClampMagnitude(Vector3.SmoothDamp(glide, Vector3.zero, ref glideVel, config.GlideTime, 60f, dt), 4f);
-            rounding -= dt;
-            if (tracking && coveredFor > 0f && coveredFor + dt * Haste(lastEye, body, rot) > config.LostTime && IsFree(lastEye, pos))
+            if (tracking && coveredFor > 0f && coveredFor + dt * Haste(lastEye, body, rot) > config.FlyTime && IsFree(lastEye, pos))
             {
-                // waited long enough and nothing is in the way: it flies there quickly, which is still not a jump
+                // nothing is in the way: it flies there quickly, which is still not a jump. It starts well before the patience ends, because the
+                // place it wants moves on and a beam may come in between again
                 var near = Vector3.MoveTowards(lastEye, pos, config.LostSpeed * dt);
                 glide = Quaternion.Inverse(rot) * (near - pos);
                 glideVel = Vector3.zero;
@@ -258,16 +265,13 @@ namespace OrangutanSandbox
             for (float part = 1f; part > 0.05f; part -= 0.1f)
             {
                 var p = pos + rot * glide * part;
-                if (Touching(p) || Enclosed(p) || coveredFor > Patience && Worse(p, pos, body, rot)) continue;
+                if (Touching(p) || Enclosed(p) || coveredFor > config.LostTime && Worse(p, pos, body, rot)) continue;
                 if (part < 1f) { glide *= part; glideVel *= part; }
                 return p;
             }
             glide = glideVel = Vector3.zero;
             return pos;
         }
-
-        /// <summary>How long the orangutan may stay hidden: longer on a way round that is about to show it, instead of a jump.</summary>
-        float Patience => config.LostTime * (rounding > 0f ? 1.5f : 1f);
 
         /// <summary>
         /// A beam or post across the way of the camera: slides round it instead of skipping to the other side. The way it falls
@@ -279,19 +283,25 @@ namespace OrangutanSandbox
             p = Slide(lastEye, to);
             // a way round once chosen is walked to its end, unless all of the way has become free
             if ((p - to).sqrMagnitude < 0.0001f && (asideLeft <= 0f || IsFree(lastEye, pos))) { slidFor = asideLeft = 0f; return false; }
+            float speed = coveredFor > 0f ? config.LostSpeed : AsideSpeed;
             // straight on it would only be held up, so go to the nearest spot from which the way is free, and stay with that choice
-            if (asideLeft <= 0f) asideLeft = WayRound(lastEye, pos, to, out aside, out leads);
+            if (asideLeft <= 0f)
+            {
+                asideLeft = WayRound(lastEye, pos, focusVel / speed, to, out aside);
+                if (asideLeft > 0f) asideLeft += 0.15f;      // the place it wants moves on meanwhile: just past the edge it would be held up again at once
+            }
             if (asideLeft > 0f)
             {
-                if (leads) rounding = 0.15f;
-                float step = Mathf.Min(asideLeft, 9f * dt);
+                float step = Mathf.Min(asideLeft, speed * dt);
                 p = Slide(lastEye, lastEye + aside * step);
                 asideLeft = (p - lastEye).magnitude < step * 0.3f ? 0f : asideLeft - step;
+                // the rest of the time it already goes on, or at few pictures a second the same edge would be in the way again in the next one
+                if (asideLeft <= 0f) p = Slide(p, Vector3.MoveTowards(p, pos, config.LostSpeed * dt - step));
             }
             if (Touching(p) || Enclosed(p)) p = lastEye;      // slid off one thing and into the next: wait a frame
             slidFor += dt;
             coveredFor = Worse(p, pos, body, rot) ? coveredFor + dt * Haste(p, body, rot) : 0f;
-            if (slidFor > config.GoRoundTime || coveredFor > Patience || (p - pos).sqrMagnitude > (rounding > 0f ? 16f : 9f) || Touching(p) || Enclosed(p)) return false;
+            if (slidFor > config.GoRoundTime || coveredFor > config.LostTime || (p - pos).sqrMagnitude > 16f || Touching(p) || Enclosed(p)) return false;
             glide = Quaternion.Inverse(rot) * (p - pos);
             glideVel = Vector3.ClampMagnitude(glideVel, 6f);
             return true;
@@ -300,8 +310,8 @@ namespace OrangutanSandbox
         /// <summary>Is much more of the orangutan hidden from here than from the place where the camera wants to be?</summary>
         static bool Worse(Vector3 here, Vector3 there, Vector3 body, Quaternion rot) => Hidden(here, body, rot) > Hidden(there, body, rot) + 0.4f;
 
-        /// <summary>Behind something that hides all of it, the time it may stay there runs faster.</summary>
-        static float Haste(Vector3 here, Vector3 body, Quaternion rot) => Hidden(here, body, rot) > 0.95f ? 1.7f : 1f;
+        /// <summary>Behind something that hides all of it but a hand or a foot, the time it may stay there runs faster.</summary>
+        static float Haste(Vector3 here, Vector3 body, Quaternion rot) => Hidden(here, body, rot) > 0.8f ? 1.7f : 1f;
 
         static bool IsFree(Vector3 from, Vector3 to) => (Slide(from, to) - to).sqrMagnitude < 0.0001f;
 
@@ -321,10 +331,10 @@ namespace OrangutanSandbox
             return from;
         }
 
-        /// <summary>How far to the side the way past an obstacle is free, to the end if there is such a side (leads). 0 when it is not, within the reach of the camera.</summary>
-        static float WayRound(Vector3 p, Vector3 end, Vector3 to, out Vector3 side, out bool leads)
+        /// <summary>How far to the side the way past an obstacle is free, to the end if there is such a side. 0 when it is not, within the reach of the camera.
+        /// drift: how far the end moves on for every metre to the side.</summary>
+        static float WayRound(Vector3 p, Vector3 end, Vector3 drift, Vector3 to, out Vector3 side)
         {
-            leads = true;
             // best is a side from which all of the way is free, or it would be held up again by the same beam
             var all = end - p;
             if (all.sqrMagnitude > 0.01f)
@@ -334,12 +344,11 @@ namespace OrangutanSandbox
                     for (int i = 0; i < 8; i++)
                     {
                         side = facing * Quaternion.Euler(0f, 0f, i * 45f) * Vector3.up;
-                        var on = end - (p + side * d);
+                        var on = end + drift * d - (p + side * d);      // where it wants to be by then
                         if (!Physics.SphereCast(p, Radius, side, out _, d, Layers.World, QueryTriggerInteraction.Ignore)
                             && !Physics.SphereCast(p + side * d, Radius, on.normalized, out _, on.magnitude, Layers.World, QueryTriggerInteraction.Ignore)) return d;
                     }
             }
-            leads = false;
             var way = to - p;
             float len = way.magnitude;
             side = Vector3.zero;

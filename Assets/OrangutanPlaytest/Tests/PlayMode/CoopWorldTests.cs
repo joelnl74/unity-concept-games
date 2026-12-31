@@ -81,6 +81,24 @@ namespace Orangutan.Playtest.Tests
             Assert.IsTrue(Town.Ape.RidesAlong);
         }
 
+        /// <summary>The guest drives; the key gets this one in beside it, also from in front of the cart and from behind it.</summary>
+        [UnityTest]
+        public IEnumerator TheSecondSeatIsReachedFromTheFrontAndTheBack([Values(2.3f, -2.3f)] float along)
+        {
+            yield return OpenTownWithGuest();
+            seats.Answer(1, true, true);
+            Assert.AreEqual(2, seats.Seats.Driver);
+            yield return new WaitForSeconds(0.3f);
+            Town.Ape.Teleport(Town.Cart.transform.TransformPoint(new Vector3(0f, 0.1f, along)));
+            yield return WaitFor(() => Town.Ape.NearCart);
+            Assert.AreEqual(Interaction.EnterCart, Town.Ape.Interaction);
+            Assert.AreEqual(CartSeat.Passenger, Town.Cart.FreeSeat);
+            Town.Ape.PressInteract();
+            Assert.AreEqual(ApeState.Cart, Town.Ape.State);
+            Assert.AreEqual(CartSeat.Passenger, Town.Cart.OwnSeat);
+            Assert.AreEqual(1, seats.Seats.Passenger);
+        }
+
         [UnityTest]
         public IEnumerator TheSameRequestTwiceChangesNothing()
         {

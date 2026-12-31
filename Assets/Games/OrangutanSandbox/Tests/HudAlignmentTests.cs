@@ -68,7 +68,14 @@ namespace OrangutanSandbox.Tests
                 ("invite", Invite),
                 ("question", Question),
                 ("found", Found),
-                ("wardrobe", () => Menu("openWardrobe")),
+                ("pack empty", () => Pack(BackpackTab.Items, 0, false)),
+                ("pack items", () => Pack(BackpackTab.Items, 0, true)),
+                ("pack head", () => Pack(BackpackTab.Clothes, 0, false)),
+                ("pack feet", () => Pack(BackpackTab.Clothes, 4, false)),
+                ("pack hidden", () => Pack(BackpackTab.Collection, 0, false)),
+                ("pack clothes", () => Pack(BackpackTab.Collection, 1, false)),
+                ("pack home", () => Pack(BackpackTab.Collection, 2, false)),
+                ("pack stunts", () => Pack(BackpackTab.Collection, 3, false)),
                 ("shop buy", () => Shop("Books", false)),
                 ("shop many", () => Shop("Outfitter", false)),
                 ("shop sell", () => Shop("Outfitter", true)),
@@ -195,10 +202,7 @@ namespace OrangutanSandbox.Tests
                 check.Inside(safe, name, box);
             }
             var others = Shown(Corners);
-            if (card.ClassListContains("wear"))     // those leave the right side free, the cards in the middle do not
-            {
-                others.AddRange(blocks.Where(b => b.Name.StartsWith("toast")));
-            }
+            others.AddRange(blocks.Where(b => b.Name.StartsWith("toast")));
             foreach (var other in others)
             {
                 check.Apart(new[] { ("card", card.worldBound), other });
@@ -256,6 +260,12 @@ namespace OrangutanSandbox.Tests
                 game.Home.Page.Close();
             }
             game.Menus.Resume();
+            if (game.Ape.Carried != null)
+            {
+                PropItem held = game.Ape.Carried;
+                game.Ape.Forget(held);
+                held.SendHome();
+            }
         }
 
         /// <summary>Every part of the HUD at the same time.</summary>
@@ -319,6 +329,26 @@ namespace OrangutanSandbox.Tests
             {
                 game.Menus.TurnPage(1);
             }
+        }
+
+        /// <summary>With things in hand and on the rack, or without.</summary>
+        private IEnumerator Pack(BackpackTab tab, int place, bool hasThings)
+        {
+            PackStage.Rack(game, hasThings ? 3 : 0);
+            if (hasThings)
+            {
+                game.Ape.Receive(PackStage.Loose(game, "prop.banana"));
+                yield return StyleCapture.Wait(0.3f);       // it takes a moment to get into the hand
+            }
+            game.Menus.ToggleBackpack();
+            yield return null;
+            UiPress.Submit(menus.Q("pack" + tab));
+            string row = tab == BackpackTab.Clothes ? "wardrobeTab" : "collectionTab";
+            if (tab != BackpackTab.Items)
+            {
+                UiPress.Submit(menus.Q(row + place));
+            }
+            game.Menus.Backpack.First.Focus();
         }
 
         private IEnumerator Home(int tab)

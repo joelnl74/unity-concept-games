@@ -13,12 +13,17 @@ namespace OrangutanSandbox
     {
         const float LongestThirst = 1.5f;       // s that it waits to stand still before the wish is forgotten
         const float LateSound = 0.4f;           // s; what is longer ago than this is not heard any more
+        const float TakeSeconds = 0.3f, MoveOverSeconds = 0.25f;     // until the hand is firmly on a can it took, and from one way to carry it to another
         const float WayRound = 0.07f;           // m that the can keeps clear of the chin on its way
 
         DrinkCan inHand, drink, thirstFor;
         DrinkShape drinking, brokenOff;         // now, and the moment in which it was broken off
         DrinkCan lowered;                       // on its way back from the mouth after that
         float brokenAt = -10f;
+        DrinkCan carriedCan;                    // and since when, in which state, where (seen from the orangutan) and how far from where it should be
+        ApeState carriedIn;
+        Vector3 carryPlace, carryOffset;
+        float carriedSince, carryChangedAt = -10f;
         float drinkAge, thirstAt, toldDrink = -1f;
 
         /// <summary>From the first move of the hand until the empty can is crushed.</summary>
@@ -70,6 +75,7 @@ namespace OrangutanSandbox
             drink = thirstFor;
             thirstFor = null;
             drinkAge = 0f;
+            drinksByClip = WantsDrinkClip;
         }
 
         /// <summary>Breaks off. What was not drunk stays in the can. It drinks no more from now on, but can, arm and head take a moment to come back.</summary>
@@ -105,8 +111,36 @@ namespace OrangutanSandbox
         /// <summary>This one is up in front of the face now, not where things are carried.</summary>
         public bool HoldsUp(DrinkCan can) => can != null && can == Sipped && drinking.Lift > 0.2f;
 
-        /// <summary>How firmly the arm goes along with the can, 0 to 1: up at the mouth no other pose may pull the hand off it, such as a leap to a hold.</summary>
-        float GripAtLips => Sipped != null && Sipped == DrinkInHand ? Ease(0f, 0.12f, drinking.Lift) : 0f;
+        /// <summary>
+        /// How firmly the arm goes along with the can, 0 to 1. Once taken the hand stays on it whatever the body does: the pose of a leap
+        /// pulls the free arm back in every frame, and a can that small shows it.
+        /// </summary>
+        float GripOnCan => Ease(0f, TakeSeconds, Time.time - carriedSince);
+
+        /// <summary>
+        /// On its feet, in the air, on a hold and on a wall a can is carried at different places. When that changes it moves over instead
+        /// of being somewhere else in the next frame. Seen from where the orangutan is, so it never trails behind.
+        /// </summary>
+        void BlendCarrying(ref Vector3 at)
+        {
+            var facing = Quaternion.Euler(0f, ape.Facing, 0f);
+            var origin = ape.transform.position;
+            var place = Quaternion.Inverse(facing) * (at - origin);
+            if (carriedCan != DrinkInHand)
+            {
+                carriedCan = DrinkInHand;
+                carriedSince = Time.time;
+                carryOffset = Vector3.zero;
+            }
+            else if (carriedIn != ape.State)
+            {
+                carryOffset = carryPlace - place;
+                carryChangedAt = Time.time;
+            }
+            carriedIn = ape.State;
+            carryPlace = place + carryOffset * (1f - Ease(0f, MoveOverSeconds, Time.time - carryChangedAt));
+            at = origin + facing * carryPlace;
+        }
 
         /// <summary>The can that is at the mouth or on its way there or back.</summary>
         DrinkCan Sipped => drink != null ? drink : lowered;
@@ -114,6 +148,10 @@ namespace OrangutanSandbox
         /// <summary>Once per frame, before anything is drawn.</summary>
         void UpdateDrink(float dt)
         {
+            if (DrinkInHand == null)
+            {
+                carriedCan = null;
+            }
             RunDrink(dt);
             LowerCan();
         }
@@ -126,7 +164,7 @@ namespace OrangutanSandbox
                 FollowDrink(can);
                 return;
             }
-            bool isStill = StandsStill;
+            bool isStill = StandsStill || MayWalkAndDrink;
             if (thirstFor != null)
             {
                 if (can != thirstFor || Time.time - thirstAt > LongestThirst)
@@ -142,7 +180,7 @@ namespace OrangutanSandbox
             {
                 return;
             }
-            if (!isStill || can != drink || drinkAge >= drink.Config.Seconds)
+            if (!isStill || can != drink || drinkAge >= SecondsOfDrink(drink, drinksByClip))
             {
                 StopDrinking();
                 return;
@@ -153,7 +191,7 @@ namespace OrangutanSandbox
         /// <summary>The same as in the window of its player, at the same point.</summary>
         void FollowDrink(DrinkCan can)
         {
-            if (toldDrink < 0f || can == null || toldDrink >= can.Config.Seconds)
+            if (toldDrink < 0f || can == null || toldDrink >= SecondsOfDrink(can, drink != null ? drinksByClip : WantsDrinkClip))
             {
                 StopDrinking();
                 return;
@@ -163,6 +201,7 @@ namespace OrangutanSandbox
                 lowered = null;
                 drink = can;
                 drinkAge = Mathf.Max(0f, toldDrink - LateSound);
+                drinksByClip = WantsDrinkClip;
             }
             DrinkUntil(Mathf.Max(drinkAge, toldDrink));
         }
@@ -173,8 +212,8 @@ namespace OrangutanSandbox
             float before = drinkAge;
             bool Reached(float at) => before < at && age >= at;
             drinkAge = age;
-            drinking = steps.At(age);
-            if (Reached(steps.OpensAt))
+            drinking = drinksByClip ? new DrinkShape { Lift = clips.Drink.AtLips(age) } : steps.At(age);
+            if (Reached(WhenDrinking(ClipEvent.Open, 0, steps.OpensAt)))
             {
                 Hear(steps.OpenSound, 0.7f);
                 if (game != null)
@@ -182,14 +221,15 @@ namespace OrangutanSandbox
                     game.Fx.Break(PropBits.Drops, carryHand.position + carryHand.up * steps.Rim.y, Vector3.up * steps.FoamSpeed, steps.FoamColor);
                 }
             }
-            for (int i = 0; i < steps.Gulps; i++)
+            int gulps = drinksByClip ? clips.Drink.CountOf(ClipEvent.Gulp) : steps.Gulps;
+            for (int i = 0; i < gulps; i++)
             {
-                if (Reached(steps.GulpAt(i)))
+                if (Reached(WhenDrinking(ClipEvent.Gulp, i, steps.GulpAt(i))))
                 {
                     Hear(steps.GulpSound, 0.8f);
                 }
             }
-            if (Reached(steps.BurpsAt))
+            if (Reached(WhenDrinking(ClipEvent.Burp, 0, steps.BurpsAt)))
             {
                 Hear(steps.BurpSound, 1f);
                 squashVel += steps.BurpKick;
@@ -198,7 +238,7 @@ namespace OrangutanSandbox
                     game.Fx.Break(PropBits.Drops, head.T.position + model.rotation * head.Now * (steps.Lips + Vector3.forward * 0.05f), Vector3.up * steps.FoamSpeed, steps.FoamColor);
                 }
             }
-            if (Reached(steps.CrushesAt))
+            if (Reached(WhenDrinking(ClipEvent.Empty, 0, steps.CrushesAt)))
             {
                 Hear(steps.CrushSound, 0.8f);
                 if (isTold)
@@ -243,7 +283,7 @@ namespace OrangutanSandbox
         /// </summary>
         void BringToLips(ref Vector3 at, ref Quaternion turn)
         {
-            if (Sipped == null || Sipped != DrinkInHand)
+            if (Sipped == null || Sipped != DrinkInHand || drinksByClip)       // a clip does this itself: HoldByClip
             {
                 return;
             }

@@ -35,7 +35,7 @@ namespace OrangutanSandbox.Tests
             ape.Teleport(new Vector3(300f, 5f, 300f));
             Physics.SyncTransforms();
             config = ape.Tuning.Climb;
-            motor = new ClimbMotor(config);
+            motor = new ClimbMotor(config, body);
         }
 
         /// <summary>Takes hold like somebody who runs at the wall.</summary>

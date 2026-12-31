@@ -78,3 +78,11 @@ MonoBehaviour:
     text: L
     shape: 0
     picture: {fileID: 0}
+  - action: 17
+    text: L2
+    shape: 0
+    picture: {fileID: 0}
+  - action: 18
+    text: L1
+    shape: 0
+    picture: {fileID: 0}

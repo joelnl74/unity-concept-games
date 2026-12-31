@@ -67,7 +67,9 @@ namespace OrangutanSandbox.Coop
         public bool ReachingCart => shown.ReachingCart;
         public Vector3 ReachPoint => ReachingCart ? game.Cart.SeatAt(Seat).position + Vector3.up * 0.8f : Hold != null ? HoldPoint : transform.position + Vector3.up * 2f;
         public PropItem Carried { get; private set; }
-        public bool Blowing => shown.Blowing && Carried != null && Carried.IsBlower;
+        public bool Blowing => shown.UsesTool && Carried != null && Carried.IsBlower;
+        public bool IsPhotographing => shown.UsesTool && Carried != null && Carried.IsCamera;
+        public bool IsSelfie => shown.IsSelfie && IsPhotographing;
         public Vector3 WallNormal { get; private set; }
         /// <summary>Of the thing it climbs on, as that moves in this window.</summary>
         public Vector3 WallVelocity { get; private set; }

@@ -130,6 +130,60 @@ namespace OrangutanSandbox.Tests
             Assert.Less(top, 12f);
         }
 
+        /// <summary>A hop with nowhere to go, and a ceiling right over the head: it bumps against that and falls, instead of being held there.</summary>
+        [UnityTest]
+        public IEnumerator AHopUnderACeilingFallsAtOnce([Values(-0.28f, -0.1f)] float above)
+        {
+            yield return Load();
+            Grip bar = stage.Hold("Bar", new Vector3(0f, High, 0f));
+            stage.Box("Ceiling", new Vector3(0f, High + above + 2f, 0f), new Vector3(8f, 4f, 8f));
+            stage.Game.Level.Collect();
+            Physics.SyncTransforms();
+            ape.HangFrom(bar);
+            yield return ClimbStage.Wait(0.8f);
+            diary.Clear();
+            ape.PressTraverse();
+            yield return ClimbStage.Until(() => ape.State != ApeState.Swing, 0.5f);
+            Assert.AreEqual(ApeState.Air, ape.State, "It hops");
+            yield return ClimbStage.Wait(0.7f);
+            float highest = -99f;
+            int held = 0;
+            foreach (SwingDiary.Step step in diary.Steps)
+            {
+                held = step.Centre.y > highest ? 0 : held + 1;
+                highest = Mathf.Max(highest, step.Centre.y);
+                if (step.Centre.y < highest - 0.1f)
+                {
+                    break;
+                }
+            }
+            Debug.Log("[Swing] " + held + " steps until it has fallen 0.1 m from the ceiling");
+            Assert.LessOrEqual(held, 12, "Steps of 0.02 s; falling freely takes 5");
+        }
+
+        /// <summary>A grab with something in the way can leave the body too far from the hand. The arm brings it back in a moment.</summary>
+        [Test]
+        public void AnArmThatIsTooLongIsShortAgainInAMoment()
+        {
+            OrangutanTuning tuning = ScriptableObject.CreateInstance<OrangutanTuning>();
+            Vector3 hand = ClimbStage.Far + Vector3.up * 40f;
+            SwingMotor motor = new SwingMotor();
+            motor.Take(hand + Vector3.down * 1.9f, Vector3.zero, Vector3.zero);
+            float seconds = 0f, before = 1.9f, fastest = 0f;
+            while (seconds < 3f && before > tuning.ArmLength + tuning.MaxStretch)
+            {
+                motor.Step(hand, Vector3.zero, Vector3.zero, Vector3.zero, 0f, tuning.MaxSwingSpeed, tuning, 0.02f);
+                float length = (motor.Position - hand).magnitude;
+                fastest = Mathf.Max(fastest, (before - length) / 0.02f);
+                before = length;
+                seconds += 0.02f;
+            }
+            Object.DestroyImmediate(tuning);
+            Debug.Log("[Swing] arm of 1.9 m: " + SwingDiary.N(seconds) + " s, " + SwingDiary.N(fastest) + " m/s");
+            Assert.Less(seconds, 0.6f, "s, until the arm has its usual length");
+            Assert.Less(fastest, 4f, "m/s, and it is not pulled up with a jerk");
+        }
+
         // ------------------------------------------------------------------ helpers
         private Grip Second(string how)
         {

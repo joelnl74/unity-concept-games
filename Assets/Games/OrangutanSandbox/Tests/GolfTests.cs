@@ -78,20 +78,20 @@ namespace OrangutanSandbox.Tests
         }
 
         /// <summary>
-        /// Runs at the fence on the stone bank between two posts and presses. Right behind it are the round tops of the wall and then a
-        /// drop of 2.4 m: no vault is offered there, so the press is a jump over the rail. It has to come down on the path.
+        /// Runs at the fence on the stone bank between two posts and vaults it. Right behind it are the round tops of the wall and then a
+        /// drop of 2.4 m: it flies over both and comes down on the path.
         /// </summary>
         private IEnumerator OverTheFence(float pace)
         {
             yield return stage.Stand(GolfStage.Ground(Bank.x, Bank.z), -GolfStage.West);
             Ape.ExternalMove = -GolfStage.West * pace;
             yield return ClimbStage.Until(() => Ape.Offer == TraverseOffer.Vault || Ape.transform.position.x > FenceX - 1.0f, 4f);
-            TraverseOffer offered = Ape.Offer;
+            Assert.AreEqual(TraverseOffer.Vault, Ape.Offer, "The fence on the bank: " + stage.Where);
             Ape.PressTraverse();
             yield return ClimbStage.Until(() => Ape.State != ApeState.Ground, 0.4f);
-            ApeState became = Ape.State;
+            Assert.AreEqual(ApeState.Vault, Ape.State, stage.Where);
             yield return ClimbStage.Until(() => Ape.OnFeet && Ape.transform.position.y < 2.8f, 3f);
-            Debug.Log("[Golf] fence, stick at " + N(pace) + ": offered " + offered + ", became " + became + ", down at " + Ape.transform.position.ToString("0.00"));
+            Debug.Log("[Golf] fence, stick at " + N(pace) + ": down at " + Ape.transform.position.ToString("0.00"));
             Assert.Less(Ape.transform.position.y, 2.8f, "Down on the path: " + stage.Where);
             yield return stage.Feet();
         }

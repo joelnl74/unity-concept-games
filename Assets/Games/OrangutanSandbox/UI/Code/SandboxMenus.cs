@@ -26,6 +26,7 @@ namespace OrangutanSandbox
         private VisualElement safe;
         private VisualElement overlay;
         private VisualElement help;
+        private VisualElement submitHelp;
         private VisualElement changeHelp;
         private VisualElement pageHelp;
         private Label backHelp;
@@ -72,12 +73,14 @@ namespace OrangutanSandbox
             {
                 debug.Tick(Time.unscaledDeltaTime);
                 settings.Tick(Time.unscaledDeltaTime);
+                backpack?.Tick();
             }
         }
 
         private void OnDestroy()
         {
             settings?.Leave();
+            backpack?.Collection.Close();       // its pictures
             if (labels != null)
             {
                 labels.Changed -= RefreshKeys;
@@ -111,6 +114,9 @@ namespace OrangutanSandbox
                 case MenuScreen.Shop:
                     Resume();
                     break;
+                case MenuScreen.Backpack when isBackpackDirect:
+                    Resume();
+                    break;
                 default:
                     Show(MenuScreen.Pause);
                     break;
@@ -141,12 +147,12 @@ namespace OrangutanSandbox
             ConceptRuntime.SetPaused(false);
         }
 
-        /// <summary>Next or previous page of the settings or the wardrobe: shoulder buttons, or Tab.</summary>
+        /// <summary>Next or previous page of the settings, the backpack or a shop: shoulder buttons, or Tab.</summary>
         public void TurnPage(int direction)
         {
-            if (Screen == MenuScreen.Wardrobe)
+            if (Screen == MenuScreen.Backpack)
             {
-                Focus(wardrobe.Turn(direction));
+                Focus(backpack.Turn(direction));
                 return;
             }
             if (Screen == MenuScreen.Shop)
@@ -186,6 +192,7 @@ namespace OrangutanSandbox
             safe = Find<VisualElement>("safe");
             overlay = Find<VisualElement>("overlay");
             help = Find<VisualElement>("help");
+            submitHelp = Find<VisualElement>("submitHelp");
             changeHelp = Find<VisualElement>("changeHelp");
             pageHelp = Find<VisualElement>("pageHelp");
             backHelp = Find<Label>("backHelp");
@@ -289,9 +296,10 @@ namespace OrangutanSandbox
             // whatever is pressed now becomes the new key, so none of these buttons does what it says
             help.style.visibility = settings.IsListening ? Visibility.Hidden : Visibility.Visible;
             bool isPlain = !settings.IsAsking;      // a question has nothing to change and no pages
-            backHelp.text = screen == MenuScreen.Pause && !leaving.IsOpen ? "Resume" : screen == MenuScreen.Found ? "Keep for later" : screen == MenuScreen.Shop ? "Leave" : "Back";
+            backHelp.text = screen == MenuScreen.Pause && !leaving.IsOpen ? "Resume" : screen == MenuScreen.Found ? "Keep for later" : screen == MenuScreen.Shop ? "Leave" : screen == MenuScreen.Backpack && isBackpackDirect ? "Close" : "Back";
+            submitHelp.style.display = screen != MenuScreen.Backpack || backpack.CanSelect ? DisplayStyle.Flex : DisplayStyle.None;
             changeHelp.style.display = screen == MenuScreen.Settings && isPlain ? DisplayStyle.Flex : DisplayStyle.None;
-            pageHelp.style.display = screen == MenuScreen.Settings && isPlain || screen == MenuScreen.Wardrobe || screen == MenuScreen.Shop ? DisplayStyle.Flex : DisplayStyle.None;
+            pageHelp.style.display = screen == MenuScreen.Settings && isPlain || screen == MenuScreen.Backpack || screen == MenuScreen.Shop ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         // ------------------------------------------------------------------ focus
@@ -386,9 +394,9 @@ namespace OrangutanSandbox
                 return;
             }
             var focused = root.focusController.focusedElement as VisualElement;
-            if (Screen == MenuScreen.Wardrobe)
+            if (Screen == MenuScreen.Backpack)
             {
-                Focus(wardrobe.Move(e.direction, focused));
+                Focus(backpack.Move(e.direction, focused));
                 return;
             }
             if (Screen == MenuScreen.Shop)

@@ -94,7 +94,11 @@ namespace OrangutanSandbox
             if (localPlayer != null) Hud.Labels = localPlayer.Labels;
             Hud.Init(this);
             Menus.Init(this);
-            if (localPlayer != null) localPlayer.PageTurned += Menus.TurnPage;
+            if (localPlayer != null)
+            {
+                localPlayer.PageTurned += Menus.TurnPage;
+                localPlayer.BackpackAsked += ToggleBackpack;
+            }
             Level.Init(this);
             Life.Init(this);
             Physics.SyncTransforms();
@@ -110,7 +114,11 @@ namespace OrangutanSandbox
         void OnDestroy()
         {
             ConceptRuntime.Unregister(this);
-            if (localPlayer != null) localPlayer.PageTurned -= Menus.TurnPage;
+            if (localPlayer != null)
+            {
+                localPlayer.PageTurned -= Menus.TurnPage;
+                localPlayer.BackpackAsked -= ToggleBackpack;
+            }
             if (Instance == this) Instance = null;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
@@ -291,12 +299,19 @@ namespace OrangutanSandbox
         public bool OnBack() => false;
         public void ToggleMenu()
         {
+            if (PutCameraAway()) return;
             if (Home == null || !Home.Page.TakeBack())
             {
                 Menus.Back();
             }
         }
         public void ToggleDebug() => Menus.ToggleDebug();
+
+        void ToggleBackpack()
+        {
+            Ape.LowerCamera();
+            if (!IsHomeOpen && !IsWaiting && !Menus.IsDebugOpen) Menus.ToggleBackpack();
+        }
 
         public IReadOnlyList<DebugCommand> DebugCommands => debug ??= MakeDebugCommands();
 
@@ -319,7 +334,18 @@ namespace OrangutanSandbox
         }
 
         public string DebugTogglesTitle => "FEEDBACK   (click a name for the whole row)";
-        public IReadOnlyList<DebugToggleRow> DebugToggles => Feedback.Rows;
+        public IReadOnlyList<DebugToggleRow> DebugToggles
+        {
+            get
+            {
+                var rows = new List<DebugToggleRow>(Feedback.Rows);
+                if (Ape.TryGetComponent(out OrangutanPose pose) && pose.Clips != null) rows.Add(ClipChoice.Row(pose.Clips));
+                return rows;
+            }
+        }
+
+        /// <summary>Clip or calculated, for every orangutan in this window.</summary>
+        public ClipChoice ClipChoice { get; } = new ClipChoice();
 
         string GrabStatus()
         {

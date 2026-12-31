@@ -27,6 +27,7 @@ MonoBehaviour:
   RayTop: 0.55
   Slack: 0.1
   KerbHop: 2.4
+  EnterReach: 1.7
   RightingDelay: 0.25
   RightingTime: 1.6
   RightingHop: 3.6

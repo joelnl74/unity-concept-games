@@ -78,3 +78,11 @@ MonoBehaviour:
     text: AD
     shape: 0
     picture: {fileID: 0}
+  - action: 17
+    text: RMB
+    shape: 0
+    picture: {fileID: 0}
+  - action: 18
+    text: F
+    shape: 0
+    picture: {fileID: 0}

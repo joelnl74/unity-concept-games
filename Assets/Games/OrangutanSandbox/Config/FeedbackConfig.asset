@@ -49,6 +49,14 @@ MonoBehaviour:
     Volume: 1
     Dust: 4
     DustSize: 0.25
+  Photo:
+    Sound: camera_shutter
+    OtherSound: 
+    Volume: 0.7
+    Dust: 0
+    DustSize: 0
+  PhotoFlash: 1
+  WeakFlash: 0.03
   StuntLandingDust: 18
   TumbleDust: 16
   Shake: {x: 0.12, y: 0.4}

@@ -22,6 +22,7 @@ namespace OrangutanSandbox
         private bool invertStickY;
         private bool toggleUse;
         private bool toggleHandbrake;
+        private KeepMovingMode keepMoving;
         private float rumble;
 
         /// <summary>"store" is the start of every key in PlayerPrefs. Another player on this machine gets another one.</summary>
@@ -36,6 +37,7 @@ namespace OrangutanSandbox
             invertStickY = LoadSwitch("invertStickY");
             toggleUse = LoadSwitch("toggleUse");
             toggleHandbrake = LoadSwitch("toggleHandbrake");
+            keepMoving = (KeepMovingMode)Mathf.Clamp(PlayerPrefs.GetInt(store + "keepMoving", (int)KeepMovingMode.Hold), 0, (int)KeepMovingMode.Off);
             rumble = Mathf.Clamp01(PlayerPrefs.GetFloat(store + "rumble", 1f));
         }
 
@@ -53,6 +55,9 @@ namespace OrangutanSandbox
 
         public bool ToggleHandbrake { get => toggleHandbrake; set { toggleHandbrake = value; Save("toggleHandbrake", value); } }
 
+        /// <summary>What the traverse button does when it stays down on a hold.</summary>
+        public KeepMovingMode KeepMoving { get => keepMoving; set { keepMoving = value; Save("keepMoving", (int)value); } }
+
         /// <summary>0 is off, 1 is as designed.</summary>
         public float Rumble { get => rumble; set { rumble = Mathf.Clamp01(value); Save("rumble", rumble); Tell(); } }
 
@@ -67,6 +72,7 @@ namespace OrangutanSandbox
             invertStickY = other.invertStickY;
             toggleUse = other.toggleUse;
             toggleHandbrake = other.toggleHandbrake;
+            keepMoving = other.keepMoving;
             rumble = other.rumble;
             Tell();
         }
@@ -84,6 +90,7 @@ namespace OrangutanSandbox
         {
             ResetLook();
             ToggleUse = ToggleHandbrake = false;
+            KeepMoving = KeepMovingMode.Hold;
             Rumble = 1f;
         }
 
@@ -103,11 +110,13 @@ namespace OrangutanSandbox
             }
         }
 
-        private void Save(string key, bool value)
+        private void Save(string key, bool value) => Save(key, value ? 1 : 0);
+
+        private void Save(string key, int value)
         {
             if (saves)
             {
-                PlayerPrefs.SetInt(store + key, value ? 1 : 0);
+                PlayerPrefs.SetInt(store + key, value);
             }
             Tell();
         }

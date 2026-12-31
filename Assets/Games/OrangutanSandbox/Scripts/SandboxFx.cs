@@ -167,9 +167,10 @@ namespace OrangutanSandbox
         }
 
         // ------------------------------------------------------------------ light
-        /// <summary>A camera flash. Size 1 is a good one, less is a broken one.</summary>
+        /// <summary>A camera flash. Size 1 is a good one, less is a broken one. None for players who asked for no flashes.</summary>
         public void Flash(Vector3 p, float size)
         {
+            if (SandboxGame.Instance.Options.ReduceFlashes) return;
             flash.transform.position = p;
             flash.enabled = true;
             flashLeft = 1f;

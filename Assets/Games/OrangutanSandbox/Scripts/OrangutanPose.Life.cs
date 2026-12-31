@@ -240,7 +240,7 @@ namespace OrangutanSandbox
                     Play(wishedAct, wishedAct == IdleAct.Wave || wishedAct == IdleAct.Swat ? HandTowards(interest) : 1);
                     wishedAct = IdleAct.None;
                 }
-                else if (restedFor > restUntil)
+                else if (restedFor > (idlesByClip ? Mathf.Max(restUntil, clips.RestSeconds) : restUntil))
                 {
                     Play(ChooseAct());
                 }
@@ -259,7 +259,8 @@ namespace OrangutanSandbox
                     EndAct(isFirst: false);
                 }
             }
-            bool isUp = isRising || ape.CarriesHeavy || IsDrinking, isDown = isLow && isActing && (seated > 0f || AreFeetOut || actAge > LongestStepOut);
+            idlesByClip = WaitsByClip(isResting);
+            bool isUp = isRising || ape.CarriesHeavy || IsDrinking || IsClipHolding, isDown = isLow && isActing && (seated > 0f || AreFeetOut || actAge > LongestStepOut);
             isQuick &= (upright > 0f || seated > 0f) && !isUp && !isDown;
             // with a can on its way down from the mouth the body does not drop away under it
             float drop = lowered != null ? lowered.Config.BodyDownSeconds : motion.DropSeconds;
@@ -345,7 +346,7 @@ namespace OrangutanSandbox
         BodyKey OnSeat => new BodyKey { HipHeight = motion.SeatHeight, HipBack = motion.FourHipBack, Pitch = motion.SeatPitch, Bend = 20f, Extra = 0.02f };
 
         /// <summary>Not for walking on: it carries or throws something, or it is up on two feet, sitting or scratching.</summary>
-        bool IsHandBusy(int hand) => isRising || ape.CarriesHeavy || IsDrinking || isActing && (act == IdleAct.Sit || act == IdleAct.ScratchSide && hand == actHand)
+        bool IsHandBusy(int hand) => isRising || ape.CarriesHeavy || IsDrinking || IsClipHolding || isActing && (act == IdleAct.Sit || act == IdleAct.ScratchSide && hand == actHand)
             || hand == 1 && (ape.Carried != null || inHand != null || Time.time - throwAt < ThrowTime);
 
         /// <summary>A place on the head, whichever way it is turned: to the right, up, and out of the face.</summary>
@@ -425,7 +426,7 @@ namespace OrangutanSandbox
                 LookAround(t);
             }
             float speed = groundSpeed.magnitude;
-            bool isFree = interest != null && t - aimedAt > motion.AimSeconds && speed < motion.BoundFromSpeed && (ape.Carried == null || !ape.Carried.IsBlower)
+            bool isFree = interest != null && t - aimedAt > motion.AimSeconds && speed < motion.BoundFromSpeed && (ape.Carried == null || !ape.Carried.IsBlower) && !ape.IsPhotographing
                 && act != IdleAct.LookOut && act != IdleAct.Stretch && act != IdleAct.Sniff && act != IdleAct.Shake;
             var wish = watchNow;
             if (interest != null)

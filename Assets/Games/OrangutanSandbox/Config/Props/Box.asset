@@ -14,6 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropDefinition
   TypeName: Box
   HitSound: {fileID: 8300000, guid: 5647aae53e68dc64b87ee28ca3977c3c, type: 3}
+  Food: 0
+  id: prop.box
+  displayName: Parcel
+  use: A shop in town pays coins for it.
+  icon: {fileID: 2800000, guid: 4dcb19b33341ad94e9e99c50710c859c, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0
@@ -25,3 +30,6 @@ MonoBehaviour:
   DustHit: 7
   NoisePerSpeed: 1.2
   NoiseMax: 12
+  Bits: 0
+  BitsColor: {r: 1, g: 1, b: 1, a: 1}
+  BitsHit: 4.5

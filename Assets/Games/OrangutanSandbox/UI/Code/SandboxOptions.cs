@@ -20,6 +20,7 @@ namespace OrangutanSandbox
         private int screenEdge;
         private bool highContrast;
         private bool reduceMotion;
+        private bool reduceFlashes;
         private HudShow map;
         private HudShow job;
 
@@ -29,6 +30,7 @@ namespace OrangutanSandbox
             screenEdge = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "edge", DefaultEdge), 0, WidestEdge);
             highContrast = PlayerPrefs.GetInt(Prefix + "contrast", 0) == 1;
             reduceMotion = PlayerPrefs.GetInt(Prefix + "calm", 0) == 1;
+            reduceFlashes = PlayerPrefs.GetInt(Prefix + "flashes", 0) == 1;
             map = (HudShow)Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "map", 0), 0, 2);
             job = (HudShow)Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "job", 0), 0, 2);
         }
@@ -46,6 +48,9 @@ namespace OrangutanSandbox
         /// <summary>No pop, pulse or sway, and no screen shake whatever the shake setting says.</summary>
         public bool ReduceMotion { get => reduceMotion; set { reduceMotion = value; Save("calm", value ? 1 : 0); } }
 
+        /// <summary>No camera flashes, on the screen or in the street.</summary>
+        public bool ReduceFlashes { get => reduceFlashes; set { reduceFlashes = value; Save("flashes", value ? 1 : 0); } }
+
         public HudShow Map { get => map; set { map = value; Save("map", (int)value); } }
 
         public HudShow Job { get => job; set { job = value; Save("job", (int)value); } }
@@ -57,7 +62,7 @@ namespace OrangutanSandbox
         {
             TextSize = SmallestText;
             ScreenEdge = DefaultEdge;
-            HighContrast = ReduceMotion = false;
+            HighContrast = ReduceMotion = ReduceFlashes = false;
             Map = Job = HudShow.WhenNeeded;
         }
 

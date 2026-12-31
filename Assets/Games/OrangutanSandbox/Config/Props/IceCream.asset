@@ -15,6 +15,10 @@ MonoBehaviour:
   TypeName: IceCream
   HitSound: {fileID: 8300000, guid: ae838afd0a21ca1499bef751245882f8, type: 3}
   Food: 1
+  id: prop.ice_cream
+  displayName: Ice cream
+  use: A shop in town pays coins for it, if the gulls do not get it first.
+  icon: {fileID: 2800000, guid: 0b6d76cb54e323c499cb3b54132ca307, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0

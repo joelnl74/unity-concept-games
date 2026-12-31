@@ -29,6 +29,23 @@ namespace OrangutanSandbox
 
         public Transform SeatAt(CartSeat which) => which == CartSeat.Passenger ? passengerSeat : seat;
 
+        /// <summary>
+        /// Close enough to get in, from any side: measured from the outside of the cart and not from the seat, which is over a
+        /// metre further away for somebody who stands in front of it.
+        /// </summary>
+        public bool IsWithinReach(Vector3 from)
+        {
+            float reach = config.EnterReach * config.EnterReach;
+            foreach (BoxCollider part in shape)
+            {
+                if ((part.ClosestPoint(from) - from).sqrMagnitude < reach)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public void SetOccupied(bool on, bool keepRolling)
         {
             var before = OwnSeat;

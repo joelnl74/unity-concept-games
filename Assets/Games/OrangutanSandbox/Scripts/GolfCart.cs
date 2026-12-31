@@ -34,6 +34,7 @@ namespace OrangutanSandbox
         readonly float[] lastDrop = new float[4];
         readonly LoopFollower route = new LoopFollower();
         Quaternion steeringRest;
+        BoxCollider[] shape;
         SandboxGame game;
         float wheelbase;
         float throttle, steer, steerInput, cruiseTime, cruiseWant, apeTrail, overFor, rightingFor, lastCrash;
@@ -47,6 +48,7 @@ namespace OrangutanSandbox
         {
             game = g;
             Body = GetComponent<Rigidbody>();
+            shape = GetComponents<BoxCollider>();
             startPosition = transform.position;
             startRotation = transform.rotation;
             for (int i = 0; i < wheels.Length; i++) anchors[i] = transform.InverseTransformPoint(wheels[i].position);

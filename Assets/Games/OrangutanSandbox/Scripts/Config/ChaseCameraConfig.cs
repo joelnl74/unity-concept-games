@@ -80,9 +80,11 @@ namespace OrangutanSandbox
         [Range(0f, 15f)] public float HiddenWeight = 5f;
         [Tooltip("Longest time the camera slides round a beam or post in its way, seconds. After that it skips to the other side.")]
         [Min(0f)] public float GoRoundTime = 0.6f;
-        [Tooltip("Longest time a smooth move may cost the sight of the orangutan, seconds. After that the camera skips to its place.")]
-        [Min(0f)] public float LostTime = 0.2f;
-        [Tooltip("Metres per second at which it then flies to where the orangutan can be seen, when nothing is in the way. Above 28 it looks like a jump.")]
+        [Tooltip("Longest time a smooth move may cost the sight of the orangutan, seconds. After that the camera skips to its place. While the orangutan is completely hidden the time runs 1.7 times as fast.")]
+        [Min(0f)] public float LostTime = 0.24f;
+        [Tooltip("After this many of those seconds it flies to where the orangutan can be seen, when nothing is in the way. Keep it well below Lost Time.")]
+        [Min(0f)] public float FlyTime = 0.1f;
+        [Tooltip("Metres per second of that flight. Above 28 it looks like a jump.")]
         [Range(5f, 28f)] public float LostSpeed = 18f;
 
         [Header("Looking past what is in the way, on foot")]

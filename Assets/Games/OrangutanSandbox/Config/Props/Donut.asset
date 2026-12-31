@@ -15,6 +15,10 @@ MonoBehaviour:
   TypeName: Donut
   HitSound: {fileID: 8300000, guid: 867a3ce6fd308134c8715ba7e9773cdf, type: 3}
   Food: 1
+  id: prop.donut
+  displayName: Donut
+  use: A shop in town pays coins for it, if the gulls do not get it first.
+  icon: {fileID: 2800000, guid: dfcbe3a5bdea8154fbaffa9ab07a005a, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0

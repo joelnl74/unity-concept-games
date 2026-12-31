@@ -41,10 +41,13 @@ namespace OrangutanSandbox.Coop
         public Vector3 Velocity => Quantize.Speed(speed);
         public ApeState State => (ApeState)(bits & StateMask);
         public int HandSide => Is(RightHand) ? 1 : -1;
-        public bool Blowing => Is(Blow);
+        /// <summary>It uses what it carries: a leaf blower blows, a camera is held up.</summary>
+        public bool UsesTool => Is(Blow);
         public bool LandedHard => Is(Hard);
         public bool CartTargeted => Is(ToCart);
-        public bool ReachingCart => Is(IntoCart);
+        public bool ReachingCart => Is(IntoCart) && State == ApeState.Reach;
+        /// <summary>The same bit while it is not reaching for anything.</summary>
+        public bool IsSelfie => Is(IntoCart) && State != ApeState.Reach;
         public float Facing => Quantize.Turn(bits >> FacingShift, FacingBits);
         public int GrabStyle => (int)(speed >> 30);
         public float LookYaw => Quantize.Turn(lookYaw, 8);
@@ -87,10 +90,10 @@ namespace OrangutanSandbox.Coop
             s.lookYaw = (byte)Quantize.Turn(look.y, 8);
             s.lookPitch = (byte)(sbyte)Mathf.Clamp(Mathf.RoundToInt(Mathf.DeltaAngle(0f, look.x)), -90, 90);
             s.Set(RightHand, ape.HandSide > 0);
-            s.Set(Blow, ape.Blowing);
+            s.Set(Blow, ape.Blowing || ape.IsPhotographing);
             s.Set(Hard, ape.LandedHard);
             s.Set(ToCart, ape.CartTargeted);
-            s.Set(IntoCart, ape.ReachingCart);
+            s.Set(IntoCart, ape.ReachingCart || ape.IsSelfie);
             if (ape.State == ApeState.Ground && pose.Act != IdleAct.None)
             {
                 s.bits |= (uint)pose.Act << ActShift | (uint)Mathf.Clamp((int)(pose.ActAge / ActAgeStep), 0, (int)ActAgeMask) << ActAgeShift;

@@ -1,0 +1,54 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:osb="OrangutanSandbox">
+    <ui:VisualElement name="backpack" class="wear pack">
+        <ui:VisualElement class="pack__head">
+            <ui:Label text="Backpack" class="wear__title" />
+            <osb:CoinPurse name="packCoins" class="shop__purse" />
+        </ui:VisualElement>
+        <ui:VisualElement name="packTabs" class="wear__tabs">
+            <ui:Button name="packItems" text="Items" class="menu-item tab wear__tab" />
+            <ui:Button name="packClothes" text="Clothes" class="menu-item tab wear__tab" />
+            <ui:Button name="packCollection" text="Collection" class="menu-item tab wear__tab" />
+        </ui:VisualElement>
+        <ui:VisualElement name="itemsPage" class="pack__page">
+            <ui:ScrollView name="itemsScroll" class="wear__scroll" horizontal-scroller-visibility="Hidden" focusable="false">
+                <ui:VisualElement name="itemsTiles" class="wear__tiles">
+                    <osb:CosmeticTile name="item0" title="Toolbox" />
+                </ui:VisualElement>
+            </ui:ScrollView>
+            <ui:Label name="itemsEmpty" text="Nothing here right now. Pick something up, or hang a tool on the rack at your treehouse." class="pack__empty" />
+            <ui:Label name="itemsText" text="What it is good for." class="pack__words" />
+        </ui:VisualElement>
+        <ui:VisualElement name="clothesPage" class="pack__page">
+            <ui:VisualElement name="wardrobeTabs" class="wear__tabs pack__subtabs">
+                <ui:Button name="wardrobeTab0" text="Head" class="menu-item tab wear__tab pack__sub" />
+            </ui:VisualElement>
+            <ui:Label name="wardrobeCount" text="1 of 5 yours" class="wear__count" />
+            <ui:ScrollView name="wardrobeScroll" class="wear__scroll" horizontal-scroller-visibility="Hidden" focusable="false">
+                <ui:VisualElement name="wardrobeTiles" class="wear__tiles">
+                    <osb:CosmeticTile name="tile0" title="None" />
+                </ui:VisualElement>
+            </ui:ScrollView>
+            <ui:Label name="wardrobeSource" text="Found at the marina" class="pack__words" />
+            <ui:Label name="wardrobeStatus" class="pack__words pack__news" />
+        </ui:VisualElement>
+        <ui:VisualElement name="collectionPage" class="pack__page">
+            <ui:VisualElement name="collectionTabs" class="wear__tabs pack__subtabs">
+                <ui:Button name="collectionTab0" text="Hidden" class="menu-item tab wear__tab pack__sub" />
+            </ui:VisualElement>
+            <ui:ScrollView name="collectionScroll" class="wear__scroll" horizontal-scroller-visibility="Hidden" focusable="false">
+                <ui:VisualElement name="collectionTiles" class="wear__tiles">
+                    <osb:CosmeticTile name="thing0" title="?" />
+                </ui:VisualElement>
+            </ui:ScrollView>
+            <ui:Label name="collectionText" text="Still hidden somewhere in town." class="pack__words" />
+        </ui:VisualElement>
+        <ui:VisualElement name="photoLarge" class="photo-large">
+            <ui:VisualElement name="photoPicture" class="photo-large__picture" />
+        </ui:VisualElement>
+        <ui:VisualElement name="packFoot" class="wear__row">
+            <ui:Button name="photoDelete" text="Delete" class="menu-item button wear__main" />
+            <ui:Button name="wardrobeEquip" text="Equip" class="menu-item button wear__main" />
+            <ui:Button name="packBack" text="Back" class="menu-item button wear__other" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

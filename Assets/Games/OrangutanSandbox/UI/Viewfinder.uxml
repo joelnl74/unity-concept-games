@@ -1,0 +1,38 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:osb="OrangutanSandbox">
+    <ui:Style src="Viewfinder.uss" />
+    <ui:VisualElement name="root" class="finder">
+        <ui:VisualElement name="still" class="finder__still" />
+        <ui:VisualElement name="finder" class="finder__all">
+            <ui:VisualElement name="top" class="finder__shade" />
+            <ui:VisualElement class="finder__row">
+                <ui:VisualElement class="finder__shade finder__shade--side" />
+                <ui:VisualElement name="frame" class="finder__frame">
+                    <ui:VisualElement class="finder__corner finder__corner--tl" />
+                    <ui:VisualElement class="finder__corner finder__corner--tr" />
+                    <ui:VisualElement class="finder__corner finder__corner--bl" />
+                    <ui:VisualElement class="finder__corner finder__corner--br" />
+                    <ui:VisualElement class="finder__middle" />
+                </ui:VisualElement>
+                <ui:VisualElement class="finder__shade finder__shade--side" />
+            </ui:VisualElement>
+            <ui:VisualElement name="bottom" class="finder__shade" />
+        </ui:VisualElement>
+        <ui:VisualElement name="flash" class="finder__flash" />
+        <ui:VisualElement name="safe" class="safe">
+            <ui:VisualElement class="keys-row">
+                <ui:VisualElement name="keys" class="osb-plate keys">
+                    <osb:KeyChip name="takeKey" action="Use" />
+                    <ui:Label name="takeText" text="Take a photo" class="keys__text" />
+                    <osb:KeyChip name="turnKey" action="TurnCamera" />
+                    <ui:Label name="turnText" text="Selfie" class="keys__text" />
+                    <osb:KeyChip name="awayKey" action="Aim" />
+                    <ui:Label name="awayText" text="Put away" class="keys__text keys__text--last" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="card" class="card">
+                <ui:VisualElement name="picture" class="card__picture" />
+                <ui:Label name="caption" text="Click!" class="card__caption" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

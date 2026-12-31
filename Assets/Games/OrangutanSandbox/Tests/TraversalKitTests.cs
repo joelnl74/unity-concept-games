@@ -306,6 +306,7 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual(GripRejection.WrongAction, Why(g => { g.Actions = GripActions.Brace; return g; }));
             Assert.AreEqual(GripRejection.NoFreeHand, Why(g => { g.Hands = HandMask.Right; return g; }, q => { q.FreeHands = HandMask.Left; return q; }));
             Assert.AreEqual(GripRejection.NotFromTheCart, Why(g => { g.Kind = GripKind.LampPost; return g; }, q => { q.IsFromCart = true; return q; }));
+            Assert.AreEqual(GripRejection.NotFromTheCart, Why(g => { g.Kind = GripKind.Rope; return g; }, q => { q.IsFromCart = true; return q; }));
             Assert.AreEqual(GripRejection.OutOfReach, Why(g => { g.Start = g.End = Vector3.right * 6f; return g; }));
             Assert.AreEqual(GripRejection.TooHigh, Why(g => g, q => { q.MaxRise = 0.5f; return q; }));
             Assert.AreEqual(GripRejection.TooLow, Why(g => { g.Start = g.End = new Vector3(3f, -2f, 0f); return g; }));

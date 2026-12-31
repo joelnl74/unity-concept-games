@@ -33,6 +33,7 @@
                 <osb:OptionRow name="text" label="Text size" />
                 <osb:OptionRow name="contrast" label="High contrast" />
                 <osb:OptionRow name="calm" label="Reduce motion" />
+                <osb:OptionRow name="flashes" label="Reduce camera flashes" />
                 <osb:OptionRow name="shake" label="Screen shake" />
                 <osb:OptionRow name="holdUse" label="Leaf blower button" />
                 <osb:OptionRow name="holdBrake" label="Handbrake button" />
@@ -49,19 +50,23 @@
                 <ui:Button name="cameraReset" text="Reset camera settings" class="menu-item button" />
             </ui:VisualElement>
             <ui:VisualElement name="controlsPage" class="page">
+                <osb:OptionRow name="keepMoving" label="Hold to keep swinging" />
                 <osb:OptionRow name="device" label="Show" />
                 <ui:VisualElement name="keyboardList">
                     <ui:Label text="Everywhere" class="heading" />
                     <osb:BindingRow name="keyTraverse" label="Jump, grab, let go" action="Gameplay/Traverse" />
                     <osb:BindingRow name="keyInteract" label="Drive, pick up, put down" action="Gameplay/Interact" />
                     <osb:BindingRow name="keyCallCart" label="Call the cart, try again" action="Gameplay/CallCart" />
+                    <osb:BindingRow name="keyBackpack" label="Backpack" action="Always/Backpack" />
                     <ui:Label text="On foot" class="heading" />
                     <osb:BindingRow name="keyForward" label="Walk forward" action="Gameplay/Move" part="up" />
                     <osb:BindingRow name="keyBack" label="Walk back" action="Gameplay/Move" part="down" />
                     <osb:BindingRow name="keyLeft" label="Walk left" action="Gameplay/Move" part="left" />
                     <osb:BindingRow name="keyRight" label="Walk right" action="Gameplay/Move" part="right" />
                     <osb:BindingRow name="keyDrop" label="Drop, climb down" action="Gameplay/Drop" />
-                    <osb:BindingRow name="keyUse" label="Throw, blow" action="Gameplay/Use" />
+                    <osb:BindingRow name="keyUse" label="Throw, blow, take a photo" action="Gameplay/Use" />
+                    <osb:BindingRow name="keyAim" label="Raise and lower a camera" action="Gameplay/Aim" />
+                    <osb:BindingRow name="keyTurnCamera" label="Turn the camera round" action="Gameplay/TurnCamera" />
                     <ui:Label text="In the cart" class="heading" />
                     <osb:BindingRow name="keyThrottle" label="Accelerate" action="Cart/Throttle" />
                     <osb:BindingRow name="keyBrake" label="Brake, drive backwards" action="Cart/Brake" />
@@ -82,9 +87,12 @@
                     <osb:BindingRow name="padTraverse" label="Jump, grab, let go" action="Gameplay/Traverse" />
                     <osb:BindingRow name="padInteract" label="Drive, pick up, put down" action="Gameplay/Interact" />
                     <osb:BindingRow name="padCallCart" label="Call the cart, try again" action="Gameplay/CallCart" />
+                    <osb:BindingRow name="padBackpack" label="Backpack" action="Always/Backpack" />
                     <ui:Label text="On foot" class="heading" />
                     <osb:BindingRow name="padDrop" label="Drop, climb down" action="Gameplay/Drop" />
-                    <osb:BindingRow name="padUse" label="Throw, blow" action="Gameplay/Use" />
+                    <osb:BindingRow name="padUse" label="Throw, blow, take a photo" action="Gameplay/Use" />
+                    <osb:BindingRow name="padAim" label="Raise and lower a camera" action="Gameplay/Aim" />
+                    <osb:BindingRow name="padTurnCamera" label="Turn the camera round" action="Gameplay/TurnCamera" />
                     <ui:Label text="In the cart" class="heading" />
                     <osb:BindingRow name="padThrottle" label="Accelerate" action="Cart/Throttle" />
                     <osb:BindingRow name="padBrake" label="Brake, drive backwards" action="Cart/Brake" />

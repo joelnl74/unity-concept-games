@@ -47,6 +47,8 @@ namespace OrangutanSandbox
 
         public IReadOnlyList<Entry> History => history;
         public int Count => live.Count;
+        /// <summary>A card lies where they are shown. They wait behind it, and their time with them, so nothing is missed.</summary>
+        public bool IsCovered { get; set; }
 
         public static string SignOf(ToastKind kind)
         {
@@ -121,6 +123,11 @@ namespace OrangutanSandbox
             {
                 return;
             }
+            if (IsCovered)
+            {
+                Fade();
+                return;
+            }
             bool removed = false;
             for (int i = live.Count - 1; i >= 0; i--)
             {
@@ -162,7 +169,7 @@ namespace OrangutanSandbox
         {
             for (int i = 0; i < slots.Length; i++)
             {
-                slots[i].Part.Show(i < live.Count ? Mathf.Min((live[i].Age + 0.01f) / FadeIn, 1f - (live[i].Age - live[i].Life) / FadeOut) : 0f);
+                slots[i].Part.Show(i < live.Count && !IsCovered ? Mathf.Min((live[i].Age + 0.01f) / FadeIn, 1f - (live[i].Age - live[i].Life) / FadeOut) : 0f);
             }
         }
     }

@@ -61,7 +61,10 @@ namespace OrangutanSandbox.Tests
             var cam = SandboxGame.Instance.Cam.Cam;
             var rt = new RenderTexture(width, height, 24);
             cam.targetTexture = rt;
+            float usual = cam.aspect;
+            cam.aspect = (float)width / height;     // without a window it stays 16 to 9, and any other picture is squeezed
             cam.Render();
+            cam.aspect = usual;     // PanelShot.Stay may have set it
             if (hud) PanelShot.DrawOver(rt);
             RenderTexture.active = rt;
             var t = new Texture2D(width, height, TextureFormat.RGB24, false);

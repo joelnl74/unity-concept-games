@@ -17,6 +17,8 @@ namespace OrangutanSandbox
         public const string Drop = "Gameplay/Drop";
         public const string Interact = "Gameplay/Interact";
         public const string Use = "Gameplay/Use";
+        public const string Aim = "Gameplay/Aim";
+        public const string TurnCamera = "Gameplay/TurnCamera";
         public const string CallCart = "Gameplay/CallCart";
         public const string Steer = "Cart/Steer";
         public const string Throttle = "Cart/Throttle";
@@ -25,6 +27,7 @@ namespace OrangutanSandbox
         public const string CartUse = "Cart/Use";
         public const string Pause = "Always/Pause";
         public const string Debug = "Always/Debug";
+        public const string Backpack = "Always/Backpack";
         public const string AnyButton = "Always/AnyButton";
         public const string AnyStick = "Always/AnyStick";
         public const string AnyPointer = "Always/AnyPointer";

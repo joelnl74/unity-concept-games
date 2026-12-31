@@ -17,11 +17,15 @@ namespace OrangutanSandbox
         /// <summary>The player turns the view, however slowly, so nothing else may.</summary>
         public bool IsLooking;
 
-        public bool Traverse;
+        public ButtonInput Traverse;
         public bool Drop;
         public bool Interact;
         public bool CallCart;
         public ButtonInput Use;
+
+        /// <summary>Raises a camera in hand, or lowers it again.</summary>
+        public bool Aim;
+        public bool TurnCamera;
 
         /// <summary>In the cart: 1 full ahead, -1 full back.</summary>
         public float Throttle;
@@ -36,6 +40,9 @@ namespace OrangutanSandbox
 
         public bool Pause;
         public bool Debug;
+
+        /// <summary>Opens the backpack and closes it again. In a menu only while that key means nothing else there.</summary>
+        public bool Backpack;
 
         /// <summary>In a menu: 1 next page, -1 previous page.</summary>
         public int Page;

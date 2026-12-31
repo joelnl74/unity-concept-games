@@ -92,7 +92,7 @@ namespace OrangutanSandbox.Tests
             Game.ToggleMenu();
             yield return CosmeticStage.Settle();
             StyleCapture.Shot("cap_pause");
-            UiPress.Submit(stage.Part<Button>("openWardrobe"));
+            stage.OpenClothes();
             UiPress.Move(stage.Menus, NavigationMoveEvent.Direction.Right);
             yield return CosmeticStage.Settle(1f);
             StyleCapture.Shot("cap_wardrobe");

@@ -1,0 +1,29 @@
+/* What is seen through a stolen camera, and the picture that lands in the corner. Nothing here takes a click. */
+/* Not there until ViewfinderScreen has taken it over: the flash alone would cover the whole game. */
+.finder { display: none; position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.finder__all { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.finder__still { display: none; position: absolute; left: 0; right: 0; top: 0; bottom: 0; -unity-background-scale-mode: stretch-to-fill; }
+.finder__shade { flex-grow: 1; flex-basis: 0; background-color: rgba(9, 34, 40, 0.72); }
+.finder__row { flex-shrink: 0; flex-direction: row; }
+.finder__frame { flex-shrink: 0; border-width: 3px; border-color: rgba(255, 250, 236, 0.55); }
+.finder__corner { position: absolute; width: 74px; height: 74px; border-color: rgb(255, 199, 44); }
+.finder__corner--tl { left: 22px; top: 22px; border-left-width: 7px; border-top-width: 7px; }
+.finder__corner--tr { right: 22px; top: 22px; border-right-width: 7px; border-top-width: 7px; }
+.finder__corner--bl { left: 22px; bottom: 22px; border-left-width: 7px; border-bottom-width: 7px; }
+.finder__corner--br { right: 22px; bottom: 22px; border-right-width: 7px; border-bottom-width: 7px; }
+.finder__middle { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; translate: -50% -50%; border-width: 3px; border-radius: 8px; border-color: rgba(255, 250, 236, 0.8); }
+.finder__flash { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgb(255, 255, 255); }
+
+.safe { position: absolute; }
+.keys-row { position: absolute; left: 0; right: 0; bottom: 0; align-items: center; }
+.keys { flex-direction: row; align-items: center; padding: 6px var(--osb-plate-end) 6px 10px; }
+.keys__text { font-size: var(--osb-text-s); white-space: nowrap; }
+.keys .keys__text { margin-right: 26px; }
+.keys .keys__text--last { margin-right: 0; }
+
+/* The picture falls out of the frame and comes to rest a little crooked. */
+.card { position: absolute; right: 0; bottom: 0; width: 336px; padding: 12px 12px 8px 12px; border-width: 2px; border-color: var(--osb-card-line); border-radius: 6px; background-color: var(--osb-card); opacity: 0; translate: -360px -300px; rotate: 9deg; scale: 1.5 1.5; }
+.card--on { opacity: 1; translate: 0 0; rotate: -3deg; scale: 1 1; transition-property: opacity, translate, rotate, scale; transition-duration: var(--osb-time); transition-timing-function: ease-out; }
+.card--gone { opacity: 0; translate: 0 60px; rotate: -3deg; scale: 1 1; transition-property: opacity, translate; transition-duration: var(--osb-time); }
+.card__picture { width: 308px; height: 205px; -unity-background-scale-mode: stretch-to-fill; }
+.card__caption { margin: 6px 0 0 0; padding: 0; font-size: var(--osb-text-s); -unity-font-style: bold; -unity-text-align: middle-center; white-space: normal; color: var(--osb-ink); }

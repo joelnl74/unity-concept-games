@@ -1,0 +1,60 @@
+/* The backpack: the wardrobe card with three pages. As high on every page, so nothing jumps. Everything else: Cosmetics.uss and Menus.uss. */
+/* out of the row of cards, because its place stays there while another card is shown */
+.pack-place { position: absolute; left: 0; top: 0; bottom: 0; }
+.pack { height: 100%; }
+.pack__head { flex-shrink: 0; flex-direction: row; align-items: center; justify-content: space-between; }
+.pack .shop__purse { align-self: center; margin-top: 0; }
+/* on the right there is no room beside the plate */
+.pack .purse__change { left: auto; right: 100%; margin: 0 var(--osb-gap-s) 0 0; translate: 20px 0; }
+.pack .purse__change--on { translate: 0 0; }
+.pack__page { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.pack .wear__scroll { flex-grow: 1; flex-basis: 0; }
+.pack .wear__row { margin-top: 10px; }
+.pack__foot--alone .wear__other { flex-grow: 1; }
+
+/* the second row of tabs belongs to the page: a line instead of a plate */
+.pack .pack__subtabs { margin-top: var(--osb-gap-s); }
+.pack .pack__sub { min-height: 50px; }
+.pack .pack__sub.wear__tab--on { border-bottom-color: var(--osb-head-soft); border-radius: 0; background-color: rgba(0, 0, 0, 0); }
+.pack .pack__sub:focus, .pack .pack__sub.wear__tab--on:focus { border-color: var(--osb-accent); border-radius: 14px; }
+.pack .pack__sub-name { font-size: var(--osb-text-s); color: var(--osb-head-soft); }
+.pack .wear__tab--on .pack__sub-name { color: rgb(255, 250, 236); -unity-font-style: bold; }
+.pack .pack__sub-count { font-size: var(--osb-text-s); color: var(--osb-head-soft); }
+
+/* five beside each other: "19 of 19" has to stay on one line, or the tiles below move */
+.pack #collectionTabs { column-gap: 2px; }
+.pack #collectionTabs .pack__sub { padding-left: 0; padding-right: 0; }
+.pack .pack__sub-name, .pack .pack__sub-count { white-space: nowrap; }
+
+/* what belongs to the tile in use, or what just happened to it */
+.pack .pack__words { flex-shrink: 0; margin: 14px 0 0 0; font-size: var(--osb-text-s); }
+.pack .pack__news { color: var(--osb-accent); }
+.pack .pack__empty { flex-grow: 1; font-size: var(--osb-text-m); color: var(--osb-head-soft); }
+
+/* both rows are seen at once, whatever the size of the text */
+.pack .tile__picture { height: 124px; align-items: center; justify-content: center; }
+.osb-text-110 .pack .tile__picture { height: 116px; }
+.osb-text-120 .pack .tile__picture { height: 108px; }
+.osb-text-130 .pack .tile__picture { height: 92px; }
+.osb-text-140 .pack .tile__picture { height: 96px; }
+.osb-text-150 .pack .tile__picture { height: 88px; }
+.osb-text-140 .pack .pack__subtabs, .osb-text-150 .pack .pack__subtabs { margin-top: 2px; }
+.osb-text-140 .pack .pack__words, .osb-text-150 .pack .pack__words { margin-top: 6px; }
+
+/* not found yet: only its outline */
+.tile--unknown .tile__picture { -unity-background-image-tint-color: rgb(3, 16, 20); }
+.tile--unknown .tile__plate { background-color: rgb(38, 90, 100); }
+.tile--unknown:focus .tile__plate { background-color: rgb(52, 112, 123); }
+.wear .tile--unknown:focus .tile__mark { color: rgb(255, 250, 236); }
+.pack .tile__figure { font-size: var(--osb-text-xl); -unity-font-style: bold; color: var(--osb-accent); }
+
+.osb-high-contrast .pack .pack__sub.wear__tab--on { border-bottom-color: rgb(255, 255, 255); background-color: rgb(0, 0, 0); color: rgb(255, 255, 255); }
+.osb-high-contrast .pack .pack__sub:focus, .osb-high-contrast .pack .pack__sub.wear__tab--on:focus { border-color: var(--osb-accent); }
+.osb-high-contrast .pack .pack__sub-name, .osb-high-contrast .pack .pack__sub-count { color: rgb(255, 255, 255); }
+.osb-high-contrast .tile--unknown .tile__plate, .osb-high-contrast .tile--unknown:focus .tile__plate { background-color: rgb(88, 88, 88); }
+.osb-high-contrast .tile--unknown .tile__picture { -unity-background-image-tint-color: rgb(0, 0, 0); }
+
+/* the chosen photo, beside the card. Its size is set to the room that is left: PhotoShelf.cs */
+.photo-large { position: absolute; left: 100%; top: 0; margin-left: 28px; padding: 16px; border-width: 3px; border-color: rgb(42, 100, 110); border-radius: 10px; background-color: rgb(250, 243, 226); }
+.photo-large__picture { flex-grow: 1; -unity-background-scale-mode: scale-and-crop; }
+.osb-high-contrast .photo-large { border-color: rgb(255, 255, 255); background-color: rgb(0, 0, 0); }

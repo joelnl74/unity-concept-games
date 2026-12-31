@@ -532,6 +532,38 @@ namespace OrangutanSandbox
             return false;
         }
 
+        /// <summary>
+        /// The top of a narrow front such as that of an eave, for a body that is already on it: from below the chest up to the hands.
+        /// A cornice or a sill with more wall above it is none.
+        /// </summary>
+        public bool FindLip(Vector3 centre, Vector3 towards, out Vector3 edge)
+        {
+            const float Step = 0.05f, Back = 0.1f, Lowest = 0.45f;
+            edge = default;
+            float highest = config.TopRoom + 0.05f;
+            for (float far = 0.2f; far < config.BodyGap + 0.3f; far += Step)
+            {
+                Casts++;
+                if (!Physics.Raycast(centre + towards * far + Vector3.up * highest, Vector3.down, out RaycastHit top, highest + Lowest, Layers.World, QueryTriggerInteraction.Ignore)
+                    || top.normal.y < 0.7f)
+                {
+                    continue;
+                }
+                // two heights, because the front of one row of shingles is no wall
+                return FindFront(centre - towards * Back, towards, top.point.y, far + Back + 0.1f, out edge, out _, out _)
+                    && !(IsWallOver(edge, towards, 0.25f) && IsWallOver(edge, towards, 0.45f));
+            }
+            return false;
+        }
+
+        private bool IsWallOver(Vector3 edge, Vector3 towards, float up)
+        {
+            const float Back = 0.2f;
+            Casts++;
+            return Physics.Raycast(edge - towards * Back + Vector3.up * up, towards, out RaycastHit wall, Back + config.StepIn, Layers.World, QueryTriggerInteraction.Ignore)
+                && IsSteep(wall.normal);
+        }
+
         /// <summary>Along an edge by hand: another edge of about the same height across the way, as in the corner of a yard.</summary>
         /// <param name="way">Along the edge, the way it goes.</param>
         public bool FindInnerCorner(Vector3 centre, Vector3 way, Vector3 edge, out EdgeSpot spot)
@@ -608,7 +640,11 @@ namespace OrangutanSandbox
             {
                 return false;
             }
-            edge = new Vector3(front.point.x, top.point.y, front.point.z);
+            // it was felt a little behind the front, where a sloping roof is higher already. Too high, the next look would pass over the edge.
+            // A roof so steep that it is the front itself carries him on upwards
+            bool isRoofItself = Vector3.Dot(front.normal, top.normal) > 0.95f;
+            float uphill = isRoofItself ? 0f : Mathf.Max(0f, -Vector3.Dot(top.normal, towards) / top.normal.y) * Vector3.Dot(top.point - front.point, towards);
+            edge = new Vector3(front.point.x, top.point.y - uphill, front.point.z);
             normal = flat.normalized;
             on = front.collider;
             return true;

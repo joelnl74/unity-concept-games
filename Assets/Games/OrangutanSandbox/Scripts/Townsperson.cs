@@ -8,7 +8,8 @@ namespace OrangutanSandbox
     {
         None, Startled, Dodge, Complain, Film, Tumble, Tidy,
         Look, Wave, StepAside, Nudge, Clutch, Selfie, Applaud,      // TownspersonRemarks
-        Gasp, Retrieve, Inspect, Protest, Thank                     // TownspersonThings
+        Gasp, Retrieve, Inspect, Protest, Thank,                    // TownspersonThings
+        Pose, HideFace                                              // Townsperson.Photo
     }
 
     /// <summary>
@@ -200,6 +201,8 @@ namespace OrangutanSandbox
                 case Reaction.Gasp: Sound("folk_gasp"); break;
                 case Reaction.Protest: Sound("folk_hey"); break;
                 case Reaction.Thank: Sound("folk_thanks", 0.8f); break;
+                case Reaction.Pose: Sound("folk_hello", 0.6f); break;
+                case Reaction.HideFace: Sound("folk_gasp", 0.5f); break;
             }
         }
 
@@ -524,6 +527,7 @@ namespace OrangutanSandbox
                     if (age > 1.5f && body.linearVelocity.magnitude < 1.2f || age > 4f) { upFrom = body.rotation; Recover(true); }
                     break;
                 default:
+                    if (IsForLens) return ActForLens(age, dt);
                     if (!TownspersonRemarks.IsRemark(Reaction)) return things.Act(Reaction, age, dt);
                     if (remarks.WantsToApplaud && Reaction != Reaction.Applaud) { React(Reaction.Applaud); break; }
                     if (Wronged()) { React(Reaction.Complain); break; }

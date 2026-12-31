@@ -2,16 +2,17 @@
     <ui:Template name="Settings" src="Settings.uxml" />
     <ui:Template name="Question" src="Question.uxml" />
     <ui:Template name="Found" src="Found.uxml" />
-    <ui:Template name="Wardrobe" src="Wardrobe.uxml" />
+    <ui:Template name="Backpack" src="Backpack.uxml" />
     <ui:Template name="Shop" src="Shop.uxml" />
     <ui:Style src="Menus.uss" />
     <ui:Style src="Cosmetics.uss" />
+    <ui:Style src="Backpack.uss" />
     <ui:VisualElement name="overlay" class="overlay">
         <ui:VisualElement name="safe" class="menu-safe">
             <ui:VisualElement class="stage">
                 <ui:Instance template="Settings" class="fill" picking-mode="Ignore" />
                 <ui:Instance template="Found" class="fill wear-place" picking-mode="Ignore" />
-                <ui:Instance template="Wardrobe" class="fill wear-place" picking-mode="Ignore" />
+                <ui:Instance template="Backpack" class="fill wear-place pack-place" picking-mode="Ignore" />
                 <ui:Instance template="Shop" class="fill wear-place" picking-mode="Ignore" />
                 <ui:VisualElement name="pause" class="card">
                     <ui:VisualElement class="card__head">
@@ -24,7 +25,7 @@
                             <ui:Button name="resume" text="Resume" class="menu-item button" />
                             <ui:Button name="openSettings" text="Settings" class="menu-item button" />
                             <ui:Button name="openLog" text="Event log" class="menu-item button" />
-                            <ui:Button name="openWardrobe" text="Wardrobe" class="menu-item button" />
+                            <ui:Button name="openBackpack" text="Backpack" class="menu-item button" />
                             <ui:Button name="invite" class="menu-item button" style="display: none;" />
                             <ui:Button name="restart" text="Restart this game" class="menu-item button" />
                             <ui:Button name="hub" text="Back to hub" class="menu-item button" />
@@ -44,7 +45,7 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="help" class="osb-plate help">
-                <osb:KeyChip action="Submit" /><ui:Label text="Select" class="help__text" />
+                <ui:VisualElement name="submitHelp" class="help__part"><osb:KeyChip action="Submit" /><ui:Label text="Select" class="help__text" /></ui:VisualElement>
                 <ui:VisualElement name="changeHelp" class="help__part"><osb:KeyChip action="Change" /><ui:Label text="Change" class="help__text" /></ui:VisualElement>
                 <ui:VisualElement name="pageHelp" class="help__part"><osb:KeyChip action="NextPage" /><ui:Label text="Next page" class="help__text" /></ui:VisualElement>
                 <osb:KeyChip action="Back" /><ui:Label name="backHelp" text="Back" class="help__text" />

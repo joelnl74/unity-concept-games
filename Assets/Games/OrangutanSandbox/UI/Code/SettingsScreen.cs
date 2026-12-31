@@ -16,6 +16,7 @@ namespace OrangutanSandbox
         private const string TabOn = "tab--on";
         private const string Heading = "heading";
         private static readonly string[] HoldNames = { "Hold", "Press on, press off" };
+        private static readonly string[] KeepMovingNames = { "On", "Press on, press off", "Off" };
         private static readonly string[] ShowNames = { "When needed", "Always", "Off" };
         private static readonly string[] PageNames = { "sound", "display", "access", "camera", "controls" };
         private const int PagesWithoutPlayer = 3;
@@ -70,6 +71,7 @@ namespace OrangutanSandbox
             Row("text").Bind(() => options.TextSize + " %", d => options.TextSize += d * SandboxOptions.TextStep);
             Switch("contrast", () => options.HighContrast, v => options.HighContrast = v);
             Switch("calm", () => options.ReduceMotion, v => options.ReduceMotion = v);
+            Switch("flashes", () => options.ReduceFlashes, v => options.ReduceFlashes = v);
             Row("shake").Bind(() => options.ReduceMotion ? "Off, reduce motion is on" : OnOff(ConceptSettings.ScreenShake),
                 _ => ConceptSettings.ScreenShake = !ConceptSettings.ScreenShake);
             if (player != null)
@@ -133,6 +135,7 @@ namespace OrangutanSandbox
                 Input.ResetLook();
                 Refresh();
             };
+            Row("keepMoving").Bind(() => KeepMovingNames[(int)Input.KeepMoving], d => Input.KeepMoving = (KeepMovingMode)Turn((int)Input.KeepMoving, d, KeepMovingNames.Length));
             Row("holdUse").Bind(() => HoldNames[Input.ToggleUse ? 1 : 0], _ => Input.ToggleUse = !Input.ToggleUse);
             Row("holdBrake").Bind(() => HoldNames[Input.ToggleHandbrake ? 1 : 0], _ => Input.ToggleHandbrake = !Input.ToggleHandbrake);
         }

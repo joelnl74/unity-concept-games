@@ -83,6 +83,16 @@ namespace OrangutanSandbox
         Vector3 At(float x, float y, float z) => visual.TransformPoint(x, y, z);
         static Limb Reach(Vector3 p) => new Limb { Reaches = true, Hand = p };
 
+        /// <summary>Everyone has their own.</summary>
+        void Strike(ref Limb left, ref Limb right, float t)
+        {
+            int kind = (int)seed % (HandFull(-1) ? 2 : 3);      // the film star needs both
+            Limb arm = kind == 0 ? new Limb(0f, 0f, 146f + 4f * Mathf.Sin(t * 9f), 8f) : kind == 1 ? new Limb(0f, 0f, 92f, 118f + 6f * Mathf.Sin(t * 7f)) : new Limb(-20f, 0f, 118f, 105f);
+            right = arm;
+            if (HandFull(-1)) return;
+            left = kind == 2 ? new Limb(18f, 0f, 52f, 96f) : arm;
+        }
+
         void Update()
         {
             if (who == null) return;
@@ -177,6 +187,16 @@ namespace OrangutanSandbox
                         if (things.GaveUp) { Fist(ref left, ref right, w, ref spread, ref lean, ref tilt, ref hop); face = Mood.Cross; }
                         else if (!things.Chasing) { left = right = new Limb(-24f, 0f, 118f + w * 8f, 34f); lean = -8f; spread = 10f; big = true; face = Mood.Oh; }
                         else { left = right = new Limb(-88f + w * 10f, 8f, 4f, 18f); lean = 14f; swing = 46f; face = Mood.Cross; }
+                        break;
+                    case Reaction.Pose:         // for a picture: a champion, a strong man or a film star
+                        Strike(ref left, ref right, t);
+                        lean = -6f; spread = 14f; tilt = 7f * Mathf.Sin(seed); face = Mood.Happy; big = true;
+                        hop = 0.12f * Mathf.Sin(Mathf.Clamp01(age / 0.3f) * Mathf.PI);
+                        break;
+                    case Reaction.HideFace:     // no pictures, please
+                        right = Reach(head.position + visual.forward * 0.25f + visual.up * 0.19f - visual.right * 0.05f);
+                        if (!HandFull(-1)) left = Reach(head.position + visual.forward * 0.44f + visual.up * 0.06f - visual.right * 0.06f);
+                        lean = -9f; tilt = 12f; spread = 8f; face = Mood.Oh;
                         break;
                     case Reaction.Thank:        // a small bow
                         lean = 4f + 22f * Mathf.Sin(Mathf.Clamp01((age - 0.35f) / 0.9f) * Mathf.PI);

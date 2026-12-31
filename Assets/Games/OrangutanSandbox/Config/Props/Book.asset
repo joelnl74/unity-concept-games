@@ -15,6 +15,10 @@ MonoBehaviour:
   TypeName: Book
   HitSound: {fileID: 8300000, guid: cba0e37565a546c9b198d320b5efbe05, type: 3}
   Food: 0
+  id: prop.book
+  displayName: Book
+  use: A shop in town pays coins for it. It flies well, too.
+  icon: {fileID: 2800000, guid: 8988676b582bd5a46b7ecf76837a3628, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0

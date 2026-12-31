@@ -62,7 +62,7 @@ namespace OrangutanSandbox.Tests
             float most = 0f, now = 0f;
             for (int i = 0; i < 75; i++)
             {
-                swing.Step(hand, Vector3.zero, Vector3.zero, Vector3.zero, tuning.DragIdle, tuning, 0.02f);
+                swing.Step(hand, Vector3.zero, Vector3.zero, Vector3.zero, tuning.DragIdle, tuning.MaxSwingSpeed, tuning, 0.02f);
                 now = (swing.Position - hand).magnitude - tuning.ArmLength;
                 most = Mathf.Max(most, now);
             }

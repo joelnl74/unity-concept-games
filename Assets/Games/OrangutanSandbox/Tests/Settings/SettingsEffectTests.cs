@@ -12,7 +12,7 @@ namespace OrangutanSandbox.Tests
     public class SettingsEffectTests
     {
         const string Store = "osb.test.options.";
-        static readonly string[] Keys = { "mouseX", "mouseY", "stickX", "stickY", "invertMouseX", "invertMouseY", "invertStickX", "invertStickY", "toggleUse", "toggleHandbrake", "rumble" };
+        static readonly string[] Keys = { "mouseX", "mouseY", "stickX", "stickY", "invertMouseX", "invertMouseY", "invertStickX", "invertStickY", "toggleUse", "toggleHandbrake", "rumble", "keepMoving" };
 
         InputStage stage;
         Keyboard keys;
@@ -77,6 +77,65 @@ namespace OrangutanSandbox.Tests
             stage.Tilt(pad.rightStick, Vector2.zero);
             yield return null;
             say(new Vector2(Mathf.DeltaAngle(yaw, stage.Game.Cam.Yaw), stage.Game.Cam.Pitch - pitch));
+        }
+
+        [UnityTest]
+        public IEnumerator HoldToKeepSwingingIsOnAndIsRemembered()
+        {
+            InputOptions options = stage.Reader.Options;
+            Assert.AreEqual(KeepMovingMode.Hold, options.KeepMoving, "On from the start");
+            yield return InSettings(3, () =>
+            {
+                Assert.AreEqual("On", menus.Q<OptionRow>("keepMoving").Value);
+                Step("keepMoving", 1);
+                Assert.AreEqual("Press on, press off", menus.Q<OptionRow>("keepMoving").Value);
+                Step("keepMoving", 1);
+                Assert.AreEqual("Off", menus.Q<OptionRow>("keepMoving").Value);
+            });
+            Assert.IsFalse(stage.Ape.CanKeepMoving);
+            new InputOptions(Store).KeepMoving = KeepMovingMode.Toggle;
+            InputOptions later = new InputOptions(Store);
+            Assert.AreEqual(KeepMovingMode.Toggle, later.KeepMoving, "Remembered");
+            later.Reset();
+            Assert.AreEqual(KeepMovingMode.Hold, new InputOptions(Store).KeepMoving);
+        }
+
+        /// <summary>A real key and a real button, down from the first hold to the last. The menu takes it out of the hand.</summary>
+        [UnityTest]
+        public IEnumerator AHeldKeySwingsOnUntilTheMenuOpens([Values(true, false)] bool isKey)
+        {
+            OrangutanController ape = stage.Ape;
+            ape.ExternalInput = false;
+            Grip[] line = new Grip[6];
+            for (int i = 0; i < line.Length; i++)
+            {
+                GameObject bar = new GameObject("Line " + i);
+                bar.transform.SetParent(stage.Game.Level.transform, false);
+                bar.transform.position = ClimbStage.Far + new Vector3(0f, 7f, i * 7f);
+                line[i] = bar.AddComponent<Grip>();
+            }
+            stage.Game.Level.Area.enabled = false;      // it would fetch the orangutan back
+            stage.Game.Level.Collect();
+            stage.Game.Cam.Yaw = 0f;
+            ape.HangFrom(line[0]);
+            yield return ClimbStage.Wait(0.4f);
+            UnityEngine.InputSystem.Controls.ButtonControl button = isKey ? keys.spaceKey : pad.buttonSouth;
+            if (isKey) stage.Down(keys.wKey);
+            else stage.Tilt(pad.leftStick, Vector2.up);
+            stage.Down(button);
+            yield return ClimbStage.Until(() => ape.Hold == line[2] && ape.State == ApeState.Swing, 6f);
+            Assert.AreEqual(line[2], ape.Hold, ape.State.ToString());
+            Assert.IsTrue(ape.SwingsOn);
+            stage.Game.ToggleMenu();
+            yield return null;
+            yield return null;
+            stage.Game.Menus.Resume();
+            yield return null;
+            yield return null;
+            Assert.IsFalse(ape.SwingsOn, "It takes a new press after the menu");
+            stage.Up(button);
+            yield return null;
+            for (int i = 0; i < line.Length; i++) Object.Destroy(line[i].gameObject);
         }
 
         [UnityTest]

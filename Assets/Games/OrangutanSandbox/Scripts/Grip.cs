@@ -297,6 +297,7 @@ namespace OrangutanSandbox
             {
                 case GripKind.Ledge: return new Color(0.4f, 0.8f, 1f);
                 case GripKind.LampPost: return new Color(1f, 0.6f, 0.2f);
+                case GripKind.Rope: return new Color(0.9f, 0.5f, 0.9f);
                 case GripKind.Branch: return new Color(0.4f, 0.9f, 0.3f);
                 default: return new Color(1f, 0.9f, 0.2f);
             }

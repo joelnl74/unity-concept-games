@@ -50,10 +50,12 @@ namespace OrangutanSandbox.Tests
             stage.Cosmetics.Wear(CosmeticSlot.Head, stage.Cap);
             yield return stage.StandAt(Street, 200f);
             yield return StyleCapture.Wait(4f);
-            Game.ToggleMenu();
-            UiPress.Submit(stage.Part<Button>("openWardrobe"));
-            foreach (CosmeticSlotInfo page in stage.Cosmetics.Catalog.Slots)
+            stage.OpenClothes();
+            for (int i = 0; i < stage.Cosmetics.Catalog.Slots.Count; i++)
             {
+                CosmeticSlotInfo page = stage.Cosmetics.Catalog.Slots[i];
+                UiPress.Submit(stage.Part<Button>("wardrobeTab" + i));
+                Game.Menus.Backpack.First.Focus();
                 if (stage.Cosmetics.Worn(page.Slot) == null)
                 {
                     UiPress.Move(stage.Menus, Move.Right);
@@ -66,7 +68,6 @@ namespace OrangutanSandbox.Tests
                     yield return CosmeticStage.Settle(0.5f);
                     StyleCapture.Shot("wardrobe_Eyes_none");
                 }
-                Game.Menus.TurnPage(1);
             }
             Game.Menus.Resume();
         }

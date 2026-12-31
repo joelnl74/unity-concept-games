@@ -121,6 +121,28 @@ namespace OrangutanSandbox
         [Tooltip("Speed kept when bouncing off a wall. Speed along the wall is not touched.")]
         [Range(0f, 1f)] public float WallBounce = 0.35f;
 
+        [Header("Swinging on while the button is held")]
+        [Tooltip("A press longer than this is no tap any more: it swings on from hold to hold until the button comes up, s.")]
+        [Range(0.1f, 0.6f)] public float KeepMovingAfter = 0.25f;
+        [Tooltip("It stays on a hold for at least this long, s.")]
+        [Range(0.04f, 0.6f)] public float SwingOnHang = 0.1f;
+        [Tooltip("How well timed a release has to be, as a share of a perfect one.")]
+        [Range(0.3f, 1f)] public float SwingOnTiming = 0.75f;
+        [Tooltip("And how far the body has to be past the hold by then, m. More is a longer swing on every hold; the arm is 0.92.")]
+        [Range(0f, 0.8f)] public float SwingOnPast = 0.66f;
+        [Tooltip("Top speed on a hold, m/s. Lower than Max Swing Speed makes it calmer: every hold can be seen. Own timing with short presses stays faster.")]
+        [Min(3f)] public float SwingOnSpeed = 7.5f;
+        [Tooltip("How much faster than from a standstill it flies, as a share of what a perfectly timed press gives. 0 is a wide arc.")]
+        [Range(0f, 1f)] public float SwingOnBoost = 0.12f;
+        [Tooltip("When a swing forward gets slower again it lets go after all, if the release is at least this good. Lower starts sooner from hanging still.")]
+        [Range(0.1f, 1f)] public float SwingOnLeast = 0.5f;
+        [Tooltip("After this long on one hold any swing forward will do, s. For holds next to a wall, where a good one is not possible.")]
+        [Min(0.5f)] public float SwingOnLongest = 2.5f;
+        [Tooltip("Only holds this close to the direction of the stick, degrees.")]
+        [Range(10f, 90f)] public float SwingOnWidth = 60f;
+        [Tooltip("Help with swinging: the share of the push it gets on the way back, with the stick held forward. 0 leaves that to the player.")]
+        [Range(0f, 1f)] public float SwingOnPump = 1f;
+
         [Header("Letting go")]
         [Tooltip("Share of the swing speed kept when just dropping (C or Ctrl).")]
         [Range(0f, 1f)] public float DropKeeps = 1f;

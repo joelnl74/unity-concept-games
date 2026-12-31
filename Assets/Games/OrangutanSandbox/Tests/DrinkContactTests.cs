@@ -51,8 +51,9 @@ namespace OrangutanSandbox.Tests
         }
 
         [UnityTest, Timeout(600000)]
-        public IEnumerator TheRimRestsOnTheLipsWhereverItLooks()
+        public IEnumerator TheRimRestsOnTheLipsWhereverItLooks([Values(false, true)] bool isClip)
         {
+            Game.ClipChoice.Drink = isClip;
             var wrong = new List<string>();
             yield return Round("ahead", 0f, 0f, 0f, false, wrong);
             yield return Round("up", 0f, 40f, 0f, false, wrong);
@@ -119,13 +120,14 @@ namespace OrangutanSandbox.Tests
                     }
                 }
                 DrinkConfig steps = can.Drink.Config;
-                float[] moments = { steps.GulpAt(0), steps.GulpAt(1), steps.GulpAt(steps.Gulps - 1), steps.CrushesAt + 0.1f };
+                bool isClip = Game.ClipChoice.Drink == true;
+                float[] moments = isClip ? new[] { Gulp(0), Gulp(1), pose.Clips.Drink.When(ClipEvent.Empty) + 0.1f } : new[] { steps.GulpAt(0), steps.GulpAt(1), steps.GulpAt(steps.Gulps - 1), steps.CrushesAt + 0.1f };
                 if (taken < moments.Length && pose.DrinkAge >= moments[taken])
                 {
-                    Near(name.Replace(' ', '_') + "_" + taken++);
+                    Near((isClip ? "clip_" : "") + name.Replace(' ', '_') + "_" + taken++);
                 }
             }
-            Debug.Log("[Lips] " + name + ": can " + Mm(deepest) + " mm in the head at " + deepAt.ToString("0.00") + " s, " + Mm(rimDeep) + " mm while it gulps; rim " + Mm(nearest) + " to " + Mm(widest)
+            Debug.Log("[Lips] " + (Game.ClipChoice.Drink == true ? "clip, " : "") + name + ": can " + Mm(deepest) + " mm in the head at " + deepAt.ToString("0.00") + " s, " + Mm(rimDeep) + " mm while it gulps; rim " + Mm(nearest) + " to " + Mm(widest)
                 + " mm from the lips; hand " + Mm(handDeep) + " mm in the head and " + Mm(handOff) + " mm from the can");
             if (deepest > DeepestCan)
             {
@@ -145,6 +147,9 @@ namespace OrangutanSandbox.Tests
             }
         }
 
+        /// <summary>When it gulps for this time, from 0, whichever way it drinks.</summary>
+        private float Gulp(int number) => Game.ClipChoice.Drink == true ? pose.Clips.Drink.When(ClipEvent.Gulp, number) : can.Drink.Config.GulpAt(number);
+
         /// <summary>Breaks off in the middle of a gulp by walking.</summary>
         private IEnumerator WalkOff(float side, List<string> wrong)
         {
@@ -153,7 +158,7 @@ namespace OrangutanSandbox.Tests
             Look(side, 0f);
             yield return StyleCapture.Wait(1f);
             Assert.IsTrue(pose.Drink());
-            yield return InputStage.Until(() => pose.DrinkAge > can.Drink.Config.GulpAt(1), 4f);
+            yield return InputStage.Until(() => pose.DrinkAge > Gulp(1), 4f);
             ape.ExternalMove = Quaternion.Euler(0f, ape.Facing, 0f) * Vector3.forward;
             float deepest = 0f, handDeep = 0f, handOff = 0f, jump = 0f;
             Vector3 before = pose.transform.InverseTransformPoint(can.transform.position);
@@ -168,7 +173,7 @@ namespace OrangutanSandbox.Tests
                 before = now;
             }
             ape.ExternalMove = Vector3.zero;
-            Debug.Log("[Lips] walking off in a gulp, looking " + side + " aside: can " + Mm(deepest) + " mm, hand " + Mm(handDeep) + " mm in the head, the hand " + Mm(handOff) + " mm off the can; the can moves at most " + Mm(jump) + " mm in one frame");
+            Debug.Log("[Lips] " + (Game.ClipChoice.Drink == true ? "clip, " : "") + "walking off in a gulp, looking " + side + " aside: can " + Mm(deepest) + " mm, hand " + Mm(handDeep) + " mm in the head, the hand " + Mm(handOff) + " mm off the can; the can moves at most " + Mm(jump) + " mm in one frame");
             Assert.IsFalse(pose.IsDrinking, "It drinks while it walks");
             if (deepest > DeepestCan || handDeep > DeepestHand)
             {

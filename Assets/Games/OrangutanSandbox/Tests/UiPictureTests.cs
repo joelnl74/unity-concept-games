@@ -145,8 +145,14 @@ namespace OrangutanSandbox.Tests
                 game.Menus.Resume();
             }
             yield return stage.Press(GamepadButton.Start);
-            UiPress.Submit(menus.Q("openWardrobe"));
-            yield return Everywhere("pad_wardrobe", 5);
+            foreach (string page in new[] { "Items", "Clothes", "Collection" })
+            {
+                game.Menus.Open();
+                UiPress.Submit(menus.Q("openBackpack"));
+                UiPress.Submit(menus.Q("pack" + page));
+                yield return Everywhere("pad_pack_" + page, 5);
+                game.Menus.Resume();
+            }
             game.Menus.Resume();
 
             yield return stage.Press(GamepadButton.DpadLeft);

@@ -20,7 +20,7 @@ namespace OrangutanSandbox
         private static readonly string[] MouseButtons = { "<Mouse>/leftButton", "<Mouse>/rightButton", "<Mouse>/middleButton", "<Mouse>/backButton", "<Mouse>/forwardButton" };
 
         // in the cart these do nothing, so the cart may use the same buttons
-        private static readonly string[] OnlyOnFoot = { InputNames.Move, InputNames.Drop, InputNames.Use };
+        private static readonly string[] OnlyOnFoot = { InputNames.Move, InputNames.Drop, InputNames.Use, InputNames.Aim, InputNames.TurnCamera };
 
         private readonly InputActionAsset actions;
         private readonly string store;
@@ -47,7 +47,7 @@ namespace OrangutanSandbox
         }
 
         /// <summary>The pause key, the menus and the detection of the device in use keep their bindings, so nobody can lock themselves out.</summary>
-        public static bool CanRebind(InputAction action) => action.actionMap.name is InputNames.GameplayMap or InputNames.CartMap;
+        public static bool CanRebind(InputAction action) => action.actionMap.name is InputNames.GameplayMap or InputNames.CartMap || PathOf(action) == InputNames.Backpack;
 
         /// <summary>Keys and buttons that always open the menu or the debug panel. Nothing else can have them.</summary>
         public bool IsReserved(string path) => Answers(InputNames.Pause, path) || Answers(InputNames.Debug, path);

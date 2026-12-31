@@ -15,6 +15,10 @@ MonoBehaviour:
   TypeName: Handbag
   HitSound: {fileID: 8300000, guid: a263e267451303f42aa8b6c4dfc3ca59, type: 3}
   Food: 0
+  id: prop.handbag
+  displayName: Handbag
+  use: It belongs to somebody. Give it back, or see what a shop pays.
+  icon: {fileID: 2800000, guid: 1c852365ca11b5748b425db8309d27d4, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0
@@ -26,3 +30,6 @@ MonoBehaviour:
   DustHit: 7
   NoisePerSpeed: 0.5
   NoiseMax: 3
+  Bits: 0
+  BitsColor: {r: 1, g: 1, b: 1, a: 1}
+  BitsHit: 4.5

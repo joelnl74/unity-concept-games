@@ -15,6 +15,10 @@ MonoBehaviour:
   TypeName: LifeRing
   HitSound: {fileID: 8300000, guid: 30197745e8f74a42a0cc3dd2eb35cd67, type: 3}
   Food: 0
+  id: prop.life_ring
+  displayName: Life ring
+  use: A shop in town pays coins for it. It floats.
+  icon: {fileID: 2800000, guid: 349d9fbba7d03ac4d82c03b13ddd072e, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0

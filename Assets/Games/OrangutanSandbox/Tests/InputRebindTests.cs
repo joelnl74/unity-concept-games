@@ -80,10 +80,10 @@ namespace OrangutanSandbox.Tests
 
             // the new key works, the old one does not
             yield return stage.Tap(keys.qKey);
-            Assert.IsTrue(stage.Reader.Current.Traverse);
+            Assert.IsTrue(stage.Reader.Current.Traverse.Pressed);
             yield return null;
             yield return stage.Tap(keys.spaceKey);
-            Assert.IsFalse(stage.Reader.Current.Traverse);
+            Assert.IsFalse(stage.Reader.Current.Traverse.Pressed);
 
             // another session
             stage.Reader.Actions.RemoveAllBindingOverrides();
@@ -124,7 +124,7 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual(2, conflicts.Count, "Walking and the throttle");
             // the trigger throws on foot and accelerates in the cart: no conflict between those two
             var use = Find(InputNames.Use);
-            binds.FindConflicts(use, InputRebinds.FindBinding(use, InputNames.Gamepad), "<Gamepad>/leftTrigger", conflicts);
+            binds.FindConflicts(use, InputRebinds.FindBinding(use, InputNames.Gamepad), "<Gamepad>/rightShoulder", conflicts);
             Assert.IsEmpty(conflicts);
             // half a stick is part of the stick
             binds.FindConflicts(traverse, InputRebinds.FindBinding(traverse, InputNames.Gamepad), "<Gamepad>/rightStick/up", conflicts);
@@ -156,7 +156,7 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual("<Gamepad>/rightTrigger", ButtonOf(InputNames.Use));
             Assert.AreEqual("<Gamepad>/buttonWest", ButtonOf(InputNames.Interact));
             Assert.AreEqual(RebindAnswer.Taken, Ask(InputNames.Traverse, InputNames.Gamepad, "<Gamepad>/buttonWest"));
-            Assert.AreEqual(RebindAnswer.Free, Ask(InputNames.Traverse, InputNames.Gamepad, "<Gamepad>/select"));
+            Assert.AreEqual(RebindAnswer.Free, Ask(InputNames.Traverse, InputNames.Gamepad, "<Gamepad>/leftStickPress"));
             Assert.AreEqual(RebindAnswer.Same, Ask(InputNames.Drop, InputNames.KeyboardMouse, "<Keyboard>/c"), "It is the second key of the same thing");
             foreach (string path in new[] { "<Keyboard>/escape", "<Keyboard>/f3", "<Keyboard>/backquote" })
                 Assert.AreEqual(RebindAnswer.Reserved, Ask(InputNames.Traverse, InputNames.KeyboardMouse, path), path);

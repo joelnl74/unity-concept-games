@@ -5,11 +5,11 @@ using UnityEngine;
 
 namespace OrangutanSandbox
 {
-    public enum Moment { Grab, Release, CartLanding, HardLanding, MissedGrab, CartImpact }
+    public enum Moment { Grab, Release, CartLanding, HardLanding, MissedGrab, CartImpact, Photo }
     public enum Feel { Body, Sound, Visual }
 
     /// <summary>
-    /// Game feel for the six key moments. Each has one short body reaction, one sound with a slightly random pitch and one
+    /// Game feel for the key moments. Each has one short body reaction, one sound with a slightly random pitch and one
     /// particle burst or camera shake, and each of those can be switched off in the debug panel. Everything here is
     /// fire-and-forget: the controller reports what happened and never waits for, or asks about, any of it.
     /// </summary>
@@ -19,8 +19,8 @@ namespace OrangutanSandbox
 
         float Pitch => config.PitchVariation;
 
-        static readonly string[] Names = { "Grab", "Release", "Land in cart", "Hard landing", "Missed grab", "Cart impact" };
-        static readonly string[] Visuals = { "Dust", "Dust", "Dust", "Dust", "Dust", "Shake" };
+        static readonly string[] Names = { "Grab", "Release", "Land in cart", "Hard landing", "Missed grab", "Cart impact", "Photo" };
+        static readonly string[] Visuals = { "Dust", "Dust", "Dust", "Dust", "Dust", "Shake", "Flash" };
 
         /// <summary>
         /// One of the moments happened, at this speed in m/s. Landing in the cart gives 1 when it completes the stunt and
@@ -33,15 +33,15 @@ namespace OrangutanSandbox
 
         SandboxGame game;
         OrangutanPose pose;
-        readonly bool[,] on = new bool[6, 3];
-        readonly int[,] played = new int[6, 3];
+        readonly bool[,] on = new bool[Names.Length, 3];
+        readonly int[,] played = new int[Names.Length, 3];
         List<DebugToggleRow> rows;
 
         public void Init(SandboxGame g)
         {
             game = g;
             pose = g.Ape.GetComponent<OrangutanPose>();
-            for (int m = 0; m < 6; m++) for (int f = 0; f < 3; f++) on[m, f] = true;
+            for (int m = 0; m < Names.Length; m++) for (int f = 0; f < 3; f++) on[m, f] = true;
         }
 
         public bool IsOn(Moment m, Feel f) => on[(int)m, (int)f];

@@ -14,6 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropDefinition
   TypeName: Umbrella
   HitSound: {fileID: 8300000, guid: fc256e8f9c7be0c4ebffa97a38068632, type: 3}
+  Food: 0
+  id: prop.umbrella
+  displayName: Parasol
+  use: The leaf blower tips it over. A shop in town pays coins for it.
+  icon: {fileID: 2800000, guid: adb0d992097f7fb40ad275771010df42, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 1.7
@@ -25,3 +30,6 @@ MonoBehaviour:
   DustHit: 7
   NoisePerSpeed: 1.2
   NoiseMax: 12
+  Bits: 0
+  BitsColor: {r: 1, g: 1, b: 1, a: 1}
+  BitsHit: 4.5

@@ -23,10 +23,10 @@ namespace OrangutanSandbox
         [SerializeField, Tooltip("Shown when something found could not be saved. {0} is its name. It then stays where it is.")]
         private string notSavedText = "{0} could not be saved. Try again.";
         [SerializeField, Tooltip("Shown instead of the panel when a menu is open already. {0} is its name.")]
-        private string foundText = "{0} found. It is in your wardrobe.";
+        private string foundLine = "{0} found. It is in your backpack.";
 
         [SerializeField, Tooltip("Shown when an objective gives something without the panel. {0} is its name.")]
-        private string earnedText = "{0} earned! Put it on in the wardrobe.";
+        private string earnedLine = "{0} earned! It is in your backpack.";
 
         private readonly List<CosmeticDefinition> owned = new List<CosmeticDefinition>();
         private ProfileStore store;
@@ -41,7 +41,7 @@ namespace OrangutanSandbox
         public ProfileStore Store => store;
         /// <summary>Everything the player owns that this version of the game knows, in the order of the catalog.</summary>
         public IReadOnlyList<CosmeticDefinition> Owned => owned;
-        /// <summary>The last thing found since the game started. The wardrobe opens with it, once.</summary>
+        /// <summary>The last thing found since the game started. The backpack opens with it, once.</summary>
         public CosmeticDefinition Newest { get; private set; }
         /// <summary>Who decides. Null is not allowed; the solo one is there from the start.</summary>
         public ICollectArbiter Arbiter { get; set; }
@@ -71,7 +71,7 @@ namespace OrangutanSandbox
         /// </summary>
         public bool Earn(CosmeticDefinition item, bool showsPanel)
         {
-            Keep(item, showsPanel, earnedText);
+            Keep(item, showsPanel, earnedLine);
             return Owns(item);
         }
 
@@ -200,7 +200,7 @@ namespace OrangutanSandbox
             return true;
         }
 
-        /// <summary>The wardrobe has shown it.</summary>
+        /// <summary>The backpack has shown it.</summary>
         public void SeenNewest() => Newest = null;
 
         /// <summary>Reads the profile again and shows what is in it. For another profile, and for tests.</summary>
@@ -269,7 +269,7 @@ namespace OrangutanSandbox
             CosmeticPickup pickup = CosmeticPickup.Find(request.PlacementId);
             if (verdict == CollectVerdict.Granted && pickup != null)
             {
-                Keep(pickup.Item, true, foundText);
+                Keep(pickup.Item, true, foundLine);
             }
         }
 

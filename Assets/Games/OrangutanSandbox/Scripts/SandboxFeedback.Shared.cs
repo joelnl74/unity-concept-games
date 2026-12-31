@@ -78,6 +78,9 @@ namespace OrangutanSandbox
                     else if (visual) { game.Fx.Puff(r.Point, config.CartImpact.Dust, config.CartImpact.DustSize); }
                     game.Noise(r.Point, Mathf.Min(game.Cart.Config.NoiseMax, r.Strength * config.HardestCrash * game.Cart.Config.NoisePerSpeed));
                     break;
+                case Moment.Photo:
+                    RepeatPhoto(r);
+                    break;
             }
         }
     }

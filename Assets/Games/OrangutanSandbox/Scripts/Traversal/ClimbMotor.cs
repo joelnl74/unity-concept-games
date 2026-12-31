@@ -16,6 +16,7 @@ namespace OrangutanSandbox
 
         private readonly ClimbConfig config;
         private readonly WallProbe probe;
+        private readonly BodySize body;
         private Transform support;
         private Collider on;
         private Vector3 localCentre, localTowards, localNormal;
@@ -29,9 +30,10 @@ namespace OrangutanSandbox
         private bool isTurning;
         private float aside, lookedAside, asideFrom;        // on its way past something above it, m to go; and where it did that last
 
-        public ClimbMotor(ClimbConfig config)
+        public ClimbMotor(ClimbConfig config, BodySize body)
         {
             this.config = config;
+            this.body = body;
             probe = new WallProbe(config);
         }
 
@@ -208,6 +210,7 @@ namespace OrangutanSandbox
                 bool isUpFirst = Mathf.Abs(speed.y) >= Mathf.Abs(speed.x);
                 Vector2 up = new Vector2(0f, speed.y), side = new Vector2(speed.x, 0f);
                 holds = speed.x != 0f && speed.y != 0f && (Move((isUpFirst ? up : side) * dt, dt, lowest) || Move((isUpFirst ? side : up) * dt, dt, lowest));
+                holds = holds || speed.y > 0f && HangFromLip(dt);
                 if (!holds)
                 {
                     isBlockedAbove |= speed.y > 0f;
@@ -236,6 +239,27 @@ namespace OrangutanSandbox
                 Remember();
             }
             return holds;
+        }
+
+        /// <summary>
+        /// On the front of an eave the wall ends between the chest and the hands, lower than Move looks for an edge. It holds on to that
+        /// if it can pull itself up there: under an awning the moulding of a shop front looks the same.
+        /// </summary>
+        private bool HangFromLip(float dt)
+        {
+            if (!probe.FindLip(Centre, towards, out Vector3 edge) || !OrangutanController.FindRoomAbove(edge, towards, body, out _))
+            {
+                return false;
+            }
+            Vector3 before = Edge;
+            Edge = edge;
+            if (!Hang(dt))
+            {
+                Edge = before;
+                return false;
+            }
+            IsHanging = true;       // the front is right before its feet, but there is nothing to climb on it
+            return true;
         }
 
         /// <summary>One step along an edge by its hands. Where there is a wall for its feet it climbs again.</summary>

@@ -15,6 +15,10 @@ MonoBehaviour:
   TypeName: Shopping trolley
   HitSound: {fileID: 8300000, guid: 47075d949b10cf644978d2c59f0d454c, type: 3}
   Food: 0
+  id: prop.trolley
+  displayName: Shopping trolley
+  use: Big and heavy. It knocks over what it hits.
+  icon: {fileID: 2800000, guid: 70c6f0b941ac2254c98f6984c18aa4f3, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0

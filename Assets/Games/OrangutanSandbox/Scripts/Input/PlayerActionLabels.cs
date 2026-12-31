@@ -120,6 +120,8 @@ namespace OrangutanSandbox
             HudAction.Throttle => InputNames.Throttle,
             HudAction.Brake => InputNames.Brake,
             HudAction.Steer => InputNames.Steer,
+            HudAction.Aim => InputNames.Aim,
+            HudAction.TurnCamera => InputNames.TurnCamera,
             _ => throw new ArgumentOutOfRangeException(nameof(action), action, "No input action belongs to this prompt.")
         };
 

@@ -15,7 +15,7 @@ namespace OrangutanSandbox.Coop
         private byte strength;
 
         public ushort Clock => clock;
-        public bool IsValid => (kind & 127) <= (int)Moment.CartImpact;
+        public bool IsValid => (kind & 127) <= (int)Moment.Photo;
 
         public MomentReport(in SandboxFeedback.Report r, ushort at)
         {

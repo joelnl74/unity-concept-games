@@ -14,6 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropDefinition
   TypeName: Sign
   HitSound: {fileID: 8300000, guid: 84e9f7a79f5d0934c8eec702e6ea4631, type: 3}
+  Food: 0
+  id: prop.sign
+  displayName: Sign
+  use: Throw it to make some noise.
+  icon: {fileID: 2800000, guid: cab9fbfaa1ce17f469f9aaa470c180a2, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0
@@ -25,3 +30,6 @@ MonoBehaviour:
   DustHit: 7
   NoisePerSpeed: 1.2
   NoiseMax: 12
+  Bits: 0
+  BitsColor: {r: 1, g: 1, b: 1, a: 1}
+  BitsHit: 4.5

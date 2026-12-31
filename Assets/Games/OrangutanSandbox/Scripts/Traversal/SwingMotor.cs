@@ -40,8 +40,8 @@ namespace OrangutanSandbox
             pinnedFor = 0f;
         }
 
-        /// <summary>One physics step. The push is an acceleration from the stick or the blower, m/s2; drag is the share of the speed lost per second.</summary>
-        public void Step(Vector3 pivot, Vector3 carry, Vector3 push, Vector3 thrust, float drag, OrangutanTuning tuning, float dt)
+        /// <summary>One physics step. The push is an acceleration from the stick or the blower, m/s2; drag is the share of the speed lost per second, most the top speed, m/s.</summary>
+        public void Step(Vector3 pivot, Vector3 carry, Vector3 push, Vector3 thrust, float drag, float most, OrangutanTuning tuning, float dt)
         {
             Vector3 arm = Position - pivot;
             float length = Mathf.Max(arm.magnitude, 0.01f);
@@ -59,10 +59,10 @@ namespace OrangutanSandbox
             velocity += Vector3.ProjectOnPlane(push, rope) * (Mathf.Clamp01(-rope.y + 0.25f) * dt);
             Vector3 around = Vector3.ProjectOnPlane(velocity, rope) * (1f - drag * dt);
             float speed = around.magnitude;
-            if (speed > tuning.MaxSwingSpeed)
+            if (speed > most)
             {
                 // a grab may bring more than anybody can pump up to. The arm brakes that part, but not all at once
-                around *= Mathf.Max(tuning.MaxSwingSpeed, speed - tuning.GrabBrake * dt) / speed;
+                around *= Mathf.Max(most, speed - tuning.GrabBrake * dt) / speed;
                 speed = around.magnitude;
             }
             // the weight along the arm is what the hand carries, so only speed that was there before can stretch it
@@ -92,6 +92,8 @@ namespace OrangutanSandbox
         private static float AlongArm(float outwards, float length, OrangutanTuning tuning, float dt)
         {
             float over = length - tuning.ArmLength;
+            // longer than an arm gets by itself: something was in the way at the grab, and now it pulls itself up
+            float recovery = over > tuning.MaxStretch ? SlackSpeed : tuning.StretchRecovery;
             if (over < 0f && outwards < SlackSpeed)
             {
                 // the arm is bent: nothing holds the body, and it opens again by itself
@@ -101,9 +103,9 @@ namespace OrangutanSandbox
             {
                 float taken = Mathf.Min(outwards * dt / Mathf.Max(tuning.StretchPerSpeed, dt), tuning.FlightPull * dt);
                 outwards -= taken;
-                return over < 0f ? Mathf.Max(outwards, Mathf.Min(SlackSpeed, -over / dt)) : outwards < 0.2f ? Mathf.Max(-over / dt, -tuning.StretchRecovery) : outwards;
+                return over < 0f ? Mathf.Max(outwards, Mathf.Min(SlackSpeed, -over / dt)) : outwards < 0.2f ? Mathf.Max(-over / dt, -recovery) : outwards;
             }
-            return Mathf.Max(-over / dt, Mathf.MoveTowards(outwards, -tuning.StretchRecovery, tuning.FlightPull * dt));
+            return Mathf.Max(-over / dt, Mathf.MoveTowards(outwards, -recovery, tuning.FlightPull * dt));
         }
 
         // ------------------------------------------------------------------ walls

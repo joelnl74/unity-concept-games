@@ -6,7 +6,7 @@ namespace OrangutanSandbox
     public partial class SandboxGame
     {
         [Header("Things to find and wear")]
-        [OptionalReference("The comparison scene has nothing to find; the pause menu then has no wardrobe.")]
+        [OptionalReference("The comparison scene has nothing to find; the pause menu then has no backpack.")]
         [SerializeField] PlayerCosmetics cosmetics;
 
         public PlayerCosmetics Cosmetics => cosmetics;

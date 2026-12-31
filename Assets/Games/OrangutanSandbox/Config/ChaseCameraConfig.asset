@@ -44,7 +44,8 @@ MonoBehaviour:
   FreeStep: 2.5
   HiddenWeight: 5
   GoRoundTime: 0.6
-  LostTime: 0.2
+  LostTime: 0.24
+  FlyTime: 0.1
   LostSpeed: 18
   ReliefDelay: 0.6
   ReliefFrom: 1.1

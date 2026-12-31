@@ -63,6 +63,16 @@ MonoBehaviour:
   DragPushing: 0.25
   DragIdle: 0.9
   WallBounce: 0.35
+  KeepMovingAfter: 0.25
+  SwingOnHang: 0.1
+  SwingOnTiming: 0.75
+  SwingOnPast: 0.66
+  SwingOnSpeed: 7.5
+  SwingOnBoost: 0.12
+  SwingOnLeast: 0.5
+  SwingOnLongest: 2.5
+  SwingOnWidth: 60
+  SwingOnPump: 1
   DropKeeps: 1
   HopKeeps: 1
   HopSpeed: 9.4

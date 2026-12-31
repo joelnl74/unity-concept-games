@@ -104,7 +104,7 @@ namespace OrangutanSandbox.Tests
                 ("shop", () => game.Menus.ShowShop(ShopCounter.Placed.First())),
                 ("found", () => game.Menus.ShowFound(stage.Cap)),
                 ("treehouse", () => game.Home.Page.Open(game)),
-                ("wardrobe", () => Menu("openWardrobe")),
+                ("backpack", () => Menu("openBackpack")),
                 ("settings", () => Menu("openSettings")),
                 ("log", () => Menu("openLog")),
             };

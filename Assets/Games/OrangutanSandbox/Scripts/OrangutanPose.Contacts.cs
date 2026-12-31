@@ -312,9 +312,25 @@ namespace OrangutanSandbox
                 ScaleArm(n);
             }
             LimbIk.Solve(to, hint, isArm ? Upper : ThighBone, isArm ? ForeBone : ShinBone, softness, false, out var first, out var second);
-            var front = isArm ? -hint : hint;       // the inside of an elbow, but the front of a knee
-            SetQ(Shaft(n), LimbIk.Hanging(first, front), k);
-            SetQ(Lower(n), LimbIk.Hanging(second, front), k);
+            float front = isArm ? 1f : -1f;       // the inside of an elbow, but the front of a knee
+            var along = to.sqrMagnitude > 1e-8f ? to.normalized : Vector3.down;
+            SetQ(Shaft(n), LimbIk.Hanging(first, front * LimbIk.InsideOf(first, along, hint)), k);
+            SetQ(Lower(n), LimbIk.Hanging(second, front * LimbIk.InsideOf(second, along, hint)), k);
+        }
+
+        /// <summary>Where a limb that has to turn right round passes its joint: in front of the body and below it. In the world.</summary>
+        Vector3 Around(int n) => Quaternion.Euler(0f, drawnFacing, 0f) * (n < Hands ? new Vector3(SideOf(n) * 0.3f, -0.6f, 0.8f) : new Vector3(SideOf(n) * 0.3f, -1f, 0.2f));
+
+        /// <summary>
+        /// The way from shoulder or hip to where wrist or ankle should be, no further round from the drawn one than a limb turns in
+        /// this time. All in the world; behind is what is left, in degrees.
+        /// </summary>
+        Vector3 Round(int n, Vector3 way, float degreesPerSecond, float seconds, out float behind)
+        {
+            var drawn = model.TransformPoint(jointNow[n]) - Shaft(n).T.position;
+            var now = drawn.sqrMagnitude > 1e-6f && way.sqrMagnitude > 1e-6f ? LimbIk.TurnTo(drawn, way, Around(n), degreesPerSecond * seconds) : way.normalized;
+            behind = Vector3.Angle(now, way);
+            return now;
         }
 
         void DrawContacts(float seconds)
@@ -345,7 +361,10 @@ namespace OrangutanSandbox
                     // on its way in from where it was, on its way out to where the pose underneath has it
                     var from = contact.IsPlanted ? blendJoint[n] : model.InverseTransformPoint(Lower(n).T.TransformPoint(jointRest[n]));
                     var fromTurn = contact.IsPlanted ? blendTurn[n] : isAimed[n] ? turnNow[n] : Lower(n).Now;
-                    joint = Vector3.Lerp(from, joint, weight);
+                    // round the shoulder or the hip as well, never through it
+                    Vector3 root = model.InverseTransformPoint(Shaft(n).T.position), start = from - root, end = joint - root;
+                    var way = LimbIk.TurnTo(start, end, Quaternion.Inverse(model.rotation) * Around(n), weight * Vector3.Angle(start, end));
+                    joint = root + way * Mathf.Lerp(start.magnitude, end.magnitude, weight);
                     turn = Quaternion.Slerp(fromTurn, turn, weight);
                 }
                 Bend(n, joint, contact.Hint, 1f, contact.MaxStretch);

@@ -542,6 +542,12 @@ namespace OrangutanSandbox.Tests
                 ("host", HostPause),
                 ("host leaving", HostLeaving),
                 ("wardrobe", Wardrobe),
+                ("pack items", () => Pack("packItems", null)),
+                ("pack hidden", () => Pack("packCollection", "collectionTab0")),
+                ("pack clothes", () => Pack("packCollection", "collectionTab1")),
+                ("pack home", () => Pack("packCollection", "collectionTab2")),
+                ("pack stunts", () => Pack("packCollection", "collectionTab3")),
+                ("pack photos", () => Pack("packCollection", "collectionTab4")),
                 ("outfitter", () => Shop("Outfitter", false)),
                 ("bakery", () => Shop("Bakery", false)),
                 ("books", () => Shop("Books", false)),
@@ -641,7 +647,20 @@ namespace OrangutanSandbox.Tests
         {
             game.Menus.ShowInvite(null, null);
             yield return Menu(MenuScreen.Pause, 0);
-            UiPress.Submit(menus.Q("openWardrobe"));
+            UiPress.Submit(menus.Q("openBackpack"));
+            UiPress.Submit(menus.Q("packClothes"));
+            yield return Frames(3);
+        }
+
+        /// <summary>With three things on the rack, and most of the collection still to be found.</summary>
+        IEnumerator Pack(string page, string group)
+        {
+            PackStage.Rack(game, 3);
+            yield return Menu(MenuScreen.Pause, 0);
+            UiPress.Submit(menus.Q("openBackpack"));
+            UiPress.Submit(menus.Q(page));
+            if (group != null) UiPress.Submit(menus.Q(group));
+            game.Menus.Backpack.First.Focus();
             yield return Frames(3);
         }
 

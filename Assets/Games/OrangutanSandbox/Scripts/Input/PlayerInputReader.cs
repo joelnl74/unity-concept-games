@@ -20,12 +20,12 @@ namespace OrangutanSandbox
 
         private InputActionAsset own;
         private InputActionMap gameplayMap, cartMap, alwaysMap, uiMap;
-        private InputAction move, look, traverse, drop, interact, use, callCart;
+        private InputAction move, look, traverse, drop, interact, use, callCart, aim, turnCamera;
         private InputAction steer, throttle, brake, handbrake, cartUse;
-        private InputAction pause, debug, anyButton, anyStick, anyPointer, previousPage, nextPage;
+        private InputAction pause, debug, backpack, anyButton, anyStick, anyPointer, previousPage, nextPage;
         private InputDevice[] assigned;
         private InputDevice touched;
-        private bool isUseLatched, isHandbrakeLatched;
+        private bool isUseLatched, isHandbrakeLatched, isTraverseLatched;
         private bool isBlocked;
         private float mouseTravel;
 
@@ -134,6 +134,8 @@ namespace OrangutanSandbox
             interact = own.FindAction(InputNames.Interact, true);
             use = own.FindAction(InputNames.Use, true);
             callCart = own.FindAction(InputNames.CallCart, true);
+            aim = own.FindAction(InputNames.Aim, true);
+            turnCamera = own.FindAction(InputNames.TurnCamera, true);
             steer = own.FindAction(InputNames.Steer, true);
             throttle = own.FindAction(InputNames.Throttle, true);
             brake = own.FindAction(InputNames.Brake, true);
@@ -141,6 +143,7 @@ namespace OrangutanSandbox
             cartUse = own.FindAction(InputNames.CartUse, true);
             pause = own.FindAction(InputNames.Pause, true);
             debug = own.FindAction(InputNames.Debug, true);
+            backpack = own.FindAction(InputNames.Backpack, true);
             anyButton = own.FindAction(InputNames.AnyButton, true);
             anyStick = own.FindAction(InputNames.AnyStick, true);
             anyPointer = own.FindAction(InputNames.AnyPointer, true);
@@ -188,8 +191,9 @@ namespace OrangutanSandbox
         }
 
         /// <summary>A toggled hold ends when there is nothing left to hold it for. Called by the orangutan every frame.</summary>
-        public void SetContext(bool isDriving, bool holdsTool)
+        public void SetContext(bool isDriving, bool holdsTool, bool isOffTheGround)
         {
+            isTraverseLatched &= isOffTheGround;
             isHandbrakeLatched &= isDriving;
             isUseLatched &= holdsTool;
         }
@@ -203,6 +207,7 @@ namespace OrangutanSandbox
             {
                 frame.Pause = pause.WasPressedThisFrame();
                 frame.Debug = debug.WasPressedThisFrame();
+                frame.Backpack = backpack.WasPressedThisFrame() && !(isBlocked && IsMenuControl(backpack.activeControl));
                 if (isBlocked)
                 {
                     frame.Page = (nextPage.WasPressedThisFrame() ? 1 : 0) - (previousPage.WasPressedThisFrame() ? 1 : 0);
@@ -216,15 +221,37 @@ namespace OrangutanSandbox
             Current = frame;
         }
 
+        /// <summary>A player can give the backpack a key that already moves, confirms or turns pages in the menus. There it keeps doing that.</summary>
+        private bool IsMenuControl(InputControl control)
+        {
+            if (control == null)
+            {
+                return false;
+            }
+            foreach (InputAction action in uiMap.actions)
+            {
+                foreach (InputControl other in action.controls)
+                {
+                    if (other == control || other == control.parent && other is not InputDevice)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return control is UnityEngine.InputSystem.Controls.KeyControl { keyCode: Key.Tab };      // UI Toolkit listens to this one by itself
+        }
+
         // ------------------------------------------------------------------ reading
         private void ReadGameplay(ref InputFrame frame)
         {
             frame.Move = Longest(Keys(move), Stick(move, config.Move));
             ReadLook(ref frame);
-            frame.Traverse = traverse.WasPressedThisFrame();
+            frame.Traverse = ReadTraverse();
             frame.Drop = drop.WasPressedThisFrame();
             frame.Interact = interact.WasPressedThisFrame();
             frame.CallCart = callCart.WasPressedThisFrame();
+            frame.Aim = aim.WasPressedThisFrame();
+            frame.TurnCamera = turnCamera.WasPressedThisFrame();
             bool usePressed = use.WasPressedThisFrame(), cartUsePressed = cartUse.WasPressedThisFrame();
             if (Options.ToggleUse && (usePressed || cartUsePressed))
             {
@@ -232,6 +259,18 @@ namespace OrangutanSandbox
             }
             frame.Use = new ButtonInput { Pressed = usePressed, Held = Options.ToggleUse ? isUseLatched : use.IsPressed() };
             frame.CartUse = new ButtonInput { Pressed = cartUsePressed, Held = Options.ToggleUse ? isUseLatched : cartUse.IsPressed() };
+        }
+
+        /// <summary>Toggled, the press that ends it is only that: the game sees the button come up.</summary>
+        private ButtonInput ReadTraverse()
+        {
+            bool isPressed = traverse.WasPressedThisFrame();
+            if (Options.KeepMoving != KeepMovingMode.Toggle)
+            {
+                return new ButtonInput { Pressed = isPressed, Held = traverse.IsPressed() };
+            }
+            isTraverseLatched ^= isPressed;
+            return new ButtonInput { Pressed = isPressed && isTraverseLatched, Held = isTraverseLatched };
         }
 
         private void ReadCart(ref InputFrame frame)
@@ -322,7 +361,7 @@ namespace OrangutanSandbox
         private void LetGo()
         {
             Current = default;
-            isUseLatched = isHandbrakeLatched = false;
+            isUseLatched = isHandbrakeLatched = isTraverseLatched = false;
             mouseTravel = 0f;
             touched = null;
         }

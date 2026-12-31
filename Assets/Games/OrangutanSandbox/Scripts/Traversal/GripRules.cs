@@ -104,7 +104,7 @@ namespace OrangutanSandbox
             {
                 return GripRejection.NoFreeHand;
             }
-            if (query.IsFromCart && grip.Kind == GripKind.LampPost)
+            if (query.IsFromCart && grip.Kind is GripKind.LampPost or GripKind.Rope)
             {
                 return GripRejection.NotFromTheCart;
             }

@@ -78,7 +78,7 @@ namespace OrangutanSandbox.Tests
         {
             public float Speed, Slip, LeapSpeed, LeapX, FromMark, Seconds, CartAhead, CartSpeed;
             public int Fps;
-            public bool Landed;
+            public bool Landed, IsHeld;     // IsHeld: one press for the whole flight, and off above the cart
             public string End;
             public Recorder Log;
 
@@ -161,6 +161,10 @@ namespace OrangutanSandbox.Tests
             run.Log = game.gameObject.AddComponent<Recorder>();
             run.Log.Ape = ape;
             run.Log.Cart = cart;
+            KeepMovingMode before = ape.Input.Options.KeepMoving;
+            ape.Input.Options.StopSaving();
+            ape.Input.Options.KeepMoving = KeepMovingMode.Hold;
+            ape.ExternalTraverse = run.IsHeld;
             ape.PressTraverse();     // the stick is already towards the cafe
 
             // the same simple player every time: hold east, let go on a forward swing, keep to the holds until the landing is near
@@ -174,7 +178,13 @@ namespace OrangutanSandbox.Tests
                 if (ape.State == ApeState.Cart) { run.End = "in the cart"; break; }
                 if (ape.State == ApeState.Flop) { run.End = "flopped"; break; }
                 if (ape.State == ApeState.Ground && ape.transform.position.y < 3f) { run.End = "on the street"; break; }
-                if (ape.State == ApeState.Swing)
+                if (run.IsHeld)
+                {
+                    if (ape.WaitsAboveCart) ape.ExternalTraverse = false;
+                    else if (!ape.ExternalTraverse && ape.State == ApeState.Air && ape.CartTargeted) ape.PressTraverse();
+                    else if (ape.State == ApeState.Ground && ape.StateTime > 0.2f) { ape.ExternalTraverse = true; ape.PressTraverse(); }
+                }
+                else if (ape.State == ApeState.Swing)
                 {
                     bool near = ape.transform.position.x > mark.x - LandingRadius;
                     bool offered = near ? ape.CartTargeted || ape.Target != null : ape.Target != null && !ape.CartTargeted;
@@ -185,6 +195,8 @@ namespace OrangutanSandbox.Tests
                 else if (ape.State == ApeState.Ground && ape.StateTime > (ape.Target != null ? 0.2f : 0.6f)) ape.PressTraverse();     // on a roof: reach, or hop on
                 yield return null;
             }
+            ape.ExternalTraverse = false;
+            ape.Input.Options.KeepMoving = before;
             yield return new WaitForFixedUpdate();
             var off = ape.transform.position - mark;
             off.y = 0f;
@@ -195,6 +207,15 @@ namespace OrangutanSandbox.Tests
             run.Landed = ape.State == ApeState.Cart && game.StuntsDone == 1 && run.FromMark < LandingRadius;
             Debug.Log(run.Line());
             Time.captureFramerate = 0;
+        }
+
+        /// <summary>The same flight with one press that stays down until it hangs over the cart.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator CartRooftopCartWithTheButtonHeld([Values(30, 60, 120)] int fps)
+        {
+            var run = new Run { Speed = 9, Fps = fps, IsHeld = true };
+            yield return Play(run);
+            Assert.IsTrue(run.Landed, run.Line());
         }
 
         [UnityTest, Timeout(900000)]

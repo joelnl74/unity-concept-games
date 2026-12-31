@@ -96,6 +96,15 @@ namespace OrangutanSandbox
         public string ShimmyHint = "Move along the edge, hand over hand";
         [Tooltip("Seconds it stays.")]
         [Min(0f)] public float ShimmyHintTime = 5f;
+        [Tooltip("While it hangs on a hold with another one ahead, behind the key for jumping. Goes away for good once the player has done it.")]
+        public string HoldToSwingHint = "Hold to swing on from hold to hold";
+        [Tooltip("The same for a player who chose to press once instead of hold.")]
+        public string PressToSwingHint = "Press to swing on from hold to hold";
+        [Tooltip("While it swings on by itself.")]
+        public string LetGoToFlyHint = "Let go of the button to fly off";
+        public string PressToFlyHint = "Press again to fly off";
+        [Tooltip("Seconds each of these stays.")]
+        [Min(0f)] public float SwingOnHintTime = 5f;
         public string CartDeliveredText = "Cart delivered to the nearest bit of road.";
         public string CartSunkText = "The harbour crew fished the cart out. Again.";
         [Tooltip("Shown once this many people have been knocked over.")]

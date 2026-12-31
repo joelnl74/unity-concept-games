@@ -15,6 +15,10 @@ MonoBehaviour:
   TypeName: Fruit crate
   HitSound: {fileID: 8300000, guid: 8cde2775417528e4ebfa6bc3e1af6cfa, type: 3}
   Food: 0
+  id: prop.fruit_crate
+  displayName: Crate of fruit
+  use: Throw it to knock things over.
+  icon: {fileID: 2800000, guid: c2cd01602c9af994ea343458bcc85474, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0

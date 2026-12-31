@@ -614,12 +614,14 @@ namespace OrangutanSandbox
         bool hasHeadPlace;
 
         /// <summary>
-        /// On a wall the arms go up beside the head. Where one would go through it, the head leans and moves out of its way.
+        /// On a wall and on a hold the arms go up beside the head. Where one would go through it, the head leans and moves out of its way.
         /// After the arms are in place, because those cannot give: their hands hold on.
         /// </summary>
         void KeepHeadClear(float dt)
         {
-            bool isOn = ape.State == ApeState.Climb && isOnWall && HasLimbEnds && hasSpine;
+            bool isWall = ape.State == ApeState.Climb && isOnWall, isOn = (isWall || ape.State == ApeState.Swing || ape.State == ApeState.Reach && !ape.ReachingCart) && HasLimbEnds && hasSpine;
+            Quaternion ahead = isWall ? wall : Quaternion.Euler(0f, drawnFacing, 0f);
+            int drinks = DrinkInHand == null ? -1 : inHand != null || ape.HandSide <= 0 ? 1 : 0;        // the hand with a can comes to the mouth
             if (!isOn && headAway.sqrMagnitude < 1e-7f && Mathf.Abs(turnedBack) < 0.1f)
             {
                 return;
@@ -632,8 +634,8 @@ namespace OrangutanSandbox
             head.T.localPosition = headPlace;
             ClimbPoseConfig look = ClimbLook;
             Vector3 neck = head.T.position, away = Vector3.zero;
-            turnedBack = Mathf.Lerp(turnedBack, isOn ? TurnBack(neck, look) : 0f, 1f - Mathf.Exp(-30f * dt));
-            head.T.rotation = Quaternion.AngleAxis(turnedBack, wall * Vector3.up) * head.T.rotation;
+            turnedBack = Mathf.Lerp(turnedBack, isWall ? TurnBack(neck, look) : 0f, 1f - Mathf.Exp(-30f * dt));
+            head.T.rotation = Quaternion.AngleAxis(turnedBack, ahead * Vector3.up) * head.T.rotation;
             Vector3 skull = headSocket.position - headSocket.up * SkullUnderSocket, face = headSocket.position + headSocket.rotation * Muzzle;
             if (isOn)
             {
@@ -641,16 +643,20 @@ namespace OrangutanSandbox
                 {
                     for (int n = 0; n < Hands; n++)
                     {
+                        if (!isWall && n == drinks)
+                        {
+                            continue;
+                        }
                         Vector3 shoulder = upperArm[n].T.position, elbow = foreArm[n].T.position, wrist = foreArm[n].T.TransformPoint(jointRest[n]);
                         away += OutOfTheWay(skull + away, shoulder, elbow, look.HeadRoom.x) + OutOfTheWay(skull + away, elbow, wrist, look.HeadRoom.x);
                         away += OutOfTheWay(face + away, shoulder, elbow, look.HeadRoom.y) + OutOfTheWay(face + away, elbow, wrist, look.HeadRoom.y);
                     }
-                    away -= wallOut * Mathf.Min(0f, Vector3.Dot(away, wallOut));        // never into the wall
+                    away -= isWall ? wallOut * Mathf.Min(0f, Vector3.Dot(away, wallOut)) : Vector3.zero;        // never into the wall
                 }
-                away = Quaternion.Inverse(wall) * away;
+                away = Quaternion.Inverse(ahead) * away;
             }
-            headAway = Vector3.Lerp(headAway, away, 1f - Mathf.Exp(-24f * dt));
-            Vector3 up = skull - neck, place = up + wall * headAway;
+            headAway = Vector3.Lerp(headAway, away, 1f - Mathf.Exp((isWall ? -24f : -9f) * dt));
+            Vector3 up = skull - neck, place = up + ahead * headAway;
             Quaternion lean = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(up, place), look.HeadLean);
             head.T.SetPositionAndRotation(neck + Vector3.ClampMagnitude(place - lean * up, look.HeadSlide), lean * head.T.rotation);
         }

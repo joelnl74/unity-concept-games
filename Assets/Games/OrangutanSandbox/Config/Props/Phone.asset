@@ -15,6 +15,10 @@ MonoBehaviour:
   TypeName: Phone
   HitSound: {fileID: 8300000, guid: e0c09fca9b1c036438b91836aba2665b, type: 3}
   Food: 0
+  id: prop.phone
+  displayName: Phone
+  use: It belongs to somebody. Give it back, or see what a shop pays.
+  icon: {fileID: 2800000, guid: 0534241efe3eccf4cba555dbc067a473, type: 3}
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}
   WindHeight: 0
@@ -26,3 +30,6 @@ MonoBehaviour:
   DustHit: 7
   NoisePerSpeed: 0.5
   NoiseMax: 3
+  Bits: 0
+  BitsColor: {r: 1, g: 1, b: 1, a: 1}
+  BitsHit: 4.5

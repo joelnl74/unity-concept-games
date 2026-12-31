@@ -27,6 +27,8 @@ namespace OrangutanSandbox
         public Quaternion FromTurn;
         /// <summary>Way the elbow or knee points, in the space of the model.</summary>
         public Vector3 Hint;
+        /// <summary>Degrees the limb still has to turn to point where it should. It does not land before it is there.</summary>
+        public float Behind;
 
         public void Go(GaitStep step)
         {
@@ -34,6 +36,7 @@ namespace OrangutanSandbox
             Age = 0f;
             Progress = 0f;
             HasLand = false;
+            Behind = 0f;
             Left = float.MaxValue;
         }
     }

@@ -16,6 +16,28 @@ namespace OrangutanSandbox
         [Tooltip("A contact further than this beyond the reach of its limb is dropped at once, metres. Catches teleports and lost supports.")]
         [SerializeField, Min(0.05f)] private float breakDistance = 0.6f;
 
+        [Header("How fast a limb turns")]
+        [Tooltip("Degrees per second an arm or leg in the air turns round its shoulder or hip at most: standing, and from half the speed of a run. A stride needs 1350 walking and 3000 running.")]
+        [SerializeField] private Vector2 limbTurn = new Vector2(1600f, 3200f);
+
+        [Header("Taking a hold in flight")]
+        [Tooltip("Seconds in which the body gets going from all fours into the pose of a jump or a flight.")]
+        [SerializeField, Range(0f, 0.4f)] private float takeOffSeconds = 0.12f;
+        [Tooltip("How far the reaching hand may be behind its way to the hold, as a share of the time that is left. It closes on the hold together with the body.")]
+        [SerializeField, Range(0.02f, 1f)] private float reachBehind = 0.2f;
+        [Tooltip("Degrees the body turns towards a hold that is on the other side of it than the arm that holds on. Without it the arm lies across its throat.")]
+        [SerializeField, Range(0f, 90f)] private float swingTurnIn = 70f;
+        [Tooltip("Degrees per second it is drawn to turn round, hanging on a hold and in the air.")]
+        [SerializeField, Range(90f, 1440f)] private float swingTurnRate = 540f;
+        [Tooltip("It turns round on a hold only while it hangs below it: hardly any more from this angle on, degrees from hanging straight down.")]
+        [SerializeField, Range(40f, 180f)] private float swingTurnBelow = 75f;
+        [Tooltip("Seconds in which the body gets going from the pose of the flight into the swing.")]
+        [SerializeField, Range(0f, 0.4f)] private float swingInSeconds = 0.14f;
+        [Tooltip("How much of its speed the body loses against the hold when the hand closes: at 1 it stops there for a moment, above that it would go backwards.")]
+        [SerializeField, Range(0f, 1.3f)] private float grabHangBack = 1f;
+        [Tooltip("Seconds in which it loses that. At 0 the body stops from one frame to the next.")]
+        [SerializeField, Range(0f, 0.2f)] private float grabSlowSeconds = 0.08f;
+
         [Header("Elbows and knees")]
         [Tooltip("The last metres of reach are used up gradually, so elbows and knees never snap straight.")]
         [SerializeField, Range(0f, 0.06f)] private float limbSoftness = 0.018f;
@@ -289,6 +311,15 @@ namespace OrangutanSandbox
         public float ReleaseBlendSeconds => releaseBlendSeconds;
         public float StateChangeBlendSeconds => stateChangeBlendSeconds;
         public float BreakDistance => breakDistance;
+        public Vector2 LimbTurn => limbTurn;
+        public float TakeOffSeconds => takeOffSeconds;
+        public float ReachBehind => reachBehind;
+        public float SwingTurnIn => swingTurnIn;
+        public float SwingTurnRate => swingTurnRate;
+        public float SwingTurnBelow => swingTurnBelow;
+        public float SwingInSeconds => swingInSeconds;
+        public float GrabHangBack => grabHangBack;
+        public float GrabSlowSeconds => grabSlowSeconds;
         public float LimbSoftness => limbSoftness;
         public float StretchSoftness => stretchSoftness;
         public float JointPlay => jointPlay;

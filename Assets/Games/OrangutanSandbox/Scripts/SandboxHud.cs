@@ -82,6 +82,7 @@ namespace OrangutanSandbox
         TeachingHints teaching, driving;        // the first steps and the first drive; each waits while the other one fits
         bool hasDriven, isTeaching, wasInCart;
         readonly EdgeHint edgeHint = new EdgeHint();
+        readonly SwingOnHint swingOnHint = new SwingOnHint();
         string title = "", task = "", promptVerb;
         Vector2 speechPoint;
         Rect speechRoom;
@@ -348,11 +349,12 @@ namespace OrangutanSandbox
             var show = game.Options.Job;
             bool wanted = show == HudShow.Always || show == HudShow.WhenNeeded && (Time.time < jobUntil || game.Menus.Screen == MenuScreen.Pause);     // the pause menu reminds of it
             job.Fade(wanted && HasCorners && !PromptCovers(job.Element.layout, inside), FadeRate, Time.unscaledDeltaTime);
+            toasts.IsCovered = !game.IsHomeOpen && game.Menus.Screen is MenuScreen.Pause or MenuScreen.Settings or MenuScreen.Log;     // the cards in the middle
             toasts.Tick(Time.unscaledDeltaTime);
         }
 
         /// <summary>The one rule for job, map and coins: a wide card needs their corners. The small pause card leaves them alone.</summary>
-        bool HasCorners => !game.IsHomeOpen && game.Menus.Screen is (MenuScreen.None or MenuScreen.Pause);
+        bool HasCorners => !game.IsHomeOpen && !ape.IsPhotographing && game.Menus.Screen is (MenuScreen.None or MenuScreen.Pause);
 
         /// <summary>The job comes back for whoever sits down in the cart, and near the end of it says how far there is to go.</summary>
         void UpdateJob()
@@ -488,7 +490,8 @@ namespace OrangutanSandbox
             }
             isTeaching = lesson != null;
             edgeHint.Tick(ape, this, game.Rules, lesson != null || HintShown != null, dt);
-            if (game.InputBlocked) hint.Show(false);        // the menu has its own line of keys in this place
+            swingOnHint.Tick(ape, this, game.Rules, lesson != null || HintShown != null, dt);
+            if (game.InputBlocked || ape.IsPhotographing) hint.Show(false);        // the menu has its own line of keys in this place
             else hint.Fade(Time.time < hintUntil, FadeRate, dt);
         }
 
@@ -500,6 +503,8 @@ namespace OrangutanSandbox
             _ => "Look at the board"
         };
 
+        string SwingVerb => !ape.CanKeepMoving ? "Swing" : ape.TogglesKeepMoving ? "Swing on" : "Hold to swing on";
+
         static string VerbFor(TraverseOffer offer) => offer == TraverseOffer.Climb ? "Climb" : offer == TraverseOffer.Vault ? "Vault" : "Climb up";
 
         void UpdatePrompt(Vector2 screen, Rect inside)
@@ -508,25 +513,24 @@ namespace OrangutanSandbox
             string verb = null;
             Vector3 at = default;
             bool isGrab = false;
-            if (!game.InputBlocked)
+            if (!game.InputBlocked && !ape.IsPhotographing)
             {
-                bool mark = ape.MarksTarget;
-                if (mark && ape.CartTargeted) { action = HudAction.Traverse; verb = "Drop in"; at = game.Cart.SeatPosition + Vector3.up * 1.4f; isGrab = true; }
+                bool mark = ape.MarksTarget && (!ape.SwingsOn || ape.WaitsAboveCart);      // nothing to press while it swings on by itself
+                if (mark && ape.CartTargeted) { action = HudAction.Traverse; verb = ape.WaitsAboveCart && !ape.TogglesKeepMoving ? "Let go to drop in" : "Drop in"; at = game.Cart.SeatPosition + Vector3.up * 1.4f; isGrab = true; }
                 else if (mark && ape.Offer != TraverseOffer.None) { action = HudAction.Traverse; verb = VerbFor(ape.Offer); at = ape.OfferPoint; isGrab = true; }
-                else if (mark && ape.Target != null) { action = HudAction.Traverse; verb = ape.State == ApeState.Swing ? "Swing" : ape.State == ApeState.Cart ? "Leap" : "Grab"; at = ape.TargetPoint; isGrab = true; }
+                else if (mark && ape.Target != null) { action = HudAction.Traverse; verb = ape.State == ApeState.Swing ? SwingVerb : ape.State == ApeState.Cart ? "Leap" : "Grab"; at = ape.TargetPoint; isGrab = true; }
                 // the key asks the same question, so the prompt cannot name anything else
                 var use = ape.Interaction;
-                bool isParked = verb == null && ape.State == ApeState.Cart && Mathf.Abs(game.Cart.Speed) < 1f;
                 if (ape.OnFeet && use == Interaction.EnterCart) { action = HudAction.Interact; verb = game.Cart.FreeSeat == CartSeat.Passenger ? "Ride along" : "Drive"; at = game.Cart.SeatPosition + Vector3.up * 1.0f; isGrab = false; }
                 else if (use == Interaction.Snatch) { action = HudAction.Interact; verb = takeFrom.For(ape.NearPerson.Things.Loot.Definition.Label); at = ape.NearPerson.transform.position + Vector3.up * 1.9f; isGrab = false; }
                 else if (use == Interaction.GiveBack) { action = HudAction.Interact; verb = "Give it back"; at = ape.NearPerson.transform.position + Vector3.up * 1.9f; isGrab = false; }
-                else if (use == Interaction.PickUp && (ape.OnFeet || isParked)) { action = HudAction.Interact; verb = ape.NearProp.IsBlower ? "Leaf blower" : "Pick up"; at = ape.NearProp.Centre + Vector3.up * 0.25f; isGrab = false; }
+                else if (use == Interaction.PickUp && ape.OnFeet) { action = HudAction.Interact; verb = ape.NearProp.IsBlower ? "Leaf blower" : "Pick up"; at = ape.NearProp.Centre + Vector3.up * 0.25f; isGrab = false; }
                 else if (use == Interaction.Drink && verb == null) { action = HudAction.Interact; verb = ape.Carried.Drink.Config.Verb; at = ape.Centre + Vector3.up * 1.15f; }
                 if (game.PickupInReach is { } find) { action = HudAction.Interact; verb = take.For(find.Item.DisplayName); at = find.Point + Vector3.up * 0.25f; isGrab = false; }
                 else if (game.CounterInReach is { } counter) { action = HudAction.Interact; verb = ape.Carried != null && counter.Shop.WishFor(ape.Carried) != null ? "Sell or shop" : "Shop"; at = counter.SignPoint; isGrab = false; }
                 else if (game.HomeOffer is { Use: not HomeUse.None } home) { action = HudAction.Interact; verb = HomeVerb(home); at = home.Point; isGrab = false; }
                 if (verb == null && ape.CanClimbDown) { action = HudAction.Drop; verb = "Climb down"; at = ape.DownPoint; isGrab = false; }
-                if (verb == null && ape.Carried != null && use != Interaction.None) { action = HudAction.Use; verb = ape.Carried.IsBlower ? "Blow" : "Throw"; at = ape.Centre + Vector3.up * 1.15f; }
+                if (verb == null && ape.Carried != null && use != Interaction.None) { action = HudAction.Use; verb = ape.Carried.IsBlower ? "Blow" : ape.HoldsCamera ? "Take photos" : "Throw"; at = ape.Centre + Vector3.up * 1.15f; }
             }
             Vector2 p = default;
             bool ahead = verb != null && ToPanel(at, screen, out p);

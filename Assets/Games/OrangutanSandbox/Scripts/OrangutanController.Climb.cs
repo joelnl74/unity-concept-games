@@ -28,7 +28,7 @@ namespace OrangutanSandbox
         private bool canClimbUp, canVault, canClimbDown;
 
         private ClimbConfig Climbs => tuning.Climb;
-        private ClimbMotor Motor => climbMotor ??= new ClimbMotor(Climbs);
+        private ClimbMotor Motor => climbMotor ??= new ClimbMotor(Climbs, Size);
 
         /// <summary>What the traverse button does here instead of going for a hold or jumping. The prompt says the same.</summary>
         public TraverseOffer Offer { get; private set; }
@@ -78,7 +78,7 @@ namespace OrangutanSandbox
                     {
                         Take(TraverseOffer.Climb, wallPoint);
                     }
-                    else if (IsVaultAhead(isPressed: false) && !IsHoldAhead())
+                    else if (IsVaultAhead(isPressed: false) && !IsHoldFirst())
                     {
                         Take(TraverseOffer.Vault, obstacle.Edge);
                     }
@@ -175,6 +175,13 @@ namespace OrangutanSandbox
             }
             Vector3 to = Vector3.ProjectOnPlane(TargetPoint - Centre, Vector3.up);
             return to.magnitude < 1.2f || Vector3.Angle(to, MoveInput) < Climbs.VaultHoldAngle;
+        }
+
+        /// <summary>The hold comes before the end of the vault. One further on can be taken after it, so the obstacle wins.</summary>
+        private bool IsHoldFirst()
+        {
+            const float Beyond = 0.8f;      // m behind the obstacle, where it is on its feet again
+            return IsHoldAhead() && Vector3.Dot(TargetPoint - obstacle.Edge, obstacle.Over) < obstacle.Thickness + Beyond;
         }
 
         private bool IsVaultAhead(bool isPressed)
@@ -286,7 +293,7 @@ namespace OrangutanSandbox
                 StartClimb(wallFound, wallNormal, wallPoint);
                 return true;
             }
-            if (IsVaultAhead(isPressed: true) && !IsHoldAhead())
+            if (IsVaultAhead(isPressed: true) && !IsHoldFirst())
             {
                 StartVault();
                 return true;
@@ -612,6 +619,7 @@ namespace OrangutanSandbox
         /// <summary>Lets go without a leap: of a hold or a wall. At an edge it lets itself down over it, which is the same wish.</summary>
         public void PressDrop()
         {
+            ForgetTraverse();
             if (State == ApeState.Swing)
             {
                 LetGo(false);

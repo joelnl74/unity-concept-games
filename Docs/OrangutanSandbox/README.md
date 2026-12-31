@@ -10,11 +10,13 @@ Open it from the hub, or with **Concept Games > Open Orangutan Sandbox**.
 |---|---|
 | WASD, mouse | Move or steer, look |
 | Space | The one traversal button: jump, grab, swing to the next hold, climb onto a roof, drop into the cart |
+| Space held | Swings on from hold to hold in the direction of the stick, until it is let go. Settings > Controls > Hold to keep swinging: on, press on and press off, or off |
 | C or Ctrl | Let go |
 | E | Drive or leave the cart, pick up or put down, take something from someone or give it back. The cart comes before a prop, and the prompt always names what E will do |
 | Left mouse | Throw, or use the leaf blower |
 | Shift | Handbrake |
 | R | Call the cart. During a stunt and for 20 s after it: try again from the start |
+| B | Backpack |
 | Esc, F3 | Pause, debug panel |
 
 The hand is chosen automatically, and the free hand keeps carrying.
@@ -213,6 +215,7 @@ All jump, grab and swing values are in `Config/OrangutanTuning`.
 - A grab keeps only the speed that is square to the arm. Below **Keep At Least**, **Return Share** of the loss comes back along the swing, never more than **Max Return**.
 - **Perpendicular Weight** makes Space prefer holds where the arm would meet the flight squarely.
 - **Reach Speed**, **Reach Speed Timed** and **Reach Speed Backswing** set the pace of a flight after a release at a standstill, towards the next hold and away from it. **Timed Release Speed** and **Backswing Speed** are the swing speeds at which a release counts fully as one or the other.
+- With the button held, **Swing On Speed** is the top speed on a hold and **Swing On Boost** how much of a well-timed release it gets; both are lower than for short presses, so own timing stays the fastest. **Swing On Past** is how far the body goes past the hold first. `OrangutanController.KeepMoving` says that the button is held and `OrangutanController.SwingOn` what that means on a hold; another way of moving can read the same `KeepsMoving`.
 - A fast flight rises as high as one at **Arc Speed Timed**, so it does not clip the roofs. A slow one is higher, up to **Longest Flight**.
 - F3 shows the speed before and after the last grab, what was given back, and the average kept.
 
@@ -290,9 +293,23 @@ Three arrangements of ordinary props on Main Street, below **World > Chains** in
 - Props go to sleep once they have all but stopped (`PropItem.Settle`).
 - The gaps between props matter. Run `StreetChainTests` after moving one; it logs a `[Chain]` line per run.
 
+## Backpack
+
+B on the keyboard, View on the controller, or Pause > **Backpack**. Alone the clock stops. The coins stand on top of every page; the shoulder buttons, Tab or a click turn the pages.
+
+| Page | Shows | Where it comes from |
+|---|---|---|
+| Items | What is in the hand and on the own tool rack | `BackpackContents` |
+| Clothes | What is worn and can be worn | `WardrobeScreen` |
+| Collection | Found, owned and built, x of y, and the best stunts. What is missing is an outline | `CollectionBook` |
+
+- **Something new to carry:** its `PropDefinition` needs an **Id** (`prop.toolbox`, never change it later), a **Display Name**, one line of **Use** and an **Icon**. "Check The Scene" says what is missing.
+- **Another place for things**, such as pockets later: a few lines in `BackpackContents.Find`. The page shows whatever it finds. Nothing about it is in the save yet.
+- **Another group to collect:** a few lines in `CollectionBook.Read`. It counts from the save and the catalogs and keeps no numbers of its own.
+
 ## Things to wear
 
-Pause > **Wardrobe** shows the orangutan beside five tabs: Head, Eyes, Body, Back and Feet. Each tab lists None and what the player owns. Moving to a tile tries it on, **Equip** keeps it. Tabs change with the shoulder buttons, Tab, or a click. Nothing that is worn changes how the orangutan moves.
+The page **Clothes** of the [backpack](#backpack) shows the orangutan beside five tabs: Head, Eyes, Body, Back and Feet. Each tab lists None and what the player owns. Moving to a tile tries it on, **Equip** keeps it. Nothing that is worn changes how the orangutan moves.
 
 | Item | Tab | How to get it |
 |---|---|---|
@@ -315,7 +332,7 @@ Nine more outfits are sold in the [shops](#shops).
 - **On the body:** `CosmeticWearer` puts pieces on the sockets of `Orangutan.prefab` (head, chest, pelvis, both feet). The sunglasses are the part `HeadGlasses` of the model itself, so an orangutan that is told nothing wears them.
 - **Wide brims:** a hat with **Has Wide Brim**, such as the straw hat, keeps the orangutan from holding a hand above its eyes, which would go through the brim.
 - **Hats and the neck:** on all fours and over an edge the head tips far back, into the neck and the pack. **Pushed Up** on the hat is how many degrees its back then goes up, about the front edge; the angles it starts and ends at are on `CosmeticWearer`. Keep it small (8), or the bare head shows. In the model a hat needs a lining: faces between two `len(b.f)` and `b.lining(first)`. `WearableClimbTests` measures all of it.
-- **In the cart:** an item with **Is Hidden In Cart**, such as the pack, is put away while driving, because the seat would go through it. The wardrobe still shows it.
+- **In the cart:** an item with **Is Hidden In Cart**, such as the pack, is put away while driving, because the seat would go through it. The backpack still shows it.
 - **Saving:** found, earned and worn items are saved at once, for each player separately. Saving tries again for a moment when something else holds the file. A job half done starts again when the scene reloads.
 - **Models:** `osb_wear.py` builds the clothes, the places and the wardrobe pictures. Each one is a model file of its own. The clothes are fitted to the coat with rays, so run `actors wear` after changing the body.
 - **Debug panel (F3):** "Go to the next thing to wear" and "Own everything to wear". The second one is saved in your own profile.
