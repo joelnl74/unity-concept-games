@@ -112,8 +112,9 @@ namespace OrangutanSandbox.Tests
             yield return new WaitForSeconds(0.6f);
             Assert.IsNotNull(ape.Target);
             Assert.AreSame(ape.Target, game.Highlight.Shown);
-            var prop = Object.FindObjectsByType<PropItem>().First(p => !p.IsBlower && p.Belonging == null);
-            prop.transform.position = ape.Centre + Vector3.forward * 0.7f;
+            var prop = game.Level.Props.First(p => !p.IsBlower && !p.Held && !p.IsForSale && p.Belonging == null);      // goods on a shelf are never offered
+            prop.transform.position = prop.Body.position = ape.Centre + Vector3.forward * 0.7f;
+            Physics.SyncTransforms();
             float end = Time.time + 0.5f;
             while (ape.NearProp == null && Time.time < end) yield return null;
             ape.PressInteract();

@@ -84,6 +84,11 @@ namespace OrangutanSandbox
             {
                 pose.HasWideHat = item != null && item.HasWideBrim;
             }
+            pose.Covered = At(CosmeticSlot.Head) != null ? BodyCover.Crown : BodyCover.None;
+            foreach (WornCosmetic one in worn.Values)
+            {
+                pose.Covered |= one.Item.HangsOverSeat ? BodyCover.Seat : BodyCover.None;
+            }
             Cover();
             enabled = worn.Count > 0;
         }

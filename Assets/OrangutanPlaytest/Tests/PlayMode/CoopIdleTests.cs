@@ -206,28 +206,42 @@ namespace Orangutan.Playtest.Tests
             AssertSame(Soon);
         }
 
-        /// <summary>Nothing is sent about it: both windows count how long it has been standing there.</summary>
-        [UnityTest]
-        public IEnumerator BothWindowsShowTheSameMomentOfTheClipWhileItWaits()
+        /// <summary>
+        /// Nothing is sent about it: both windows count how long it has been standing there, and work out the same rounds. What is calculated
+        /// in between is told as ever, and holds up the rounds in both.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator BothWindowsShowTheSameScratchAtTheSameMomentWhileItWaits()
         {
             yield return Open();
-            Town.ClipChoice.Idle = true;
             MakePartner(Town.Ape.transform.position);
-            foreach (Vector3 way in new[] { Vector3.right, Vector3.left })
+            var scratches = new HashSet<string>();
+            foreach (Vector3 way in new[] { Vector3.right, new Vector3(-0.8f, 0f, 0.3f), new Vector3(-0.2f, 0f, -0.7f) })
             {
                 Town.Ape.ExternalMove = way;
                 yield return Watch(0.8f);
                 Assert.IsNull(own.Playing);
                 Assert.IsNull(shown.Playing, "it waits while it walks");
                 Town.Ape.ExternalMove = Vector3.zero;
-                yield return Watch(3f, () => own.Playing != null && shown.Playing != null);
+                yield return Watch(14f, () => own.Playing != null && shown.Playing != null);
                 float apart = 0f;
                 int same = 0, other = 0;
-                yield return Watch(9f, () =>
+                string order = "";
+                yield return Watch(45f, () =>
                 {
-                    if (own.Playing == shown.Playing && own.Playing != null)
+                    ActClip mine = own.Playing, theirs = shown.Playing;
+                    if (mine == theirs)
                     {
-                        apart = Mathf.Max(apart, Mathf.Abs(own.PlayingAge - shown.PlayingAge) % (own.Playing.Seconds - Soon));
+                        if (mine != null)
+                        {
+                            float off = Mathf.Abs(own.PlayingAge - shown.PlayingAge);
+                            apart = Mathf.Max(apart, mine == own.Clips.Idle ? Mathf.Min(off, mine.Seconds - off) : off);
+                            if (mine != own.Clips.Idle && !order.EndsWith(mine.name))
+                            {
+                                order += " " + mine.name;
+                                scratches.Add(mine.name);
+                            }
+                        }
                         same++;
                     }
                     else
@@ -236,10 +250,11 @@ namespace Orangutan.Playtest.Tests
                     }
                     return false;
                 });
-                Debug.Log($"[CoopIdle] clip while it waits: {apart:0.00} s apart, the same clip in {same} frames and another one in {other}");
+                Debug.Log($"[CoopIdle] while it waits: {apart:0.00} s apart, the same in {same} frames and something else in {other};{order}");
                 Assert.Less(apart, Soon);
                 Assert.Less(other, same * 0.1f);
             }
+            Assert.Greater(scratches.Count, 1, "it always does the same");
         }
 
         [UnityTest]

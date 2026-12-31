@@ -25,6 +25,7 @@ MonoBehaviour:
   hiddenParts: []
   otherPieces: []
   hasWideBrim: 0
+  hangsOverSeat: 1
   pushedUp: 0
   isHiddenInCart: 1
   builtInPart: 

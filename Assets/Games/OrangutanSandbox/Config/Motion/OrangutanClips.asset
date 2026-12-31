@@ -12,11 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e64ad3b31e793148b7b251a206769f5, type: 3}
   m_Name: OrangutanClips
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.OrangutanClips
-  isDrinkClip: 0
+  isDrinkClip: 1
   drink: {fileID: 11400000, guid: a08ada54daf30b046be425a601ca6633, type: 2}
-  isIdleClip: 0
+  isIdleClip: 1
   idle: {fileID: 11400000, guid: eb5474ad97fbb984dadbd6fcf2cc8c82, type: 2}
-  idleMoment: {fileID: 11400000, guid: b63ca1035179ec14ca7f594864e98b91, type: 2}
-  loopsBefore: 1
+  idleMoments:
+  - {fileID: 11400000, guid: b63ca1035179ec14ca7f594864e98b91, type: 2}
+  - {fileID: 11400000, guid: 1f337af54838a494cb111a885af4dad5, type: 2}
+  - {fileID: 11400000, guid: cd38888e58303f047a5477119971bc37, type: 2}
+  standingShare: 0.5
+  everySeconds: {x: 8, y: 20}
+  otherHandShare: 0.35
   idlesAfter: 1.2
   restSeconds: 11

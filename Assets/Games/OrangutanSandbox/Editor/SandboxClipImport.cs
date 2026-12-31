@@ -18,6 +18,7 @@ namespace OrangutanSandbox.EditorTools
         private const float OtherError = 0.02f;
 
         public override int GetPostprocessOrder() => 1200;     // after ConceptModelImport
+        public override uint GetVersion() => 2;
 
         private void OnPreprocessModel()
         {
@@ -95,6 +96,15 @@ namespace OrangutanSandbox.EditorTools
             clip.loopTime = before.Length == 1 && before[0].loopTime;       // the only thing that is set by hand
             clip.loopPose = false;
             model.clipAnimations = takes;
+        }
+
+        /// <summary>A quaternion and its negative are the same turn, but halfway between them is a wild one. Only seen above 60 frames a second.</summary>
+        private void OnPostprocessAnimation(GameObject root, AnimationClip clip)
+        {
+            if (assetPath.StartsWith(Folder))
+            {
+                clip.EnsureQuaternionContinuity();
+            }
         }
     }
 }

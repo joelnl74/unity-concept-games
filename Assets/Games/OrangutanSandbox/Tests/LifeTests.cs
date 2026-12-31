@@ -174,23 +174,26 @@ namespace OrangutanSandbox.Tests
         }
 
         [UnityTest]
-        public IEnumerator DoesDifferentThingsWhileItWaits()
+        public IEnumerator DoesDifferentThingsWhileItWaits([Values(true, false)] bool isByClip)
         {
             yield return Load(30);
-            var seen = new List<IdleAct>();
-            IdleAct before = IdleAct.None;
+            game.ClipChoice.Idle = isByClip ? (bool?)null : false;      // as it ships, and the calculated fallback
+            var seen = new List<string>();
+            string before = null;
             for (float until = Time.time + 90f; Time.time < until;)
             {
                 yield return null;
-                if (pose.Act != before && pose.Act != IdleAct.None)
+                string now = pose.Playing != null && pose.Playing != pose.Clips.Idle ? pose.Playing.name : pose.Act != IdleAct.None ? pose.Act.ToString() : null;
+                if (now != before && now != null)
                 {
-                    seen.Add(pose.Act);
+                    seen.Add(now);
                 }
-                before = pose.Act;
+                before = now;
             }
             Debug.Log("[Gait] in 90 s: " + string.Join(", ", seen));
             Assert.GreaterOrEqual(seen.Distinct().Count(), 5);
-            Assert.Contains(IdleAct.Sit, seen);
+            Assert.AreEqual(isByClip, seen.Any(what => what.StartsWith("ActIdle")));
+            Assert.Contains(nameof(IdleAct.Sit), seen);
             for (int i = 1; i < seen.Count; i++)
             {
                 Assert.AreNotEqual(seen[i - 1], seen[i], "The same twice in a row");

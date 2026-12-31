@@ -43,6 +43,8 @@ namespace OrangutanSandbox
         private CosmeticPiece[] otherPieces = { };
         [SerializeField, Tooltip("For hats whose brim is in the way of a hand held above the eyes. The orangutan then never looks out like that by itself.")]
         private bool hasWideBrim;
+        [SerializeField, Tooltip("For capes and the like: it hangs down over what the orangutan sits on, which then does not scratch itself there.")]
+        private bool hangsOverSeat;
         [SerializeField, Range(0f, 30f), Tooltip("For hats: how far the neck pushes the back of it up when the head is tipped right back, as on all fours, degrees. 0 keeps it still.")]
         private float pushedUp;
         [SerializeField, Tooltip("For things on the back: they are put away while driving, where the seat would go through them.")]
@@ -69,6 +71,7 @@ namespace OrangutanSandbox
         public IReadOnlyList<string> HiddenParts => hiddenParts;
         public IReadOnlyList<CosmeticPiece> OtherPieces => otherPieces;
         public bool HasWideBrim => hasWideBrim;
+        public bool HangsOverSeat => hangsOverSeat;
         public float PushedUp => pushedUp;
         public bool IsHiddenInCart => isHiddenInCart;
         public string BuiltInPart => builtInPart;

@@ -149,8 +149,10 @@ class Pose:
         s = -1 if tag == "L" else 1
         root = self.at["UpperArm" + tag]
         a, b = bend(root, V(wrist), V(hint), UPPER, FORE)
-        front = -V(hint)
-        self.turn["UpperArm" + tag], self.turn["Forearm" + tag] = hanging(a, front), hanging(b, front)
+        # the inside of the elbow stays in the plane it bends in; taken from the hint alone it would turn right round where a bone points along that
+        along = (V(wrist) - root).normalized()
+        front = -side_of(hint, along)
+        self.turn["UpperArm" + tag], self.turn["Forearm" + tag] = (hanging(c, along.rotation_difference(c) @ front) for c in (a, b))
         self.at["Forearm" + tag] = root + a * UPPER
         self.at["Hand" + tag] = root + a * UPPER + b * FORE
         self.turn["Hand" + tag] = hand @ SPACE_REST[s].inverted() if hand is not None else self.turn["Forearm" + tag].copy()

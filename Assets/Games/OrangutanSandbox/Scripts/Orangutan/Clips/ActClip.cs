@@ -18,6 +18,9 @@ namespace OrangutanSandbox
         [SerializeField, Tooltip("It may go on while the player walks: then only head and arms follow it.")]
         private bool mayWalk;
 
+        [SerializeField, Tooltip("It does not do this by itself while something worn lies there.")]
+        private BodyCover notWhenCovered;
+
         [Header("Coming and going, seconds")]
         [SerializeField, Range(0.02f, 1f), Tooltip("From the calculated pose, or from another clip, into this one.")]
         private float blendIn = 0.3f;
@@ -25,6 +28,8 @@ namespace OrangutanSandbox
         private float blendOut = 0.35f;
         [SerializeField, Range(0.02f, 0.2f), Tooltip("The same when it is broken off: walking, jumping, grabbing. Only the look of it, the player has control at once.")]
         private float breakOff = 0.2f;
+        [SerializeField, Range(0f, 1f), Tooltip("Broken off by walking or a push: how much of the clip still holds the hand it was made for back while that sets out for the ground. More where the way starts behind or beside the body, less where it is long.")]
+        private float holdsBack = 0.35f;
 
         [Header("On the way")]
         [SerializeField, Range(0f, 1f), Tooltip("How much of where the player looks is added to the head of the clip.")]
@@ -32,16 +37,21 @@ namespace OrangutanSandbox
         [SerializeField, Tooltip("Sounds, foam and the empty can.")]
         private ClipMoment[] moments = { };
         [SerializeField] private OpenHand[] openHands = { };
+        [SerializeField, Tooltip("From when until when the hand it was made for is in the hair on its head, seconds. The hair goes along. 0 and 0: never.")]
+        private Vector2 ruffles;
         [SerializeField, Tooltip("Only for drinking: when the rim comes to the lips, is on them, leaves them and is gone, seconds. In between it is held on the lips exactly.")]
         private Vector4 atLips;
 
         public AnimationClip Clip => clip;
         public int Hand => hand;
         public bool MayWalk => mayWalk;
+        public BodyCover NotWhenCovered => notWhenCovered;
+        public bool Ruffles => ruffles.y > 0f;
         public float Seconds => clip.length;
         public float BlendIn => blendIn;
         public float BlendOut => blendOut;
         public float BreakOff => breakOff;
+        public float HoldsBack => holdsBack;
         public float FollowsLook => followsLook;
 
         public bool Moves(BodyParts part) => (parts & part) != 0;
@@ -80,6 +90,8 @@ namespace OrangutanSandbox
             }
             return false;
         }
+
+        public bool IsInHair(float age) => age >= ruffles.x && age < ruffles.y;
 
         /// <summary>0 the can is somewhere else, 1 its rim is on the lips.</summary>
         public float AtLips(float age)

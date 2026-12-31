@@ -168,13 +168,19 @@ namespace OrangutanSandbox.Tests
             Assert.IsTrue(pose.HasWideHat);
             yield return stage.StandAt(far + Vector3.up * 0.1f, 0f);
             HashSet<IdleAct> seen = new HashSet<IdleAct>();
+            HashSet<string> scratches = new HashSet<string>();      // by a clip
             Time.captureFramerate = 30;
             for (float end = Time.time + 90f; Time.time < end;)
             {
                 yield return null;
                 seen.Add(pose.Act);
+                if (pose.Playing != null)
+                {
+                    scratches.Add(pose.Playing.name);
+                }
             }
-            Assert.Greater(seen.Count, 4, "It did next to nothing: " + string.Join(", ", seen));
+            Assert.Greater(seen.Count + scratches.Count, 4, "It did next to nothing: " + string.Join(", ", seen) + ", " + string.Join(", ", scratches));
+            Assert.IsFalse(scratches.Contains("ActIdleHead"), "It scratches its head through the hat");
             Assert.IsFalse(seen.Contains(IdleAct.LookOut), "The fingers go through the brim");
 
             Assert.IsTrue(Cosmetics.Wear(CosmeticSlot.Head, null));

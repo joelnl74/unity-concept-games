@@ -18,6 +18,10 @@ namespace OrangutanSandbox.Tests
         private SandboxGame Game => stage.Game;
         private OrangutanController Ape => stage.Ape;
         private DrinkConfig Steps => can.Drink.Config;
+        private bool IsByClip => SandboxGame.Instance.ClipChoice.Drink ?? pose.Clips.IsDrinkClip;
+        private float EmptyAt => IsByClip ? pose.Clips.Drink.When(ClipEvent.Empty) : Steps.CrushesAt;
+        private float BurpAt => IsByClip ? pose.Clips.Drink.When(ClipEvent.Burp) : Steps.BurpsAt;
+        private int LastGulp => (IsByClip ? pose.Clips.Drink.CountOf(ClipEvent.Gulp) : Steps.Gulps) - 1;
 
         [UnitySetUp]
         public IEnumerator Open()
@@ -46,6 +50,17 @@ namespace OrangutanSandbox.Tests
             yield return DrinkAndThrow();
         }
 
+        /// <summary>The same with the calculated movement, which stays as the fallback.</summary>
+        [UnityTest]
+        public IEnumerator DrinksAndThrowsWithoutAClip()
+        {
+            SandboxGame.Instance.ClipChoice.Drink = false;
+            hands = new KeyHands(stage, InputSystem.AddDevice<Keyboard>(), InputSystem.AddDevice<Mouse>());
+            yield return DrinkAndThrow();
+        }
+
+        private float GulpAt(int number) => IsByClip ? pose.Clips.Drink.When(ClipEvent.Gulp, number) : Steps.GulpAt(number);
+
         private IEnumerator DrinkAndThrow()
         {
             yield return PickUp();
@@ -70,7 +85,7 @@ namespace OrangutanSandbox.Tests
                     tallest = Mathf.Max(tallest, pose.Upright);
                 }
                 Assert.AreEqual(Interaction.None, Ape.Interaction, "The key does something else while it drinks");
-                Assert.AreEqual(pose.DrinkAge > 0f && pose.DrinkAge >= Steps.CrushesAt, can.Drink.IsEmpty, "after " + pose.DrinkAge);
+                Assert.AreEqual(pose.DrinkAge > 0f && pose.DrinkAge >= EmptyAt, can.Drink.IsEmpty, "after " + pose.DrinkAge);
             }
             Debug.Log("[Drink] rim to the lips " + nearest.ToString("0.000") + " m, on two feet " + tallest.ToString("0.0"));
             Assert.IsTrue(can.Drink.IsEmpty);
@@ -100,7 +115,7 @@ namespace OrangutanSandbox.Tests
             hands = new KeyHands(stage, InputSystem.AddDevice<Keyboard>(), InputSystem.AddDevice<Mouse>());
             yield return PickUp();
             yield return hands.Interact();
-            yield return InputStage.Until(() => pose.DrinkAge > Steps.GulpAt(0), 4f);
+            yield return InputStage.Until(() => pose.DrinkAge > GulpAt(0), 4f);
             Assert.IsTrue(pose.IsDrinking);
             hands.Move(Vector2.up);
             yield return StyleCapture.Wait(0.4f);
@@ -112,7 +127,7 @@ namespace OrangutanSandbox.Tests
             yield return StyleCapture.Wait(1f);
 
             yield return hands.Interact();
-            yield return InputStage.Until(() => pose.DrinkAge > Steps.GulpAt(1), 4f);
+            yield return InputStage.Until(() => pose.DrinkAge > GulpAt(1), 4f);
             Assert.IsTrue(pose.IsDrinking);
             yield return hands.Drop();
             yield return StyleCapture.Wait(0.1f);
@@ -185,7 +200,7 @@ namespace OrangutanSandbox.Tests
             Ape.Receive(can);
             yield return StyleCapture.Wait(1f);
             pose.Drink();
-            float[] moments = { 0.02f, 0.5f, Steps.GulpAt(0), Steps.GulpAt(Steps.Gulps - 1), Steps.BurpsAt + 0.15f, Steps.CrushesAt + 0.12f };
+            float[] moments = { 0.02f, 0.5f, GulpAt(0), GulpAt(LastGulp), BurpAt + 0.15f, EmptyAt + 0.12f };
             Quaternion facing = Quaternion.Euler(0f, Ape.Facing, 0f);
             for (int i = 0; i < moments.Length; i++)
             {

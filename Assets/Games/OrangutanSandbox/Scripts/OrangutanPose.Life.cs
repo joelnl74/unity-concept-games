@@ -160,6 +160,7 @@ namespace OrangutanSandbox
         {
             bool isOut = move.Act == lastAct || move.Act == actBefore || move.Act == IdleAct.Sit && waitedFor < motion.SitAfterSeconds
                 || move.Act == IdleAct.LookOut && HasWideHat
+                || move.Act == IdleAct.Scratch && WantsIdleClip      // the clip does that better
                 || !isRoomy && (move.Act == IdleAct.Sit || IsOnTwoFeet(move.Act));
             return isOut ? 0f : move.Chance;
         }
@@ -240,7 +241,7 @@ namespace OrangutanSandbox
                     Play(wishedAct, wishedAct == IdleAct.Wave || wishedAct == IdleAct.Swat ? HandTowards(interest) : 1);
                     wishedAct = IdleAct.None;
                 }
-                else if (restedFor > (idlesByClip ? Mathf.Max(restUntil, clips.RestSeconds) : restUntil))
+                else if (restedFor > RestsFor)
                 {
                     Play(ChooseAct());
                 }
@@ -259,7 +260,9 @@ namespace OrangutanSandbox
                     EndAct(isFirst: false);
                 }
             }
-            idlesByClip = WaitsByClip(isResting);
+            bool wasByClip = idlesByClip;
+            idlesByClip = WaitsByClip(isResting, dt);
+            isClipLeaving |= wasByClip && !idlesByClip && isResting;       // from this frame on, or the gait has the hands for one frame
             bool isUp = isRising || ape.CarriesHeavy || IsDrinking || IsClipHolding, isDown = isLow && isActing && (seated > 0f || AreFeetOut || actAge > LongestStepOut);
             isQuick &= (upright > 0f || seated > 0f) && !isUp && !isDown;
             // with a can on its way down from the mouth the body does not drop away under it

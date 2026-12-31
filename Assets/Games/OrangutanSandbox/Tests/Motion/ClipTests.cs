@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using ConceptGames;
 using NUnit.Framework;
 using UnityEditor;
@@ -23,7 +24,8 @@ namespace OrangutanSandbox.Tests
         private const float Margin = 1.15f;             // of what the same move does without a clip
         private const float SameAtAnyRate = 3f;         // degrees
         private const float MostLeftOver = 60f, MostRoll = 30f;       // degrees, as in ArmRollTests
-        private const int Moments = 10;
+        private const int Moments = 10, Ages = 6;
+        private const float LooksFirst = 0.8f;          // s on two feet before a scratch
         private const int Chest = 1, UpperArmL = 3, LastArm = 6, HandL = 7, HandR = 8;     // in MotionProbe.Names
 
         private readonly List<GameObject> made = new List<GameObject>();
@@ -74,8 +76,33 @@ namespace OrangutanSandbox.Tests
                 yield return ClimbStage.Wait(0.6f);
                 Assert.IsTrue(Pose.Drink());
             }
+            else
+            {
+                yield return Wait(clip, false);
+            }
             yield return ClimbStage.Until(() => Pose.Playing == clip && Pose.PlayingAge >= age, 14f);
             Assert.AreSame(clip, Pose.Playing);
+        }
+
+        /// <summary>It gets up and does this next: looking round for a while, or a scratch.</summary>
+        private IEnumerator Wait(ActClip clip, bool isOtherHand)
+        {
+            Pose.Play(IdleAct.None);
+            Pose.WaitNow(clip == Clips.Idle ? null : clip, isOtherHand, clip == Clips.Idle ? 3f * clip.Seconds : LooksFirst);
+            yield return ClimbStage.Until(() => Pose.Playing == Clips.Idle, 1f);
+        }
+
+        private IEnumerable<ActClip> All
+        {
+            get
+            {
+                yield return Clips.Drink;
+                yield return Clips.Idle;
+                foreach (ActClip one in Clips.IdleMoments)
+                {
+                    yield return one;
+                }
+            }
         }
 
         [UnityTest, Timeout(900000)]
@@ -108,12 +135,14 @@ namespace OrangutanSandbox.Tests
                 }
                 usual[name] = most;
             }
-            foreach (ActClip clip in new[] { Clips.Drink, Clips.Idle, Clips.IdleMoment })
+            foreach (ActClip clip in All)
             {
-                for (int m = 0; m < Moments; m++)
+                // a scratch takes a hand far from where it walks: every way at every moment
+                int moments = clip == Clips.Drink || clip == Clips.Idle ? Moments : ways.Length * Ages;
+                for (int m = 0; m < moments; m++)
                 {
                     (string name, Action how) = ways[m % ways.Length];
-                    float age = clip.Seconds * (m + 0.5f) / Moments;
+                    float age = clip.Seconds * (moments == Moments ? (m + 0.5f) / Moments : (m / ways.Length + 0.5f) / Ages);
                     stage.Game.ClipChoice.Drink = stage.Game.ClipChoice.Idle = true;
                     yield return Play(clip, age);
                     string what = clip.name + " at " + age.ToString("0.0") + " s by " + name;
@@ -139,7 +168,7 @@ namespace OrangutanSandbox.Tests
             bool isUsual = Pose.ClipShare <= 0f;        // without a clip
             string placeAt = "", bendAt = "", turnAt = "";
             Vector3[] handsWere = { Seen(HandL), Seen(HandR) };
-            float[] bentWas = { Bent(0), Bent(1) };
+            float[] bentWas = { Bent(0), Bent(1) }, sharesWere = { 1f, 1f };
             Quaternion headWas = Quaternion.Euler(0f, -Ape.Facing, 0f) * HeadTurn();
             how();
             while (Time.time - began < 0.6f)
@@ -155,14 +184,17 @@ namespace OrangutanSandbox.Tests
                         place = moved;
                         placeAt = "LR"[i] + " after " + t.ToString("0.00") + " s";
                     }
-                    // a frame later it is the gait alone, which bends the arm on the ground while the body turns over it: up to 59 degrees
-                    if (opened > bend && (gone < 0f || t - gone < 0.02f || isUsual))
+                    // a frame later, or once nothing of the clip is left in this arm, it is the gait alone: it stretches the arm to land and bends it
+                    // while the body turns over it, up to 59 degrees
+                    bool isGait = !isUsual && (gone >= 0f && t - gone >= 0.02f || sharesWere[i] < 0.02f && Pose.ClipShareOf(i) < 0.02f);
+                    if (opened > bend && !isGait)
                     {
                         bend = opened;
                         bendAt = "LR"[i] + " after " + t.ToString("0.00") + " s";
                     }
                     handsWere[i] = hand;
                     bentWas[i] = bent;
+                    sharesWere[i] = Pose.ClipShareOf(i);
                 }
                 Quaternion head = Quaternion.Euler(0f, -Ape.Facing, 0f) * HeadTurn();
                 if (Quaternion.Angle(headWas, head) > turn)
@@ -193,7 +225,7 @@ namespace OrangutanSandbox.Tests
             foreach (int fps in new[] { 144, 60, 30 })
             {
                 yield return Load(fps);
-                foreach (ActClip clip in new[] { Clips.Drink, Clips.Idle })
+                foreach (ActClip clip in All)
                 {
                     var seen = new List<(float, Quaternion[])>();
                     yield return Play(clip, 0f);
@@ -258,9 +290,10 @@ namespace OrangutanSandbox.Tests
         public IEnumerator NoArmGoesRound()
         {
             yield return Load();
-            foreach (ActClip clip in new[] { Clips.Drink, Clips.Idle })
+            foreach ((ActClip clip, bool isOtherHand) in All.SelectMany(c => c == Clips.Drink || c == Clips.Idle ? new[] { (c, false) } : new[] { (c, false), (c, true) }))
             {
                 yield return Play(clip, 0f);
+                yield return clip == Clips.Drink ? null : Wait(clip, isOtherHand);
                 var before = new Quaternion[LastArm + 1];
                 var rolled = new float[LastArm + 1];
                 var ways = new float[LastArm + 1];
@@ -269,7 +302,7 @@ namespace OrangutanSandbox.Tests
                 {
                     before[i] = FromChest(i);
                 }
-                float seconds = clip == Clips.Drink ? clip.Seconds + 1f : 2f * (Clips.Idle.Seconds + Clips.IdleMoment.Seconds);
+                float seconds = clip == Clips.Drink ? clip.Seconds + 1f : clip == Clips.Idle ? clip.Seconds : LooksFirst + clip.Seconds;
                 for (float began = Time.time; Time.time - began < seconds;)
                 {
                     yield return null;
@@ -285,7 +318,7 @@ namespace OrangutanSandbox.Tests
                         before[i] = now;
                     }
                 }
-                string what = clip == Clips.Drink ? "Drink" : "Idle with both scratches";
+                string what = clip.name + (isOtherHand ? ", other hand" : "");
                 for (int i = UpperArmL; i <= LastArm; i++)
                 {
                     Debug.Log("[Clip] " + what + ": " + MotionProbe.Names[i] + " turned " + ways[i].ToString("0") + " degrees there and back, rolled " + rolled[i].ToString("0") + " in all");
@@ -302,19 +335,27 @@ namespace OrangutanSandbox.Tests
         public IEnumerator TheOtherHandDoesTheSameAsInAMirror()
         {
             yield return Load();
-            float middle = Clips.IdleMoment.Seconds * 0.5f;
-            yield return Play(Clips.IdleMoment, middle);
-            Vector3 right = Seen(HandR), left = Seen(HandL);
-            Quaternion bent = probe.Turn(UpperArmL + 1);
-            yield return ClimbStage.Until(() => Pose.Playing == Clips.Idle, 5f);
-            yield return ClimbStage.Until(() => Pose.Playing == Clips.IdleMoment && Pose.PlayingAge >= middle, 14f);
-            Vector3 otherRight = Seen(HandR), otherLeft = Seen(HandL);
-            Quaternion otherBent = probe.Turn(UpperArmL);
-            float off = Mathf.Max((new Vector3(-otherRight.x, otherRight.y, otherRight.z) - left).magnitude, (new Vector3(-otherLeft.x, otherLeft.y, otherLeft.z) - right).magnitude);
-            float turned = Quaternion.Angle(bent, new Quaternion(otherBent.x, -otherBent.y, -otherBent.z, otherBent.w));
-            Debug.Log("[Clip] mirrored: hands " + (off * 1000f).ToString("0.0") + " mm and the upper arm " + turned.ToString("0.0") + " degrees from the mirror image");
-            Assert.Less(off, 0.02f);
-            Assert.Less(turned, 5f);
+            foreach (ActClip clip in Clips.IdleMoments)
+            {
+                foreach (float share in new[] { 0.3f, 0.55f, 0.75f })
+                {
+                    float at = clip.Seconds * share;
+                    yield return Play(clip, at);
+                    Vector3 right = Seen(HandR), left = Seen(HandL);
+                    Quaternion bent = probe.Turn(UpperArmL + 1);
+                    yield return stage.Stand(Vector3.zero, 0f);
+                    yield return Wait(clip, true);
+                    yield return ClimbStage.Until(() => Pose.Playing == clip && Pose.PlayingAge >= at, 14f);
+                    Vector3 otherRight = Seen(HandR), otherLeft = Seen(HandL);
+                    Quaternion otherBent = probe.Turn(UpperArmL);
+                    float off = Mathf.Max((new Vector3(-otherRight.x, otherRight.y, otherRight.z) - left).magnitude, (new Vector3(-otherLeft.x, otherLeft.y, otherLeft.z) - right).magnitude);
+                    float turned = Quaternion.Angle(bent, new Quaternion(otherBent.x, -otherBent.y, -otherBent.z, otherBent.w));
+                    string what = clip.name + " at " + at.ToString("0.0", CultureInfo.InvariantCulture) + " s mirrored: hands " + (off * 1000f).ToString("0.0") + " mm and the upper arm " + turned.ToString("0.0") + " degrees from the mirror image";
+                    Debug.Log("[Clip] " + what);
+                    Assert.Less(off, 0.02f, what);
+                    Assert.Less(turned, 5f, what);
+                }
+            }
         }
 
         /// <summary>Hands and knuckles above the ground, both feet on it.</summary>
@@ -322,14 +363,14 @@ namespace OrangutanSandbox.Tests
         public IEnumerator ItStandsOnItsFeetAndNothingGoesIntoTheGround()
         {
             yield return Load();
-            foreach (ActClip clip in new[] { Clips.Drink, Clips.Idle })
+            foreach (ActClip clip in All)
             {
-                yield return Play(clip, 0.6f);
+                yield return Play(clip, clip == Clips.Drink || clip == Clips.Idle ? 0.6f : 0f);
                 float lowest = 9f, slip = 0f;
                 string lowestAt = "";
                 MeshFilter[] hands = Array.FindAll(Pose.GetComponentsInChildren<MeshFilter>(true), m => m.name.StartsWith("Hand"));
                 Vector3 left = Pose.Read(Limb.FootL).Drawn, right = Pose.Read(Limb.FootR).Drawn;
-                float seconds = clip == Clips.Drink ? 2f : Clips.Idle.Seconds + Clips.IdleMoment.Seconds;
+                float seconds = clip == Clips.Drink ? 2f : clip.Seconds - 0.05f;
                 for (float began = Time.time; Time.time - began < seconds;)
                 {
                     yield return null;
@@ -369,8 +410,12 @@ namespace OrangutanSandbox.Tests
         {
             yield return Load();
             using var watch = new GarbageWatch();
-            yield return Play(Clips.Idle, 0.5f);
-            yield return ClimbStage.Wait(12f);       // once through everything
+            foreach (ActClip clip in Clips.IdleMoments)
+            {
+                yield return Play(clip, clip.Seconds * 0.5f);        // once through everything
+            }
+            yield return ClimbStage.Until(() => Pose.Playing == null, 5f);
+            Pose.WaitNow(Clips.IdleMoments[^1], true, 7f);
             yield return watch.Run(540);
             Assert.IsNotNull(Pose.Playing);
             Debug.Log("[Clip] garbage while it waits: " + watch.Describe());
@@ -383,8 +428,9 @@ namespace OrangutanSandbox.Tests
         {
             yield return Load();
             stage.Game.ClipChoice.Drink = stage.Game.ClipChoice.Idle = null;
-            yield return ClimbStage.Wait(3f);
+            yield return ClimbStage.Until(() => Pose.Playing != null, 14f);
             Assert.AreEqual(Clips.IsIdleClip, Pose.Playing != null, "It does not do what the Orangutan Clips say");
+            Assert.IsTrue(Clips.IsIdleClip && Clips.IsDrinkClip, "The clips are what everybody plays with");
             DebugToggleRow row = null;
             foreach (DebugToggleRow one in stage.Game.DebugToggles)
             {
@@ -399,7 +445,14 @@ namespace OrangutanSandbox.Tests
                     toggle.Set(isOn);
                     Assert.AreEqual(isOn, toggle.Get());
                 }
-                yield return ClimbStage.Wait(2.5f);
+                yield return ClimbStage.Wait(1.5f);
+                Assert.IsNull(Pose.Playing, "It first rests on all fours");
+                Assert.AreEqual(4, Pose.Supports);
+                if (isOn)
+                {
+                    Pose.WaitNow(null, false, 6f);
+                }
+                yield return ClimbStage.Wait(1f);
                 Assert.AreEqual(isOn, Pose.Playing == Clips.Idle);
                 Assert.AreEqual(isOn ? 2 : 4, Pose.Supports);
                 TakeCan();

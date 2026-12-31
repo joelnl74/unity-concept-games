@@ -14,6 +14,8 @@ namespace OrangutanSandbox.Tests
         {
             new[] { "eyes.sunglasses", "head.straw_hat", "torso.market_apron", "feet.blue_sneakers" },
             new[] { "eyes.swim_goggles", "head.hard_hat", "torso.market_apron", "back.trail_pack", "feet.blue_sneakers" },
+            new[] { "eyes.swim_goggles", "torso.striped_scarf", "back.trail_pack" },
+            new[] { "head.top_hat", "back.hero_cape" },
         };
 
         private CosmeticStage stage;
@@ -72,7 +74,7 @@ namespace OrangutanSandbox.Tests
 
         /// <summary>And in the clips made by hand: waiting, scratching, looking at a can, drinking it and wiping the mouth.</summary>
         [UnityTest]
-        public IEnumerator Clips([Values(0, 1)] int index)
+        public IEnumerator Clips([Values(0, 1, 2, 3)] int index)
         {
             foreach (string id in Outfits[index])
             {
@@ -82,12 +84,17 @@ namespace OrangutanSandbox.Tests
             OrangutanPose pose = stage.Wearer.Pose;
             stage.Game.ClipChoice.Drink = stage.Game.ClipChoice.Idle = true;
             yield return stage.StandAt(Street, 200f);
-            foreach (ActClip clip in new[] { pose.Clips.Idle, pose.Clips.IdleMoment })
+            Assert.AreEqual(index != 2, (pose.Covered & BodyCover.Crown) != 0, "a hat is on its head");
+            Assert.AreEqual(index == 3, (pose.Covered & BodyCover.Seat) != 0, "a cape hangs over its bum");
+            foreach (ActClip clip in pose.Clips.IdleMoments.Where(c => (c.NotWhenCovered & pose.Covered) == 0).Prepend(pose.Clips.Idle))
             {
+                pose.Play(IdleAct.None);
+                pose.WaitNow(clip == pose.Clips.Idle ? null : clip, false, clip == pose.Clips.Idle ? 2f * clip.Seconds : 0.8f);
                 yield return InputStage.Until(() => pose.Playing == clip && pose.PlayingAge > 1.2f, 14f);
                 Assert.AreSame(clip, pose.Playing);
                 Shot("clip" + index + "_" + clip.name + "_front", new Vector3(0.5f, 0f, 1f), 0.15f);
                 Shot("clip" + index + "_" + clip.name + "_side", new Vector3(1f, 0f, -0.35f), 0.4f);
+                Shot("clip" + index + "_" + clip.name + "_behind", new Vector3(0.45f, 0f, -1f), 0.4f);
                 StyleCapture.Release();
             }
             PropItem can = stage.Game.Level.Props.First(p => p.Drink != null && !p.IsShopStock);

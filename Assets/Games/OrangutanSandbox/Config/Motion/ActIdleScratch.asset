@@ -16,13 +16,16 @@ MonoBehaviour:
   parts: 15
   hand: 1
   mayWalk: 0
+  notWhenCovered: 0
   blendIn: 0.3
   blendOut: 0.4
   breakOff: 0.17
+  holdsBack: 0.35
   followsLook: 1
   moments: []
   openHands:
   - Hand: 1
     From: 0.35
     Until: 2.45
+  ruffles: {x: 0, y: 0}
   atLips: {x: 0, y: 0, z: 0, w: 0}
