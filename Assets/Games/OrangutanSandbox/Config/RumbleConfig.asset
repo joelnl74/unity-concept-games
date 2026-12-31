@@ -38,6 +38,16 @@ MonoBehaviour:
     high: 0.08
     seconds: 0.08
     speeds: {x: 4, y: 10}
+  coin:
+    low: 0
+    high: 0.14
+    seconds: 0.04
+    speeds: {x: 0, y: 1}
+  find:
+    low: 0.2
+    high: 0.4
+    seconds: 0.16
+    speeds: {x: 0, y: 1}
   sample:
     low: 0.5
     high: 0.35

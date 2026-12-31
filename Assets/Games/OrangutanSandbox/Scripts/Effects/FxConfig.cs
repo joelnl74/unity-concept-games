@@ -93,6 +93,11 @@ namespace OrangutanSandbox
         [Tooltip("The star in front of a lens, at full strength.")]
         [SerializeField] private FxBurst glint = new FxBurst(1, 0.55f, 0f, 0f, Color.white);
 
+        [Tooltip("Round a coin that is taken. Twice as many for a lost thing.")]
+        [SerializeField] private FxBurst coinSparks = new FxBurst(6, 0.03f, 1.6f, 1.2f, new Color(1f, 0.82f, 0.30f));
+        [Tooltip("Size of the star that lights up where the coin was, m.")]
+        [SerializeField, Min(0f)] private float coinStar = 0.5f;
+
         [Header("Tools")]
         [Tooltip("Fire extinguisher, each time.")]
         [SerializeField] private FxBurst foam = new FxBurst(2, 0.16f, 0.9f, 0f, new Color(0.95f, 0.96f, 0.97f));
@@ -128,6 +133,8 @@ namespace OrangutanSandbox
         public float GustLeaves => gustLeaves;
         public FxBurst Sparks => sparks;
         public FxBurst Glint => glint;
+        public FxBurst CoinSparks => coinSparks;
+        public float CoinStar => coinStar;
         public FxBurst Foam => foam;
         public float FoamSpeed => foamSpeed;
         public float HoseSpeed => hoseSpeed;

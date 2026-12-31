@@ -253,6 +253,44 @@ namespace OrangutanSandbox.Tests
             Assert.IsEmpty(bad, string.Join("\n", bad));
         }
 
+        /// <summary>The words end just as the clock stops, and then the window gets another size.</summary>
+        [UnityTest]
+        public IEnumerator SpeechStaysOnScreenInAPauseToo()
+        {
+            yield return Load();
+            var who = game.Level.People[0];
+            var card = hud.Q("speechCard");
+            var cam = game.Cam.Cam.transform;
+            var bad = new List<string>();
+            foreach (bool isFading in new[] { false, true })
+            {
+                PanelShot.Stay(1280, 720);
+                StyleCapture.Frame(who.transform.position + new Vector3(2.5f, 1.8f, -4f), who.transform.position + Vector3.up * 1.4f, 50f);
+                cam.LookAt(who.transform.position + Vector3.up * 1.4f);
+                cam.Rotate(0f, -34f, 0f, Space.World);
+                yield return StyleCapture.Wait(0.3f);
+                game.Hud.Speech(who, "Hey! That is my sandwich, you furry thief!");
+                yield return StyleCapture.Wait(0.5f);
+                for (float end = Time.time + 5f; isFading && Time.time < end && hud.Q("speech").style.opacity.value > 0.99f;)
+                {
+                    yield return null;
+                }
+                Assert.Greater(hud.Q("speech").style.opacity.value, 0f, "It is gone before the clock stops");
+                ConceptRuntime.SetPaused(true);
+                PanelShot.Stay(1280, 800);
+                yield return Frames(4);
+                var box = card.worldBound;
+                var safe = hud.Q("safe").worldBound;
+                if (UiScreen.IsShown(card) && (box.xMin < safe.xMin - 1f || box.xMax > safe.xMax + 1f))
+                {
+                    bad.Add((isFading ? "fading: " : "speaking: ") + box + " leaves " + safe);
+                }
+                ConceptRuntime.SetPaused(false);
+                yield return StyleCapture.Wait(3f);
+            }
+            Assert.IsEmpty(bad, string.Join("\n", bad));
+        }
+
         [UnityTest]
         public IEnumerator JobAndMapComeWhenTheyMatter()
         {
@@ -546,8 +584,9 @@ namespace OrangutanSandbox.Tests
                 ("pack hidden", () => Pack("packCollection", "collectionTab0")),
                 ("pack clothes", () => Pack("packCollection", "collectionTab1")),
                 ("pack home", () => Pack("packCollection", "collectionTab2")),
-                ("pack stunts", () => Pack("packCollection", "collectionTab3")),
-                ("pack photos", () => Pack("packCollection", "collectionTab4")),
+                ("pack lost", () => Pack("packCollection", "collectionTab3")),
+                ("pack stunts", () => Pack("packCollection", "collectionTab4")),
+                ("pack photos", () => Pack("packCollection", "collectionTab5")),
                 ("outfitter", () => Shop("Outfitter", false)),
                 ("bakery", () => Shop("Bakery", false)),
                 ("books", () => Shop("Books", false)),

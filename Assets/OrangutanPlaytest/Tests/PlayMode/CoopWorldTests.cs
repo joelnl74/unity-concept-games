@@ -99,6 +99,28 @@ namespace Orangutan.Playtest.Tests
             Assert.AreEqual(1, seats.Seats.Passenger);
         }
 
+        /// <summary>The guest stands in it only where this window shows the guest: nothing about coins is sent.</summary>
+        [UnityTest]
+        public IEnumerator ACoinTheGuestRunsThroughIsTakenForBoth()
+        {
+            yield return OpenTownWithGuest();
+            var coins = Town.LooseCoins;
+            int coin = Enumerable.Range(0, coins.Count).First(i => coins.TrailOf(i).TrailId == "square.fountain" && coins.IsThere(i));
+            int before = Town.Wallet.Coins;
+            Vector3 home = Town.Ape.transform.position;
+            for (float end = Time.time + 1f; Time.time < end && coins.IsThere(coin);)
+            {
+                Town.Ape.Teleport(coins.PlaceOf(coin) + Vector3.down * 0.55f);
+                Stand();
+                Town.Ape.Teleport(home);        // before anything looks where it is
+                yield return new WaitForSeconds(0.05f);
+            }
+            Assert.IsFalse(coins.IsThere(coin), "It still hangs where the guest is");
+            Assert.Greater(Town.Wallet.Coins, before, "The guest got it alone");
+            Assert.AreEqual(Town.Wallet.Rules.FriendReason, Town.Wallet.Reason);
+            GuestLeaves();
+        }
+
         [UnityTest]
         public IEnumerator TheSameRequestTwiceChangesNothing()
         {

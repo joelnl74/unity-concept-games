@@ -49,6 +49,7 @@ public class TestProfiles : ITestRunCallback
     /// <summary>Something else on the computer, such as a virus scanner, may hold a file for a moment.</summary>
     public static void Clear()
     {
+        ProfileStore.FinishWriting();
         for (int left = 20; Directory.Exists(Folder); left--)
         {
             try

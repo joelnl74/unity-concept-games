@@ -40,6 +40,7 @@ namespace OrangutanSandbox
         {
             feedback.Happened += OnHappened;
             feedback.Landed += OnLanded;
+            feedback.Rewarded += OnRewarded;
             ConceptRuntime.PauseChanged += OnPauseChanged;
         }
 
@@ -47,6 +48,7 @@ namespace OrangutanSandbox
         {
             feedback.Happened -= OnHappened;
             feedback.Landed -= OnLanded;
+            feedback.Rewarded -= OnRewarded;
             ConceptRuntime.PauseChanged -= OnPauseChanged;
             Stop();
         }
@@ -105,6 +107,15 @@ namespace OrangutanSandbox
             if (CanFeel && config.TryGetLanding(speed, out float moreLow, out float moreHigh, out float seconds))
             {
                 Shake(moreLow, moreHigh, seconds);
+            }
+        }
+
+        private void OnRewarded(bool isBig)
+        {
+            if (CanFeel)
+            {
+                RumblePulse pulse = isBig ? config.Find : config.Coin;
+                Shake(pulse.Low, pulse.High, pulse.Seconds);
             }
         }
 

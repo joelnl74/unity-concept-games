@@ -19,6 +19,12 @@ namespace OrangutanSandbox
         [SerializeField, Tooltip("Coming down on the feet after a jump. A landing below the lower speed is not felt; hard ones are listed above.")]
         private RumblePulse landing = new(0.25f, 0.08f, 0.08f, new Vector2(4f, 10f));
 
+        [SerializeField, Tooltip("A loose coin is taken: only a tick.")]
+        private RumblePulse coin = new(0f, 0.14f, 0.04f, new Vector2(0f, 1f));
+
+        [SerializeField, Tooltip("Something lost is found, or the hole is hit.")]
+        private RumblePulse find = new(0.2f, 0.4f, 0.16f, new Vector2(0f, 1f));
+
         [SerializeField, Tooltip("Played once when the player changes the strength in the settings.")]
         private RumblePulse sample = new(0.5f, 0.35f, 0.2f, new Vector2(0f, 1f));
 
@@ -30,6 +36,8 @@ namespace OrangutanSandbox
 
         public float LowStrength => lowStrength;
         public RumblePulse Sample => sample;
+        public RumblePulse Coin => coin;
+        public RumblePulse Find => find;
 
         /// <summary>The same for a landing on the feet.</summary>
         public bool TryGetLanding(float speed, out float low, out float high, out float seconds)

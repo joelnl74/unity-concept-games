@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d58b2ece02fd5e46a969508337f9616, type: 3}
+  m_Name: LooseCoinConfig
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.LooseCoinConfig
+  worth: 1
+  reach: 1
+  cartReach: 1.9
+  streakTime: 4
+  turnSpeed: 80
+  seenFrom: 110
+  growsOver: 15
+  flightTime: 0.25
+  flightHeight: 0.7
+  castsShadow: 0
+  returnsBeyond: 25

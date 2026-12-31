@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5884025592426478430}
+  - component: {fileID: 1666693487853201413}
   m_Layer: 0
   m_Name: GolfBin
   m_TagString: Untagged
@@ -32,6 +33,22 @@ Transform:
   - {fileID: 741807277557587477}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1666693487853201413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 287022357763061290}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c04239f850b60ac49bf1fde2cc7e9ca3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.RewardSpot
+  kind: 0
+  opening: {x: 0, y: 0.85, z: 0}
+  radius: 0.45
+  height: 0.4
 --- !u!1 &3164976688784231542
 GameObject:
   m_ObjectHideFlags: 0

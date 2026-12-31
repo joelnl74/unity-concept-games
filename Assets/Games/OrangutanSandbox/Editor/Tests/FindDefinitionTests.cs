@@ -37,6 +37,7 @@ namespace OrangutanSandbox.EditorTools.Tests
                 StringAssert.IsMatch("^find\\.[a-z_]+$", find.LocalizationKey, find.name);
                 Assert.IsNotEmpty(find.DisplayName, find.name);
                 Assert.IsNotEmpty(find.Description, find.name);
+                Assert.IsNotNull(find.Icon, find.name + " has no picture");
                 Assert.IsNotNull(find.Prefab, find.name + " has no prefab");
                 Assert.IsNull(find.Prefab.GetComponentInChildren<Collider>(true), find.name + " is only looks, picking it up is not its job");
 

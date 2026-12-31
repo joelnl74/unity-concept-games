@@ -17,4 +17,5 @@ MonoBehaviour:
   displayName: Employee of the Month
   description: Delivered every letter. None of them to the right door.
   prefab: {fileID: 5746242222910338179, guid: 36cbc5ec99cc1a54f84633240d28ec73, type: 3}
+  icon: {fileID: 2800000, guid: 596255cb27d343d4c8b15d6382ae3d13, type: 3}
   shelfPlace: 15

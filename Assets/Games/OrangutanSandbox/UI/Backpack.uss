@@ -17,14 +17,15 @@
 .pack .pack__sub { min-height: 50px; }
 .pack .pack__sub.wear__tab--on { border-bottom-color: var(--osb-head-soft); border-radius: 0; background-color: rgba(0, 0, 0, 0); }
 .pack .pack__sub:focus, .pack .pack__sub.wear__tab--on:focus { border-color: var(--osb-accent); border-radius: 14px; }
-.pack .pack__sub-name { font-size: var(--osb-text-s); color: var(--osb-head-soft); }
+.pack .pack__sub-name { font-size: var(--osb-text-s); color: var(--osb-head-soft); white-space: nowrap; }
 .pack .wear__tab--on .pack__sub-name { color: rgb(255, 250, 236); -unity-font-style: bold; }
-.pack .pack__sub-count { font-size: var(--osb-text-s); color: var(--osb-head-soft); }
+.pack .pack__sub-count { font-size: var(--osb-text-s); -unity-font-style: normal; color: var(--osb-head-soft); white-space: nowrap; }
 
-/* five beside each other: "19 of 19" has to stay on one line, or the tiles below move */
-.pack #collectionTabs { column-gap: 2px; }
-.pack #collectionTabs .pack__sub { padding-left: 0; padding-right: 0; }
-.pack .pack__sub-name, .pack .pack__sub-count { white-space: nowrap; }
+/* six beside each other: each as wide as its words, and what is left is shared out. "19 of 19" has to stay on one line, or the tiles
+   below move. The line and the colour show the open one: bold letters would push the others aside. */
+.pack #collectionTabs { column-gap: 0; }
+.pack #collectionTabs .pack__sub { flex-basis: auto; flex-grow: 1; padding-left: 0; padding-right: 0; }
+.pack #collectionTabs .pack__sub-name { -unity-font-style: normal; }
 
 /* what belongs to the tile in use, or what just happened to it */
 .pack .pack__words { flex-shrink: 0; margin: 14px 0 0 0; font-size: var(--osb-text-s); }

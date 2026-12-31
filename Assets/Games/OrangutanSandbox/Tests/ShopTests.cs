@@ -106,7 +106,7 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual(10, Coins);
             var purse = stage.Part<CoinPurse>("shopCoins");
             Assert.AreEqual("40 -30", purse.Number + " " + purse.Change);
-            StringAssert.Contains(beanie.Id, File.ReadAllText(stage.Cosmetics.Store.FilePath));
+            StringAssert.Contains(beanie.Id, CosmeticStage.SaveOnDisk());
             if (stage.Cosmetics.Worn(CosmeticSlot.Head) != beanie)
             {
                 Press(Confirm);

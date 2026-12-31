@@ -17,4 +17,5 @@ MonoBehaviour:
   displayName: Ship in a Bottle
   description: The crew would like a word with whoever put the cork in.
   prefab: {fileID: 158573402176918577, guid: 9da68e93d802ad04db01cd6f22cfd783, type: 3}
+  icon: {fileID: 2800000, guid: c1eba47476340dc479816949c667f9cc, type: 3}
   shelfPlace: 2

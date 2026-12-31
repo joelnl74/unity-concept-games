@@ -169,6 +169,8 @@ namespace OrangutanSandbox
         [SerializeField] private Vector2 boundSides = new Vector2(0.23f, 0.12f);
         [Tooltip("Hands further ahead than while walking (below zero: closer), metres. The back is stretched further forward in a walk.")]
         [SerializeField, Range(-0.3f, 0.3f)] private float boundHandAhead = -0.06f;
+        [Tooltip("Feet further ahead than while walking, metres. The hips come forward while the feet land, and without this they would land behind them.")]
+        [SerializeField, Range(-0.3f, 0.3f)] private float boundFootAhead = 0.12f;
         [Tooltip("How much of the movement of the back below is used at the slowest bound. All of it at full speed.")]
         [SerializeField, Range(0f, 1f)] private float boundLeast = 0.6f;
         [Tooltip("The back through one bound, in order of the phase. Hands land first, the back rounds while the feet are gathered, stretches as they push off, and stays long in the air.")]
@@ -199,7 +201,13 @@ namespace OrangutanSandbox
         [SerializeField, Range(0f, 0.15f)] private float swingSoftness = 0.08f;
         [Tooltip("Shortest an arm (x) or leg (y) folds in the air, as a share of its length.")]
         [SerializeField] private Vector2 swingFold = new Vector2(0.5f, 0.68f);
-        [Tooltip("How far a hand or foot is carried on by the speed of the ground as it lifts and lands, metres.")]
+        [Tooltip("While it sits: shortest a leg folds, as a share of its length (x), and how high a foot is lifted, metres (y). The hip is low then, and with a longer leg or a lower step the foot goes into the ground on its way.")]
+        [SerializeField] private Vector2 seatStep = new Vector2(0.68f, 0.10f);
+        [Tooltip("How far the knees point outwards on the ground, next to how far they point ahead. At 0 straight ahead, where they go into the belly; at 1 half to the side.")]
+        [SerializeField, Range(0f, 1.5f)] private float kneesOut = 0.8f;
+        [Tooltip("The same as below for a foot. A leg is only 0.37 m long: with much more it swings up into the belly.")]
+        [SerializeField, Range(0f, 1.5f)] private float footFollowThrough = 0.35f;
+        [Tooltip("How far a hand is carried on by the speed of the ground as it lifts and lands, metres.")]
         [SerializeField, Range(0f, 1.5f)] private float followThrough = 0.6f;
 
         [Header("Starting, stopping and turning")]
@@ -231,8 +239,8 @@ namespace OrangutanSandbox
         [SerializeField, Range(0.3f, 1f)] private float headRoom = 0.78f;
         [Tooltip("How much the back rises there, degrees per metre.")]
         [SerializeField, Range(0f, 200f)] private float headRoomRise = 60f;
-        [Tooltip("How much higher the hips are going down a slope, metres per metre of fall ahead. Keeps the belly off the ground.")]
-        [SerializeField, Range(0f, 0.5f)] private float downhillRise = 0.18f;
+        [Tooltip("How much higher the hips are going down a slope, metres per metre of fall ahead. Too high and the feet do not reach the ground; below zero the knees bend more.")]
+        [SerializeField, Range(-0.3f, 0.5f)] private float downhillRise = 0.18f;
         [Tooltip("Seconds in which the body follows a step or the start of a slope.")]
         [SerializeField, Range(0.01f, 0.3f)] private float groundSmoothSeconds = 0.06f;
         [Tooltip("Walking off a kerb counts as running on for this long, seconds, while there is ground within reach.")]
@@ -378,6 +386,7 @@ namespace OrangutanSandbox
         public Vector2 BoundTrail => boundTrail;
         public Vector2 BoundSides => boundSides;
         public float BoundHandAhead => boundHandAhead;
+        public float BoundFootAhead => boundFootAhead;
         public float BoundLeast => boundLeast;
         public BodyKey[] BoundBody => boundBody;
         public float HandTravel => handTravel;
@@ -388,7 +397,10 @@ namespace OrangutanSandbox
         public float HeelLift => heelLift;
         public float SwingSoftness => swingSoftness;
         public Vector2 SwingFold => swingFold;
+        public Vector2 SeatStep => seatStep;
+        public float KneesOut => kneesOut;
         public float FollowThrough => followThrough;
+        public float FootFollowThrough => footFollowThrough;
         public Vector2 StartPhase => startPhase;
         public Vector3 BrakeBody => brakeBody;
         public float BrakeReach => brakeReach;

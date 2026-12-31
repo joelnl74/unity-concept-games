@@ -12,6 +12,7 @@ namespace OrangutanSandbox
         const float QuickLanding = 0.07f;       // s, for a limb that should be on the ground already
         const float HeelRate = 620f;            // degrees per second
         const float HintRate = 22f;             // per second
+        const float FlatHeel = 2.5f;            // down a slope the ground behind is higher, and the heel does not have to rise: not at all from 1 in this
         const float FootLands = 0.97f;          // times the length of the leg: a foot on the move never lands with a straight knee
         const float StepUpRate = 2.4f;            // m/s
         const float LandRate = 24f;             // per second
@@ -290,7 +291,7 @@ namespace OrangutanSandbox
         void HoldLimb(int n, Quaternion facing, float done, float dt)
         {
             var step = steps[n];
-            step.Heel = n < Hands ? 0f : Mathf.MoveTowards(step.Heel, motion.HeelLift * Ease(0.5f, 1f, done), HeelRate * dt);
+            step.Heel = n < Hands ? 0f : Mathf.MoveTowards(step.Heel, motion.HeelLift * Mathf.Clamp01(1f + slope * FlatHeel) * Ease(0.5f, 1f, done), HeelRate * dt);
             contacts[n].HeelDegrees = step.Heel;
             contacts[n].Resolve(out var point, out _, out _);
             TurnHint(n, facing, point, dt);
@@ -346,7 +347,7 @@ namespace OrangutanSandbox
             {
                 left = Mathf.Min(left, Mathf.Min(step.Left - dt, motion.BrakeStepSeconds));
             }
-            if (isMoving && !isBounding && step.Progress > 0.98f && left > 3f * dt)
+            if (isMoving && (!isBounding || !isHand) && step.Progress > 0.98f && left > 3f * dt)
             {
                 Lift(n, facing);        // it found nothing to stand on in time: that was one step, this is the next
             }
@@ -356,7 +357,10 @@ namespace OrangutanSandbox
             {
                 // walking, up and down no faster than a leg can fold when a kerb comes in the way; at speed there is no time for that
                 float level = step.Land.y, most = isMoving ? StepUpRate + 2f * Mathf.Max(0f, groundSpeed.magnitude - motion.WalkSpeed) : 100f;
-                step.Land = Vector3.Lerp(step.Land, target.Point, 1f - Mathf.Exp(-LandRate * dt));
+                // a foot that is due but cannot reach the ground yet keeps its place on it until the body is close enough. A place
+                // that goes along with the body would stay out of reach, as down a slope
+                bool isWaiting = !isHand && isMoving && !isBraking && left <= 0f;
+                step.Land = Vector3.Lerp(step.Land, target.Point, isWaiting ? 0f : 1f - Mathf.Exp(-LandRate * dt));
                 if (isMoving && isBounding && left < LastLook
                     && GaitGround.Below(new Vector3(step.Land.x, level + motion.ProbeUp, step.Land.z), motion.ProbeUp + motion.ProbeDown, out var under))
                 {
@@ -406,12 +410,21 @@ namespace OrangutanSandbox
             Reach(n, target.Use, 0f, step.Land, step.LandNormal, target.Direction, out var landJoint, out var landTurn);
             var back = Quaternion.Inverse(facing);
             var to = back * (landJoint - transform.position);
+            if (!isHand && isMoving)
+            {
+                // seen from where the body will be when it lands. Seen from here it is a whole stride ahead, and uphill as high
+                // as the belly: the leg would point there all the way
+                Foresee(Mathf.Max(left, 0f), out var moved, out _, out _);
+                float gone = Vector3.Dot(moved, facing * Vector3.forward);
+                to -= back * moved + Vector3.up * (slope * gone);
+            }
             // it leaves and arrives at the speed of the ground under the body, so nothing jerks at either end
-            var ground = Vector3.ClampMagnitude(back * -strideSpeed * (step.Age + Mathf.Max(left, 0f)), motion.FollowThrough);
+            var ground = Vector3.ClampMagnitude(back * -strideSpeed * (step.Age + Mathf.Max(left, 0f)), isHand ? motion.FollowThrough : motion.FootFollowThrough);
             float s2 = s * s, s3 = s2 * s;
             var at = step.From * (2f * s3 - 3f * s2 + 1f) + to * (3f * s2 - 2f * s3) + ground * (2f * s3 - 3f * s2 + s);
             var lift = Vector2.Lerp(motion.WalkLift, motion.BoundLift, isMoving ? clock.Bound : 0f);
-            at.y += arc * ((isHand ? lift.x : lift.y) + 0.5f * Mathf.Max(0f, to.y - step.From.y));
+            float low = Ease(0f, 0.2f, seated);      // also while it gets up: only the last of the way is like any other step
+            at.y += arc * ((isHand ? lift.x : Mathf.Lerp(lift.y, motion.SeatStep.y, low)) + 0.5f * Mathf.Max(0f, to.y - step.From.y));
             // right after a landing everything stays gathered: a foot still behind the body would fold up onto its back
             float stretching = Ease(0f, motion.GatherSeconds, groundedFor);
             float run = Mathf.Clamp01(strideSpeed.magnitude / ape.Tuning.RunSpeed);
@@ -431,7 +444,7 @@ namespace OrangutanSandbox
             var root = Shaft(n).T.position;
             var way = joint - root;
             float far = way.magnitude, soft = motion.SwingSoftness * (1f - s2 * s2), free = Mathf.Min(1f, 4f * s * (1f - s) * 2f);
-            float span = LimbIk.FoldedLength(LimbIk.SoftLength(far, BoneLength(n), soft), BoneLength(n) * free * (isHand ? motion.SwingFold.x : motion.SwingFold.y), 0.07f * free);
+            float span = LimbIk.FoldedLength(LimbIk.SoftLength(far, BoneLength(n), soft), BoneLength(n) * free * (isHand ? motion.SwingFold.x : Mathf.Lerp(motion.SwingFold.y, motion.SeatStep.x, low)), 0.07f * free);
             if (isMoving && isBounding)
             {
                 // where it lands close under the body, up on a kerb or a slope, elbow and knee start to fold in time
@@ -468,7 +481,7 @@ namespace OrangutanSandbox
                 bool isStretched = isActing && seated > 0.95f && actAge < motion.SitDownSeconds + actSeconds - DrawLegsIn;
                 return new Vector3(side * motion.SeatFeet.x, 0f, (isStretched ? motion.SeatFeet.y : Mathf.Min(motion.SeatFeet.y, FeetToSit)) - motion.FourHipBack);
             }
-            return new Vector3(side * Mathf.Lerp(motion.FourFootSide, motion.BoundSides.y, bound), 0f, motion.FourFootAhead - motion.FourHipBack + side * 0.05f * apart);
+            return new Vector3(side * Mathf.Lerp(motion.FourFootSide, motion.BoundSides.y, bound), 0f, motion.FourFootAhead + motion.BoundFootAhead * bound - motion.FourHipBack + side * 0.05f * apart);
         }
 
         /// <summary>The body does not move at all while it is blocked or switched off, whatever the stick says.</summary>
@@ -538,7 +551,7 @@ namespace OrangutanSandbox
             var along = (joint - Shaft(n).T.position).normalized;
             var right = facing * Vector3.right;
             var bend = n < Hands ? Vector3.Cross(right, along) : Vector3.Cross(along, right);
-            bend += right * (SideOf(n) * 0.3f);
+            bend += right * (SideOf(n) * (n < Hands ? 0.3f : motion.KneesOut));
             var wish = (Quaternion.Inverse(model.rotation) * bend).normalized;
             step.Hint = Vector3.Slerp(step.Hint, wish, 1f - Mathf.Exp(-HintRate * dt));
         }

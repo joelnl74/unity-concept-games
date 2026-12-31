@@ -56,12 +56,24 @@ namespace OrangutanSandbox.Tests
         public static void Forget()
         {
             Assert.IsTrue(TestProfiles.IsInUse, "The tests would delete the save of the player: " + ProfileStore.Folder);
+            if (SandboxGame.Instance != null && SandboxGame.Instance.Wallet != null)
+            {
+                SandboxGame.Instance.Wallet.KeepLoose();        // or the town that is still open writes its coins into the next save
+            }
             TestProfiles.Clear();
+        }
+
+        /// <summary>The save as it is on the disk, once everything has got there.</summary>
+        public static string SaveOnDisk()
+        {
+            ProfileStore.FinishWriting();
+            return File.ReadAllText(SandboxGame.Instance.Cosmetics.Store.FilePath);
         }
 
         /// <summary>Holds the file every save goes through first, so saving fails until this is disposed.</summary>
         public static FileStream BlockSaving()
         {
+            ProfileStore.FinishWriting();
             Directory.CreateDirectory(ProfileStore.Folder);
             return new FileStream(Path.Combine(ProfileStore.Folder, "profile.json.tmp"), FileMode.Create, FileAccess.Write, FileShare.None);
         }

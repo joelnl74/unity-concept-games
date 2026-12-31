@@ -91,6 +91,105 @@ namespace OrangutanSandbox.Tests
                 new Vector2(48.9f, 41.1f), new Vector2(55.1f, 39.7f), new Vector2(-33.4f, 69.2f), new Vector2(-26.6f, 67.6f), new Vector2(0.6f, 67f), new Vector2(34.6f, 69f),
                 new Vector2(-38f, 39.5f), new Vector2(14f, 39.5f), new Vector2(32f, 39.5f), new Vector2(-60f, 65.2f), new Vector2(66f, 65.2f), new Vector2(-25f, 99.4f), new Vector2(-40f, 107.9f)
             };
+            yield return ComesAwayFrom(places, float.MinValue, 140);
+        }
+
+        /// <summary>Planters, skylights, vents, the table with its chairs and the deck chairs on the shop roofs are solid: nobody gets stuck between them.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator NobodyGetsStuckBetweenTheRoofFurniture()
+        {
+            yield return ComesAwayFrom(RoofFurniture.Select(piece => new Vector2(piece.x, piece.z)).ToArray(), 7f, 150);
+        }
+
+        [UnityTest]
+        public IEnumerator TheRoofFurnitureCarriesHim()
+        {
+            foreach (Vector3 piece in RoofFurniture)
+            {
+                Assert.IsTrue(Physics.Raycast(new Vector3(piece.x, 13f, piece.z), Vector3.down, out RaycastHit hit, 8f, ~0, QueryTriggerInteraction.Ignore));
+                Assert.AreEqual("COL_RoofThings", hit.collider.name, "At " + piece);
+                Assert.AreEqual(piece.y, hit.point.y, 0.03f, "At " + piece);
+                Assert.IsFalse(hit.collider.TryGetComponent(out Renderer drawn) && drawn.enabled, "It must not be seen");
+                if (System.Array.IndexOf(RoofFurniture, piece) >= FirstVent)
+                {
+                    continue;               // a vent is too thin to stand on
+                }
+                Ape.Teleport(hit.point + Vector3.up * 0.1f);
+                yield return StyleCapture.Wait(0.4f);
+                Assert.AreEqual(ApeState.Ground, Ape.State, "On " + piece);
+                Assert.AreEqual(piece.y, Ape.transform.position.y, 0.12f, "On " + piece);
+            }
+            yield return stage.StandAt(new Vector3(33.5f, 8.7f, 23f), 180f);
+            StyleCapture.Frame(new Vector3(42.5f, 11.2f, 16f), new Vector3(35f, 8.3f, 21f), 55f);
+            StyleCapture.Shot("repair_roof_boathouse", false);
+            yield return stage.StandAt(new Vector3(-0.9f, 8.4f, 22.6f), 120f);
+            StyleCapture.Frame(new Vector3(-4.2f, 10.6f, 17.6f), new Vector3(1f, 8.6f, 21.2f), 55f);
+            StyleCapture.Shot("repair_roof_table", false);
+        }
+
+        /// <summary>With the button held from the bookshop over the roofs to the hoist: the furniture behind changes nothing on the way.</summary>
+        [UnityTest]
+        public IEnumerator TheFurnitureIsNotInTheWayOfTheSwingToTheHoist()
+        {
+            string[] way = { "roof_books", "alley_west", "pergola_0", "pergola_1", "roof_bakery_0", "roof_bakery_1", "alley_east", "roof_boathouse", "hoist" };
+            Collider things = Object.FindObjectsByType<Collider>().Single(c => c.name == "COL_RoofThings");
+            KeepMovingMode before = Ape.Input.Options.KeepMoving;
+            Ape.Input.Options.StopSaving();
+            Ape.Input.Options.KeepMoving = KeepMovingMode.Hold;
+            string[] trips = new string[4];         // without, with, without, with: what differs between two of a kind is chance
+            float nearest = float.MaxValue;
+            for (int trip = 0; trip < trips.Length; trip++)
+            {
+                things.enabled = trip % 2 == 1;
+                Physics.SyncTransforms();
+                for (int leg = 0; leg + 1 < way.Length; leg++)
+                {
+                    // each leg by itself, so that a gap that needs more than the button does not hide the ones behind it
+                    Grip from = Object.FindObjectsByType<Grip>().Single(g => g.Name == way[leg]);
+                    Grip to = Object.FindObjectsByType<Grip>().Single(g => g.Name == way[leg + 1]);
+                    Vector3 ahead = Vector3.ProjectOnPlane(to.Position - from.Position, Vector3.up).normalized;
+                    stage.Game.Cam.Yaw = Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg;
+                    Ape.HangFrom(from);
+                    yield return StyleCapture.Wait(0.4f);
+                    Ape.ExternalTraverse = true;
+                    Ape.PressTraverse();
+                    for (float end = Time.time + 6f; Time.time < end && !(Ape.State == ApeState.Swing && Ape.Hold == to);)
+                    {
+                        Ape.ExternalMove = Vector3.ProjectOnPlane(to.Position - Ape.transform.position, Vector3.up).normalized;
+                        nearest = Mathf.Min(nearest, 17.4f - Ape.Centre.z);
+                        yield return null;
+                    }
+                    trips[trip] += way[leg] + " > " + (Ape.State == ApeState.Swing && Ape.Hold == to ? to.Name : Ape.State + " at " + Ape.Centre.ToString("F1")) + "\n";
+                    Ape.ExternalTraverse = false;
+                    Ape.ExternalMove = Vector3.zero;
+                }
+            }
+            Ape.Input.Options.KeepMoving = before;
+            Debug.Log("[Repair] swing to the hoist, never closer to the furniture than " + nearest.ToString("0.0") + " m; without, with, without, with it\n" + string.Join("--\n", trips));
+            Assert.Less(nearest, 20f, "Did not swing at all");
+            Assert.Greater(nearest, 1.5f, "Comes close to the furniture");
+            for (int trip = 1; trip < trips.Length; trip += 2)
+            {
+                StringAssert.Contains("roof_boathouse > hoist", trips[trip]);
+            }
+        }
+
+        /// <summary>Middle of the top of every piece, except the chairs.</summary>
+        private static readonly Vector3[] RoofFurniture =
+        {
+            new Vector3(1f, 9f, 20.6f),
+            new Vector3(-6.6f, 8.78f, 18.3f), new Vector3(4f, 8.78f, 24f), new Vector3(-2f, 8.78f, 24f), new Vector3(11.2f, 9.98f, 22.7f), new Vector3(24.9f, 9.98f, 21.6f), new Vector3(-15f, 9.38f, 22.5f),
+            new Vector3(-27.8f, 9.38f, 21f), new Vector3(33.5f, 8.58f, 23f), new Vector3(46.9f, 8.58f, 21.6f), new Vector3(-34f, 8.38f, 22.9f), new Vector3(-31f, 8.38f, 22.9f),
+            new Vector3(-19.5f, 9.17f, 20.6f), new Vector3(15.6f, 9.77f, 20.4f), new Vector3(37.2f, 8.37f, 20.4f), new Vector3(-44f, 8.17f, 21.5f),
+            new Vector3(-16.6f, 9.61f, 19.4f), new Vector3(18.6f, 10.21f, 21.9f), new Vector3(40.2f, 8.81f, 22.6f),
+            new Vector3(-37f, 8.533f, 21.5f), new Vector3(7.9f, 8.933f, 22.6f)
+        };
+
+        private const int FirstVent = 16;
+
+        /// <summary>From eight sides: against the thing first, then along it and away. Any one of the ways has to lead out.</summary>
+        private IEnumerator ComesAwayFrom(Vector2[] places, float lowest, int least)
+        {
             List<string> stuck = new List<string>();
             int tried = 0;
             foreach (Vector2 place in places)
@@ -99,7 +198,7 @@ namespace OrangutanSandbox.Tests
                 {
                     Vector3 off = Quaternion.Euler(0f, side * 45f, 0f) * Vector3.forward;
                     Vector3 from = new Vector3(place.x, 0f, place.y) + off * 1.5f;
-                    if (!Physics.Raycast(new Vector3(from.x, 30f, from.z), Vector3.down, out RaycastHit hit, 40f, ~0, QueryTriggerInteraction.Ignore))
+                    if (!Physics.Raycast(new Vector3(from.x, 30f, from.z), Vector3.down, out RaycastHit hit, 40f, ~0, QueryTriggerInteraction.Ignore) || hit.point.y < lowest)
                     {
                         continue;
                     }
@@ -107,7 +206,6 @@ namespace OrangutanSandbox.Tests
                     Ape.ExternalMove = Vector3.zero;
                     Ape.Teleport(hit.point + Vector3.up * 0.15f);
                     yield return StyleCapture.Wait(0.4f);
-                    // against the thing first, then along it and away: any one of the ways has to lead out
                     yield return Push(-off, 0.7f);
                     Vector3 start = Ape.transform.position;
                     float best = 0f;
@@ -127,7 +225,7 @@ namespace OrangutanSandbox.Tests
                 }
             }
             Debug.Log("[Repair] tried " + tried + " places, stuck " + stuck.Count);
-            Assert.Greater(tried, 140);
+            Assert.Greater(tried, least);
             Assert.IsEmpty(string.Join("\n", stuck));
         }
 

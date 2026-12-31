@@ -10,7 +10,7 @@ namespace OrangutanSandbox
     [Serializable]
     public sealed class PlayerProfile
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
         public const int MostCoins = 999999;
         /// <summary>Saved for a place where the player took off what everybody wears from the start.</summary>
         public const string Nothing = "none";
@@ -33,6 +33,12 @@ namespace OrangutanSandbox
         /// <summary>Room for a backpack. 0 is none.</summary>
         public int backpackSlots;
 
+        /// <summary>Lost objects that were found, by the ID of the object. Since version 4; empty in an older file.</summary>
+        public List<string> found = new List<string>();
+
+        /// <summary>Loose coins that were taken and did not come back yet. Since version 4 too; empty in an older file.</summary>
+        public List<TakenCoins> loose = new List<TakenCoins>();
+
         public static PlayerProfile CreateNew() => new PlayerProfile { version = CurrentVersion };
 
         public bool Owns(string id) => owned.Contains(id);
@@ -46,6 +52,48 @@ namespace OrangutanSandbox
             }
             owned.Add(id);
             return true;
+        }
+
+        public bool HasFound(string id) => found.Contains(id);
+
+        /// <summary>False when it was found already.</summary>
+        public bool AddFound(string id)
+        {
+            if (string.IsNullOrEmpty(id) || found.Contains(id))
+            {
+                return false;
+            }
+            found.Add(id);
+            return true;
+        }
+
+        /// <summary>The number of a coin counts within its trail, from 0.</summary>
+        public bool HasTaken(string trail, int coin)
+        {
+            foreach (TakenCoins line in loose)
+            {
+                if (line.trail == trail)
+                {
+                    return (line.coins & 1 << coin) != 0;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>The coin was taken, or it is back in its place.</summary>
+        public void MarkCoin(string trail, int coin, bool isTaken)
+        {
+            TakenCoins line = loose.Find(entry => entry.trail == trail);
+            if (line == null)
+            {
+                line = new TakenCoins { trail = trail };
+                loose.Add(line);
+            }
+            line.coins = isTaken ? line.coins | 1 << coin : line.coins & ~(1 << coin);
+            if (line.coins == 0)
+            {
+                loose.Remove(line);
+            }
         }
 
         /// <summary>It was sold. What is worn is taken off.</summary>
@@ -93,7 +141,9 @@ namespace OrangutanSandbox
                 home = home.Copy(),
                 counters = counters.ConvertAll(line => new ProfileCounter { id = line.id, count = line.count }),
                 unlockPoints = unlockPoints,
-                backpackSlots = backpackSlots
+                backpackSlots = backpackSlots,
+                found = new List<string>(found),
+                loose = loose.ConvertAll(line => new TakenCoins { trail = line.trail, coins = line.coins })
             };
             foreach (EquippedItem entry in equipped)
             {
@@ -119,6 +169,12 @@ namespace OrangutanSandbox
             counters.RemoveAll(line => line == null || string.IsNullOrEmpty(line.id) || !seen.Add(line.id));
             unlockPoints = Math.Max(0, unlockPoints);
             backpackSlots = Math.Max(0, backpackSlots);
+            found = found ?? new List<string>();
+            seen.Clear();
+            found.RemoveAll(id => string.IsNullOrEmpty(id) || !seen.Add(id));
+            loose = loose ?? new List<TakenCoins>();
+            seen.Clear();
+            loose.RemoveAll(line => line == null || line.coins == 0 || string.IsNullOrEmpty(line.trail) || !seen.Add(line.trail));
             version = CurrentVersion;
         }
     }

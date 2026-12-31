@@ -17,4 +17,5 @@ MonoBehaviour:
   displayName: Pocket Lighthouse
   description: Warns very small ships about very small rocks.
   prefab: {fileID: 3253511422994034063, guid: edee5831e1ba35c4195c9671ad3c0d60, type: 3}
+  icon: {fileID: 2800000, guid: a4827d653af5a704ebbdd9d02ac78c53, type: 3}
   shelfPlace: 7

@@ -67,10 +67,10 @@ MonoBehaviour:
   walkCycleSeconds: 0.533
   slowestCycleSeconds: 0.9
   walkStance: 0.6
-  walkLift: {x: 0.12, y: 0.1}
-  walkSway: 0.025
+  walkLift: {x: 0.12, y: 0.05}
+  walkSway: 0.035
   walkYaw: 9
-  walkBob: 0.012
+  walkBob: 0.018
   boundCycleSeconds: 0.3
   boundFromSpeed: 2.3
   walkFromSpeed: 1.8
@@ -79,56 +79,60 @@ MonoBehaviour:
   boundFeetLand: 0.33
   boundHandStance: 0.42
   boundFootStance: 0.27
-  boundLift: {x: 0.16, y: 0.12}
-  boundTrail: {x: 0.32, y: 0.22}
-  boundSides: {x: 0.23, y: 0.12}
+  boundLift: {x: 0.16, y: 0.05}
+  boundTrail: {x: 0.34, y: 0.05}
+  boundSides: {x: 0.23, y: 0.15}
   boundHandAhead: -0.06
+  boundFootAhead: 0.12
   boundLeast: 0.6
   boundBody:
   - Phase: 0
-    HipHeight: 0.48
+    HipHeight: 0.44
     HipBack: 0.3
     Pitch: 80
     Bend: 0
     Extra: 0.16
   - Phase: 0.2
-    HipHeight: 0.45
+    HipHeight: 0.43
     HipBack: 0.19
     Pitch: 80
     Bend: 18
     Extra: 0.08
   - Phase: 0.4
-    HipHeight: 0.37
+    HipHeight: 0.42
     HipBack: 0.12
     Pitch: 64
     Bend: 16
     Extra: 0.05
   - Phase: 0.58
-    HipHeight: 0.41
+    HipHeight: 0.43
     HipBack: 0.22
     Pitch: 66
     Bend: 4
     Extra: 0.13
   - Phase: 0.72
-    HipHeight: 0.49
+    HipHeight: 0.45
     HipBack: 0.3
     Pitch: 76
     Bend: 2
     Extra: 0.18
   - Phase: 0.86
-    HipHeight: 0.55
+    HipHeight: 0.47
     HipBack: 0.33
     Pitch: 79
     Bend: 2
     Extra: 0.18
   handTravel: 0.74
-  footTravel: 0.56
+  footTravel: 0.44
   handOverreach: 1.08
   footOverreach: 1.01
   leastStance: 0.04
   heelLift: 40
   swingSoftness: 0.08
-  swingFold: {x: 0.7, y: 0.68}
+  swingFold: {x: 0.7, y: 0.8}
+  seatStep: {x: 0.68, y: 0.1}
+  kneesOut: 0.8
+  footFollowThrough: 0.35
   followThrough: 0.6
   startPhase: {x: 0.6, y: 0.5}
   brakeBody: {x: 0.08, y: 0.07, z: -4}
@@ -143,7 +147,7 @@ MonoBehaviour:
   wallGap: 0.1
   headRoom: 0.78
   headRoomRise: 60
-  downhillRise: 0.18
+  downhillRise: 0
   groundSmoothSeconds: 0.06
   stepDownSeconds: 0.22
   landReachSeconds: 0.1
@@ -202,6 +206,6 @@ MonoBehaviour:
   flipFromSpeed: 4
   flipSeconds: 0.55
   dangleAfterSeconds: 2.2
-  carryPlace: {x: 0.2, y: -0.15, z: 0.27}
+  carryPlace: {x: 0.2, y: -0.12, z: 0.27}
   carryHandSide: 0.13
   carryLean: 5

@@ -22,6 +22,8 @@ namespace OrangutanSandbox
         [SerializeField, TextArea(1, 3)] private string description = "";
         [Tooltip("The object itself: only its looks, no collider, its foot at the origin.")]
         [SerializeField] private GameObject prefab;
+        [Tooltip("Square picture for the backpack, seen from the front with nothing behind it.")]
+        [SerializeField] private Texture2D icon;
         [Tooltip("Its place on the shelf: 0 is the bottom left, 15 the top right.")]
         [SerializeField, Range(0, ShelfPlaces - 1)] private int shelfPlace;
 
@@ -30,6 +32,7 @@ namespace OrangutanSandbox
         public string DisplayName => displayName;
         public string Description => description;
         public GameObject Prefab => prefab;
+        public Texture2D Icon => icon;
         public int ShelfPlace => shelfPlace;
     }
 }

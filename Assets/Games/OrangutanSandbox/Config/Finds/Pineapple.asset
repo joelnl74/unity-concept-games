@@ -17,4 +17,5 @@ MonoBehaviour:
   displayName: First Prize Pineapple
   description: Best in show. It was the only one in the show.
   prefab: {fileID: 5295312610502398737, guid: 56c6a98c2811ee64ca7f6ef6b28b481b, type: 3}
+  icon: {fileID: 2800000, guid: 555e0ff0d7725e2479241819e8e61276, type: 3}
   shelfPlace: 14

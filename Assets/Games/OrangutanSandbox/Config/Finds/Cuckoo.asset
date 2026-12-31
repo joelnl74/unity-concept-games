@@ -17,4 +17,5 @@ MonoBehaviour:
   displayName: Cuckoo Clock
   description: Right twice a day. Loud all the other times.
   prefab: {fileID: 8090898952481101805, guid: c6b294513e0b57d448fa06f4857244fc, type: 3}
+  icon: {fileID: 2800000, guid: 16ab59ded8c07704b9d6d18b21868eef, type: 3}
   shelfPlace: 11

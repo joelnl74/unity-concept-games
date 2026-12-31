@@ -31,6 +31,9 @@ namespace OrangutanSandbox
         /// <summary>The feet are on something again after a jump or fall, at this speed in m/s. Raised for soft landings too.</summary>
         public event Action<float> Landed;
 
+        /// <summary>A loose coin (false) or something bigger that pays (true), for the controller. Not told to the other player.</summary>
+        public event Action<bool> Rewarded;
+
         SandboxGame game;
         OrangutanPose pose;
         readonly bool[,] on = new bool[Names.Length, 3];
@@ -116,6 +119,29 @@ namespace OrangutanSandbox
             if (!Use(Moment.CartImpact, Feel.Visual)) return;
             if (driving && game.ShakeAllowed) game.Cam.Shake(Mathf.Lerp(config.Shake.x, config.Shake.y, hard));
             else game.Fx.Puff(point, config.CartImpact.Dust, config.CartImpact.DustSize);
+        }
+
+        /// <summary>A loose coin was taken. step counts the coins of one trail in a row, from 0: each sounds a little higher.</summary>
+        public void Coin(Vector3 at, int step)
+        {
+            int note = config.CoinNotes.Length == 0 ? 0 : config.CoinNotes[Mathf.Min(step, config.CoinNotes.Length - 1)];
+            game.Audio.PlayNote(config.CoinSound, config.CoinVolume, Mathf.Pow(2f, note / 12f));
+            game.Fx.Coin(at, 1f);
+            Rewarded?.Invoke(false);
+        }
+
+        /// <summary>The other player took a loose coin for both. It is heard over there, and nothing shakes here.</summary>
+        public void CoinOfFriend(Vector3 at)
+        {
+            game.Audio.PlayAt(config.CoinSound, at, config.CoinVolume, Pitch);
+            game.Fx.Coin(at, 1f);
+        }
+
+        /// <summary>Something that pays more than a coin. The wallet makes the sound.</summary>
+        public void Reward(Vector3 at)
+        {
+            game.Fx.Coin(at, 2f);
+            Rewarded?.Invoke(true);
         }
 
         /// <summary>It wanted to climb, but what it carries takes both hands.</summary>

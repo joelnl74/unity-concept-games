@@ -179,6 +179,14 @@ namespace OrangutanSandbox
             Emit(lights, light1, Glint, p, Vector3.zero, g.Count, g.Size * size, 0f, g.Color);
         }
 
+        /// <summary>A coin or something else that pays is taken: a star and a few golden sparks, without the light of a flash.</summary>
+        public void Coin(Vector3 p, float size)
+        {
+            var c = config.CoinSparks;
+            Emit(lights, light1, Glint, p, Vector3.zero, 1, config.CoinStar * size, 0f, c.Color);
+            Emit(lights, light1, Spark, p, Vector3.up * c.Rise, Mathf.RoundToInt(c.Count * size), c.Size, c.Spread * size, c.Color);
+        }
+
         /// <summary>Something electric breaks.</summary>
         public void Sparks(Vector3 p)
         {

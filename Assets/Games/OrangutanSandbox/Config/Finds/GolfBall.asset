@@ -17,4 +17,5 @@ MonoBehaviour:
   displayName: Hole-in-None Trophy
   description: Awarded for the most balls lost in a single hedge.
   prefab: {fileID: 7757571087216043678, guid: 05fe50bb3bfced34eb93a4acdb6a58cd, type: 3}
+  icon: {fileID: 2800000, guid: bd6c1ece131d20c4d92321b0cf54af9a, type: 3}
   shelfPlace: 4

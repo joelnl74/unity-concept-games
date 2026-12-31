@@ -19,3 +19,24 @@ MonoBehaviour:
   stuntText: +{0} coins for the stunt
   jobText: +{0} coins for the job
   givingBackText: +{0} coins as a thank you
+  refundText: You get your {0} coins back.
+  notSavedText: Your progress cannot be saved right now. Trying again.
+  findHidden: 10
+  findClimb: 15
+  findHighUp: 25
+  deposit: 1
+  depositPause: 120
+  depositHint: 'Empty! There is a deposit on it: put it into any bin.'
+  hole: 5
+  holeDistance: 4
+  holePause: 120
+  holeText: +{0} coins for a hole in one
+  throwTime: 10
+  stuntReason: for the stunt
+  jobReason: for the job
+  givingBackReason: as a thank you
+  refundReason: given back
+  findReason: for a lost thing
+  friendReason: found together
+  depositReason: deposit
+  holeReason: for a hole in one

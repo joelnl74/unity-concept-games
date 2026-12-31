@@ -17,4 +17,5 @@ MonoBehaviour:
   displayName: Press Camera
   description: One picture left. The other thirty-five are of a thumb.
   prefab: {fileID: 2866653923641327003, guid: 2911d3c24dd0b9349923f210b9995b9e, type: 3}
+  icon: {fileID: 2800000, guid: cd437869ee893634bbc2bdddd505555b, type: 3}
   shelfPlace: 8

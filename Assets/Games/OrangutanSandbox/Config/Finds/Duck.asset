@@ -17,4 +17,5 @@ MonoBehaviour:
   displayName: Captain Quackers
   description: Commands a fleet of one. Has never lost a bath.
   prefab: {fileID: 4938895168100687942, guid: 7d812ab38259cdb4a86947243f25e171, type: 3}
+  icon: {fileID: 2800000, guid: 53c37dc5ef31b60498cf3302410ee164, type: 3}
   shelfPlace: 1

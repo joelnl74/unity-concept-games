@@ -57,6 +57,9 @@ MonoBehaviour:
     DustSize: 0
   PhotoFlash: 1
   WeakFlash: 0.03
+  CoinSound: pickup
+  CoinVolume: 0.4
+  CoinNotes: 00000000020000000400000007000000090000000c0000000e00000010000000i
   StuntLandingDust: 18
   TumbleDust: 16
   Shake: {x: 0.12, y: 0.4}

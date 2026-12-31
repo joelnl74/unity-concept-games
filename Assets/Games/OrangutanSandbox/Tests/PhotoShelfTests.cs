@@ -12,7 +12,7 @@ namespace OrangutanSandbox.Tests
     /// <summary>The photos in the backpack: tiles, one large, and throwing one away. With OSB_SHOTS set it saves pictures of the page.</summary>
     public class PhotoShelfTests
     {
-        private const string LastTab = "collectionTab4";
+        private const string LastTab = "collectionTab5";
 
         private readonly CosmeticStage stage = new();
 

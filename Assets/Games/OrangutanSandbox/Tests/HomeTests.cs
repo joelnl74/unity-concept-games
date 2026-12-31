@@ -223,7 +223,7 @@ namespace OrangutanSandbox.Tests
         public IEnumerator TheHomeOfTheHostIsShownAndTheOwnSaveStaysAsItIs()
         {
             Build(Ramp);
-            string before = System.IO.File.ReadAllText(Game.Cosmetics.Store.FilePath);
+            string before = CosmeticStage.SaveOnDisk();
             HomeSave host = new HomeSave();
             host.Add(Home.Catalog.Upgrades[Rack].Id);
             host.Add("home.from_a_later_version");
@@ -237,7 +237,7 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual(HomeUse.Visit, Game.HomeOffer.Use);
             Assert.IsTrue(Game.TryShop(Ape));
             Assert.IsFalse(Page.IsOpen);
-            Assert.AreEqual(before, System.IO.File.ReadAllText(Game.Cosmetics.Store.FilePath));
+            Assert.AreEqual(before, CosmeticStage.SaveOnDisk());
             Home.ShowOwn();
             Assert.IsTrue(!Built(Rack).activeSelf && Built(Ramp).activeSelf && Look(Corner, 0).activeSelf && !Home.Hooks[1].IsFull);
         }

@@ -34,6 +34,13 @@ namespace OrangutanSandbox
         [Range(0f, 2f)] public float PhotoFlash = 1f;
         [Range(0f, 2f), Tooltip("For a selfie or a finger on the glass. More than a little and it is white.")] public float WeakFlash = 0.03f;
 
+        [Header("Loose coins")]
+        [Tooltip("Name of a clip in the Sound Library.")]
+        public string CoinSound = "pickup";
+        [Range(0f, 1f)] public float CoinVolume = 0.4f;
+        [Tooltip("How much higher each coin of a trail sounds than the first one, in semitones. The last one stays for all that follow.")]
+        public int[] CoinNotes = { 0, 2, 4, 7, 9, 12, 14, 16 };
+
         [Header("Bigger versions")]
         [Tooltip("Dust when the landing in the cart completes the stunt.")]
         [Min(0)] public int StuntLandingDust = 18;

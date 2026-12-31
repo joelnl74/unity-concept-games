@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 931239406153475520}
   - component: {fileID: 4216461787752604859}
   - component: {fileID: 1971420782290900643}
+  - component: {fileID: 79813864265032941}
   m_Layer: 9
   m_Name: Bin
   m_TagString: Untagged
@@ -213,3 +214,19 @@ LODGroup:
     - renderer: {fileID: 4855960301600897014}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
+--- !u!114 &79813864265032941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3960025766530939489}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c04239f850b60ac49bf1fde2cc7e9ca3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.RewardSpot
+  kind: 0
+  opening: {x: 0, y: 0.9, z: 0}
+  radius: 0.45
+  height: 0.4

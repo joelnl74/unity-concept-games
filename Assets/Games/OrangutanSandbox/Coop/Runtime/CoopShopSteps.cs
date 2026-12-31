@@ -20,13 +20,40 @@ namespace OrangutanSandbox.Coop
     ///   reach=Books:0:1              stand beside the k-th one of them and pick it up if that is offered within a second
     ///   board                        stand at the board of the treehouse and open its page; then click=homeTile0 and click=homeConfirm
     ///   home=note                    write down the coins, what is in the save of the treehouse and what stands there
+    ///   trail=cafe.wall              run along that trail of loose coins, and hop to those that are too high
+    ///   loose=note                   write down the coins and which loose ones are gone in this window
     ///   click=name                   press that button of the menus; leaveAsk/askSecond is one inside another
     /// </summary>
     public static class CoopShopSteps
     {
-        private static readonly string[] Verbs = { "counter", "buynow", "sellback", "closeshop", "purse", "stock", "forsale", "reach", "board", "home", "click" };
+        private static readonly string[] Verbs = { "counter", "buynow", "sellback", "closeshop", "purse", "stock", "forsale", "reach", "board", "home", "click", "trail", "loose" };
 
         public static bool Knows(string verb) => Array.IndexOf(Verbs, verb) >= 0;
+
+        private static IEnumerator RunAlong(SandboxGame game, string trail)
+        {
+            const float Patience = 1.5f, HopTime = 0.3f;        // s for each coin
+            LooseCoins loose = game.LooseCoins;
+            OrangutanController ape = game.Ape;
+            int[] coins = Enumerable.Range(0, loose.Count).Where(i => loose.TrailOf(i).TrailId == trail).ToArray();
+            ape.Teleport(loose.PlaceOf(coins[0]) + (loose.PlaceOf(coins[0]) - loose.PlaceOf(coins[1])).normalized * 2f);
+            foreach (int coin in coins)
+            {
+                Vector3 place = loose.PlaceOf(coin);
+                for (float end = Time.time + Patience; Time.time < end && loose.IsThere(coin);)
+                {
+                    Vector3 way = place - ape.transform.position;
+                    ape.ExternalMove = new Vector3(way.x, 0f, way.z).normalized;
+                    yield return null;
+                }
+                ape.ExternalMove = Vector3.zero;
+                if (loose.IsThere(coin))
+                {
+                    ape.Teleport(place + Vector3.down * 0.5f);
+                    yield return new WaitForSeconds(HopTime);
+                }
+            }
+        }
 
         public static IEnumerator Run(string verb, string value)
         {
@@ -56,6 +83,13 @@ namespace OrangutanSandbox.Coop
                     yield return null;
                     Press("shopConfirm");
                     CoopTestSteps.Mark("sells back | " + Purse(game));
+                    break;
+                case "trail":
+                    yield return RunAlong(game, value);
+                    break;
+                case "loose":
+                    LooseCoins loose = game.LooseCoins;
+                    CoopTestSteps.Mark("loose " + value + " | " + game.Wallet.Coins + " coins | gone: " + string.Join(" ", Enumerable.Range(0, loose.Count).Where(i => !loose.IsThere(i)).Select(i => loose.TrailOf(i).TrailId + "#" + i)));
                     break;
                 case "closeshop":
                     game.Menus.Resume();

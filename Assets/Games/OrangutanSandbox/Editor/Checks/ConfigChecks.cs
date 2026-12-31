@@ -81,7 +81,7 @@ namespace OrangutanSandbox.EditorTools
                     {
                         continue;
                     }
-                    bool isMain = property.name == nameof(FeedbackConfig.MomentSettings.Sound);
+                    bool isMain = property.name == nameof(FeedbackConfig.MomentSettings.Sound) || property.name == nameof(FeedbackConfig.CoinSound);
                     if (isMain || property.stringValue != "")       // the other sound is only for some moments
                     {
                         found.Add(Finding.On(config, config.GetType().Name, FindingSeverity.Error, SerializedFields.Label(property.propertyPath), "there is no sound called \"" + property.stringValue + "\" in " + library.name + ".", "copy the exact name of a clip in Config/SoundLibrary.", asset));

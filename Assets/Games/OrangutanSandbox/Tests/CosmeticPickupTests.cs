@@ -52,7 +52,7 @@ namespace OrangutanSandbox.Tests
             Assert.IsTrue(stage.Crate.gameObject.activeInHierarchy, "The crate went as well");
             Assert.AreEqual(MenuScreen.Found, Game.Menus.Screen);
             Assert.IsTrue(ConceptRuntime.Paused, "Alone the clock stands still");
-            StringAssert.Contains(CosmeticStage.CapId, File.ReadAllText(stage.Cosmetics.Store.FilePath));
+            StringAssert.Contains(CosmeticStage.CapId, CosmeticStage.SaveOnDisk());
         }
 
         [UnityTest]

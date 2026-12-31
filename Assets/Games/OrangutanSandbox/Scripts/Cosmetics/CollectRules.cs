@@ -38,10 +38,11 @@ namespace OrangutanSandbox
             {
                 return CollectVerdict.LooksAway;
             }
-            return Sees(who.Centre + Vector3.up * EyeHeight, pickup.Point) ? CollectVerdict.Granted : CollectVerdict.Blocked;
+            return CanSee(who.Centre + Vector3.up * EyeHeight, pickup.Point) ? CollectVerdict.Granted : CollectVerdict.Blocked;
         }
 
-        private static bool Sees(Vector3 eye, Vector3 point)
+        /// <summary>No wall in between. What the thing lies on does not count.</summary>
+        public static bool CanSee(Vector3 eye, Vector3 point)
         {
             Vector3 way = point - eye;
             float length = way.magnitude - Rest;

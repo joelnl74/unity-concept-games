@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -35,6 +36,10 @@ namespace OrangutanSandbox.Tests
                 foreach (string id in Some)
                 {
                     profile.Add(id);
+                }
+                foreach (LostThing thing in Game.LostAndFound.Things.Take(3))
+                {
+                    profile.AddFound(thing.Find.Id);
                 }
             });
             Game.Cosmetics.Reload();

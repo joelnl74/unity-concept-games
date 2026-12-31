@@ -342,7 +342,7 @@ namespace OrangutanSandbox
             UpdateMap();
             UpdatePrompt(screen, inside);
             UpdateBanner();
-            UpdateSpeech(screen, inside, dt);
+            UpdateSpeech(screen, inside);
             UpdateHint(dt);
             UpdatePurse();
             UpdateJob();
@@ -408,15 +408,16 @@ namespace OrangutanSandbox
             return plate.Overlaps(new Rect(p.x, p.y + card.yMin, card.xMax, -card.yMin));
         }
 
-        void UpdateSpeech(Vector2 screen, Rect inside, float dt)
+        void UpdateSpeech(Vector2 screen, Rect inside)
         {
-            bool talk = Time.time < speechUntil && speaker != null && ToPanel(speaker.transform.position + Vector3.up * 2f, screen, out speechPoint);
-            if (talk)
+            bool isAhead = speaker != null && ToPanel(speaker.transform.position + Vector3.up * 2f, screen, out speechPoint);
+            bool talk = isAhead && Time.time < speechUntil;
+            speech.Fade(talk, FadeRate, Time.unscaledDeltaTime);      // also in a pause, or it stays half faded over the menu
+            if (isAhead && speech.Visible)      // while it fades too: the window or the text can get another size meanwhile
             {
                 speechRoom = inside;
                 PlaceSpeech();
             }
-            speech.Fade(talk, FadeRate, dt);
         }
 
         /// <summary>

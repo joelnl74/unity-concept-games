@@ -668,10 +668,16 @@ def seat(b, x, y, z, a):
     turned(b, x, y, z, a, build)
 
 
+def lounger_solid(k, x, y, z, a):
+    """What stops the player at a deck chair: low at the feet, up along the back."""
+    closed(k, [(-.68, 0), (.74, 0), (.74, .94), (.60, .94), (.36, .52), (.08, .29), (-.68, .24)], -.35, .35, at(x, y, z, a + math.pi / 2))
+
+
 def roofs(c):
     """Everything that dresses the roofs. It wraps the plain frames, beams and boxes of RooftopRoute, which keep the holds and
-    the collision, and adds furniture only behind y 17.5, off the line people swing and run along. None of it has collision."""
-    b, g = T(31), T(33)
+    the collision, and adds furniture only behind y 17.5, off the line people swing and run along. The furniture is solid in
+    COL_RoofThings: plain low shapes to stand on. Not the parasol, a thin pole and cloth over the head, not the flowers and not the small vents."""
+    b, g, k = T(31), T(33), T(34)
     b.light = .105
     for n in ROOFS:
         caps(b, n)
@@ -708,17 +714,26 @@ def roofs(c):
     zo, zb, zk, zh, zc = zr["out"], zr["bake"], zr["books"], zr["boat"], zr["cafe"]
     parasol(b, 1.0, 20.6, zo)
     b.lathe([(.26, 0, METAL), (.26, .04, METAL), (.05, .07, METAL), (.05, .68, METAL), (.52, .70, "@oak"), (.55, .73, "@oak"), (.52, .76, "@oak"), (0, .76, "@oak")], 18, at(1.0, 20.6, zo))
+    k.lathe([(0, 0, "@oak"), (.53, 0, "@oak"), (.53, .76, "@oak"), (0, .76, "@oak")], 10, at(1.0, 20.6, zo), 30)
     for a in (.5, 2.3, 4.2):
-        seat(b, 1.0 + 1.05 * math.cos(a), 20.6 + 1.05 * math.sin(a), zo, a - math.pi / 2)
+        p = (1.0 + 1.05 * math.cos(a), 20.6 + 1.05 * math.sin(a), zo, a - math.pi / 2)
+        seat(b, *p)
+        closed(k, [(-.28, 0), (.28, 0), (.28, .53), (-.28, .53)], -.28, .26, at(*p))
+        closed(k, [(-.28, .50), (.28, .50), (.28, .89), (-.28, .89)], .22, .34, at(*p))
     for x, y, z, w, d, rz, kinds in ((-6.6, 18.3, zo, 1.7, .75, math.pi / 2, ("hydrangea",)), (4.0, 24.0, zo, 2.2, .75, 0, ("hydrangea", "flower_white")), (-2.0, 24.0, zo, 2.2, .75, 0, ("hydrangea",)),
                                       (11.2, 22.7, zb, 2.2, .75, 0, ("flower_yellow", "flower_white")), (24.9, 21.6, zb, 1.7, .75, math.pi / 2, ("hydrangea",)), (-15.0, 22.5, zk, 2.2, .75, 0, ("hydrangea",)),
                                       (-27.8, 21.0, zk, 1.8, .75, math.pi / 2, ("flower_white", "hydrangea")), (33.5, 23.0, zh, 2.2, .75, 0, ("hydrangea",)), (46.9, 21.6, zh, 1.7, .75, math.pi / 2, ("flower_yellow",)),
                                       (-34, 22.9, zc, 2.2, .75, 0, ("hydrangea",)), (-31.0, 22.9, zc, 1.8, .75, 0, ("hydrangea", "flower_white"))):
         box_planter(b, g, x, y, z, w, d, rz, kinds, 7)
+        k.hull((x, y, z + .27), (d + .07, w + .08, .54) if rz else (w + .08, d + .07, .54))
     for x, y, z in ((-19.5, 20.6, zk), (15.6, 20.4, zb), (37.2, 20.4, zh), (-44, 21.5, zc)):
         skylight(b, x, y, z)
+        e = .35 if x == -44 else 0                                           # room at the edge of the café's roof for who climbs up there
+        k.hull((x + e / 2, y, z + .165), (2.2 - e, 1.5, .33))
     for x, y, z, s in ((-16.6, 19.4, zk, 1), (-26.6, 22.7, zk, .8), (18.6, 21.9, zb, 1), (19.3, 22.4, zb, .75), (40.2, 22.6, zh, 1), (-37.0, 21.5, zc, .9), (7.9, 22.6, zo, .9)):
         vent(b, x, y, z, s)
+        if s >= .9:                                                          # the small ones would close off a corner
+            k.lathe([(0, 0, "@steel"), (.24, 0, "@steel"), (.24, .66, "@steel"), (.14, .77, "@steel"), (0, .77, "@steel")], 8, at(x, y, z, s=s), 30)
     # deck chairs on the boathouse
     for x, a in ((34.0, -.25), (35.5, .15)):
         def lounger(o):
@@ -730,7 +745,9 @@ def roofs(c):
                 o.loft([[(u, y, z + dz) for u in (-.27, .27)] for y, z in pts], m, [[(0, -.5 * n, n)] * 2] * 5, False)
             o.rbox((0, .69, .92), (.66, .07, .07), "@oak", .02)
         turned(b, x, 18.6, zh, a, lounger)
+        lounger_solid(k, x, 18.6, zh, a)
     b.make("NC_RoofThings", c)
+    k.make("COL_RoofThings", c)
     g.make("NC_RoofPlants", c)
 
 

@@ -17,4 +17,5 @@ MonoBehaviour:
   displayName: Captain Barnaby's Hat
   description: X marks the spot. He forgot which spot.
   prefab: {fileID: 2727135122631250295, guid: 37cc508dd323c6849884628fe5c7dd3e, type: 3}
+  icon: {fileID: 2800000, guid: 2dbb278f4ebf1c048995dd34deb74ba3, type: 3}
   shelfPlace: 12

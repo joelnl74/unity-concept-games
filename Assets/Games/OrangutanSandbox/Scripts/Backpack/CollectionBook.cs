@@ -9,7 +9,7 @@ namespace OrangutanSandbox
     /// </summary>
     public static class CollectionBook
     {
-        public const string Hidden = "Hidden", Clothes = "Clothes", Home = "Home", Stunts = "Stunts";
+        public const string Hidden = "Hidden", Clothes = "Clothes", Home = "Home", Lost = "Lost", Stunts = "Stunts";
 
         private const string Unknown = "?", StillHidden = "Still hidden somewhere in town.";
         private const string FoundNote = "Found", NotFoundNote = "Not found yet", YoursNote = "Yours", NotYoursNote = "Not yours yet";
@@ -32,6 +32,10 @@ namespace OrangutanSandbox
             if (game.Home != null)
             {
                 Add(groups, Home, ReadHome(game));
+            }
+            if (game.LostAndFound != null)
+            {
+                Add(groups, Lost, ReadLost(game.LostAndFound));
             }
             groups.Add(ReadStunts());
             return groups;
@@ -71,6 +75,19 @@ namespace OrangutanSandbox
                 bool isBuilt = game.Home.Keeper.Save.Has(upgrade.Id);
                 string note = isBuilt ? BuiltNote : upgrade.Price == 1 ? "1 coin" : upgrade.Price + " coins";
                 things.Add(new CollectionThing(upgrade.DisplayName, note, isBuilt ? BuiltText : BuildHere, upgrade.Icon, isBuilt));
+            }
+            return things;
+        }
+
+        /// <summary>The lost objects of the town, in the order of the scene. What is not found keeps its name for itself too.</summary>
+        private static List<CollectionThing> ReadLost(LostAndFound lost)
+        {
+            List<CollectionThing> things = new List<CollectionThing>();
+            foreach (LostThing place in lost.Things)
+            {
+                FindDefinition find = place.Find;
+                bool isFound = lost.HasFound(find);
+                things.Add(new CollectionThing(isFound ? find.DisplayName : Unknown, isFound ? FoundNote : NotFoundNote, isFound ? find.Description : StillHidden, find.Icon, isFound));
             }
             return things;
         }

@@ -17,4 +17,5 @@ MonoBehaviour:
   displayName: The One That Got Away
   description: It was THIS big. Honestly. Ask anybody.
   prefab: {fileID: 7282274696776604748, guid: 4c18ac5c527a83d498c35a179203fbb9, type: 3}
+  icon: {fileID: 2800000, guid: b8fce8af984914a42ac15c3e51618756, type: 3}
   shelfPlace: 9

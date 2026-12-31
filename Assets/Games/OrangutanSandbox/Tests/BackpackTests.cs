@@ -230,6 +230,8 @@ namespace OrangutanSandbox.Tests
         {
             PackStage.Rack(Game, 1);
             stage.Give();
+            FindDefinition lost = Game.LostAndFound.Things[2].Find;
+            Game.Cosmetics.Store.Commit(profile => profile.AddFound(lost.Id));
             OpenAt(BackpackTab.Collection);
             yield return null;
             CollectionGroup hidden = Pack.Collection.Groups[0];
@@ -246,7 +248,13 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual(stage.Cosmetics.Catalog.Items.Count(i => stage.Cosmetics.Owns(i)), clothes.Found);
             Assert.AreEqual(places - 1, clothes.Things.Count(t => t.Title == "?"), "The other page gives away what is hidden");
             Assert.AreEqual("1 of 3", Pack.Collection.Groups[2].Count);
-            Assert.AreEqual(5, Pack.Collection.Groups.Count);
+            CollectionGroup lostThings = Pack.Collection.Groups[3];
+            Assert.AreEqual(CollectionBook.Lost, lostThings.Title);
+            Assert.AreEqual("1 of 16", lostThings.Count);
+            Assert.AreEqual(lost.DisplayName, lostThings.Things[2].Title);
+            Assert.AreEqual(lost.Description, lostThings.Things[2].Text);
+            Assert.AreEqual(15, lostThings.Things.Count(t => t.Title == "?" && t.Text == "Still hidden somewhere in town."));
+            Assert.AreEqual(6, Pack.Collection.Groups.Count);
         }
 
         [UnityTest]
@@ -257,9 +265,9 @@ namespace OrangutanSandbox.Tests
             Go(Move.Up);
             Assert.AreEqual("collectionTab0", Focused);
             Go(Move.Left);
-            Assert.AreEqual("collectionTab4", Focused, "The photos, and there are none");
+            Assert.AreEqual("collectionTab5", Focused, "The photos, and there are none");
             Go(Move.Left);
-            Assert.AreEqual("collectionTab3", Focused);
+            Assert.AreEqual("collectionTab4", Focused);
             Assert.AreEqual(CollectionBook.Stunts, Pack.Collection.Group.Title);
             Go(Move.Down);
             Assert.AreEqual("thing0", Focused);
@@ -313,7 +321,7 @@ namespace OrangutanSandbox.Tests
                 Game.Menus.ToggleBackpack();
                 yield return Apart();
             }
-            Assert.AreEqual("", cut, "Cut off");
+            Assert.IsEmpty(cut, "Cut off" + cut);
         }
 
         // ------------------------------------------------------------------ toasts

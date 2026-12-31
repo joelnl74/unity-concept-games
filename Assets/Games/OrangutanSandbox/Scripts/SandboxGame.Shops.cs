@@ -28,6 +28,10 @@ namespace OrangutanSandbox
         /// <summary>The Interact key, after things to wear. False when there is no counter here and nothing to do at the treehouse.</summary>
         public bool TryShop(OrangutanController who)
         {
+            if (who == ape && wallet != null)
+            {
+                wallet.KeepLoose();     // shop and treehouse count what is in the save
+            }
             if (who != ape || CounterInReach is not { } counter)
             {
                 return TryHome(who);

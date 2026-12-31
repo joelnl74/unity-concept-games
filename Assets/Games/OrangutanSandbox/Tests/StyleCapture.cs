@@ -63,6 +63,10 @@ namespace OrangutanSandbox.Tests
             cam.targetTexture = rt;
             float usual = cam.aspect;
             cam.aspect = (float)width / height;     // without a window it stays 16 to 9, and any other picture is squeezed
+            if (SandboxGame.Instance.LooseCoins != null)
+            {
+                SandboxGame.Instance.LooseCoins.SendMessage("LateUpdate");      // drawn anew every frame, and this is before its turn
+            }
             cam.Render();
             cam.aspect = usual;     // PanelShot.Stay may have set it
             if (hud) PanelShot.DrawOver(rt);

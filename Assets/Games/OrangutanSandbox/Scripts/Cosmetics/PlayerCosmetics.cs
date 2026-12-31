@@ -240,6 +240,9 @@ namespace OrangutanSandbox
             }
         }
 
+        /// <summary>The town closes: what was found or bought last has to be on the disk.</summary>
+        private void OnDisable() => store.Flush();
+
         private void Dress()
         {
             dressed = game.Ape;

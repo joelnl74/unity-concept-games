@@ -14,7 +14,15 @@ namespace OrangutanSandbox.EditorTools.Tests
 
         private string folder;
 
-        private string Main => Path.Combine(folder, "profile.json");
+        /// <summary>Nothing is on its way to the disk any more when a test looks at the file.</summary>
+        private string Main
+        {
+            get
+            {
+                ProfileStore.FinishWriting();
+                return Path.Combine(folder, "profile.json");
+            }
+        }
 
         [SetUp]
         public void MakeFolder()
@@ -24,7 +32,11 @@ namespace OrangutanSandbox.EditorTools.Tests
         }
 
         [TearDown]
-        public void RemoveFolder() => Directory.Delete(folder, true);
+        public void RemoveFolder()
+        {
+            ProfileStore.FinishWriting();
+            Directory.Delete(folder, true);
+        }
 
         [Test]
         public void ANewProfileIsEmptyAndWritesNothing()
@@ -94,6 +106,64 @@ namespace OrangutanSandbox.EditorTools.Tests
             Assert.AreEqual(Cap, Open().Current.WornAt(CosmeticSlot.Head));
         }
 
+        [Test]
+        public void ManyChangesInARowAreAllOnTheDisk()
+        {
+            ProfileStore store = Open();
+            for (int i = 0; i < 200; i++)
+            {
+                Assert.IsTrue(store.Commit(p => p.AddCoins(1)));
+            }
+            Assert.AreEqual(200, store.Current.coins);
+            Assert.AreEqual(200, Open().Current.coins);
+            Assert.IsFalse(File.Exists(Main + ".tmp"), "The new file was left behind");
+        }
+
+        /// <summary>The new file could be opened, and then the old one cannot be replaced: that shows only beside the game.</summary>
+        [Test]
+        public void WhenTheDiskFailsLaterTheChangeStaysAndIsTriedAgain()
+        {
+            ProfileStore store = Open();
+            store.Commit(p => p.Add(Cap));
+            using (new FileStream(Main, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                LogAssert.Expect(LogType.Warning, new Regex("could not be saved"));
+                Assert.IsTrue(store.Commit(p => p.AddCoins(30)));
+                ProfileStore.FinishWriting();
+                Assert.IsTrue(store.IsBehind);
+                Assert.AreEqual(30, store.Current.coins);
+                LogAssert.Expect(LogType.Warning, new Regex("could not be saved"));
+                Assert.IsFalse(store.Commit(p => p.Add(Other)), "One more change that is not safe");
+                Assert.IsFalse(store.Commit(p => p.Add(Other), false));
+                Assert.IsFalse(store.Current.Owns(Other));
+            }
+            store.TryAgain();
+            ProfileStore.FinishWriting();
+            Assert.IsFalse(store.IsBehind);
+            Assert.IsTrue(store.Commit(p => p.Add(Other)));
+            PlayerProfile again = Open().Current;
+            CollectionAssert.AreEqual(new[] { Cap, Other }, again.owned);
+            Assert.AreEqual(30, again.coins);
+        }
+
+        [Test]
+        public void TakenCoinsAreKeptForEachTrail()
+        {
+            ProfileStore store = Open();
+            store.Commit(p =>
+            {
+                p.MarkCoin("cafe.wall", 0, true);
+                p.MarkCoin("cafe.wall", 4, true);
+                p.MarkCoin("golf.beam", 1, true);
+            });
+            store.Commit(p => p.MarkCoin("golf.beam", 1, false));
+            PlayerProfile again = Open().Current;
+            Assert.IsTrue(again.HasTaken("cafe.wall", 0));
+            Assert.IsFalse(again.HasTaken("cafe.wall", 1));
+            Assert.IsTrue(again.HasTaken("cafe.wall", 4));
+            Assert.AreEqual(1, again.loose.Count, "A trail that is whole again needs no line");
+        }
+
         [TestCase("")]
         [TestCase("this is not a save")]
         [TestCase("{\"version\": 1, \"owned\": [\"head.har")]
@@ -130,6 +200,19 @@ namespace OrangutanSandbox.EditorTools.Tests
             CollectionAssert.AreEqual(new[] { Cap }, old.owned);
             Assert.IsNull(old.WornAt(CosmeticSlot.Head));
             Assert.AreEqual(PlayerProfile.CurrentVersion, old.version);
+        }
+
+        [Test]
+        public void ASaveOfVersion3HasFoundNothingYetAndKeepsWhatIsFoundThen()
+        {
+            File.WriteAllText(Main, "{\"version\": 3, \"owned\": [\"" + Cap + "\"], \"coins\": 12}");
+            ProfileStore store = Open();
+            Assert.AreEqual(12, store.Current.coins);
+            Assert.IsEmpty(store.Current.found);
+            Assert.IsEmpty(store.Current.loose);
+            Assert.IsTrue(store.Commit(p => p.AddFound("docks.west.end")));
+            store.Commit(p => p.AddFound("docks.west.end"));
+            CollectionAssert.AreEqual(new[] { "docks.west.end" }, Open().Current.found);
         }
 
         [Test]

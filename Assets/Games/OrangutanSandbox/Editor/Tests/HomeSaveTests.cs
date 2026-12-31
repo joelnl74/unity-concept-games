@@ -22,7 +22,15 @@ namespace OrangutanSandbox.EditorTools.Tests
         private HomeGear blower, toolbox;
         private HomeKeeper keeper;
 
-        private string Main => Path.Combine(folder, "profile.json");
+        /// <summary>Nothing is on its way to the disk any more when a test looks at the file.</summary>
+        private string Main
+        {
+            get
+            {
+                ProfileStore.FinishWriting();
+                return Path.Combine(folder, "profile.json");
+            }
+        }
 
         [SetUp]
         public void Make()
@@ -57,6 +65,7 @@ namespace OrangutanSandbox.EditorTools.Tests
         {
             made.ForEach(Object.DestroyImmediate);
             made.Clear();
+            ProfileStore.FinishWriting();
             Directory.Delete(folder, true);
         }
 
@@ -197,7 +206,7 @@ namespace OrangutanSandbox.EditorTools.Tests
 
         private static void IsEmptyHome(PlayerProfile profile)
         {
-            Assert.AreEqual(3, profile.version);
+            Assert.AreEqual(PlayerProfile.CurrentVersion, profile.version);
             Assert.IsEmpty(profile.home.upgrades);
             Assert.IsEmpty(profile.home.variants);
             Assert.IsEmpty(profile.home.stored);

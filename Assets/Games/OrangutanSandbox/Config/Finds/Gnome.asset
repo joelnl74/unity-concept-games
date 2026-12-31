@@ -17,4 +17,5 @@ MonoBehaviour:
   displayName: Gnome on Leave
   description: Forty years beside a pond, and this is his first swim.
   prefab: {fileID: 7685570609433091309, guid: 7f8d12c9d00531f459913e2c579590fa, type: 3}
+  icon: {fileID: 2800000, guid: 45552f248848db04193dc5b72643dc7f, type: 3}
   shelfPlace: 3

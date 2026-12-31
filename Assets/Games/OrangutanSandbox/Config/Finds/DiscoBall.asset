@@ -17,4 +17,5 @@ MonoBehaviour:
   displayName: Retired Disco Ball
   description: Still turns heads. No longer turns.
   prefab: {fileID: 2974441175500474182, guid: f63c46775ac34434bbe3ae8845d4d211, type: 3}
+  icon: {fileID: 2800000, guid: 0771f189e989a27418d026faa95e81e1, type: 3}
   shelfPlace: 13

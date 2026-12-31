@@ -17,4 +17,5 @@ MonoBehaviour:
   displayName: Town in a Globe
   description: 'Look closely: somebody tiny is holding a snow globe.'
   prefab: {fileID: 4460801310945664327, guid: 01fb15e5eccb08044b86332fa96dbede, type: 3}
+  icon: {fileID: 2800000, guid: ba71750e38b221145a15cd6f2ff0ca14, type: 3}
   shelfPlace: 6

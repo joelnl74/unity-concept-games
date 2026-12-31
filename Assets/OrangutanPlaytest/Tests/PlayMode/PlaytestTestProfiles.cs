@@ -31,6 +31,7 @@ public class PlaytestTestProfiles
 
     private static void Clear()
     {
+        ProfileStore.FinishWriting();
         if (Directory.Exists(Folder))
         {
             Directory.Delete(Folder, true);
