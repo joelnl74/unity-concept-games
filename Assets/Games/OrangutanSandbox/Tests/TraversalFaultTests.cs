@@ -168,5 +168,55 @@ namespace OrangutanSandbox.Tests
             yield return ClimbStage.Until(() => (isOffered |= ape.Offer == TraverseOffer.Vault) || At.z > 3.4f, 2f);
             Assert.AreEqual(bar > 5f, isOffered, Where);
         }
+
+        /// <summary>7. With the camera along the drive the bough is offered long enough to press. Writes down what else there is on the way.</summary>
+        [UnityTest]
+        public IEnumerator WhatTheCartIsOfferedOnItsWayNorth([Values(5f, 11f)] float speed)
+        {
+            GolfStage golf = new GolfStage(true);
+            yield return golf.Load();
+            yield return golf.Drive(new Vector3(-133.2f, 0f, -2.7f), true, speed);
+            golf.Look(golf.Cart.transform.forward);
+            Grip bough = golf.Hold("Bough_0");
+            golf.Ape.ExplainsAll = true;
+            float offeredFor = 0f;
+            List<string> diary = new List<string>();
+            yield return ClimbStage.Until(() =>
+            {
+                golf.Steer(true, speed);
+                Vector3 to = bough.Position - golf.Ape.Centre;
+                if (to.magnitude < 9f)
+                {
+                    offeredFor += golf.Ape.Target == bough ? Time.deltaTime : 0f;
+                    string why = string.Join(" ", golf.Ape.Candidates.Where(c => c.Id == bough.Id).Select(c => c.Rejection + " " + c.Score.ToString("0.0")));
+                    diary.Add(golf.Ape.Centre.ToString("0.0") + " camera " + golf.Game.Cam.Yaw.ToString("0") + ", " + to.magnitude.ToString("0.0") + " m: " + why + ", target " + (golf.Ape.Target != null ? GolfStage.NameOf(golf.Ape.Target) : "none"));
+                }
+                return golf.Cart.transform.position.z > 8f;
+            }, 8f);
+            golf.Ape.ExplainsAll = false;
+            Time.captureFramerate = 0;
+            Debug.Log("[Bough] north at " + speed + ", bough offered for " + offeredFor.ToString("0.00") + " s\n" + string.Join("\n", diary));
+            Assert.Greater(offeredFor, 0.25f, "Time enough to press");
+        }
+
+        /// <summary>7. And the press takes it there.</summary>
+        [UnityTest]
+        public IEnumerator FromTheCartToTheBoughOnTheWayNorth([Values(5f, 11f)] float speed)
+        {
+            GolfStage golf = new GolfStage(true);
+            yield return golf.Load();
+            yield return golf.Drive(new Vector3(-133.2f, 0f, -2.7f), true, speed);
+            golf.Look(golf.Cart.transform.forward);
+            Grip bough = golf.Hold("Bough_0");
+            yield return ClimbStage.Until(() =>
+            {
+                golf.Steer(true, speed);
+                return golf.Ape.Target == bough && Vector3.Distance(golf.Ape.Centre, bough.Position) < 6f;
+            }, 8f);
+            Assert.AreEqual(bough, golf.Ape.Target, golf.Where);
+            golf.Ape.PressTraverse();
+            yield return golf.Holds("Bough_0");
+            Time.captureFramerate = 0;
+        }
     }
 }

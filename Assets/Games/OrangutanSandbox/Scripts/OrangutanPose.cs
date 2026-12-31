@@ -288,7 +288,8 @@ namespace OrangutanSandbox
             if (!wasOnGround && isOnGround) EnterGround(facing);
             if (ape.Hold != null && ape.Hold != styledFor) ChooseStyle(ape.Hold);
             if (state != ApeState.Swing) shift = Vector3.Lerp(shift, Vector3.zero, k);
-            if (isOnGround) PoseGait(facing, k, t, dt);
+            if (isOnGround && PoseLandingRoll(facing, dt)) { }       // in OrangutanPose.Roll.cs
+            else if (isOnGround) PoseGait(facing, k, t, dt);
             else switch (state)
             {
                 case ApeState.Ground: if (Within(tumbleAt, Tumble)) PoseFlop(facing, k, t); else PoseAir(facing, fwd, v, k, t); break;     // already running, still rolling

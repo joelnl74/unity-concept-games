@@ -37,7 +37,7 @@ namespace OrangutanSandbox.Tests
             yield return stage.Load();
             stage.NoCart();
             yield return DownTheFairway(pace);
-            yield return stage.Take("ShelterBeam_South", Vector3.zero);
+            yield return stage.Take("ShelterBeam_South", GolfStage.Towards(Ape.Centre, stage.Hold("ShelterBeam_South").Position));     // both beams are in reach: the stick says which
             yield return stage.Swing("Bough_0");
             yield return stage.Swing("Crossbeam_1");
             yield return ToTheLookout();
@@ -429,7 +429,7 @@ namespace OrangutanSandbox.Tests
             probe.Game = stage.Game;
             stage.NoCart();
             yield return DownTheFairway(1f);
-            yield return stage.Take("ShelterBeam_South", Vector3.zero);
+            yield return stage.Take("ShelterBeam_South", GolfStage.Towards(Ape.Centre, stage.Hold("ShelterBeam_South").Position));     // both beams are in reach: the stick says which
             yield return stage.Swing("Bough_0");
             yield return stage.Swing("Crossbeam_1");
             yield return ToTheLookout();
