@@ -37,6 +37,8 @@ namespace Orangutan.Playtest
         private float stepTimeoutSeconds = 40f;
 
         private bool isLeaving, isRunning, isPressed;
+        private float nextTry;
+        private int tries;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ForgetLastRun()
@@ -147,6 +149,10 @@ namespace Orangutan.Playtest
                 HandOver(value, NetworkManager.Singleton.GetComponent<CoopSession>().InviteText);
                 return true;
             }
+            if (verb == "joinStubborn")
+            {
+                return JoinStubbornly(value);
+            }
             if (panel == null)
             {
                 return verb == "solo";
@@ -203,6 +209,33 @@ namespace Orangutan.Playtest
                 case "status": return panel.StatusText.Contains(value);
                 default: return false;
             }
+        }
+
+        // Joins the way an impatient player does: Join again two seconds after every refusal, until both are in the room.
+        private bool JoinStubbornly(string file)
+        {
+            if (tries > 0 && (panel == null || panel.IsPaired))         // the host may be in the town already
+            {
+                CoopTestSteps.Mark("joined after tries: " + tries);
+                tries = 0;
+                File.Delete(file);
+                return true;
+            }
+            if (!File.Exists(file) || Time.realtimeSinceStartup < nextTry || (!isPressed && !panel.Press("openJoin")))
+            {
+                return false;
+            }
+            if (!isPressed)
+            {
+                isPressed = true;
+                panel.EnterCode(File.ReadAllText(file));
+            }
+            if (panel.Press("join"))
+            {
+                tries++;
+                nextTry = Time.realtimeSinceStartup + 2f;
+            }
+            return false;
         }
 
         // The other window never reads half a file.

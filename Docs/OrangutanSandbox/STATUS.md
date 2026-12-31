@@ -6,7 +6,7 @@ Work in progress on the branch `claude/orangutan-style-a`. All pictures come fro
 
 ## Play it
 
-The Windows build for playing together is on the [releases page](https://github.com/joelnl74/unity-concept-games/releases): unpack, start `Orangutan.exe`, one of you hosts a private game and sends the code to the other. No account needed; playing alone also works without internet. The source here has no link to a cloud project, so playing over the internet needs your own; two windows on one computer work as they are.
+The Windows build for playing together is on the [releases page](https://github.com/joelnl74/unity-concept-games/releases): unpack, start `Orangutan.exe`, one of you hosts a private game and sends the code to the other. No account needed; playing alone also works without internet. From playtest 2 on, Unity's own analytics and engine diagnostics are switched off, and a build stops if they come back. The source here has no link to a cloud project, so playing over the internet needs your own; two windows on one computer work as they are.
 
 ## In this version
 

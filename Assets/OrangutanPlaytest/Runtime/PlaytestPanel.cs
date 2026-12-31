@@ -356,7 +356,7 @@ namespace Orangutan.Playtest
             {
                 var kind = PrivateGameFault.Of(error, Application.internetReachability == NetworkReachability.NotReachable);
                 problem = PrivateGameFault.TextOf(kind);
-                Debug.LogWarning($"No private game: {kind} ({error.GetType().Name})");       // never the text of the error, it may name the code
+                Debug.LogWarning($"No private game: {kind} ({PrivateGameFault.NameOf(error)})");       // never the text of the error, it may name the code
             }
             if (this == null)
             {

@@ -28,7 +28,8 @@ namespace Orangutan.Playtest.Tests
 
         private static string Folder => System.Environment.GetEnvironmentVariable("OSB_SHOTS");
 
-        private UIDocument Page => panel.GetComponent<UIDocument>();
+        // the first screen, or the menus once the town is there
+        private UIDocument Page => (Town != null ? (Component)Town.Menus : panel).GetComponent<UIDocument>();
 
         [UnityTest]
         public IEnumerator EveryPageFitsAndCanBeRead()
@@ -67,6 +68,24 @@ namespace Orangutan.Playtest.Tests
             Click("host");
             yield return WaitFor(() => panel.InviteText != null && !panel.IsIdle);
             yield return Shot("host");
+            Assert.IsEmpty(problems, string.Join("\n", problems.Distinct()));
+        }
+
+        [UnityTest]
+        public IEnumerator ThePauseMenuHasRoomForTheCode()
+        {
+            problems.Clear();
+            yield return SceneManager.LoadSceneAsync("OrangutanPlaytest");
+            yield return null;
+            yield return null;
+            panel = Object.FindAnyObjectByType<PlaytestPanel>();
+            panel.Use(new FakeGames(FreePort.GiveTo(panel)));
+            Click("host");
+            yield return WaitFor(() => panel.InviteText != null && !panel.IsIdle);
+            Click("start");
+            yield return WaitFor(() => Town != null && !Town.IsWaiting, 90f);
+            Town.Menus.Open();
+            yield return Shot("pause");
             Assert.IsEmpty(problems, string.Join("\n", problems.Distinct()));
         }
 

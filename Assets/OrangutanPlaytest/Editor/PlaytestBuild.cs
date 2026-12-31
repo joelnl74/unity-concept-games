@@ -78,6 +78,10 @@ namespace Orangutan.Playtest.Editor
                 throw new BuildFailedException($"{profilePath}: missing, or Override Global Scene List is off. " +
                     "Fix it in File > Build Profiles: playtest scene first, then the offline game scene.");
             }
+            if (SilenceCheck.Problem(profile) is string problem)
+            {
+                throw new BuildFailedException(problem);
+            }
             // The profile keeps its own copy of the player settings, so a project linked later has to reach it too.
             string linkedProject = CloudProjectSettings.projectId;
             if (!string.IsNullOrEmpty(linkedProject) && !File.ReadAllText(profilePath).Contains("cloudProjectId: " + linkedProject))
@@ -120,6 +124,7 @@ namespace Orangutan.Playtest.Editor
                 {
                     throw new BuildFailedException("No verified playtest build. Inspect the build log and first scene.");
                 }
+                SilenceCheck.CheckPlayer(folder);
                 File.WriteAllText(Path.Combine(folder, "playtest-id.txt"), revision);
                 File.WriteAllText(Path.Combine(folder, "playtest-mode.txt"), RelayEnabled ? "relay" : "local-only");
                 if (RelayEnabled)

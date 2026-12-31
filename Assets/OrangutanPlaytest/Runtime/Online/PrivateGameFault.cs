@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using System.Text.RegularExpressions;
 using Unity.Services.Core;
 using Unity.Services.Multiplayer;
@@ -39,6 +40,25 @@ namespace Orangutan.Playtest
                 }
             }
             return PrivateGameProblem.Unknown;
+        }
+
+        /// <summary>What the services call it, for the log. Never their text: it may name the code or a player.</summary>
+        public static string NameOf(Exception error)
+        {
+            var name = new StringBuilder();
+            for (var at = error; at != null; at = at.InnerException)
+            {
+                name.Append(name.Length > 0 ? " < " : "").Append(at.GetType().Name);
+                if (at is SessionException session)
+                {
+                    name.Append(' ').Append(session.Error);
+                }
+                else if (at is RequestFailedException request)
+                {
+                    name.Append(' ').Append(request.ErrorCode);
+                }
+            }
+            return name.ToString();
         }
 
         private static PrivateGameProblem OfSession(SessionException error)

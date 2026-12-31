@@ -20,14 +20,15 @@ namespace Orangutan.Playtest
     /// </summary>
     public sealed class RelayGames : IPrivateGames
     {
-        private const string SessionType = "town";
         private const float QuitSeconds = 3f;
+        private const float SlowDownSeconds = 3f;
         // The host itself counts the players and says so when it is full. Room to spare in the session lets somebody whose window
         // crashed back in at once: the service only notices after a while that the old one is gone.
         private const int SpareSeats = 2;
 
         // The services exist once per process, longer than this object.
         private static string startedFor;
+        private static int gamesOpened;
         private static Task closing = Task.CompletedTask;
 
         private readonly NetworkManager manager;
@@ -46,38 +47,68 @@ namespace Orangutan.Playtest
             link = new SessionLink(manager, coop, connectSeconds);
         }
 
+        // The services keep a list of open sessions by this name, on this computer only, and refuse a second one with the same. A game that
+        // the host deleted before the guest had left it stays in that list for good, so no two games may share a name.
+        private static string NewSessionType() => "town" + ++gamesOpened;
+
         private string Target => Application.cloudProjectId + "/" + cloud.EnvironmentName;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Forget()
         {
             startedFor = null;
+            gamesOpened = 0;
             closing = Task.CompletedTask;
         }
 
         public async Task<string> HostAsync(CancellationToken cancel)
         {
             await SignInAsync(cancel);
-            var options = new SessionOptions { Type = SessionType, MaxPlayers = coop.Config.MaxPlayers + SpareSeats, IsPrivate = true }
-                .WithRelayNetwork().WithNetworkHandler(link);
-            await KeepAsync(await MultiplayerService.Instance.CreateSessionAsync(options, cancel), cancel);
+            await KeepAsync(await PatientlyAsync(() => OpenAsync(cancel), cancel), cancel);
             return session.Code;
+        }
+
+        private async Task<ISession> OpenAsync(CancellationToken cancel)
+        {
+            var options = new SessionOptions { Type = NewSessionType(), MaxPlayers = coop.Config.MaxPlayers + SpareSeats, IsPrivate = true }
+                .WithRelayNetwork().WithNetworkHandler(link);
+            return await MultiplayerService.Instance.CreateSessionAsync(options, cancel);
         }
 
         public async Task JoinAsync(string code, CancellationToken cancel)
         {
             await SignInAsync(cancel);
-            ISession joined;
+            await KeepAsync(await PatientlyAsync(() => EnterAsync(code, cancel), cancel), cancel);
+        }
+
+        private async Task<ISession> EnterAsync(string code, CancellationToken cancel)
+        {
             try
             {
-                var options = new JoinSessionOptions { Type = SessionType }.WithNetworkHandler(link);
-                joined = await MultiplayerService.Instance.JoinSessionByCodeAsync(code, options, cancel);
+                var options = new JoinSessionOptions { Type = NewSessionType() }.WithNetworkHandler(link);
+                return await MultiplayerService.Instance.JoinSessionByCodeAsync(code, options, cancel);
             }
             catch (SessionException error) when (error.Error == SessionError.SessionConflict)
             {
-                joined = await ComeBackAsync(code, cancel) ?? throw error;
+                return await ComeBackAsync(code, cancel) ?? throw error;
             }
-            await KeepAsync(joined, cancel);
+        }
+
+        // The service allows only so many questions in a few seconds. Leaving one game and opening the next at once can be too many, which
+        // is nothing a player did wrong, so it waits and tries once more before anybody is told.
+        private async Task<ISession> PatientlyAsync(Func<Task<ISession>> open, CancellationToken cancel)
+        {
+            try
+            {
+                return await open();
+            }
+            catch (SessionException error) when (error.Error == SessionError.RateLimitExceeded)
+            {
+                Debug.Log("The online service asked to slow down. Trying once more.");
+            }
+            await link.StopAsync();
+            await Task.Delay(TimeSpan.FromSeconds(SlowDownSeconds), cancel);
+            return await open();
         }
 
         /// <summary>This player is still in that session, from a window that crashed.</summary>
@@ -88,7 +119,7 @@ namespace Orangutan.Playtest
                 var lobby = await LobbyService.Instance.GetLobbyAsync(id);
                 if (string.Equals(lobby.LobbyCode, code, StringComparison.OrdinalIgnoreCase))
                 {
-                    var options = new ReconnectSessionOptions { Type = SessionType }.WithNetworkHandler(link);
+                    var options = new ReconnectSessionOptions { Type = NewSessionType() }.WithNetworkHandler(link);
                     return await MultiplayerService.Instance.ReconnectToSessionAsync(id, options, cancel);
                 }
             }
@@ -171,10 +202,15 @@ namespace Orangutan.Playtest
             {
                 await (active.IsHost ? active.AsHost().DeleteAsync() : active.LeaveAsync());
             }
+            catch (SessionException error) when (error.Error == SessionError.SessionNotFound || error.Error == SessionError.SessionDeleted || error.Error == SessionError.NotInLobby)
+            {
+                // The host was quicker: there is nothing left to leave.
+                Debug.Log("The game was gone before this window had left it: " + PrivateGameFault.NameOf(error));
+            }
             catch (Exception error)
             {
                 // Without internet nobody can be told. The service closes a session that nobody is connected to by itself.
-                Debug.LogWarning("The online session was not closed properly: " + error.GetType().Name);
+                Debug.LogWarning("The online session was not closed properly: " + PrivateGameFault.NameOf(error));
             }
         }
 

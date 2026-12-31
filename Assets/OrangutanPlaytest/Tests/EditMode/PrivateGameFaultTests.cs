@@ -31,6 +31,16 @@ namespace Orangutan.Playtest.Tests
         }
 
         [Test]
+        public void TheLogNamesTheReasonButNeverTheTextOfTheService()
+        {
+            var error = Session(SessionError.SessionTypeAlreadyExists, "SECRET1", new RequestFailedException(CommonErrorCodes.Timeout, "SECRET2"));
+            string name = PrivateGameFault.NameOf(error);
+            StringAssert.Contains(nameof(SessionError.SessionTypeAlreadyExists), name);
+            StringAssert.Contains(CommonErrorCodes.Timeout.ToString(), name);
+            StringAssert.DoesNotContain("SECRET", name);
+        }
+
+        [Test]
         public void WhyTheHostRefusedComesThroughWhatTheServiceWrapsAroundIt()
         {
             var refused = Session(SessionError.NetworkSetupFailed, "Joining network failed.", new PrivateGameException(PrivateGameProblem.Full));
