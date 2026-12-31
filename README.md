@@ -50,8 +50,10 @@ Assets/
     Rooftops/          the first-person spin-off (reuses Clean The Flue's art and audio)
     OrangutanSandbox/  third-person playground, with play mode tests
 Art/                   Blender sources and generator scripts
-Docs/                  per-game READMEs and design docs
+Docs/                  code guidelines, per-game READMEs and design docs
 Tools/                 asset generators
 ```
+
+**Writing code?** Follow the [code guidelines](Docs/CODE_GUIDELINES.md): C# style, Unity rules and the architecture for screens and ECS.
 
 Code is MIT licensed (see [LICENSE](LICENSE)). Each game's README lists its own asset licenses.
