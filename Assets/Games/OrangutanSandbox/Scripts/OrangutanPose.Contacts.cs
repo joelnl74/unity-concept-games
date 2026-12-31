@@ -123,7 +123,7 @@ namespace OrangutanSandbox
             var turn = model.rotation * turnNow[n] * spaceRest[n];
             var drawn = End(n).position + turn * Spot(n, use, contact.HeelDegrees);
             var target = drawn;
-            if (contact.IsActive)
+            if (contact.IsActive && !contact.IsSupportGone)
             {
                 contact.Resolve(out target, out normal, out var direction);
                 target += RollOffset(n, contact.HeelDegrees, normal, direction);
@@ -258,6 +258,10 @@ namespace OrangutanSandbox
             for (int n = 0; n < Limbs; n++)
             {
                 isAimed[n] = isExact[n] = false;
+                if (contacts[n].IsSupportGone)
+                {
+                    contacts[n].Clear();        // before anything asks where it is
+                }
             }
             isOpen[0] = isOpen[1] = false;
         }

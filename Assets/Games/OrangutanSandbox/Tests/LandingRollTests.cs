@@ -28,14 +28,7 @@ namespace OrangutanSandbox.Tests
         public void SetUp() => stage = new ClimbStage();
 
         [TearDown]
-        public void CleanUp()
-        {
-            if (ape != null)
-            {
-                stage.Pose.enabled = false;     // the floor under its feet is about to go
-            }
-            stage.CleanUp();
-        }
+        public void CleanUp() => stage.CleanUp();
 
         [UnityTest]
         public IEnumerator ItRollsOnIntoTheRun([Values(10.5f, 12.8f)] float impact, [Values(5f, 6.6f)] float speed) => Roll(impact, speed, 60);

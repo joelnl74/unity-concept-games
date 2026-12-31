@@ -99,10 +99,27 @@ namespace OrangutanSandbox.Tests
         public IEnumerator Take(string name, Vector3 way, float seconds = 2f)
         {
             Ape.ExternalMove = way;
-            yield return ClimbStage.Until(() => Ape.Target != null && NameOf(Ape.Target) == name, seconds);
-            Assert.IsTrue(Ape.Target != null && NameOf(Ape.Target) == name, name + " is not offered: " + Where);
-            Ape.PressTraverse();
+            yield return Press(name, () => true, seconds);
             yield return Holds(name);
+        }
+
+        /// <summary>
+        /// Presses in the frame in which the ring marks this hold. The stick of a test counts from the next physics step on, that of a player
+        /// at once. In between he runs on as before, and a frame after the look the ring may already be on the next hold.
+        /// </summary>
+        private IEnumerator Press(string name, System.Func<bool> isTime, float seconds)
+        {
+            bool isPressed = false;
+            yield return ClimbStage.Until(() =>
+            {
+                if (Ape.Target != null && NameOf(Ape.Target) == name && isTime())
+                {
+                    Ape.PressTraverse();
+                    isPressed = true;
+                }
+                return isPressed;
+            }, seconds);
+            Assert.IsTrue(isPressed, name + " is not offered: " + Where);
         }
 
         public IEnumerator Holds(string name)
@@ -118,9 +135,7 @@ namespace OrangutanSandbox.Tests
             Vector3 way = Towards(Ape.Centre, Hold(name).Position);
             Look(way);
             Ape.ExternalMove = way;
-            yield return ClimbStage.Until(() => Ape.StateTime > 0.15f && Ape.Target != null && NameOf(Ape.Target) == name && !Ape.CartTargeted && Vector3.Dot(Ape.Centre - Ape.HoldPoint, way) > ahead && Vector3.Dot(Ape.Velocity, way) > 0f, 5f);
-            Assert.IsTrue(Ape.Target != null && NameOf(Ape.Target) == name, name + " is not offered: " + Where);
-            Ape.PressTraverse();
+            yield return Press(name, () => Ape.StateTime > 0.15f && !Ape.CartTargeted && Vector3.Dot(Ape.Centre - Ape.HoldPoint, way) > ahead && Vector3.Dot(Ape.Velocity, way) > 0f, 5f);
             yield return Holds(name);
         }
 

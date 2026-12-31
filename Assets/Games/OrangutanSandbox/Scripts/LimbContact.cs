@@ -66,10 +66,13 @@ namespace OrangutanSandbox
             Weight = 0f;
         }
 
+        /// <summary>What it stands on or holds has been destroyed or switched off since. There is no place left to ask for.</summary>
+        public bool IsSupportGone => hasSupport && (Support == null || !Support.gameObject.activeInHierarchy);
+
         /// <summary>Moves the blend on. False when there is nothing left to hold: it has faded out or the support is gone.</summary>
         public bool Advance(float seconds)
         {
-            if (hasSupport && (Support == null || !Support.gameObject.activeInHierarchy))
+            if (IsSupportGone)
             {
                 Clear();
                 return false;

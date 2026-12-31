@@ -20,18 +20,11 @@ namespace OrangutanSandbox.Tests
         public void SetUp() => stage = new ClimbStage();
 
         [TearDown]
-        public void CleanUp()
-        {
-            if (ape != null)
-            {
-                ape.GetComponent<OrangutanPose>().enabled = false;      // the floor under its feet is about to go
-            }
-            stage.CleanUp();
-        }
+        public void CleanUp() => stage.CleanUp();
 
-        private IEnumerator Load()
+        private IEnumerator Load(int fps = 60)
         {
-            yield return stage.Load();
+            yield return stage.Load(fps);
             ape = stage.Ape;
         }
 
@@ -217,6 +210,108 @@ namespace OrangutanSandbox.Tests
             golf.Ape.PressTraverse();
             yield return golf.Holds("Bough_0");
             Time.captureFramerate = 0;
+        }
+
+        // ------------------------------------------------------------------ what it touches is taken away
+        /// <summary>A crate that somebody carries off while it stands or walks on it.</summary>
+        [UnityTest]
+        public IEnumerator TheThingUnderItsFeetMayVanish([Values(false, true)] bool isMoving, [Values(false, true)] bool isOnlySwitchedOff)
+        {
+            yield return Load(144);         // so that it is drawn once more before the physics notices
+            GameObject crate = Movable("Crate", new Vector3(0f, 0.5f, 3f), new Vector3(4f, 1f, 8f));
+            yield return stage.Stand(Vector3.up, 0f);
+            yield return ClimbStage.Wait(0.5f);
+            ape.ExternalMove = isMoving ? Vector3.forward : Vector3.zero;
+            yield return ClimbStage.Until(() => (!isMoving || At.z > 1.5f) && AnyLimbOn(crate), 2f);
+            Assert.IsTrue(AnyLimbOn(crate), "Set up: it stands on the crate");
+            yield return TakeAway(crate, isOnlySwitchedOff);
+            yield return ClimbStage.Wait(1f);
+            Assert.AreEqual(ApeState.Ground, ape.State, Where);
+            Assert.AreEqual(0f, At.y, 0.1f, "On the floor below: " + Where);
+        }
+
+        /// <summary>The same for the hands: a wall that it climbs.</summary>
+        [UnityTest]
+        public IEnumerator TheWallInItsHandsMayVanish([Values(false, true)] bool isMoving)
+        {
+            yield return Load();
+            GameObject wall = Movable("Wall", new Vector3(0f, 3f, 1.6f), new Vector3(3f, 6f, 1f));
+            yield return stage.Stand(Vector3.zero, 0f);
+            ape.ExternalMove = Vector3.forward;
+            yield return ClimbStage.Until(() => ape.Offer == TraverseOffer.Climb, 1.5f);
+            ape.PressTraverse();
+            yield return ClimbStage.Until(() => ape.State == ApeState.Climb, 0.4f);
+            yield return ClimbStage.Wait(0.6f);
+            ape.ExternalMove = isMoving ? Vector3.forward : Vector3.zero;
+            yield return ClimbStage.Wait(0.3f);
+            Assert.AreEqual(ApeState.Climb, ape.State, "Set up: " + Where);
+            Assert.IsTrue(AnyLimbOn(wall), "Set up: it holds on to the wall");
+            yield return TakeAway(wall, false);
+            ape.ExternalMove = Vector3.zero;
+            yield return ClimbStage.Wait(1.2f);
+            Assert.AreEqual(ApeState.Ground, ape.State, Where);
+        }
+
+        /// <summary>The bar it hangs from, and a thing in its hand.</summary>
+        [UnityTest]
+        public IEnumerator WhatIsInItsHandMayVanish([Values(false, true)] bool isTheBar)
+        {
+            yield return Load();
+            GameObject gone;
+            if (isTheBar)
+            {
+                gone = Movable("Bar", new Vector3(0f, 4f, 0f), new Vector3(3f, 0.12f, 0.12f));
+                Grip hold = stage.Hold("On the bar", new Vector3(0f, 4f, 0f));
+                hold.transform.SetParent(gone.transform, true);
+                Ready();
+                ape.HangFrom(hold);
+            }
+            else
+            {
+                // a copy, that nobody in the town looks after
+                PropItem thing = Object.Instantiate(stage.Game.Level.Props.First(p => p != null && p.gameObject.activeInHierarchy && p.Body.mass < 3f && p.Drink == null));
+                thing.Init(stage.Game);
+                Assert.IsTrue(ape.Receive(thing), "Set up: it takes the thing");
+                gone = thing.gameObject;
+            }
+            yield return ClimbStage.Wait(0.5f);
+            Assert.AreEqual(isTheBar ? ApeState.Swing : ApeState.Ground, ape.State, "Set up: " + Where);
+            yield return TakeAway(gone, false);
+            yield return ClimbStage.Wait(1.2f);
+            Assert.AreEqual(ApeState.Ground, ape.State, Where);
+            Assert.IsTrue(ape.Carried == null, "Nothing in its hand");
+            ape.ExternalMove = Vector3.forward;
+            yield return ClimbStage.Wait(0.5f);
+            Assert.Greater(ape.Velocity.magnitude, 2f, "It goes on as always");
+        }
+
+        private GameObject Movable(string name, Vector3 at, Vector3 size)
+        {
+            GameObject thing = stage.Box(name, at, size);
+            thing.AddComponent<Rigidbody>().isKinematic = true;
+            ClimbStage.Support(thing, "test_" + name.ToLowerInvariant(), SupportMotion.Rigidbody);
+            Ready();
+            return thing;
+        }
+
+        private static IEnumerator TakeAway(GameObject thing, bool isOnlySwitchedOff)
+        {
+            if (isOnlySwitchedOff)
+            {
+                thing.SetActive(false);
+            }
+            else
+            {
+                Object.Destroy(thing);
+            }
+            yield return null;
+        }
+
+        /// <summary>A hand or foot is planted on it, and goes along with it.</summary>
+        private bool AnyLimbOn(GameObject thing)
+        {
+            Collider solid = thing.GetComponent<Collider>();
+            return new[] { Limb.HandL, Limb.HandR, Limb.FootL, Limb.FootR }.Select(stage.Pose.Read).Any(limb => limb.IsPlanted && (solid.ClosestPoint(limb.Target) - limb.Target).magnitude < 0.05f);
         }
     }
 }
