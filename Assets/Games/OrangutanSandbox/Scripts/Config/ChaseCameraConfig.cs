@@ -54,6 +54,8 @@ namespace OrangutanSandbox
         [Tooltip("How strongly it drifts back.")]
         [Min(0f)] public float DriftRate = 0.9f;
         [Min(0f)] public float DriftRateDriving = 2.4f;
+        [Tooltip("The same on foot while hardly anything of the orangutan can be seen, for example just round a corner.")]
+        [Min(0f)] public float DriftRateLost = 5f;
         [Tooltip("Downward angle it settles at, degrees.")]
         public float RestPitch = 9f;
         public float RestPitchDriving = 13f;
@@ -78,6 +80,20 @@ namespace OrangutanSandbox
         [Min(0f)] public float GoRoundTime = 0.6f;
         [Tooltip("Longest time a smooth move may cost the sight of the orangutan, seconds. After that the camera skips to its place.")]
         [Min(0f)] public float LostTime = 0.2f;
+
+        [Header("Looking past what is in the way, on foot")]
+        [Tooltip("Seconds without looking around before the camera helps. The player's own angle comes back when the view is free again.")]
+        [Min(0f)] public float ReliefDelay = 0.6f;
+        [Tooltip("How bad the view has to be: 1 is a quarter of the orangutan hidden, or a quarter of the picture taken up right in front of the lens.")]
+        [Min(0.1f)] public float ReliefFrom = 1.1f;
+        [Tooltip("About half the seconds that this turn takes.")]
+        [Min(0.01f)] public float ReliefTime = 0.3f;
+
+        [Header("Leaves and small things in front of the lens")]
+        [Tooltip("They are thinned out when they are nearer to the camera than this, m. 0 switches it off.")]
+        [Min(0f)] public float ThinNear = 2.8f;
+        [Tooltip("How wide the view to the orangutan is kept open through them, m to each side of it.")]
+        [Min(0f)] public float ThinWide = 1.5f;
 
         [Header("Shake")]
         [Tooltip("How fast a shake dies down, m/s.")]

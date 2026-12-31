@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 namespace OrangutanSandbox.Tests
 {
     /// <summary>
-    /// The test scene of the supermarket and a player in it. Places are given as seen from the middle of its front on the street:
+    /// The supermarket and a player in it, in its own test scene or where it stands in the town. Places are given as seen from the middle of its front on the street:
     /// x along the street, y up, z into the building. The prefab itself faces the street with its forward side.
     /// </summary>
     public sealed class MarketStage
@@ -21,11 +21,18 @@ namespace OrangutanSandbox.Tests
         public Vector3 Here => Seen(Ape.transform.position);
         public string Where => Ape.State + " at " + Here.ToString("0.00") + ", offer " + Ape.Offer + ", target " + (Ape.Target != null ? Ape.Target.Name : "none");
 
-        public IEnumerator Load(int fps = 60)
+        public IEnumerator Load(int fps = 60, bool isInTown = false)
         {
             UnityEngine.Random.InitState(7);
             Time.captureFramerate = fps;
-            EditorSceneManager.LoadSceneInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            if (isInTown)
+            {
+                SceneManager.LoadScene("OrangutanSandbox");
+            }
+            else
+            {
+                EditorSceneManager.LoadSceneInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            }
             yield return null;
             yield return null;
             Game = SandboxGame.Instance;

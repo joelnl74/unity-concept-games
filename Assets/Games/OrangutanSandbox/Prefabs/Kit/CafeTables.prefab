@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7045822745848313013}
+  - component: {fileID: 8188047979569267200}
   m_Layer: 0
   m_Name: CafeTables
   m_TagString: Untagged
@@ -33,6 +34,26 @@ Transform:
   - {fileID: 4981684844310998877}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!205 &8188047979569267200
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 471872894032146091}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: -0.0016629696, y: 0.47688255, z: 0}
+  m_Size: 2.2390742
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.016
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 7694920577250369020}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &705887628448516239
 GameObject:
   m_ObjectHideFlags: 0
@@ -107,7 +128,7 @@ GameObject:
   - component: {fileID: 4217766250879245750}
   - component: {fileID: 7680830182032115463}
   - component: {fileID: 7694920577250369020}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Cafe_TableSet
   m_TagString: Untagged
   m_Icon: {fileID: 0}

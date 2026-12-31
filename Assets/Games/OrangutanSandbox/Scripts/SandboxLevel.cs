@@ -10,7 +10,7 @@ namespace OrangutanSandbox
     /// </summary>
     public class SandboxLevel : MonoBehaviour
     {
-        [Tooltip("What the empty cart follows.")]
+        [Tooltip("The street the empty cart follows, and the lap. A location may bring along a loop of its own: any Loop Path below this object counts for the cart.")]
         [SerializeField] LoopPath loop;
 
         [SerializeField] WaterSurface water;
@@ -37,6 +37,8 @@ namespace OrangutanSandbox
         public readonly List<ContactSupport> Movers = new List<ContactSupport>();
         public readonly List<PropItem> Props = new List<PropItem>();
         public readonly List<Townsperson> People = new List<Townsperson>();
+        /// <summary>Everything the empty cart can follow. The street comes first.</summary>
+        public readonly List<LoopPath> Loops = new List<LoopPath>();
         public StreetChain[] Chains { get; private set; }
         public LoopPath Loop => loop;
         public WaterSurface Water => water;
@@ -46,6 +48,19 @@ namespace OrangutanSandbox
         public Vector3 Landing => landing.position;
         public Vector3 Treehouse => treehouse.position;
         public Vector3 Roofs => roofs.position;
+
+        /// <summary>The road the cart is put back on from there.</summary>
+        public LoopPath NearestLoop(Vector3 p)
+        {
+            var best = loop;
+            loop.Closest(p, out float least);
+            foreach (var other in Loops)
+            {
+                other.Closest(p, out float off);
+                if (off < least) { least = off; best = other; }
+            }
+            return best;
+        }
 
         /// <summary>The closest spot on any stretch of quay.</summary>
         public Vector3 NearestShore(Vector3 p)
@@ -77,7 +92,7 @@ namespace OrangutanSandbox
             }
         }
 
-        /// <summary>Looks up the holds, props and people below this object.</summary>
+        /// <summary>Looks up the holds, props, people and cart loops below this object.</summary>
         public void Collect()
         {
             GetComponentsInChildren(Grips);
@@ -85,12 +100,15 @@ namespace OrangutanSandbox
             Movers.RemoveAll(m => !m.CanMove);
             GetComponentsInChildren(Props);
             GetComponentsInChildren(People);
+            GetComponentsInChildren(Loops);
+            Loops.Remove(loop);
+            Loops.Insert(0, loop);
+            foreach (var l in Loops) l.Rebuild();
         }
 
         /// <summary>Collects everything in the scene and gets it ready: props first, because chains and people look at them.</summary>
         public void Init(SandboxGame game)
         {
-            loop.Rebuild();
             water.Init();
             area.Init(game);
             Collect();

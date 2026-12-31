@@ -102,6 +102,7 @@ GameObject:
   - component: {fileID: 6261767680163329316}
   - component: {fileID: 4400482898785703069}
   - component: {fileID: 5974936057002177219}
+  - component: {fileID: 9217853125998418069}
   m_Layer: 9
   m_Name: GreenApple
   m_TagString: Untagged
@@ -186,3 +187,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropItem
   definition: {fileID: 11400000, guid: 892c2665edb4b1d4ebdbb8f456c2c776, type: 2}
+--- !u!205 &9217853125998418069
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6866376923303735806}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.094216496, z: 0}
+  m_Size: 0.18643299
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.004
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 8478030257635888599}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0

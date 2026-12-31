@@ -27,7 +27,7 @@ namespace OrangutanSandbox.Tests
             ("roof_boathouse", new Vector3(33.4f, 8.1f, 10.8f), new Vector3(30f, 10f, 15.6f), new Vector3(37f, 10f, 10.2f), false),
             ("hoist", new Vector3(41f, .2f, 1f), new Vector3(36.6f, 3f, -3.6f), new Vector3(44.5f, 7.6f, 6.4f), false),
             ("crane", new Vector3(86f, .1f, 1f), new Vector3(76f, 2.4f, -6f), new Vector3(88.5f, 5.6f, 4f), false),
-            ("swing_set", new Vector3(56.8f, .3f, 25.4f), new Vector3(52.6f, 1.9f, 23.4f), new Vector3(57f, 1.9f, 27.8f), false),
+            ("swing_set", new Vector3(56.8f, .3f, 27f), new Vector3(51.6f, 1.9f, 25.9f), new Vector3(57f, 1.9f, 29.4f), false),
             ("yard_shed", new Vector3(100f, .1f, 10f), new Vector3(93.6f, 2.6f, 13f), new Vector3(104f, 3.6f, 19.4f), false),
             ("clothes_line", new Vector3(-45f, .3f, 36f), new Vector3(-45f, 2.2f, 31f), new Vector3(-45f, 5f, 41f), false),
             ("door_books", new Vector3(-20.4f, .2f, 6f), new Vector3(-20.6f, 1.9f, 4.4f), new Vector3(-18.4f, 1.6f, 9.8f), false),

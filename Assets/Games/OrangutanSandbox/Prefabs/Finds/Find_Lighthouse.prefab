@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1405739439850706756}
   - component: {fileID: 894038436734392175}
   - component: {fileID: 3431150274168267454}
+  - component: {fileID: 3675840818782700396}
   m_Layer: 0
   m_Name: Find_Lighthouse
   m_TagString: Untagged
@@ -94,3 +95,23 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!205 &3675840818782700396
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3253511422994034063}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0.00022354722, y: 0.253, z: 0.0042228997}
+  m_Size: 0.506
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.008
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 3431150274168267454}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0

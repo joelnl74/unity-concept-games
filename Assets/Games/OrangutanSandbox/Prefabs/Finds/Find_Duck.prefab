@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4933042532976319816}
   - component: {fileID: 628421269378351697}
   - component: {fileID: 5441742387901759483}
+  - component: {fileID: 1823150584559659284}
   m_Layer: 0
   m_Name: Find_Duck
   m_TagString: Untagged
@@ -93,3 +94,23 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!205 &1823150584559659284
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4938895168100687942}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.24989663, z: 0.02800423}
+  m_Size: 0.48779324
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.008
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 5441742387901759483}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0

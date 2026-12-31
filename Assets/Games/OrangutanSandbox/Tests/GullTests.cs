@@ -51,7 +51,7 @@ namespace OrangutanSandbox.Tests
             game.Cam.Snap();
         }
 
-        PropItem Banana => game.Level.Props.Where(p => p.Type == "Banana" && p.Chain == null).OrderBy(p => (p.Home - new Vector3(-20f, 0f, -8f)).sqrMagnitude).First();
+        PropItem Banana => game.Level.Props.Where(p => p.Type == "Banana" && !p.IsShopStock && p.Chain == null).OrderBy(p => (p.Home - new Vector3(-20f, 0f, -8f)).sqrMagnitude).First();
 
         /// <summary>Picks up a banana at its table and leaves it on the promenade in the open.</summary>
         IEnumerator LeaveABanana(PropItem banana, Vector3 at)
@@ -100,7 +100,7 @@ namespace OrangutanSandbox.Tests
             yield return Load();
             var at = street[0].transform.position;
             ape.Teleport(at + new Vector3(-20f, 0.1f, 0f));
-            var p = game.Level.Props.First(x => x.Type == "Apple");
+            var p = game.Level.Props.First(x => x.Type == "Apple" && !x.IsShopStock);
             p.Body.position = at + new Vector3(-2.5f, 1.2f, 0f);
             p.Body.linearVelocity = new Vector3(7f, 2f, 0f);
             yield return Until(() => street.All(g => g.Now != Gull.Mode.Sit), 1f);
@@ -145,7 +145,7 @@ namespace OrangutanSandbox.Tests
             Assert.IsNotNull(thief);
             Assert.AreEqual(banana, thief.Loot);
             yield return new WaitForSeconds(0.8f);
-            var apple = game.Level.Props.First(x => x.Type == "Apple");
+            var apple = game.Level.Props.First(x => x.Type == "Apple" && !x.IsShopStock);
             for (int i = 0; i < 12 && thief.Loot != null; i++)
             {
                 apple.Body.position = thief.transform.position + Vector3.up * 0.25f - thief.Velocity.normalized * 0.2f;

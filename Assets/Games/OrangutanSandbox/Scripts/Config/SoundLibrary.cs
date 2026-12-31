@@ -23,18 +23,27 @@ namespace OrangutanSandbox
         [Range(0f, 1f)] public float BayVolume = 0.30f;
 
         Dictionary<string, Entry> byName;
+        Dictionary<AudioClip, Entry> byClip;      // the name of a clip is a new string every time
 
         public bool TryGet(string clipName, out Entry entry)
         {
-            if (byName == null)
-            {
-                byName = new Dictionary<string, Entry>(Sounds.Count);
-                foreach (var s in Sounds) if (s.Clip != null) byName[s.Clip.name] = s;
-            }
+            Index();
             return byName.TryGetValue(clipName, out entry);
         }
 
-        public float VolumeOf(AudioClip clip) => TryGet(clip.name, out var e) ? e.Volume : 1f;
+        public float VolumeOf(AudioClip clip)
+        {
+            Index();
+            return byClip.TryGetValue(clip, out var e) ? e.Volume : 1f;
+        }
+
+        void Index()
+        {
+            if (byName != null) return;
+            byName = new Dictionary<string, Entry>(Sounds.Count);
+            byClip = new Dictionary<AudioClip, Entry>(Sounds.Count);
+            foreach (var s in Sounds) if (s.Clip != null) byName[s.Clip.name] = byClip[s.Clip] = s;
+        }
 
         void OnEnable() => byName = null;
         void OnValidate() => byName = null;

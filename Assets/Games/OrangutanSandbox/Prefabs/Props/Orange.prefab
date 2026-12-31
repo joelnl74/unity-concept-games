@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2799674279986856332}
   - component: {fileID: 851918518049709564}
   - component: {fileID: 1208737926260808008}
+  - component: {fileID: 4112927873554199161}
   m_Layer: 9
   m_Name: Orange
   m_TagString: Untagged
@@ -96,6 +97,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropItem
   definition: {fileID: 11400000, guid: 1c1eada0b2b5cb74e9762087a479b377, type: 2}
+--- !u!205 &4112927873554199161
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7276234805487114857}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.0775, z: 0}
+  m_Size: 0.156
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.004
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 5314418171422100362}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &9144527833651150912
 GameObject:
   m_ObjectHideFlags: 0

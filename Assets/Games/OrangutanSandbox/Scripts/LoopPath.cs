@@ -4,14 +4,18 @@ using UnityEngine;
 namespace OrangutanSandbox
 {
     /// <summary>
-    /// The closed centre line the golf cart follows when nobody is driving. Its children are the points, in order: move,
-    /// add or delete them in the scene.
+    /// A closed centre line the golf cart follows when nobody is driving. Its children are the points, in order: move,
+    /// add or delete them in the scene. A town may have several; the cart takes the one it was driving along.
     /// </summary>
     public class LoopPath : MonoBehaviour
     {
+        [Tooltip("The empty cart may also go round against the order of the points. Otherwise it stops when it is left facing that way.")]
+        [SerializeField] bool isTwoWay;
+
         readonly List<Vector3> pts = new List<Vector3>();
         readonly List<float> dist = new List<float>();
         public float Length { get; private set; }
+        public bool IsTwoWay => isTwoWay;
 
         /// <summary>Reads the points again. Call this after moving them while the game runs.</summary>
         [ContextMenu("Read Points Again")]
@@ -44,6 +48,12 @@ namespace OrangutanSandbox
             float seg = Mathf.Max(0.01f, Vector3.Distance(a, b));
             return Vector3.Lerp(a, b, (s - dist[lo]) / seg);
         }
+
+        /// <summary>Which way the points lead on from there.</summary>
+        public Vector3 Direction(float s) => (At(s + 2f) - At(s)).normalized;
+
+        /// <summary>Radius of the bend there, m. Very large where it is straight.</summary>
+        public float Bend(float s) => 4f / Mathf.Max(0.0001f, Vector3.Angle(Direction(s - 3f), Direction(s + 1f)) * Mathf.Deg2Rad);
 
         /// <summary>Distance along the loop of the closest point, and how far away that point is on the ground.</summary>
         public float Closest(Vector3 p, out float offset)

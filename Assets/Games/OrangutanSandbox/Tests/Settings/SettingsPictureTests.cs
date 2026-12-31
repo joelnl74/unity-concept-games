@@ -57,6 +57,14 @@ namespace OrangutanSandbox.Tests
             stage.Game.ToggleMenu();
             yield return SettingsStage.Frames(3);
             UiPress.Submit(stage.Menus.Q("openSettings"));
+            stage.Game.Menus.Settings.Open(1);
+            Focus("quality");
+            yield return Shoot("set_display");
+            stage.Game.Options.TextSize = 150;
+            Focus("frameLimit");
+            yield return SettingsStage.Frames(4);
+            yield return Shoot("set_display_150");
+            stage.Game.Options.TextSize = 100;
             stage.Game.Menus.Settings.Open(2);
             Focus("holdUse");
             yield return Shoot("set_access");

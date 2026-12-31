@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2867979908466140464}
   - component: {fileID: 5824840682536610984}
   - component: {fileID: 301969900039674069}
+  - component: {fileID: 5856608782361726675}
   m_Layer: 0
   m_Name: ShopWindowBoxPink
   m_TagString: Untagged
@@ -93,3 +94,23 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!205 &5856608782361726675
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5368607926443451212}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: -0.021875858, y: 0.27838647, z: 0.33381298}
+  m_Size: 1.9537518
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.016
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 301969900039674069}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0

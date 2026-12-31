@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace OrangutanSandbox
 {
@@ -10,7 +11,13 @@ namespace OrangutanSandbox
     {
         private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
 
+        // ambient occlusion is laid over everything solid once that is drawn, and would turn a lit lamp grey: draw it just after
+        private const int AfterOcclusion = (int)RenderQueue.GeometryLast + 1;
+
         private readonly Material material;
+        private readonly int ownQueue;
+        private readonly bool solid;
+        private bool lit;
         private Color shown;
 #if UNITY_EDITOR
         private readonly bool hadChanges;
@@ -20,6 +27,8 @@ namespace OrangutanSandbox
         {
             this.material = material;
             Own = shown = material.GetColor(Emission);
+            ownQueue = material.rawRenderQueue;
+            solid = material.renderQueue <= (int)RenderQueue.GeometryLast;
 #if UNITY_EDITOR
             hadChanges = UnityEditor.EditorUtility.IsDirty(material);
 #endif
@@ -36,6 +45,23 @@ namespace OrangutanSandbox
             }
             shown = glow;
             material.SetColor(Emission, glow);
+            KeepClean();
+        }
+
+        /// <summary>A lit lamp is not darkened by ambient occlusion.</summary>
+        public void Light(bool on)
+        {
+            if (on == lit || !solid)
+            {
+                return;
+            }
+            lit = on;
+            material.renderQueue = on ? AfterOcclusion : ownQueue;
+            KeepClean();
+        }
+
+        private void KeepClean()
+        {
 #if UNITY_EDITOR
             // saving the project while it is night in the game must not write the night glow into the asset
             if (!hadChanges)
@@ -50,6 +76,7 @@ namespace OrangutanSandbox
             if (material != null)
             {
                 Show(Own);
+                Light(false);
             }
         }
     }

@@ -1061,10 +1061,11 @@ def dock_things(c, z=TOP):
 
 # ---------------------------------------------------------------- the davit
 def davit(c, cx, cy):
-    """Navy davit. The hold crane is the yellow bar at x cx-11, z 6.1. The way up to it is the mast: base, mast, neck, winch and boom are
+    """Red yard crane, so that it is never taken for the navy davit on the pier (osb_marina_line.py).
+    The hold crane is the yellow bar at x cx-11, z 6.1. The way up to it is the mast: base, mast, neck, winch and boom are
     solid in COL_MarinaCrane, because the drawn crane leaves the collision to that twin."""
     b, t = M(42), M(43)
-    n, y, bz = "marina_navy", "marina_yellow", 8.80
+    n, y, bz = "marina_red", "marina_yellow", 8.80
     flat = lambda s=0: at(cx, cy + s, 0, -math.pi / 2) @ Matrix.Diagonal((1, -1, 1, 1))      # outline (forward, z): forward is towards -x
     b.rbox((cx, cy, .14), (3.0, 3.0, .28), "concrete", .06)
     b.rbox((cx, cy, .36), (2.3, 2.3, .20), n, .05)
@@ -1158,11 +1159,11 @@ def lamp_dome(b, x, y, z, top, s=1.0):
 
 
 def shed(c, X1):
-    """Boat repair shed: 13 x 17 m, open towards the street in the west in two bays, with a boarded pier between them that stops a
+    """Boat shed of the yard, green roof (the blue one is the repair shed on the pier): 13 x 17 m, open towards the street in the west in two bays, with a boarded pier between them that stops a
     runaway cart. The outside of walls and roof is where the old blue shed had it."""
     b, t, i = M(410), M(411), M(412)
     x0, x1, y0, y1 = X1 + 18.5, X1 + 31.5, 5.5, 22.5
-    H, P, wd, nv, ym, xr = 6.3, .26, "marina_wood", "marina_navy", 14.0, X1 + 25
+    H, P, wd, nv, ym, xr = 6.3, .26, "marina_wood", "marina_dark", 14.0, X1 + 25
     b.rbox((xr, ym, -.02), (13.0, 16.9, .12), "marina_floor", .02)
     b.rbox((x0 - .10, ym, -.01), (.50, 16.9, .12), "marina_metal", .02)
 
@@ -1222,10 +1223,10 @@ def shed(c, X1):
         n = V((s * d.z, 0, abs(d.x)))
         tilt = math.asin(d.z) if s > 0 else -math.asin(d.z)
         q = lambda p, y, k: V((p.x, y, p.z)) + n * k
-        b.quad([q(e, yr0, 0), q(e, yr1, 0), q(r, yr1, 0), q(r, yr0, 0)], n, "marina_roof")
+        b.quad([q(e, yr0, 0), q(e, yr1, 0), q(r, yr1, 0), q(r, yr0, 0)], n, "marina_green")
         b.quad([q(e, yr0, -th), q(e, yr1, -th), q(r, yr1, -th), q(r, yr0, -th)], -n, "marina_plank")
         for k in range(21):
-            b.rbox(V((cen.x, yr0 + .10 + (yr1 - yr0 - .20) * k / 20, cen.z)) + n * .035, (L, .055, .09), "marina_roof", .018, 0, 0, tilt)
+            b.rbox(V((cen.x, yr0 + .10 + (yr1 - yr0 - .20) * k / 20, cen.z)) + n * .035, (L, .055, .09), "marina_green", .018, 0, 0, tilt)
         for y in (yr0, yr1):
             b.rbox(V((cen.x, y, cen.z)) - n * .10, (L + .06, .14, .34), nv, .04, 0, 0, tilt)
         b.rbox((e.x + s * .02, ym, H - .06), (.20, 18.1, .30), nv, .05)
@@ -1542,12 +1543,12 @@ def promenade_things(c, kerb):
         for s in (-1, 1):
             b.rbox((x + s * .165, -9.15, 1.26), (.035, .12, .28), nv, .012)
             b.tube([(x + s * .10, -8.92, 1.36), (x + s * .26, -8.86, 1.32)], .018, "marina_dark", 5)
-    for x in (-60.5, -27.5, 17, 58.5, 81):                                   # lifebuoys on their posts
+    for x in (-60.5, -27.5, 17, 62.5, 81):                                   # lifebuoys on their posts
         b.rbox((x, -9.55, .95), (.14, .14, 1.72), "marina_wood", .025)
         b.rbox((x, -9.50, 1.55), (.84, .07, .84), nv, .05)
         b.rbox((x, -9.52, 2.02), (.98, .24, .07), "marina_wood", .02)
         life_ring(b, at(x, -9.41, 1.53, math.pi), .27, .078)
-    for x in (-49, 13.5, 40.5, 74):                                          # fishing rods
+    for x in (-49, 13.5, 40.5, 69):                                          # fishing rods
         p, q = V((x, -9.35, .2)), V((x + .15, -11.6, 3.1))
         pts = [p.lerp(q, k / 7) + V((0, .10, .16)) * (4 * k / 7 * (1 - k / 7)) for k in range(8)]
         b.tube(pts[:3], .026, "marina_dark", 6)

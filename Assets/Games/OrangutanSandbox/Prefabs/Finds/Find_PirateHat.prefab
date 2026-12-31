@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5057509582626559983}
   - component: {fileID: 610280896961624495}
   - component: {fileID: 3863310772929396126}
+  - component: {fileID: 5318643536166303730}
   m_Layer: 0
   m_Name: Find_PirateHat
   m_TagString: Untagged
@@ -92,3 +93,23 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!205 &5318643536166303730
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2727135122631250295}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: -0.021247655, y: 0.19384992, z: 0.007973671}
+  m_Size: 0.5565658
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.008
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 3863310772929396126}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3249700407498533059}
   - component: {fileID: 2585753719954965240}
   - component: {fileID: 1548014299450308305}
+  - component: {fileID: 6578883286442652368}
   m_Layer: 0
   m_Name: Find_Pineapple
   m_TagString: Untagged
@@ -92,3 +93,23 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!205 &6578883286442652368
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5295312610502398737}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.24759498, z: 0.007217288}
+  m_Size: 0.49518996
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.008
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 1548014299450308305}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0

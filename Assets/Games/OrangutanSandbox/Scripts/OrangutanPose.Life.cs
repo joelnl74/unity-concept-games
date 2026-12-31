@@ -28,6 +28,14 @@ namespace OrangutanSandbox
         Vector3 actLook, actTurn;               // of the head and of the whole body, degrees
         float actRise;                          // of the hips, m
 
+        // the orangutan of the other player only does what that player's window tells
+        const float AnotherOne = 0.5f;          // s that the told age is behind the shown one, then it is the same act once more
+        const float GreetedWithin = 2f;         // times the greeting range; both may have moved on a little since
+        bool isTold;
+        IdleAct toldAct;
+        int toldHand;
+        float toldAge;
+
         // looking at somebody
         Transform interest, greeted;
         float lookAroundAt, boredAt, watching, greetedAt = -100f, swattedAt = -100f, aimedAt = -10f, interestHeight;
@@ -40,6 +48,10 @@ namespace OrangutanSandbox
 
         /// <summary>What it is doing by itself right now.</summary>
         public IdleAct Act => act;
+        /// <summary>Seconds since that began.</summary>
+        public float ActAge => actAge;
+        /// <summary>The arm it does that with: 0 left, 1 right.</summary>
+        public int ActHand => actHand;
         /// <summary>0 standing, 1 sitting on the ground.</summary>
         public float Seated => seated;
         /// <summary>Whom or what it looks at by itself, null when it looks where its player looks.</summary>
@@ -50,12 +62,24 @@ namespace OrangutanSandbox
         [System.NonSerialized] public int ExternalLeap = -1;
 
         /// <summary>Starts one of its idle moves now. For pictures and tests; any input still ends it.</summary>
-        public void Play(IdleAct wanted)
+        public void Play(IdleAct wanted, int hand = 1)
         {
             act = wanted;
             actAge = 0f;
             actSeconds = SecondsOf(wanted);
-            actHand = 1;
+            actHand = hand;
+        }
+
+        /// <summary>
+        /// For the orangutan of somebody else: this is what it does now, for so long already. From the first call on it does nothing
+        /// by itself any more, also when it is told that there is nothing.
+        /// </summary>
+        public void Follow(IdleAct told, int hand, float age)
+        {
+            isTold = true;
+            toldAct = told;
+            toldHand = hand;
+            toldAge = age;
         }
 
         // ------------------------------------------------------------------ choosing
@@ -89,11 +113,18 @@ namespace OrangutanSandbox
             return 2f;
         }
 
+        /// <summary>From the start until it is down again or back on all fours.</summary>
+        float WholeOf(IdleAct a) => SecondsOf(a) + (IsOnTwoFeet(a) ? 2f * motion.RiseSeconds : a == IdleAct.Sit ? 2f * motion.SitDownSeconds : 0.2f);
+
         static bool IsOnTwoFeet(IdleAct a) => a == IdleAct.Scratch || a == IdleAct.LookOut || a == IdleAct.Stretch || a == IdleAct.Wave || a == IdleAct.Cheer || a == IdleAct.Swat;
 
         /// <summary>Something happened that it wants to react to. It does so as soon as it stands still, or not at all.</summary>
         void Wish(IdleAct wanted)
         {
+            if (isTold)
+            {
+                return;     // its own window decides that
+            }
             wishedAct = wanted;
             wishedAt = Time.time;
         }
@@ -152,13 +183,45 @@ namespace OrangutanSandbox
             }
         }
 
+        /// <summary>The same act as in the window of its player, at the same point.</summary>
+        void FollowAct()
+        {
+            if (toldAct == IdleAct.None || toldAge > WholeOf(toldAct))
+            {
+                isQuick |= (isActing || isMoving) && (upright > 0f || seated > 0f);     // broken off
+                EndAct(isFirst: true);
+                return;
+            }
+            if (act != toldAct || toldAge < actAge - AnotherOne)
+            {
+                EndAct(isFirst: true);
+                Play(toldAct, toldHand);
+                if (act == IdleAct.Wave)
+                {
+                    FindGreeted();
+                }
+                if (isBodyNew && toldAge > motion.SitDownSeconds)
+                {
+                    // seen for the first time in the middle of it
+                    seated = act == IdleAct.Sit ? 1f : 0f;
+                    upright = IsOnTwoFeet(act) ? 1f : 0f;
+                }
+            }
+            actHand = toldHand;
+            actAge = toldAge;
+        }
+
         /// <summary>Starts, runs and ends what it does while it stands still.</summary>
         void UpdateRest(float dt)
         {
             bool isStill = !isMoving && !hasStick && ape.enabled && ape.State == ApeState.Ground;
             bool isResting = isStill && ape.Carried == null && !IsBorrowed(0) && !IsBorrowed(1);
             waitedFor = isStill ? waitedFor + dt : 0f;
-            if (!isResting)
+            if (isTold)
+            {
+                FollowAct();
+            }
+            else if (!isResting)
             {
                 isQuick |= upright > 0f || seated > 0f;
                 EndAct(isFirst: true);
@@ -168,8 +231,7 @@ namespace OrangutanSandbox
                 restedFor += dt;
                 if (Time.time - wishedAt < LongestWish && wishedAct != IdleAct.None && restedFor > 0.25f)
                 {
-                    Play(wishedAct);
-                    actHand = wishedAct == IdleAct.Wave || wishedAct == IdleAct.Swat ? HandTowards(interest) : 1;
+                    Play(wishedAct, wishedAct == IdleAct.Wave || wishedAct == IdleAct.Swat ? HandTowards(interest) : 1);
                     wishedAct = IdleAct.None;
                 }
                 else if (restedFor > restUntil)
@@ -181,12 +243,12 @@ namespace OrangutanSandbox
             float rise = isLow ? motion.SitDownSeconds : motion.RiseSeconds;
             if (act != IdleAct.None)
             {
-                actAge += dt;
+                actAge += isTold ? 0f : dt;
                 float whole = isTall || isLow ? rise + actSeconds : actSeconds;
                 isActing = actAge < whole;
                 isRising = isTall && isActing;
                 isScratching = isRising && act == IdleAct.Scratch && actAge > 0.4f * rise;
-                if (actAge > whole + (isTall || isLow ? rise : 0.2f))
+                if (actAge > WholeOf(act))
                 {
                     EndAct(isFirst: false);
                 }
@@ -476,7 +538,7 @@ namespace OrangutanSandbox
             return far;
         }
 
-        bool MayGreet(Transform one, float t) => act == IdleAct.None && waitedFor > 0.6f && t - greetedAt > (one == greeted ? GreetAgain : GreetNext) && IsInFront(one.position);
+        bool MayGreet(Transform one, float t) => !isTold && act == IdleAct.None && waitedFor > 0.6f && t - greetedAt > (one == greeted ? GreetAgain : GreetNext) && IsInFront(one.position);
 
         void Greet(Transform one, float up, float t)
         {
@@ -484,6 +546,37 @@ namespace OrangutanSandbox
             greetedAt = t;
             Wish(IdleAct.Wave);
             Stare(one, up, t);
+        }
+
+        /// <summary>Whom the orangutan of the other player waves at is not told: whoever is nearest on the side of that arm, and it looks there.</summary>
+        void FindGreeted()
+        {
+            if (game == null)
+            {
+                return;
+            }
+            Transform best = null;
+            float score = 0f, height = 0f, range = GreetedWithin * motion.GreetRange;
+            foreach (var person in game.Level.People)
+            {
+                if (IsInFront(person.transform.position) && HandTowards(person.transform) == toldHand)
+                {
+                    Consider(person.transform, range, 1f, 1.5f, ref best, ref score, ref height);
+                }
+            }
+            var everyone = game.Everyone;
+            for (int i = 0; i < everyone.Count; i++)
+            {
+                var other = everyone[i];
+                if (!ReferenceEquals(other, ape) && IsInFront(other.transform.position) && HandTowards(other.transform) == toldHand)
+                {
+                    Consider(other.transform, range, 1f, 0.8f, ref best, ref score, ref height);
+                }
+            }
+            if (best != null)
+            {
+                Stare(best, height, Time.time);
+            }
         }
 
         void Stare(Transform one, float up, float t)

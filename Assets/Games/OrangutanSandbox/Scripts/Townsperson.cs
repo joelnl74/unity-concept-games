@@ -91,7 +91,7 @@ namespace OrangutanSandbox
         Quaternion placeRot, upFrom;
         float stateAt, stepAt, pendingAt, noticedFrom, lastSeen = -99f, lastHeard = -99f;
         float startleAt = -99f, filmAt = -99f, complainAt = -99f, boredUntil, deafUntil, blownAt = -99f;
-        float scanYaw, bestGap, gapAt, turnAside, asideUntil, sightBegan = -99f;
+        float scanYaw, bestGap, gapAt, movedAt, turnAside, asideUntil, sightBegan = -99f;
         bool down;
 
         // ------------------------------------------------------------------ setting up
@@ -422,8 +422,11 @@ namespace OrangutanSandbox
             if (Tumbling || down) return;
             var v = body.linearVelocity;
             if (Time.time - blownAt < 0.1f) grip = 3f;
+            walk = AlongWall(walk, out bool blocked);
+            if (blocked || walk.sqrMagnitude < 0.2f || Flat(v).sqrMagnitude > 0.02f) movedAt = Time.time;
+            bool held = Time.time - movedAt > 0.3f;        // the edge of a kerb under their feet does that
             var flat = Vector3.MoveTowards(Flat(v), walk, grip * dt);
-            body.linearVelocity = new Vector3(flat.x, StepUp(walk) ? Mathf.Max(v.y, 1.8f) : v.y, flat.z);
+            body.linearVelocity = new Vector3(flat.x, held || StepUp(walk) ? Mathf.Max(v.y, 1.8f) : v.y, flat.z);
             body.MoveRotation(Quaternion.Euler(0f, yaw, 0f));
             stride += flat.magnitude * dt * 3.4f;
         }
@@ -699,6 +702,12 @@ namespace OrangutanSandbox
                 if (found != 0f) { turnAside = found; asideUntil = Time.time + 1.2f; }
                 want += found;
             }
+            return Walk(want, speed, turn, dt);
+        }
+
+        /// <summary>That way, whatever stands there. They turn first and walk once they face it.</summary>
+        Vector3 Walk(float want, float speed, float turn, float dt)
+        {
             yaw = Mathf.MoveTowardsAngle(yaw, want, turn * dt);
             float off = Mathf.Abs(Mathf.DeltaAngle(yaw, want));
             return Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * (speed * Mathf.Clamp01(1.3f - off / 60f));
@@ -713,6 +722,22 @@ namespace OrangutanSandbox
             if (Physics.SphereCast(feet + Vector3.up * 0.55f, 0.24f, d, out var hit, far, Layers.World | (1 << Layers.Prop) | (1 << Layers.Cart) | others, QueryTriggerInteraction.Ignore) && !IsTarget(hit)) return false;
             if (Physics.SphereCast(feet + Vector3.up * 0.24f, 0.18f, d, out hit, far, 1 << Layers.Prop, QueryTriggerInteraction.Ignore) && !IsTarget(hit)) return false;
             return Physics.Raycast(feet + d * (far + 0.3f) + Vector3.up * 0.8f, Vector3.down, 1.6f, Layers.World, QueryTriggerInteraction.Ignore);     // not off the edge of the quay
+        }
+
+        /// <summary>Whoever touches a wall walks along it: pressing into it at a slant, the friction would hold them there for good.</summary>
+        Vector3 AlongWall(Vector3 walk, out bool blocked)
+        {
+            const float Radius = 0.2f, Touch = 0.1f;
+            var feet = transform.position;
+            RaycastHit touched = default;
+            blocked = walk.sqrMagnitude > 0.01f && Physics.CapsuleCast(feet + Vector3.up * 0.55f, feet + Vector3.up * 1.4f, Radius, walk, out touched, Touch, Layers.Everything | (1 << Layers.Ape), QueryTriggerInteraction.Ignore);
+            if (!blocked || touched.collider.gameObject.layer != 0) return walk;
+            var wall = Flat(touched.normal);
+            float into = Vector3.Dot(walk, wall.normalized);
+            if (wall.sqrMagnitude < 0.3f || into >= 0f) return walk;
+            walk -= wall.normalized * into;
+            blocked = walk.sqrMagnitude < 0.2f;
+            return walk;
         }
 
         bool IsTarget(RaycastHit hit) => target != null && hit.rigidbody == target.Body;

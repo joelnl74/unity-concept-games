@@ -799,6 +799,12 @@ def balcony(c):
         long = n > 1
         b.rbox((mid.x, mid.y + (0 if long else .04), h + .03), (L + (.15 if long else -.09), .14, .08), "cedar", .022, rz)
         k.hull((mid.x, mid.y, h + .03), (L + .1, .13, .07), rz=rz)
+    # what the hands close round in front of the railing: holds balcony_cafe_0 and _2. Only drawn, so it pushes nobody away
+    for x in (-2.5, 4.1):
+        b.rod((x - .42, -2.15, 1.06), (x + .42, -2.15, 1.06), .034, "cedar", 12)
+        for s in (-1, 1):
+            b.rbox((x + s * .30, -2.0, 1.06), (.05, .34, .045), "black_metal", .01)
+            b.rod((x + s * .30 - .03, -2.15, 1.06), (x + s * .30 + .03, -2.15, 1.06), .046, "black_metal", 12)
     b.make("Cafe_Balcony", c)
     k.hull((0, -.90, -.14), (9, 1.9, .28))
     k.hull((0, -1.50, -.37), (8.7, .16, .20))

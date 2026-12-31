@@ -1214,29 +1214,30 @@ def town(c):
 
     # --- town green in the east half: lawn, path, bandstand, playground
     b = T(810)
-    b.box((66, 24, .07), (27, 22.5, .26), "grass", 0, .06)
-    for s in (-1, 1):
-        for i in range(16):
-            b.rbox((66 + s * 13.55, 24 - 11.45 + 22.9 * (i + .5) / 16, .12), (.24, 22.9 / 16 - .012, .30), "@kerb:%.2f" % b.r.uniform(.93, 1.04), .05, hide=(2, -1))
-        for i in range(19):
-            b.rbox((66 - 13.65 + 27.3 * (i + .5) / 19, 24 + s * 11.3, .12), (27.3 / 19 - .012, .24, .30), "@kerb:%.2f" % b.r.uniform(.93, 1.04), .05, hide=(2, -1))
-    b.strip([(52.6, 17.8), (58, 18.6), (63.5, 18), (68, 20), (72, 24.5), (75.5, 26.6), (79.6, 27)], 1.0, .215, "paving")
-    b.strip([(68, 12.8), (67.8, 16), (68, 20)], .9, .213, "paving")
+    # The supermarket (osb_market.py, placed in the scene) stands at x 52-76, y 7-26: a lawn behind it and a narrow one beside it.
+    for cx, cy, w, d in ((66, 31.45, 27, 7.6), (78.3, 19.4, 2.4, 13.6)):
+        b.box((cx, cy, .07), (w, d, .26), "grass", 0, .06)
+        nx, ny = max(2, round((w + .3) / 1.43)), max(2, round((d + .4) / 1.43))
+        for s in (-1, 1):
+            for i in range(ny):
+                b.rbox((cx + s * (w / 2 + .05), cy - d / 2 - .2 + (d + .4) * (i + .5) / ny, .12), (.24, (d + .4) / ny - .012, .30), "@kerb:%.2f" % b.r.uniform(.93, 1.04), .05, hide=(2, -1))
+            for i in range(nx):
+                b.rbox((cx - w / 2 - .15 + (w + .3) * (i + .5) / nx, cy + s * (d / 2 + .05), .12), ((w + .3) / nx - .012, .24, .30), "@kerb:%.2f" % b.r.uniform(.93, 1.04), .05, hide=(2, -1))
     b.make("Green", c)
     bandstand(c, 74.5, 30.8, .2)
     b = T(812)
     playground(b)
-    picnic(b, 59.0, 21.6, .2, .3, "awning_red")
-    picnic(b, 68.8, 15.2, .2, -.4, "awning_blue")
-    picnic(b, 76.6, 20.6, .2, 1.2)
-    bench(b, 63.2, 20.2, .2, 0)
-    bench(b, 72.6, 27.4, .2, .8)
+    picnic(b, 56.1, 32.1, .2, .1, "awning_red")
+    picnic(b, 69.9, 29.4, .2, -.4, "awning_blue")
+    picnic(b, 78.3, 21.6, .2, 1.5)
+    bench(b, 66.4, 28.8, .2, 0)
+    bench(b, 78.4, 24.9, .2, 1.57)
     b.make("GreenThings", c)
     b = T(813)
-    for x, y in ((53.4, 34.2), (56.5, 34.4), (78.4, 14.0), (78.2, 17.2), (53.6, 14.0), (70.6, 34.3), (62.8, 13.8)):
+    for x, y in ((53.4, 34.2), (56.5, 34.4), (78.4, 14.0), (78.2, 17.2), (70.6, 34.3)):
         s = b.r.uniform(.62, .92)
         b.mound((x, y, .2), s * 1.05, s, s * 1.15, 46, 9, .13, _bed(int(x), 0), .40)
-    for x, y, w, d in ((60.5, 13.6, 3, 1), (74, 13.6, 3.2, 1), (66, 33.6, 3.4, 1)):
+    for x, y, w, d in ((66, 33.6, 3.4, 1),):
         flower_bed(b, x, y, .14, w, d, 0, 26)
     b.make("NC_GreenPlants", c)
     lane(c, KERB)
@@ -1312,7 +1313,7 @@ def bandstand(c, bx, by, z):
 
 def playground(b):
     # swings
-    sx, sy = 56.8, 27.6
+    sx, sy = 56.8, 29.2
     for s in (-2.2, 2.2):
         for k in (-.9, .9):
             b.tube([(sx + s, sy + k, .16), (sx + s, sy, 2.9)], .078, "@red", 10)
@@ -1325,7 +1326,7 @@ def playground(b):
             b.soft((sx + k + e, sy, 2.88), (.07, .20, .20), .03, METAL, n=1)
         b.soft((sx + k, sy, .82), (.64, .28, .07), .03, "@blue_deep", n=2)
     # slide
-    x, y = 63.4, 27.6
+    x, y = 63.6, 30.3
     for s in (-.45, .45):
         b.tube([(x + s, y + 1.3, .15), (x + s, y + 1.3, 2.7)], .055, "@yellow", 9)
         b.tube([(x + s, y + 2.1, .15), (x + s, y + 1.3, 1.85)], .055, "@yellow", 9)
@@ -1340,9 +1341,9 @@ def playground(b):
     for s in (-.46, .46):
         b.tube([(x + s, y + v, z + .25) for v, z in path], .04, "@blue_deep", 7)
     # sandpit
-    b.lathe([(1.76, 0, "@oak"), (1.76, .22, "@oak"), (1.70, .27, "@oak"), (1.52, .27, "@oak"), (1.48, .22, "@oak:.8"), (1.48, .16, "@sandpit"), (.9, .20, "@sandpit"), (0, .19, "@sandpit")], 12, at(59.6, 31.6, .1), 40)
-    b.lathe([(.46, 0, "@sandpit"), (.33, .16, "@sandpit"), (.15, .28, "@sandpit"), (0, .31, "@sandpit")], 12, at(59.95, 31.4, .28))
-    b.lathe([(.12, 0, "@red"), (.16, .20, "@red"), (.17, .22, "@red"), (.14, .20, "@red:.7"), (0, .17, "@sandpit")], 12, at(59.0, 32.0, .28))
+    b.lathe([(1.76, 0, "@oak"), (1.76, .22, "@oak"), (1.70, .27, "@oak"), (1.52, .27, "@oak"), (1.48, .22, "@oak:.8"), (1.48, .16, "@sandpit"), (.9, .20, "@sandpit"), (0, .19, "@sandpit")], 12, at(59.6, 31.9, .1), 40)
+    b.lathe([(.46, 0, "@sandpit"), (.33, .16, "@sandpit"), (.15, .28, "@sandpit"), (0, .31, "@sandpit")], 12, at(59.95, 31.7, .28))
+    b.lathe([(.12, 0, "@red"), (.16, .20, "@red"), (.17, .22, "@red"), (.14, .20, "@red:.7"), (0, .17, "@sandpit")], 12, at(59.0, 32.3, .28))
     for x, y, m in ((66.6, 30.6, "@blue_deep"), (68.2, 32.2, "@yellow")):   # spring horses
         b.tube([(x + .11 * math.cos(i * .9), y + .11 * math.sin(i * .9), .22 + i * .014) for i in range(29)], .022, METAL, 5)
         prof = [(-.46, .10, .10), (-.34, .16, .17), (-.05, .18, .17), (.20, .17, .19), (.36, .12, .24), (.44, .10, .30)]

@@ -12,11 +12,16 @@ namespace OrangutanSandbox.Tests
     /// The line over the working pier: boardwalk, floating dock, pier wall, davit, front beam of the repair shed, and from there up on
     /// the roof or down on the service deck. Both ways, from rest and at a run, with what goes wrong in between.
     /// </summary>
+    [TestFixture(false)]
+    [TestFixture(true)]
     public class MarinaTests
     {
         private const float OnTheDeck = MarinaStage.DeckTop - 0.1f, OnTheRoof = MarinaStage.DeckTop + 3.4f;
 
-        private readonly MarinaStage stage = new MarinaStage();
+        private readonly MarinaStage stage;
+
+        /// <summary>Everything here has to work in the town as well as in the test scene of the place.</summary>
+        public MarinaTests(bool isInTown) => stage = new MarinaStage(isInTown);
 
         private OrangutanController Ape => stage.Ape;
 
@@ -76,6 +81,29 @@ namespace OrangutanSandbox.Tests
             yield return stage.Stand(13.6f, 6.4f, -8f, MarinaStage.West);
             yield return stage.Take(MarinaStage.West, MarinaStage.Jib, 3f);
             yield return OffTheJib();
+        }
+
+        /// <summary>
+        /// Comes to the jib at a run and lets go on the first swing, at 10 m/s. That carries it up on top of the davit or past it. Wherever
+        /// it lands, it gets down on the pier from there on foot, and never into the water.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator LettingGoOfTheJibAtFullSpeedIsNoDeadEnd([Values(0.05f, 0.3f, 0.6f)] float ahead)
+        {
+            yield return stage.Load();
+            yield return stage.Stand(11.0f, MarinaStage.DeckTop, -4.2f, MarinaStage.West);
+            yield return stage.Go(10.8f, -7f, 2f, 0.4f, true);
+            yield return stage.Take(MarinaStage.West, MarinaStage.Beam);
+            yield return stage.Leap(MarinaStage.West, 0.3f, MarinaStage.Jib);
+            yield return stage.Holds(MarinaStage.Jib);
+            Vector3 way = new Vector3(-0.75f, 0f, 0.66f);
+            stage.Look(way);
+            yield return stage.Leap(way, ahead);
+            yield return stage.Land(0.2f, -5.8f);
+            Debug.Log("[Marina] off the jib at full speed: " + stage.Where);
+            Assert.Greater(stage.Here.y, MarinaStage.DeckTop - 0.15f, "On the pier or on something that stands on it: " + stage.Where);
+            yield return stage.Go(-2f, -6f, 6f, 0.5f);
+            Assert.AreEqual(MarinaStage.DeckTop, stage.Here.y, 0.15f, "Down on the pier: " + stage.Where);
         }
 
         /// <summary>Hangs still on the davit until every swing is gone, and gets on from there in both directions.</summary>
@@ -331,6 +359,12 @@ namespace OrangutanSandbox.Tests
             stage.Look(way);                        // the view decides more than the stick which hold is next
             yield return stage.Leap(way, 0.3f);
             yield return stage.Land(0.2f, -5.8f);
+            if (stage.Here.y > MarinaStage.DeckTop + 1f)
+            {
+                // the hand gives the body all the speed it has: at a run that carries it on top of the davit, and from there it walks off
+                Debug.Log("[Marina] on top of the davit: " + stage.Where);
+                yield return stage.Go(0.2f, -5.8f, 5f);
+            }
             Assert.AreEqual(MarinaStage.DeckTop, stage.Here.y, 0.15f, "On the pier: " + stage.Where);
         }
 

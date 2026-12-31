@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: FruitCrate
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropDefinition
   TypeName: Fruit crate
-  HitSound: {fileID: 8300000, guid: 136acfbf18f4ece4da898ddba9f06670, type: 3}
+  HitSound: {fileID: 8300000, guid: 8cde2775417528e4ebfa6bc3e1af6cfa, type: 3}
   Food: 0
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}

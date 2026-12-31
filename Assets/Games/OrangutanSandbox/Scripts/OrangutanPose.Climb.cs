@@ -11,6 +11,7 @@ namespace OrangutanSandbox
         const float FarthestFoot = 0.99f;       // times the length of the leg, before a foot has to let go
         const float RestPhase = 0.03f;          // of the stride, where it starts: the lower hand and the lower foot go first
         const float SwingLook = 0.11f, LateLook = 0.05f, RestLook = 0.3f;      // s, between looks for a place to hold on to
+        const float LipDistance = 0.05f;        // m, a hand on an edge corrects more than this
         const float MinRate = 0.15f;            // strides per second under which it stands still
 
         readonly ClimbLimb[] holds = { new ClimbLimb(), new ClimbLimb(), new ClimbLimb(), new ClimbLimb() };
@@ -253,11 +254,12 @@ namespace OrangutanSandbox
                 seconds = (1f - since) / rate;
                 return since >= stance && limb.Age > Mathf.Max(0.03f, 0.6f * stance / rate);        // not again when it was early
             }
-            if (limb.Age < look.RestStep || !IsPartnerHolding(n) || !limb.MayLook(RestLook))
+            if (limb.Age < look.RestStep || !IsPartnerHolding(n) && !IsHangingByTheOther(n) || !limb.MayLook(RestLook))
             {
                 return false;
             }
-            return FindPlace(n, Vector2.zero, true, out WallHold rest, out _, out _) && (rest.Point - point).magnitude > look.RestDistance;
+            // a hand that took the lower lip of an edge belongs on top of it
+            return FindPlace(n, Vector2.zero, true, out WallHold rest, out _, out _) && (rest.Point - point).magnitude > (n < Hands && rest.IsEdge ? LipDistance : look.RestDistance);
         }
 
         /// <summary>Going along the wall the head is about to come under this hand, so its arm would go through it.</summary>
@@ -274,6 +276,9 @@ namespace OrangutanSandbox
             int hand = pair == 0 ? 0 : 1, foot = pair == 0 ? 3 : 2;
             return (holds[hand].IsHolding || IsFull(hand)) && holds[foot].IsHolding;
         }
+
+        /// <summary>This is a hand, the other hand holds, and there is nothing for the feet.</summary>
+        bool IsHangingByTheOther(int n) => n < Hands && holds[1 - n].IsHolding && !holds[(int)Limb.FootL].IsHolding && !holds[(int)Limb.FootR].IsHolding;
 
         /// <summary>One frame on the way to the next place.</summary>
         void Swing(int n, ClimbLimb limb, float rate, float since, float stance, float dt)
@@ -383,7 +388,8 @@ namespace OrangutanSandbox
             {
                 // closer to the middle when there is nothing: on a post, or at the end of a wall
                 Vector3 from = ape.Centre + wall * new Vector3(ahead.x + usual.x * (1f - 0.5f * i), ahead.y + usual.y, 0f);
-                isFound = feeler.FindHold(from, wall * Vector3.forward, gap, isHand, Mathf.Max(usual.y + ahead.y - ape.Tuning.Climb.TopRoom, 0f) + 0.16f, out hold);
+                // at a corner the edge runs away to both sides
+                isFound = feeler.FindHold(from, wall * Vector3.forward, isHand && i > 0 ? gap + 0.2f : gap, isHand, Mathf.Max(usual.y + ahead.y - ape.Tuning.Climb.TopRoom, 0f) + 0.16f, out hold);
             }
             if (!isFound)
             {
@@ -392,6 +398,12 @@ namespace OrangutanSandbox
             if (hold.IsEdge)
             {
                 Vector3 into = Vector3.ProjectOnPlane(-wallOut, Vector3.up).normalized;
+                if (hold.IsThin)
+                {
+                    use = HandUse.Grip;
+                    along = Vector3.Cross(Vector3.up, into);
+                    return true;
+                }
                 along = into + wall * Vector3.right * (side * (isHand ? -0.15f : 0.35f));
                 if (!isHand)
                 {

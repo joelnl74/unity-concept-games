@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace OrangutanSandbox.Tests
 {
     /// <summary>
-    /// The test scene of the treehouse and a player in it. Places are given from the middle of the trunk at the height of the
+    /// The treehouse and a player in it, in its own test scene or in the town. Places are given from the middle of the trunk at the height of the
     /// home deck: x east, y up, z north.
     /// </summary>
     public sealed class TreehouseStage
@@ -18,6 +18,10 @@ namespace OrangutanSandbox.Tests
         /// <summary>What stands on the shelves and on the low deck has its feet here.</summary>
         public const float Low = -1.9f;
 
+        public TreehouseStage(bool isInTown = false) => IsInTown = isInTown;
+
+        /// <summary>In the scene of the game, or alone in the scene it was built in.</summary>
+        public bool IsInTown { get; }
         public SandboxGame Game { get; private set; }
         public OrangutanController Ape { get; private set; }
         public Transform Tree { get; private set; }
@@ -32,7 +36,14 @@ namespace OrangutanSandbox.Tests
         {
             UnityEngine.Random.InitState(7);
             Time.captureFramerate = fps;
-            EditorSceneManager.LoadSceneInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            if (IsInTown)
+            {
+                SceneManager.LoadScene("OrangutanSandbox");
+            }
+            else
+            {
+                EditorSceneManager.LoadSceneInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            }
             yield return null;
             yield return null;
             Game = SandboxGame.Instance;

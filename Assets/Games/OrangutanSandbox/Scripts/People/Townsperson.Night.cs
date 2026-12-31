@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace OrangutanSandbox
@@ -5,6 +6,11 @@ namespace OrangutanSandbox
     /// <summary>The night of a townsperson: to a door, indoors, and out again. TownNight decides who goes, when, and whether anybody is looking.</summary>
     public partial class Townsperson
     {
+        private const float AtWaypoint = 0.35f, OffTheWay = 1.5f;       // m
+
+        private readonly List<Vector3> way = new List<Vector3>();       // round what they got stuck at; empty while the straight way will do
+        private int wayAt;
+        private bool isLooking;
         private float doorTryAgain;
         private float doorTriedAt = -99f;
         private float strollUntil;
@@ -25,6 +31,8 @@ namespace OrangutanSandbox
             Door = door;
             doorTryAgain = tryAgain;
             strollUntil = 0f;
+            way.Clear();
+            isLooking = false;
         }
 
         /// <summary>Gone for the night, with everything they carry.</summary>
@@ -93,13 +101,58 @@ namespace OrangutanSandbox
                 yaw = Mathf.MoveTowardsAngle(yaw, YawTo(Door.Inwards), 240f * dt);
                 return Vector3.zero;
             }
-            if (Stuck(to.magnitude))
+            if (isLooking)
             {
-                strollUntil = Time.time + doorTryAgain;
-                goal = transform.position;
-                wait = 0f;
+                return LookForWay();
             }
+            if (way.Count > 0)
+            {
+                return FollowWay(dt);
+            }
+            isLooking = Stuck(to.magnitude);
             return Steer(to, config.HomeSpeed, 300f, dt);
+        }
+
+        private Vector3 LookForWay()
+        {
+            WayFinder.Answer answer = game.Ways.Find(this, transform.position, Door.Spot, Door.Reach * 0.8f, way);
+            if (answer == WayFinder.Answer.Searching)
+            {
+                return Vector3.zero;
+            }
+            isLooking = false;
+            wayAt = 0;
+            bestGap = float.MaxValue;
+            if (answer == WayFinder.Answer.None)
+            {
+                StrollFirst();
+            }
+            return Vector3.zero;
+        }
+
+        private Vector3 FollowWay(float dt)
+        {
+            Vector3 to = Flat(way[wayAt] - transform.position);
+            if (to.magnitude < AtWaypoint && wayAt < way.Count - 1)
+            {
+                wayAt++;
+                bestGap = float.MaxValue;
+                to = Flat(way[wayAt] - transform.position);
+            }
+            if (to.magnitude > OffTheWay || Stuck(to.magnitude))
+            {
+                way.Clear();            // pushed off it, or something has been put there since
+                bestGap = float.MaxValue;
+                isLooking = true;
+            }
+            return Walk(YawTo(to), config.HomeSpeed, 300f, dt);         // known to be free, and close to a wall feeling ahead only confuses them
+        }
+
+        private void StrollFirst()
+        {
+            strollUntil = Time.time + doorTryAgain;
+            goal = transform.position;
+            wait = 0f;
         }
     }
 }

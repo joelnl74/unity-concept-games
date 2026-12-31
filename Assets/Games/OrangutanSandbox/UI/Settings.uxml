@@ -20,7 +20,10 @@
             </ui:VisualElement>
             <ui:VisualElement name="displayPage" class="page">
                 <osb:OptionRow name="quality" label="Graphics quality" />
+                <osb:OptionRow name="vsync" label="Vertical sync" />
+                <osb:OptionRow name="frameLimit" label="Frame limit" />
                 <osb:OptionRow name="fullscreen" label="Fullscreen" />
+                <osb:OptionRow name="resolution" label="Resolution" />
                 <osb:OptionRow name="edge" label="Space at the screen edge" />
                 <osb:OptionRow name="map" label="Map" />
                 <osb:OptionRow name="job" label="Current job" />

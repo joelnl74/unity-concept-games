@@ -125,6 +125,7 @@ GameObject:
   - component: {fileID: 7319636720190941587}
   - component: {fileID: 2394110988389459175}
   - component: {fileID: 2779627929455682543}
+  - component: {fileID: 1400321417463376854}
   m_Layer: 9
   m_Name: Cone
   m_TagString: Untagged
@@ -188,3 +189,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropItem
   definition: {fileID: 11400000, guid: 64f8ee34fde37994c90e8783e786c093, type: 2}
+--- !u!205 &1400321417463376854
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7773961645758339082}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.26, z: 0}
+  m_Size: 0.52
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.009
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 3177077661676586006}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0

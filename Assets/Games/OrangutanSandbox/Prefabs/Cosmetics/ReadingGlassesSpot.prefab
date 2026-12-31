@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2220111439149967709}
   - component: {fileID: 8104100174045421011}
   - component: {fileID: 2836922325295536677}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: BookStack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -137,6 +137,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2820861365290348745}
   - component: {fileID: 8351418488236635295}
+  - component: {fileID: 6244823366767620616}
   m_Layer: 0
   m_Name: ReadingGlassesSpot
   m_TagString: Untagged
@@ -179,6 +180,28 @@ MonoBehaviour:
   item: {fileID: 11400000, guid: 02e9a791f7655a2458495a368387aad8, type: 2}
   display: {fileID: 1467397980364888966}
   point: {fileID: 5869171484088574350}
+--- !u!205 &6244823366767620616
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2346553826167340416}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0.005098611, y: 0.465, z: 0.0011964887}
+  m_Size: 0.93
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.012
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 2836922325295536677}
+    - renderer: {fileID: 2319650368430207782}
+    - renderer: {fileID: 112257894613193197}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &2668507620342257957
 GameObject:
   m_ObjectHideFlags: 0
@@ -285,6 +308,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ReadingGlasses
       objectReference: {fileID: 0}
+    - target: {fileID: 2409552860430861938, guid: 42bb38345eb634549b75e42cfed2d7d2, type: 3}
+      propertyPath: m_Layer
+      value: 12
+      objectReference: {fileID: 0}
     - target: {fileID: 8179185064541468145, guid: 42bb38345eb634549b75e42cfed2d7d2, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.03
@@ -330,6 +357,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 42bb38345eb634549b75e42cfed2d7d2, type: 3}
+--- !u!23 &2319650368430207782 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2062651667444318107, guid: 42bb38345eb634549b75e42cfed2d7d2, type: 3}
+  m_PrefabInstance: {fileID: 4364286534988352701}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5553855333986531660 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8179185064541468145, guid: 42bb38345eb634549b75e42cfed2d7d2, type: 3}
@@ -346,6 +378,10 @@ PrefabInstance:
     - target: {fileID: 107954617295703918, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
       propertyPath: m_Name
       value: CapGlint
+      objectReference: {fileID: 0}
+    - target: {fileID: 107954617295703918, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
       propertyPath: m_LocalPosition.x
@@ -392,6 +428,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+--- !u!23 &112257894613193197 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4887955472742905750, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+  m_PrefabInstance: {fileID: 4781503867145905787}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1480347502564287727 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}

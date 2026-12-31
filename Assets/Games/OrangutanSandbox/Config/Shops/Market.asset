@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c6b72ad13c456449bf9d8ff013734da, type: 3}
+  m_Name: Market
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.ShopDefinition
+  displayName: Market
+  greeting: Picked this morning! Found some fruit yourself? I buy it too.
+  goods:
+  - outfit: {fileID: 0}
+    prop: {fileID: 11400000, guid: 5f825fad2cf9ad04788c688be9817260, type: 2}
+    propName: Apple
+    propIcon: {fileID: 2800000, guid: b4b56d04964db8343a0728fddcd2e4e0, type: 3}
+    price: 3
+  - outfit: {fileID: 0}
+    prop: {fileID: 11400000, guid: 892c2665edb4b1d4ebdbb8f456c2c776, type: 2}
+    propName: Green apple
+    propIcon: {fileID: 2800000, guid: c26b907b6e0f4a1f985df22c46133cd7, type: 3}
+    price: 3
+  - outfit: {fileID: 0}
+    prop: {fileID: 11400000, guid: 1c1eada0b2b5cb74e9762087a479b377, type: 2}
+    propName: Orange
+    propIcon: {fileID: 2800000, guid: 87b61e0bb3df4d6bac65329fb99e3543, type: 3}
+    price: 3
+  - outfit: {fileID: 0}
+    prop: {fileID: 11400000, guid: 2984aa3b4ede07742b5116ea9dea48b7, type: 2}
+    propName: Banana
+    propIcon: {fileID: 2800000, guid: 084e367b37651cf4485d4c52f8e00b8d, type: 3}
+    price: 3
+  - outfit: {fileID: 0}
+    prop: {fileID: 11400000, guid: e0bf131883f048b488df35ce25bedd76, type: 2}
+    propName: Bread
+    propIcon: {fileID: 2800000, guid: 220d0e0df1310334ab506ded9acb2d15, type: 3}
+    price: 10
+  wishes:
+  - prop: {fileID: 11400000, guid: 5f825fad2cf9ad04788c688be9817260, type: 2}
+    title: Apple
+    icon: {fileID: 2800000, guid: b4b56d04964db8343a0728fddcd2e4e0, type: 3}
+    pays: 1
+  - prop: {fileID: 11400000, guid: 892c2665edb4b1d4ebdbb8f456c2c776, type: 2}
+    title: Green apple
+    icon: {fileID: 2800000, guid: c26b907b6e0f4a1f985df22c46133cd7, type: 3}
+    pays: 1
+  - prop: {fileID: 11400000, guid: 1c1eada0b2b5cb74e9762087a479b377, type: 2}
+    title: Orange
+    icon: {fileID: 2800000, guid: 87b61e0bb3df4d6bac65329fb99e3543, type: 3}
+    pays: 1
+  - prop: {fileID: 11400000, guid: 2984aa3b4ede07742b5116ea9dea48b7, type: 2}
+    title: Banana
+    icon: {fileID: 2800000, guid: 084e367b37651cf4485d4c52f8e00b8d, type: 3}
+    pays: 1
+  - prop: {fileID: 11400000, guid: e0bf131883f048b488df35ce25bedd76, type: 2}
+    title: Bread
+    icon: {fileID: 2800000, guid: 220d0e0df1310334ab506ded9acb2d15, type: 3}
+    pays: 4
+  resale: 0.5

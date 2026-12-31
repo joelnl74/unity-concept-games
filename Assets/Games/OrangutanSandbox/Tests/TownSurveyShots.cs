@@ -63,7 +63,7 @@ namespace OrangutanSandbox.Tests
             ("play_green", new[] { 58f, .3f, 24f }, new[] { 54f, 2.2f, 21f }, new[] { 63f, 1.8f, 28f }),
             ("bandstand", new[] { 71f, .3f, 26f }, new[] { 67.4f, 2.1f, 22.6f }, new[] { 74.5f, 3f, 31f }),
             ("square", new[] { -58f, .3f, 12f }, new[] { -61f, 2.2f, 8.6f }, new[] { -54f, 1.8f, 20f }),
-            ("treehouse", new[] { -44f, 10.6f, 90f }, new[] { -48f, 12.2f, 86.4f }, new[] { -36f, 15f, 98f }),
+            ("treehouse", new[] { -44f, 10.6f, 90f }, new[] { -48f, 12.2f, 86.4f }, new[] { -36f, 16f, 98f }),
             ("rocks_shore", new[] { 100f, .1f, -6f }, new[] { 97f, 2.1f, -3.4f }, new[] { 104f, -.4f, -11f }),
         };
 

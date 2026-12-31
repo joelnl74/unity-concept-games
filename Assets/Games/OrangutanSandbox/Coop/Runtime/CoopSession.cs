@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Text;
 using ConceptGames;
 using Unity.Collections;
@@ -47,8 +48,18 @@ namespace OrangutanSandbox.Coop
         private PartnerWatch watch;
         private NetworkManager.ConnectionApprovalResponse knocking;     // somebody waits at the door until the silent one is out
         private ulong guest, knocker;
+        private readonly Queue<Visitor> early = new Queue<Visitor>();    // came while the host was on the way into the town
+        private Visitor admitted;               // told yes last; Netcode lets them in at the start of the next frame
+        private bool isOpening;                 // the host is on that way, until Netcode has told everybody to follow
         private bool isLeaving, isLoading, hasPlayed, isLost, wasLate;
         private float sinceSign;
+
+        private struct Visitor
+        {
+            public ulong Client;
+            public string Version;
+            public NetworkManager.ConnectionApprovalResponse Answer;
+        }
 
         public CoopConfig Config => config;
         /// <summary>Which build this is. Only the same build gets in.</summary>
@@ -109,6 +120,7 @@ namespace OrangutanSandbox.Coop
             network.TickRate = config.TickRate;
             network.ConnectionApproval = true;
             network.ConnectionData = Encoding.UTF8.GetBytes(Version);
+            network.ClientConnectionBufferTimeout = Mathf.RoundToInt(config.LoadingLimit);      // s; the host may be loading the town
             manager.ConnectionApprovalCallback = Approve;
             if (network.NetworkTransport is UnityTransport transport)
             {
@@ -121,21 +133,70 @@ namespace OrangutanSandbox.Coop
         private void Approve(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
         {
             response.CreatePlayerObject = false;        // only once the town is loaded there
-            bool isHost = request.ClientNetworkId == NetworkManager.ServerClientId;
-            if (!isHost && watch.MayBeReplaced && knocking == null && Encoding.UTF8.GetString(request.Payload) == Version)
+            var visitor = new Visitor { Client = request.ClientNetworkId, Version = Encoding.UTF8.GetString(request.Payload), Answer = response };
+            if (isOpening && visitor.Version == Version)
             {
-                response.Pending = true;        // Update sees the other one out first
-                knocking = response;
-                knocker = request.ClientNetworkId;
+                // Let in now, they would be told twice to load the town: with everything that is open here, and with the order that all follow.
+                response.Pending = true;
+                early.Enqueue(visitor);
                 return;
             }
-            string refusal = Refusal(isHost, Encoding.UTF8.GetString(request.Payload), Version,
-                manager.ConnectedClientsIds.Count, config.MaxPlayers);
-            response.Approved = refusal == null;
-            response.Reason = refusal;
-            if (response.Approved && !isHost)
+            Decide(visitor);
+        }
+
+        private void Decide(in Visitor visitor)
+        {
+            bool isHost = visitor.Client == NetworkManager.ServerClientId;
+            if (!isHost && watch.MayBeReplaced && knocking == null && visitor.Version == Version)
             {
-                Welcome(request.ClientNetworkId);
+                visitor.Answer.Pending = true;        // Update sees the other one out first
+                knocking = visitor.Answer;
+                knocker = visitor.Client;
+                return;
+            }
+            string refusal = Refusal(isHost, visitor.Version, Version, manager.ConnectedClientsIds.Count, config.MaxPlayers);
+            if (refusal == null && !isHost)
+            {
+                Admit(visitor);
+                return;
+            }
+            visitor.Answer.Approved = refusal == null;
+            visitor.Answer.Reason = refusal;
+            visitor.Answer.Pending = false;
+        }
+
+        private void Admit(in Visitor visitor)
+        {
+            visitor.Answer.Approved = true;
+            visitor.Answer.Pending = false;
+            admitted = visitor;
+            Welcome(visitor.Client);
+        }
+
+        /// <summary>The host sets off in the very frame in which somebody was told yes: they wait after all.</summary>
+        private void HoldBack()
+        {
+            if (admitted.Answer != null && admitted.Answer.Approved && manager.PendingClients.ContainsKey(admitted.Client))
+            {
+                admitted.Answer.Approved = false;
+                admitted.Answer.Pending = true;
+                early.Enqueue(admitted);
+                watch.End();
+            }
+            admitted = default;
+        }
+
+        /// <summary>One a frame, so that the next one is counted against the one before.</summary>
+        private void LetInEarly()
+        {
+            if (isOpening || early.Count == 0)
+            {
+                return;
+            }
+            var visitor = early.Dequeue();
+            if (manager.PendingClients.ContainsKey(visitor.Client))      // else they did not wait
+            {
+                Decide(visitor);
             }
         }
 
@@ -185,6 +246,7 @@ namespace OrangutanSandbox.Coop
             {
                 return;
             }
+            LetInEarly();
             var phase = Phase;
             hasPlayed |= phase == PlayerPhase.Town;
             if (!manager.IsServer && !watch.IsOn && manager.IsConnectedClient)
@@ -244,20 +306,18 @@ namespace OrangutanSandbox.Coop
             manager.DisconnectClient(guest, SilentMessage);
             if (knocking != null)
             {
-                StartCoroutine(LetIn(knocker, knocking));
+                StartCoroutine(LetIn(new Visitor { Client = knocker, Version = Version, Answer = knocking }));
                 knocking = null;
             }
         }
 
-        private IEnumerator LetIn(ulong client, NetworkManager.ConnectionApprovalResponse answer)
+        private IEnumerator LetIn(Visitor visitor)
         {
-            while (manager.IsListening && manager.ConnectedClientsIds.Count >= config.MaxPlayers)
+            while (manager.IsListening && (isOpening || manager.ConnectedClientsIds.Count >= config.MaxPlayers))
             {
                 yield return null;
             }
-            answer.Approved = true;
-            answer.Pending = false;
-            Welcome(client);
+            Admit(visitor);
         }
 
         private void Tell(string text, int player, ToastKind kind)
@@ -271,14 +331,15 @@ namespace OrangutanSandbox.Coop
         /// <summary>Host only. Loads the town in both windows; a player who joins later is brought there as well.</summary>
         public bool StartTown()
         {
-            if (!manager.IsServer || IsInTown)
+            if (!manager.IsServer || IsInTown || isOpening)
             {
                 return false;
             }
-            isLoading = true;
+            HoldBack();
+            isLoading = isOpening = true;
             SaySign(PlayerPhase.Loading, NetworkDelivery.Reliable);
             var status = manager.SceneManager.LoadScene(NameOf(townPath), LoadSceneMode.Single);
-            isLoading = status == SceneEventProgressStatus.Started;
+            isLoading = isOpening = status == SceneEventProgressStatus.Started;
             if (status != SceneEventProgressStatus.Started)
             {
                 Debug.LogError($"CoopSession on {name}: the town '{townPath}' did not load: {status}. Is it in the scene list of the build profile?", this);
@@ -304,6 +365,7 @@ namespace OrangutanSandbox.Coop
                 return;
             }
             bool isThere = e.SceneEventType == SceneEventType.LoadComplete && e.SceneName == NameOf(townPath);
+            isOpening &= !(isThere && e.ClientId == NetworkManager.ServerClientId);
             if (isThere || e.SceneEventType == SceneEventType.SynchronizeComplete)
             {
                 bool isLate = !isThere && e.ClientId != NetworkManager.ServerClientId;
@@ -401,6 +463,9 @@ namespace OrangutanSandbox.Coop
 
         private void OnStopped(bool wasHost)
         {
+            isOpening = false;
+            early.Clear();
+            admitted = default;
             if (!IsInTown || isLeaving)
             {
                 return;

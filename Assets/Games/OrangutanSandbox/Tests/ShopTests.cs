@@ -70,7 +70,8 @@ namespace OrangutanSandbox.Tests
             StringAssert.Contains("Shop", Game.Hud.GetComponentInChildren<UIDocument>().rootVisualElement.Query<Label>().ToList().First(l => l.name == "promptText").text);
             StyleCapture.Shot("shop_" + name + "_counter");
             Assert.Less(door.Open, 0.01f, "The door stays open");
-            Assert.Greater(Game.Cam.transform.position.z, door.transform.position.z, "The camera was left outside");
+            // the door is set back between the shop windows, so the display beside it, still in the room, is a little nearer to the street
+            Assert.Greater(Game.Cam.transform.position.z, door.transform.position.z - 0.5f, "The camera was left outside");
             Vector3 stand = counter.transform.position;
             StyleCapture.Frame(stand + new Vector3(3.6f, 2.0f, -1.6f), stand + new Vector3(-0.4f, 0.75f, 0.9f), 62f);
             yield return null;
@@ -205,6 +206,78 @@ namespace OrangutanSandbox.Tests
             Assert.IsTrue(bucket.IsForSale);
         }
 
+        /// <summary>In at the east door, round the offers to the checkout, and out with a paid orange.</summary>
+        [UnityTest]
+        public IEnumerator TheMarketSellsGroceriesAtItsCheckout()
+        {
+            ShopCounter counter = Counter("Market");
+            Vector2 front = new Vector2(64f, 9f);
+            Vector2[] way = { new Vector2(9.9f, 1.8f), new Vector2(8.35f, 3f), new Vector2(8.2f, 6.2f), new Vector2(9.9f, 7.4f), new Vector2(10.1f, 9.1f) };
+            yield return stage.StandAt(new Vector3(front.x + 9.9f, 0.3f, front.y - 2f), 0f);
+            foreach (Vector2 next in way)
+            {
+                yield return WalkTo(front + next, null);
+            }
+            Ape.ExternalMove = Vector3.zero;
+            yield return StyleCapture.Wait(1f);
+            Assert.AreSame(counter, Game.CounterInReach);
+            StyleCapture.Shot("shop_Market_counter");
+            Vector3 stand = counter.transform.position;
+            StyleCapture.Frame(stand + new Vector3(-2.4f, 1.9f, -2f), stand + new Vector3(0.2f, 0.9f, 0.9f), 58f);
+            yield return StyleCapture.Wait(0.3f);
+            StyleCapture.Shot("shop_Market_room");
+            Game.Day.Hold(20f);
+            yield return StyleCapture.Wait(1f);
+            StyleCapture.Shot("shop_Market_evening");
+            Game.Day.Hold(Game.Day.Config.StartHour);
+            StyleCapture.Release();
+
+            Give(5);
+            PropItem orange = counter.StockOf(counter.Shop.Goods[2].Prop).Prop;
+            Assert.AreEqual("Orange", orange.Type);
+            Ape.PressInteract();
+            yield return CosmeticStage.Settle();
+            UiPress.Move(stage.Menus, NavigationMoveEvent.Direction.Right);
+            UiPress.Move(stage.Menus, NavigationMoveEvent.Direction.Right);
+            yield return CosmeticStage.Settle();
+            StyleCapture.Shot("shop_Market_menu");
+            Assert.AreEqual("Buy for 3", Confirm.text);
+            Press(Confirm);
+            Assert.AreSame(orange, Ape.Carried);
+            Assert.AreEqual(2, Coins);
+            Game.Menus.Resume();
+            yield return StyleCapture.Wait(0.5f);
+            for (int i = way.Length - 2; i >= 0; i--)
+            {
+                yield return WalkTo(front + way[i], null);
+            }
+            yield return WalkTo(front + new Vector2(9.9f, -2f), null);
+            Ape.ExternalMove = Vector3.zero;
+            Assert.AreSame(orange, Ape.Carried, "It lost what it paid for");
+            Assert.Less(Ape.transform.position.z, front.y);
+        }
+
+        [UnityTest]
+        public IEnumerator TheMarketBuysFruitButNotItsOwnCratesAndTrolleys()
+        {
+            ShopDefinition market = Counter("Market").Shop;
+            PropItem[] loose = Game.Level.Props.Where(p => p.Type == "Shopping trolley" || p.Type == "Fruit crate").ToArray();
+            Assert.IsNotEmpty(loose);
+            Assert.IsTrue(loose.All(p => market.WishFor(p) == null));
+            PropItem banana = Game.Level.Props.First(p => p.Type == "Banana" && !p.IsShopStock);
+            yield return StandAt("Market");
+            Ape.Receive(banana);
+            yield return null;
+            Ape.PressInteract();
+            yield return CosmeticStage.Settle();
+            Assert.IsTrue(Screen.IsSelling);
+            Assert.AreEqual("Sell for 1", Confirm.text);
+            Press(Confirm);
+            Assert.AreEqual(1, Coins);
+            Assert.IsNull(Ape.Carried);
+            Game.Menus.Resume();
+        }
+
         [UnityTest]
         public IEnumerator SomethingFromTheStreetIsSoldAndComesBackThere()
         {
@@ -285,7 +358,7 @@ namespace OrangutanSandbox.Tests
         public void NobodyGetsRichByBuyingAndSelling()
         {
             ShopDefinition[] shops = ShopCounter.Placed.Select(c => c.Shop).ToArray();
-            Assert.AreEqual(5, shops.Length);
+            Assert.AreEqual(6, shops.Length);
             foreach (ShopGood good in shops.SelectMany(s => s.Goods).Where(g => g.Prop != null))
             {
                 foreach (ShopWish wish in shops.SelectMany(s => s.Wishes).Where(w => w.Prop == good.Prop))

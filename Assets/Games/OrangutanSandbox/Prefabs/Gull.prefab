@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 4424703600200245787}
   - component: {fileID: 8845280445336653412}
   - component: {fileID: 7189057907163324234}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Body
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -109,7 +109,7 @@ GameObject:
   - component: {fileID: 2235974359301167345}
   - component: {fileID: 3819188888209083210}
   - component: {fileID: 3621481840105181346}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: FoldedL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -199,7 +199,7 @@ GameObject:
   - component: {fileID: 6047385046465382116}
   - component: {fileID: 8750300664765423499}
   - component: {fileID: 5181964103788500442}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: FoldedR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -289,7 +289,7 @@ GameObject:
   - component: {fileID: 6380267492361749354}
   - component: {fileID: 8134371600490308800}
   - component: {fileID: 8417836700198805122}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Head
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -381,7 +381,7 @@ GameObject:
   - component: {fileID: 6946116032827837225}
   - component: {fileID: 249999309096626763}
   - component: {fileID: 4654589199901746958}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: LegR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -471,7 +471,7 @@ GameObject:
   - component: {fileID: 1201946057370919490}
   - component: {fileID: 9195764699191854269}
   - component: {fileID: 3205177795717150598}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Tail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -561,7 +561,7 @@ GameObject:
   - component: {fileID: 7717059064389242113}
   - component: {fileID: 4901171280042226764}
   - component: {fileID: 7311136022650458067}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: TipL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -650,6 +650,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6079948162458427201}
   - component: {fileID: 6374116477602629954}
+  - component: {fileID: 6693088690412382579}
   m_Layer: 0
   m_Name: Gull
   m_TagString: Untagged
@@ -710,6 +711,49 @@ MonoBehaviour:
   standing: 0.24
   beak: {fileID: 5188004329877954926}
   tucked: {x: 20, y: 165, z: 0}
+--- !u!205 &6693088690412382579
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5670948517132532476}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.0020054877, z: -0.039480686}
+  m_Size: 1.6735046
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.04
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 7189057907163324234}
+    - renderer: {fileID: 3205177795717150598}
+    - renderer: {fileID: 8417836700198805122}
+    - renderer: {fileID: 793990127554300090}
+    - renderer: {fileID: 7970986844492849638}
+    - renderer: {fileID: 7311136022650458067}
+    - renderer: {fileID: 3621481840105181346}
+    - renderer: {fileID: 6638779428578192307}
+    - renderer: {fileID: 4456353559548144385}
+    - renderer: {fileID: 2444549200512986492}
+    - renderer: {fileID: 5181964103788500442}
+    - renderer: {fileID: 4654589199901746958}
+  - screenRelativeHeight: 0.01
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 7189057907163324234}
+    - renderer: {fileID: 3205177795717150598}
+    - renderer: {fileID: 8417836700198805122}
+    - renderer: {fileID: 7970986844492849638}
+    - renderer: {fileID: 7311136022650458067}
+    - renderer: {fileID: 3621481840105181346}
+    - renderer: {fileID: 4456353559548144385}
+    - renderer: {fileID: 2444549200512986492}
+    - renderer: {fileID: 5181964103788500442}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &5964280409140257808
 GameObject:
   m_ObjectHideFlags: 0
@@ -721,7 +765,7 @@ GameObject:
   - component: {fileID: 5090532425836236881}
   - component: {fileID: 5054244795072914668}
   - component: {fileID: 4456353559548144385}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: WingR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -843,7 +887,7 @@ GameObject:
   - component: {fileID: 5725980127641814791}
   - component: {fileID: 6175052381541471817}
   - component: {fileID: 7970986844492849638}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: WingL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -934,7 +978,7 @@ GameObject:
   - component: {fileID: 6518000466427361103}
   - component: {fileID: 6614931209075877769}
   - component: {fileID: 6638779428578192307}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: LegL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1024,7 +1068,7 @@ GameObject:
   - component: {fileID: 6134994742051535536}
   - component: {fileID: 556795307892715165}
   - component: {fileID: 2444549200512986492}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: TipR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1114,7 +1158,7 @@ GameObject:
   - component: {fileID: 7945720729511145763}
   - component: {fileID: 3112371051737091246}
   - component: {fileID: 793990127554300090}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Jaw
   m_TagString: Untagged
   m_Icon: {fileID: 0}

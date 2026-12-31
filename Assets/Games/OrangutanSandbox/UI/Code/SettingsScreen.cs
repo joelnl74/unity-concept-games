@@ -19,6 +19,8 @@ namespace OrangutanSandbox
         private static readonly string[] ShowNames = { "When needed", "Always", "Off" };
         private static readonly string[] PageNames = { "sound", "display", "access", "camera", "controls" };
         private const int PagesWithoutPlayer = 3;
+        private const long WindowDelay = 250;           // ms; the window changes a moment after it was asked to
+        private static readonly int[] FrameLimits = { 0, 30, 60, 90, 120, 144, 165, 240 };
 
         private readonly SandboxOptions options;
         private readonly VisualElement[] pages = new VisualElement[PageNames.Length];
@@ -49,10 +51,17 @@ namespace OrangutanSandbox
             Volume("sfx", () => ConceptSettings.Sfx, v => ConceptSettings.Sfx = v);
 
             Row("quality").Bind(QualityName, StepQuality);
+            Switch("vsync", () => ConceptSettings.VSync, v => ConceptSettings.VSync = v);
+            Row("frameLimit").Bind(FrameLimitName, StepFrameLimit);
             Switch("fullscreen", () => ConceptSettings.Fullscreen, v =>
             {
                 ConceptSettings.Fullscreen = v;
-                root.schedule.Execute(Refresh).ExecuteLater(250);       // the window changes a moment later
+                root.schedule.Execute(Refresh).ExecuteLater(WindowDelay);
+            });
+            Row("resolution").Bind(() => ConceptScreen.Size.x + " x " + ConceptScreen.Size.y, d =>
+            {
+                ConceptScreen.StepSize(d);
+                root.schedule.Execute(Refresh).ExecuteLater(WindowDelay);
             });
             Row("edge").Bind(() => options.ScreenEdge + " %", d => options.ScreenEdge += d);
             Row("map").Bind(() => ShowNames[(int)options.Map], d => options.Map = (HudShow)Turn((int)options.Map, d, ShowNames.Length));
@@ -169,6 +178,24 @@ namespace OrangutanSandbox
             if (count > 0)
             {
                 ConceptSettings.Quality = Turn(ConceptSettings.Quality, direction, count);
+            }
+        }
+
+        private static string FrameLimitName()
+        {
+            if (ConceptSettings.VSync)
+            {
+                return "Off, vertical sync is on";
+            }
+            return ConceptSettings.FrameLimit == 0 ? "Off" : ConceptSettings.FrameLimit + " per second";
+        }
+
+        private static void StepFrameLimit(int direction)
+        {
+            if (!ConceptSettings.VSync)
+            {
+                int now = Mathf.Max(0, Array.IndexOf(FrameLimits, ConceptSettings.FrameLimit));
+                ConceptSettings.FrameLimit = FrameLimits[Turn(now, direction, FrameLimits.Length)];
             }
         }
 

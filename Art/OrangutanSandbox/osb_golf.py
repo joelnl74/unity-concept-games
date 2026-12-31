@@ -58,6 +58,7 @@ class S(osb_street.S):
 STEP = .5                                                               # distance between the points of a centre line
 HALF, LIP = 1.6, 1.86                                                   # half the driving width of the path, and the outer foot of its edging
 GAP = .06
+SPLIT = 12                                                              # this far from the fork its two ways are clear of each other
 
 
 def smooth(a, b, x):
@@ -150,6 +151,11 @@ def net():
     d = zf - zs[-1]
     for i in range(fork + 1, len(s)):
         zs[i] += d * smooth(s[-1] - 14, s[-1], s[i])
+    step = next(i for i in range(fork, len(s)) if s[i] >= s[fork] + SPLIT)
+    for i in range(fork + 1, step):                                        # and stay at one height until they are apart
+        j = min(range(step, len(s)), key=lambda k: abs(s[-1] - s[k] - (s[i] - s[fork])))
+        m, w = (zs[i] + zs[j]) / 2, 1 - smooth(6, SPLIT, s[i] - s[fork])
+        zs[i], zs[j] = zs[i] + (m - zs[i]) * w, zs[j] + (m - zs[j]) * w
     nodes = []
     for i, p in enumerate(whole):
         t = (whole[min(i + 1, len(whole) - 1)] - whole[max(i - 1, 0)]).normalized()
@@ -180,7 +186,26 @@ def near(x, y):
     q = n[k]
     al, side = (x - q[0]) * q[4] + (y - q[1]) * q[5], -(x - q[0]) * q[5] + (y - q[1]) * q[4]
     o = n[min(k + 1, len(n) - 1)] if al > 0 else n[max(k - 1, 0)]
-    return abs(side) if 0 < k < len(n) - 1 else math.sqrt(best[0]), side, q[3] + al, q[2] + (o[2] - q[2]) * min(1, abs(al) / STEP)
+    gap = abs(side) if 0 < k < len(n) - 1 else math.sqrt(best[0])
+    return gap, side, q[3] + al, seam(x, y, gap, q[3] + al, q[2] + (o[2] - q[2]) * min(1, abs(al) / STEP))
+
+
+def seam(x, y, gap, s, z):
+    """Height z of the nearest way, led over to that of the other way where both are as near: no step between them beside the fork."""
+    g = net()
+    n, fork, L = g["nodes"], g["nodes"][g["fork"]][3], g["length"]
+    if fork < s < fork + SPLIT + 8:
+        other = [q for q in n if q[3] > L - SPLIT - 8]
+    elif s > L - SPLIT - 8:
+        other = [q for q in n if fork <= q[3] < fork + SPLIT + 8]
+    else:
+        return z
+    i = min(range(len(other)), key=lambda k: (other[k][0] - x) ** 2 + (other[k][1] - y) ** 2)
+    q = other[i]
+    al = (x - q[0]) * q[4] + (y - q[1]) * q[5]
+    o = other[max(0, min(i + (1 if al > 0 else -1), len(other) - 1))]
+    far = math.hypot(x - q[0] - al * q[4], y - q[1] - al * q[5])
+    return z + (q[2] + (o[2] - q[2]) * min(1, abs(al) / STEP) - z) * .5 * (1 - smooth(0, 1.6, far - gap))
 
 
 def path_gap(x, y):
@@ -588,7 +613,7 @@ def joints(c):
         z0 = max(z0[2], at(z0[0], z0[1]) + GAP) if s < 34 else z0[2]
         for ds, t in ((-.022, t0), (.022, t0), (.022, t1), (-.022, t1)):
             x, y, z, a = on_line(s + ds, t)
-            q.append((x, y, (z0 if s < 34 else z) + up))
+            q.append((x, y, (z0 if s < 34 else near(x, y)[3]) + up))
         b.add(q, [[0, 1, 2, 3] if t1 > t0 else [3, 2, 1, 0]], "golf_joint")
     s = edge + 6.8
     while s < L - .5:

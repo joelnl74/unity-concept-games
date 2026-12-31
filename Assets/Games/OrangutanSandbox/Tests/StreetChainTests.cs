@@ -123,8 +123,9 @@ namespace OrangutanSandbox.Tests
         public IEnumerator NothingStartsByItself()
         {
             yield return Load("cart");
-            Assert.AreEqual(3, game.Level.Chains.Length);
-            Assert.AreEqual(6 + 16 + 6, game.Level.Chains.Sum(c => c.Items.Count), "A chain did not find its props");
+            Assert.AreEqual(4, game.Level.Chains.Length);
+            Assert.AreEqual(6 + 16 + 6, game.Level.Chains.Where(c => c.Name != "market").Sum(c => c.Items.Count), "A chain did not find its props");
+            Assert.Greater(game.Level.Chains.Single(c => c.Name == "market").Items.Count, 8, "The supermarket did not find its props");
             yield return Wait(25f);
             foreach (var c in game.Level.Chains)
             {

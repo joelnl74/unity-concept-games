@@ -513,6 +513,20 @@ def checkout(c):
     s.make("MarketCheckout_Lamp", c)
 
 
+@piece("MarketTill")
+def till(c):
+    """The till for a checkout, like the ones in the shops of the street. Pivot at its foot, the display towards the customer (-Y)."""
+    b = M(135)
+    b.rbox((0, 0, .10), (.42, .36, .20), "@red", .04)
+    b.rbox((0, -.186, .075), (.34, .02, .09), "@coral", .008)
+    b.rbox((0, .08, .32), (.38, .10, .28), "@coral", .03)
+    b.rbox((0, .025, .33), (.28, .02, .17), "@aqua", .006)
+    for i in range(3):
+        for j in range(2):
+            b.rbox((-.09 + i * .09, -.10 + j * .075, .205), (.06, .05, .025), "@label", .006)
+    b.make("MarketTill", c)
+
+
 @piece("MarketLamp")
 def lamp(c):
     """Pendant with an enamel shade. Pivot where it hangs from the beam; the bulb is 1.27 below."""

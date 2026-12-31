@@ -54,6 +54,16 @@ namespace OrangutanSandbox
         [Min(1f)] public float ArcSpeedTimed = 12.5f;
         [Tooltip("No flight takes longer than this, s. A longer flight is a higher arc.")]
         [Min(0.3f)] public float LongestFlight = 1.55f;
+        [Tooltip("How fast the speed can change at a release, in flight and at a grab, m/s2. Divided by 50 it is the largest jump in speed within one physics step, m/s.")]
+        [Range(50f, 400f)] public float FlightPull = 175f;
+        [Tooltip("No flight goes faster than this, also when something held it up on the way, m/s.")]
+        [Min(5f)] public float MaxFlightSpeed = 30f;
+        [Tooltip("Top speed at which a hand closes, m/s. A faster flight slows down just before. All of this goes into the swing.")]
+        [Min(3f)] public float GrabSpeed = 12f;
+        [Tooltip("The hand closes when the arm is square to the flight, so that the swing starts with all of its speed. The most the arm leans for that when coming down on a hold, degrees from hanging straight down.")]
+        [Range(0f, 80f)] public float GrabTiltFalling = 70f;
+        [Tooltip("The same when coming up to it, degrees.")]
+        [Range(0f, 80f)] public float GrabTiltRising = 30f;
         [Tooltip("Speed towards the next hold that counts as a perfectly timed release, m/s.")]
         [Min(0.1f)] public float TimedReleaseSpeed = 5f;
         [Tooltip("Speed away from the next hold that counts as a completely mistimed release, m/s.")]
@@ -96,8 +106,12 @@ namespace OrangutanSandbox
         [Min(0.05f)] public float StretchRecovery = 0.6f;
 
         [Header("Swinging")]
-        [Tooltip("Top speed on a hold, m/s.")]
+        [Tooltip("Top speed that pumping and falling can build up on a hold, m/s. A grab may bring more, see Grab Brake.")]
         [Min(1f)] public float MaxSwingSpeed = 10.5f;
+        [Tooltip("How fast the arm brakes speed above that after a fast grab, m/s2. Speed that is still there at the release goes on into the next flight.")]
+        [Min(1f)] public float GrabBrake = 120f;
+        [Tooltip("Speed at which the body moves out of a slab or wall that it started in, m/s.")]
+        [Min(0.1f)] public float WayOutSpeed = 3f;
         [Tooltip("Push from the stick, m/s2.")]
         [Min(0f)] public float SwingPush = 13f;
         [Tooltip("Speed lost per second while pushing.")]
@@ -109,9 +123,9 @@ namespace OrangutanSandbox
 
         [Header("Letting go")]
         [Tooltip("Share of the swing speed kept when just dropping (C or Ctrl).")]
-        [Range(0f, 1f)] public float DropKeeps = 0.6f;
+        [Range(0f, 1f)] public float DropKeeps = 1f;
         [Tooltip("Share of the sideways speed kept when hopping off with nothing to grab.")]
-        [Range(0f, 1f)] public float HopKeeps = 0.8f;
+        [Range(0f, 1f)] public float HopKeeps = 1f;
         [Tooltip("Upward speed of that hop, m/s. Enough to clear a parapet from the hold below it.")]
         [Min(0f)] public float HopSpeed = 9.4f;
 

@@ -36,6 +36,7 @@ MonoBehaviour:
   DriftDelayDriving: 0.7
   DriftRate: 0.9
   DriftRateDriving: 2.4
+  DriftRateLost: 5
   RestPitch: 9
   RestPitchDriving: 13
   GlideTime: 0.13
@@ -43,4 +44,9 @@ MonoBehaviour:
   HiddenWeight: 5
   GoRoundTime: 0.6
   LostTime: 0.2
+  ReliefDelay: 0.6
+  ReliefFrom: 1.1
+  ReliefTime: 0.3
+  ThinNear: 2.8
+  ThinWide: 1.5
   ShakeDecay: 1.1

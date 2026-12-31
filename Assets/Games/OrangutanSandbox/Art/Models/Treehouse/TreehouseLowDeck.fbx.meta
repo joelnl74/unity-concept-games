@@ -13,7 +13,12 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: OS_lamp_glow
-    second: {fileID: -4161092229696188850, guid: 39e21a80004c4704696357aa95b3a949, type: 3}
+    second: {fileID: 2100000, guid: 1ccdc4626985ee94aa37652b261e96b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OS_treehouse_colours
+    second: {fileID: 2100000, guid: 21755d08b780dd1459e7945b32990c52, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

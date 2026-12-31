@@ -9,6 +9,8 @@ using UnityEngine.TestTools;
 namespace OrangutanSandbox.Tests
 {
     /// <summary>The golf course as a place to play: over the fence, along the shelter and the trees, with and without the cart.</summary>
+    [TestFixture(false)]
+    [TestFixture(true)]
     public class GolfTests
     {
         // on the bank behind the fence
@@ -16,7 +18,10 @@ namespace OrangutanSandbox.Tests
 
         private const float FenceX = -152.75f;      // where that way crosses the fence, between two posts
 
-        private readonly GolfStage stage = new GolfStage();
+        private readonly GolfStage stage;
+
+        /// <summary>Everything here has to work in the town as well as in the test scene of the place.</summary>
+        public GolfTests(bool isInTown) => stage = new GolfStage(isInTown);
 
         private OrangutanController Ape => stage.Ape;
 
@@ -47,8 +52,10 @@ namespace OrangutanSandbox.Tests
             yield return stage.Take("Crossbeam_1", Vector3.left);
             yield return stage.Swing("Bough_0");
             yield return stage.Swing("Crossbeam_0");
+            // at the front of the swing, like every other release here: that carries it over the low fence. At the top of the swing it would
+            // come down on the beam itself, or on the path before the end post of the fence
             Ape.ExternalMove = GolfStage.North * 0.6f;
-            yield return ClimbStage.Wait(0.4f);
+            yield return ClimbStage.Until(() => Ape.StateTime > 0.1f && Vector3.Dot(Ape.Centre - Ape.HoldPoint, GolfStage.West) > 0.3f && Vector3.Dot(Ape.Velocity, GolfStage.West) > 0f, 4f);
             Ape.PressDrop();
             yield return stage.Feet();
             yield return stage.Go(-153.6f, 9.4f, 4f);
@@ -163,11 +170,7 @@ namespace OrangutanSandbox.Tests
             float after = stage.Cart.Speed;
             Debug.Log("[Golf] cart " + (north ? "north" : "south") + " at " + N(went) + " m/s: pressed " + N(away) + " m from " + hold + ", caught, cart then at " + N(after) + " m/s");
             Assert.Greater(went, speed * 0.75f, "The run was meant to be at that speed");
-            if (!north)
-            {
-                // left alone it follows the loop, which runs south here; northwards it has to turn round first
-                Assert.Greater(after, went * 0.6f, "The cart goes on by itself");
-            }
+            Assert.Greater(after, went * 0.6f, "The cart goes on by itself, in either direction");
             yield return ClimbStage.Wait(1.2f);
             Assert.AreEqual(ApeState.Swing, Ape.State, "It stays on the hold: " + stage.Where);
         }
@@ -273,7 +276,7 @@ namespace OrangutanSandbox.Tests
         public IEnumerator TheLineWithSomethingInHand()
         {
             yield return stage.Load();
-            PropItem thing = stage.Game.Level.Props.FirstOrDefault(p => p != null && p.name == "Banana_0");
+            PropItem thing = stage.Game.Level.Props.FirstOrDefault(p => p.name.StartsWith("Banana"));
             if (thing == null)
             {
                 Assert.Ignore("Nothing to carry in this scene");
@@ -292,9 +295,9 @@ namespace OrangutanSandbox.Tests
         }
 
         // ------------------------------------------------------------------ what must not be a hold, and what must stay free
-        /// <summary>None of them carries a hold and the flagstick cannot be climbed. Parked carts and golf bags of the town still can: they are listed in the log until the town marks them as Not Climbable.</summary>
+        /// <summary>None of them carries a hold, and neither the flagstick nor a parked cart nor a golf bag can be climbed.</summary>
         [UnityTest]
-        public IEnumerator TheFlagIsNoHoldAndTheRestIsListed()
+        public IEnumerator FlagCartsAndBagsAreNoHolds()
         {
             yield return stage.Load();
             List<string> wrong = new List<string>();
@@ -315,8 +318,7 @@ namespace OrangutanSandbox.Tests
                     }
                 }
             }
-            Debug.Log("[Golf] climbable although they should not be: " + (wrong.Count > 0 ? string.Join(", ", wrong) : "none"));
-            CollectionAssert.DoesNotContain(wrong, "Flag_0");
+            Assert.IsEmpty(wrong, "Climbable: " + string.Join(", ", wrong));
         }
 
         /// <summary>A box as wide and high as the cart with its driver goes along the whole path past the line.</summary>
@@ -324,7 +326,7 @@ namespace OrangutanSandbox.Tests
         public IEnumerator NothingOfTheLineStandsInTheCartPath()
         {
             yield return stage.Load();
-            LoopPath loop = stage.Game.Level.Loop;
+            LoopPath loop = stage.Path;
             List<string> found = new List<string>();
             for (float s = 0f; s < loop.Length; s += 0.25f)
             {

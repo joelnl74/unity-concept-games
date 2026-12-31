@@ -103,6 +103,7 @@ GameObject:
   - component: {fileID: 5583591500719304325}
   - component: {fileID: 4685520947821448064}
   - component: {fileID: 607206175133702850}
+  - component: {fileID: 6797260124952323273}
   m_Layer: 9
   m_Name: Handbag
   m_TagString: Untagged
@@ -202,6 +203,26 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: 9a81e86abc6f13e459d475ae15986c32, type: 2}
   look: {fileID: 7328075608353983053}
   cracks: []
+--- !u!205 &6797260124952323273
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1151263349985493302}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: -0.11663748, z: 0.003899712}
+  m_Size: 0.26672503
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.004
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 1286716761273369333}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &7328075608353983053
 GameObject:
   m_ObjectHideFlags: 0

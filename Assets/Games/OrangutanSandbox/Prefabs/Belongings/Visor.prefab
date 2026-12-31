@@ -103,6 +103,7 @@ GameObject:
   - component: {fileID: 6074538210275937030}
   - component: {fileID: 2978413893539534397}
   - component: {fileID: 6534746340096783751}
+  - component: {fileID: 3728804790869591674}
   m_Layer: 9
   m_Name: Visor
   m_TagString: Untagged
@@ -202,6 +203,26 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: ef41f073a538db84ebba1cf612eca596, type: 2}
   look: {fileID: 8649788927785761521}
   cracks: []
+--- !u!205 &3728804790869591674
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3911731024870603903}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: -0.00038450956, z: 0.043013036}
+  m_Size: 0.44070566
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.004
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 8107284289741196558}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &8649788927785761521
 GameObject:
   m_ObjectHideFlags: 0

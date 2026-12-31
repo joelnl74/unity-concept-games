@@ -125,6 +125,7 @@ GameObject:
   - component: {fileID: 1279783773134943943}
   - component: {fileID: 3340692589830565267}
   - component: {fileID: 8413807966657002453}
+  - component: {fileID: 406991287607569012}
   m_Layer: 9
   m_Name: Bucket
   m_TagString: Untagged
@@ -188,3 +189,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropItem
   definition: {fileID: 11400000, guid: 2298c39a8cf2e184a94dd444068df392, type: 2}
+--- !u!205 &406991287607569012
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7502057047220477232}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.147, z: 0}
+  m_Size: 0.32399997
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.009
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 750671497510751613}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0

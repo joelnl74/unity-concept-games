@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4657894186105228894}
   - component: {fileID: 6447134950433124329}
   - component: {fileID: 6487186827025805612}
+  - component: {fileID: 752001413100167733}
   m_Layer: 0
   m_Name: Find_Cuckoo
   m_TagString: Untagged
@@ -92,3 +93,23 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!205 &752001413100167733
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8090898952481101805}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.25300002, z: 0.02882737}
+  m_Size: 0.50600004
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.008
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 6487186827025805612}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0

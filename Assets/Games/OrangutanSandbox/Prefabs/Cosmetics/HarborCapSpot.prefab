@@ -128,7 +128,7 @@ GameObject:
   - component: {fileID: 4211078252390680240}
   - component: {fileID: 227403174017167988}
   - component: {fileID: 6651989497690241800}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: CapDeck
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -220,7 +220,7 @@ GameObject:
   - component: {fileID: 5425436144547045750}
   - component: {fileID: 8292349059333197909}
   - component: {fileID: 8136457747980738380}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: LifeRing
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -429,6 +429,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3664051196333410844}
   - component: {fileID: 7767997779050344410}
+  - component: {fileID: 8584292157150075920}
   m_Layer: 0
   m_Name: HarborCapSpot
   m_TagString: Untagged
@@ -472,6 +473,31 @@ MonoBehaviour:
   item: {fileID: 11400000, guid: b0e1b9dc8b1dbbc478ec1e1634427b73, type: 2}
   display: {fileID: 8071281886157022920}
   point: {fileID: 3687688794104391193}
+--- !u!205 &8584292157150075920
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7587942493349703936}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 1.4300001, z: 1.7075001}
+  m_Size: 4.69
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.012
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 6651989497690241800}
+    - renderer: {fileID: 172990781096076688}
+    - renderer: {fileID: 8136457747980738380}
+    - renderer: {fileID: 6520579913172288303}
+    - renderer: {fileID: 7799178486213152313}
+    - renderer: {fileID: 5577277301356840650}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &7630581658046886316
 GameObject:
   m_ObjectHideFlags: 0
@@ -611,6 +637,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CapGlint
       objectReference: {fileID: 0}
+    - target: {fileID: 107954617295703918, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+      propertyPath: m_Layer
+      value: 12
+      objectReference: {fileID: 0}
     - target: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -656,6 +686,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+--- !u!23 &5577277301356840650 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4887955472742905750, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+  m_PrefabInstance: {fileID: 1059464928445673820}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6369191480286081992 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
@@ -713,11 +748,20 @@ PrefabInstance:
       propertyPath: m_Name
       value: CapOnCrate
       objectReference: {fileID: 0}
+    - target: {fileID: 7203386237116786134, guid: ab2351723ff75b24a87f4ad4cf8758ad, type: 3}
+      propertyPath: m_Layer
+      value: 12
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ab2351723ff75b24a87f4ad4cf8758ad, type: 3}
+--- !u!23 &7799178486213152313 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2986437546738073103, guid: ab2351723ff75b24a87f4ad4cf8758ad, type: 3}
+  m_PrefabInstance: {fileID: 4993870362575679542}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8197318713151835562 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3787372611688693148, guid: ab2351723ff75b24a87f4ad4cf8758ad, type: 3}

@@ -5,7 +5,8 @@ namespace OrangutanSandbox.Coop
 {
     /// <summary>
     /// Everything the pose needs to draw an orangutan somewhere else: 18 bytes, 8 more while it holds or reaches for something,
-    /// 8 more while it swings and points at the next hold, 2 more on a wall, 8 more when that moves, and 6 more on the way over an edge. Holds are numbers in the list of the level, which is the same in
+    /// 8 more while it swings and points at the next hold, 2 more on a wall, 8 more when that moves, and 6 more on the way over an edge.
+    /// What it does by itself while it stands costs nothing: that is in bits which only climbing needs. Holds are numbers in the list of the level, which is the same in
     /// both windows because the session only accepts the same version.
     /// </summary>
     public struct OrangutanSnapshot : INetworkSerializable, ITimedMotion
@@ -17,7 +18,7 @@ namespace OrangutanSandbox.Coop
         private ushort clock;
         private ushort x, y, z;
         private uint speed;         // 30 bits, and 2 for the way it hangs
-        private uint bits;          // 0-3 state, 4 right hand, 5.. flags, 13-19 share of the way over an edge, 20 held back, 21.. facing
+        private uint bits;          // 0-3 state, 4 right hand, 5.. flags, 13-19 share of the way over an edge, 20 held back, 21.. facing. On the ground 13-16 what it does by itself, 17 with the right arm, 18-20 for how long
         private byte lookYaw, lookPitch;
         private ushort hold, target;
         private short holdX, holdY, holdZ;
@@ -29,6 +30,10 @@ namespace OrangutanSandbox.Coop
 
         private const uint StateMask = 15u, RightHand = 1u << 4, Blow = 1u << 5, Hard = 1u << 6, ToCart = 1u << 7, IntoCart = 1u << 8, HasHold = 1u << 9, HasTarget = 1u << 10,
             HasWall = 1u << 11, HasLedge = 1u << 12, OnMover = 1u << 13, HeldBack = 1u << 20;     // on a wall there is no share, so its first bit is free
+        private const int ActShift = 13, ActAgeShift = 18;
+        private const uint ActMask = 15u, ActRight = 1u << 17, ActAgeMask = 7u;
+        /// <summary>s; the age of an act is told in steps this long, and the last step has no end. Enough for all of the longest one, sitting.</summary>
+        public const float ActAgeStep = 1.5f;
         private const int WallTurnBits = 9, WallTiltBits = 7;
 
         public ushort Clock => clock;
@@ -54,15 +59,23 @@ namespace OrangutanSandbox.Coop
         public uint Mover => Is(HasWall) && Is(OnMover) ? mover : 0u;
         /// <summary>Its feet, in the space of the mover.</summary>
         public Vector3 OnMoverAt => new Vector3(onX, onY, onZ) * LocalStep;
-        public bool IsHeldBack => Is(HeldBack);
+        public bool IsHeldBack => Is(HasWall) && Is(HeldBack);
         public bool HasLedgePoint => Is(HasLedge);
         public Vector3 LedgePoint => Quantize.Place(ledgeX, ledgeY, ledgeZ);
-        public float MoveShare => ((bits >> ShareShift) & ((1u << ShareBits) - 1u)) / (float)((1 << ShareBits) - 1);
+        public float MoveShare => !Is(HasLedge) ? 0f : ((bits >> ShareShift) & ((1u << ShareBits) - 1u)) / (float)((1 << ShareBits) - 1);
+
+        /// <summary>What it does by itself while it stands still.</summary>
+        public IdleAct Act => State == ApeState.Ground ? (IdleAct)(bits >> ActShift & ActMask) : IdleAct.None;
+        /// <summary>With which arm: 0 left, 1 right.</summary>
+        public int ActHand => Is(ActRight) ? 1 : 0;
+        /// <summary>s; it goes on for at least this long already, see ActAgeStep.</summary>
+        public float ActAge => (bits >> ActAgeShift & ActAgeMask) * ActAgeStep;
+        public bool IsActAgeOpen => (bits >> ActAgeShift & ActAgeMask) == ActAgeMask;
 
         private bool Is(uint flag) => (bits & flag) != 0;
 
         /// <summary>A state this build knows. Places and speeds cannot be out of range.</summary>
-        public bool IsValid(int grips) => (bits & StateMask) <= (uint)ApeState.Vault && HoldIndex < grips && TargetIndex < grips;
+        public bool IsValid(int grips) => (bits & StateMask) <= (uint)ApeState.Vault && Act <= IdleAct.Swat && HoldIndex < grips && TargetIndex < grips;
 
         public static OrangutanSnapshot Take(OrangutanController ape, OrangutanPose pose, SandboxLevel level, ushort clock)
         {
@@ -78,6 +91,11 @@ namespace OrangutanSandbox.Coop
             s.Set(Hard, ape.LandedHard);
             s.Set(ToCart, ape.CartTargeted);
             s.Set(IntoCart, ape.ReachingCart);
+            if (ape.State == ApeState.Ground && pose.Act != IdleAct.None)
+            {
+                s.bits |= (uint)pose.Act << ActShift | (uint)Mathf.Clamp((int)(pose.ActAge / ActAgeStep), 0, (int)ActAgeMask) << ActAgeShift;
+                s.Set(ActRight, pose.ActHand > 0);
+            }
             int held = ape.Hold != null ? level.Grips.IndexOf(ape.Hold) : -1;
             s.hold = NoGrip;
             if (held >= 0)

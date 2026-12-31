@@ -43,6 +43,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3996930590897907612}
   - component: {fileID: 3179771782415765309}
+  - component: {fileID: 1758143385485048969}
   m_Layer: 0
   m_Name: StrawHatSpot
   m_TagString: Untagged
@@ -85,6 +86,28 @@ MonoBehaviour:
   item: {fileID: 11400000, guid: 8a403378817830e49878269c430222cb, type: 2}
   display: {fileID: 1286368709016051295}
   point: {fileID: 4263624922931504450}
+--- !u!205 &1758143385485048969
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1843497797596479966}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.925, z: -0.0025267005}
+  m_Size: 1.85
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.012
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 4358969926659214181}
+    - renderer: {fileID: 7443151182445539501}
+    - renderer: {fileID: 6421725690768859871}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &5608488806367786171
 GameObject:
   m_ObjectHideFlags: 0
@@ -96,7 +119,7 @@ GameObject:
   - component: {fileID: 2038071818356080918}
   - component: {fileID: 2323224902470177709}
   - component: {fileID: 4358969926659214181}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Scarecrow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -288,6 +311,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CapGlint
       objectReference: {fileID: 0}
+    - target: {fileID: 107954617295703918, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+      propertyPath: m_Layer
+      value: 12
+      objectReference: {fileID: 0}
     - target: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -336,6 +363,11 @@ PrefabInstance:
 --- !u!4 &5484008573398357981 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+  m_PrefabInstance: {fileID: 1930651052298949961}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &6421725690768859871 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4887955472742905750, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
   m_PrefabInstance: {fileID: 1930651052298949961}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2387338310608675512
@@ -390,6 +422,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: StrawHat
       objectReference: {fileID: 0}
+    - target: {fileID: 9037528170174745364, guid: ebbb82de40988d84494ddaa643932c9a, type: 3}
+      propertyPath: m_Layer
+      value: 12
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -398,5 +434,10 @@ PrefabInstance:
 --- !u!4 &4056744608603985918 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1832389115351446854, guid: ebbb82de40988d84494ddaa643932c9a, type: 3}
+  m_PrefabInstance: {fileID: 2387338310608675512}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &7443151182445539501 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 5074119838166880789, guid: ebbb82de40988d84494ddaa643932c9a, type: 3}
   m_PrefabInstance: {fileID: 2387338310608675512}
   m_PrefabAsset: {fileID: 0}

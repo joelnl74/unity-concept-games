@@ -132,7 +132,7 @@ namespace OrangutanSandbox.Tests
             Time.timeScale = 2f;
             foreach (var type in new[] { "Box", "Banana", "Chair", "Bin" })
             {
-                var prop = game.Level.Props.First(p => p.Type == type && p.Chain == null);
+                var prop = game.Level.Props.First(p => p.Type == type && !p.IsShopStock && p.Chain == null);
                 prop.Body.position = new Vector3(-20f, 0.5f, -22f);
                 prop.Body.WakeUp();
                 yield return new WaitForSeconds(4f);

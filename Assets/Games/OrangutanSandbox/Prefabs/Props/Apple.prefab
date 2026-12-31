@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7350351009937486552}
   - component: {fileID: 4067839495923684190}
   - component: {fileID: 8517866525772013909}
+  - component: {fileID: 8042559961605525778}
   m_Layer: 9
   m_Name: Apple
   m_TagString: Untagged
@@ -96,6 +97,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropItem
   definition: {fileID: 11400000, guid: 5f825fad2cf9ad04788c688be9817260, type: 2}
+--- !u!205 &8042559961605525778
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7217707101481562116}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.094216496, z: 0}
+  m_Size: 0.18643299
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.004
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 2758160358518025078}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &7418104965598414730
 GameObject:
   m_ObjectHideFlags: 0

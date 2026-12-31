@@ -896,6 +896,7 @@ GameObject:
   m_Component:
   - component: {fileID: 590794218534103350}
   - component: {fileID: 5448634917743065415}
+  - component: {fileID: 6562617680082459275}
   m_Layer: 10
   m_Name: ShopkeeperBooks
   m_TagString: Untagged
@@ -945,6 +946,54 @@ MonoBehaviour:
   wavesWithin: 4.5
   waveTime: 1.8
   neck: 65
+--- !u!205 &6562617680082459275
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5045383670488878551}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: -0.000000044703484, y: 0.7844089, z: 0.11542455}
+  m_Size: 1.5688179
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.05
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 2081518026261925730}
+    - renderer: {fileID: 4023832805594030711}
+    - renderer: {fileID: 3253085547743875738}
+    - renderer: {fileID: 9126884377499718046}
+    - renderer: {fileID: 3924225341136345455}
+    - renderer: {fileID: 6693472467963041249}
+    - renderer: {fileID: 5007199723892746901}
+    - renderer: {fileID: 8373765523884598565}
+    - renderer: {fileID: 1048624866760936857}
+    - renderer: {fileID: 5949843434995053675}
+    - renderer: {fileID: 7659754241148143832}
+    - renderer: {fileID: 870169702003081808}
+    - renderer: {fileID: 5461286970749423640}
+    - renderer: {fileID: 6760885099531527720}
+    - renderer: {fileID: 7541952302450874102}
+  - screenRelativeHeight: 0.008
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 2081518026261925730}
+    - renderer: {fileID: 4023832805594030711}
+    - renderer: {fileID: 5007199723892746901}
+    - renderer: {fileID: 8373765523884598565}
+    - renderer: {fileID: 1048624866760936857}
+    - renderer: {fileID: 5949843434995053675}
+    - renderer: {fileID: 7659754241148143832}
+    - renderer: {fileID: 870169702003081808}
+    - renderer: {fileID: 5461286970749423640}
+    - renderer: {fileID: 6760885099531527720}
+    - renderer: {fileID: 7541952302450874102}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &5056100292694049278
 GameObject:
   m_ObjectHideFlags: 0

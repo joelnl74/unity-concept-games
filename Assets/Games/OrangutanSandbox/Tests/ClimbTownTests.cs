@@ -238,7 +238,7 @@ namespace OrangutanSandbox.Tests
         public IEnumerator TreesCanBeClimbed()
         {
             yield return Load();
-            foreach ((string name, Vector3 from) in new[] { ("street", new Vector3(-55.5f, 0.3f, 5.6f)), ("street_2", new Vector3(-55.6f, 0.3f, 5.3f)), ("street_3", new Vector3(-55.35f, 0.3f, 5.1f)), ("street_4", new Vector3(-55.5f, 0.3f, 4.9f)), ("street_5", new Vector3(-55.45f, 0.3f, 5.47f)), ("street_east", new Vector3(51.5f, 0.3f, 5.4f)), ("promenade", new Vector3(2f, 0.3f, -7.4f)), ("cedar", new Vector3(62f, 0.4f, 13.4f)), ("cedar_2", new Vector3(54f, 0.4f, 19.2f)) })
+            foreach ((string name, Vector3 from) in new[] { ("street", new Vector3(-55.5f, 0.3f, 5.6f)), ("street_2", new Vector3(-55.6f, 0.3f, 5.3f)), ("street_3", new Vector3(-55.35f, 0.3f, 5.1f)), ("street_4", new Vector3(-55.5f, 0.3f, 4.9f)), ("street_5", new Vector3(-55.45f, 0.3f, 5.47f)), ("street_east", new Vector3(50.4f, 0.3f, 3.9f)), ("promenade", new Vector3(2f, 0.3f, -7.4f)), ("cedar", new Vector3(47.5f, 0.4f, 30.6f)), ("cedar_2", new Vector3(37f, 0.4f, 30.8f)) })
             {
                 yield return Stand(from, 0f);
                 yield return TakeHold(Vector3.forward);

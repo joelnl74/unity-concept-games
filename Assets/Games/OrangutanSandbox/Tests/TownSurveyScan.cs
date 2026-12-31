@@ -103,7 +103,7 @@ namespace OrangutanSandbox.Tests
             {
                 B("Cafe", -46, -29, 9, 24, 0.14f, 8.5f, 4.5f), B("Books", -29, -13, 9.6f, 23.6f, 0.14f, 9.5f, 4.5f), B("Outfitter", -8, 9, 9, 25, 0.14f, 8.9f, 4.5f),
                 B("Bakery", 9, 26, 9.8f, 23.8f, 0.14f, 10.1f, 4.5f), B("Boathouse", 31, 48, 9, 24, 0.14f, 8.7f, 4.5f),
-                B("YardShed", 104.5f, 117.5f, 5.5f, 22.5f, 0.02f, 9.4f, 2.4f), B("TreehouseCabin", -36.5f, -32.3f, 98.5f, 101.9f, 14.55f, 18.9f, 1.2f),
+                B("YardShed", 104.5f, 117.5f, 5.5f, 22.5f, 0.02f, 9.4f, 2.4f), B("TreehouseHouse", -38.8f, -33.6f, 95.7f, 101f, 14.55f, 19.45f, 1.6f),
                 B("Bandstand", 71.6f, 77.4f, 27.9f, 33.7f, 0.2f, 5.6f, 1.5f, true), B("Kiosk", 7.15f, 9.85f, -9.3f, -7.4f, 0.14f, 4.4f, 1.3f, true),
             };
             float[] hx = { -52, -38, -22, -4, 14, 32, 52 }, hw = { 8, 9, 8, 9, 8, 9, 9 };
@@ -254,7 +254,7 @@ namespace OrangutanSandbox.Tests
                     foreach (var p in Pieces(c)) Radial(c.name, p.bounds.center.x, p.bounds.center.z, p.bounds.min.y, p.bounds.max.y, c, 0.5f);
                 else if (c.name.StartsWith("COL_Street_Lamp")) Radial(c.name, c.transform.position.x, c.transform.position.z, 0f, 5.2f, c, 0.25f);
                 else if (c.name.StartsWith("COL_Street_Tree")) Radial(c.name, c.transform.position.x, c.transform.position.z, 0f, 4f, c, 0.25f);
-                else if (c.name == "Treehouse") Radial("Treehouse trunk", -36f, 98f, 10.4f, 21.3f, c, 0.25f);
+                else if (c.name == "COL_TreehouseHouse") Radial("Treehouse trunk", -36f, 98f, 10.4f, 21.3f, c, 0.25f);
                 else if (c.name == "Poles") foreach (var x in new[] { -47f, -14.5f, 20f, 52.5f }) Radial("Pole", x, 61f, 0f, 7.6f, c, 0.25f);
             }
             Write("trunks.csv", sb.ToString().Replace("\r", ""));

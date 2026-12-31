@@ -54,7 +54,7 @@ Everything is laid out in `OrangutanSandbox.unity` and set in the Inspector. `Sa
 | Props | Instances of the prefabs in `Prefabs/Props` | Move, duplicate, delete or drag in more. A prop belongs where it stands |
 | Chains | The chain reactions, each with its props in order | Move the chain as a whole or its props one by one |
 | People | Instances of the six prefabs in `Prefabs/People` | As with props. Two people closer than 3.2 m are friends: they nudge each other |
-| CartLoop | The path of the empty cart, drawn as a line | Move, add or delete points |
+| CartLoop | The street the empty cart follows, drawn as a line | Move, add or delete points. Another place can bring its own **Loop Path**, for example in its prefab: the cart follows the one it was driving along. **Is Two Way** lets it go round both ways |
 | Water | The bay. Height and speed of the waves, how long props float | In the Inspector. Colours and clarity are on `Materials/Water.mat` |
 | PlayArea | The outline nobody can leave, drawn as a red fence | Move, add or delete the corners below **Outline** |
 | Night | `TownNight`: who stays out at night. Below **Doors** where the others go (on the ground, arrow towards the door leaf), below **Roosts** where the gulls sleep (at the height of their feet) | Move, duplicate or delete doors and roosts, change the list |
@@ -324,7 +324,7 @@ Tests use a save of their own (`TestProfiles`), so yours is never touched. `Wear
 
 ## Shops
 
-The Café, Books, Outfitter, Bakery and Boathouse are open. The door swings open for whoever comes near. Press Interact at the counter to buy or sell. Alone the game pauses meanwhile, in co-op it goes on.
+The Café, Books, Outfitter, Bakery, Boathouse and the supermarket are open. The door of a street shop swings open for whoever comes near. Press Interact at the counter to buy or sell. Alone the game pauses meanwhile, in co-op it goes on.
 
 **Coins** come from play only: a signature stunt pays 30, a job for something to wear 40, giving a belonging back 4 (the same person pays again after two minutes). They are saved with the owned items, for each player separately. There is no real money in it.
 
@@ -335,13 +335,40 @@ The Café, Books, Outfitter, Bakery and Boathouse are open. The door swings open
 | Books | Heart Glasses 35 | Book 20 | Book 8, camera 12, phone 10 |
 | Bakery | Chef Hat 45 | Donut 7, bread 10 | Bread 4, donut 3, apple or banana 2, crate 6 |
 | Boathouse | Rain Boots 60 | Bucket 15, life ring 45 | Bucket 5, life ring 18, crate 5, box 4, cone 4 |
+| Market (supermarket) | | Apple, green apple, orange or banana 3, bread 10 | Any of the four fruits 1, bread 4 |
 
 - **Hidden and earned items are never for sale**, and only an outfit from a shop can be sold again, for half its price. `ShopTests` checks the first.
 - **Where it is set up:** one `ShopDefinition` per shop in `Config/Shops` holds the goods, prices and what it buys. `CoinRules` holds what play pays. No code needed for a new price or a new good.
 - **Goods on the counter** are real things in the town (`Prefabs/Shops/<Name>Stock`), listed on the `ShopCounter`. They cannot be picked up until they are paid for, and a sold thing goes back to its own place after a while. A shop never sells for less than any shop pays.
 - **The red toolbox is not bought anywhere**, because the Trail Pack job needs it.
 - **Doors:** `ShopDoor` is solid only while it is shut and nobody is near. That keeps the camera in the room without ever pushing anybody.
+- **The supermarket** has its counter, shopkeeper and goods inside `Supermarket.prefab` under `Tills`, at the checkout nearest to the doors. It pays less for fruit than the Bakery, because fruit lies about in it for free.
 - **Models:** `osb_shopwear.py` (outfits and goods), `osb_shopicons.py` (pictures of things to trade), `osb_shop_rooms.py` (collision of the four row houses), `osb_shops.py` and `osb_cafe.py` (what you see).
+
+## Graphics quality
+
+**Settings > Display** has three levels, set in **Project Settings > Quality**. Each has a pipeline asset of its own in `Assets/Shared`:
+
+| | Low | Medium | High |
+|---|---|---|---|
+| Pipeline | `ConceptURP_Low` | `ConceptURP_Medium` | `ConceptURP` |
+| Shadows | 35 m, 1 cascade, 2048 | 60 m, 2 cascades, 2048 | 80 m, 4 cascades, 4096 (from `SandboxLight`) |
+| Anti-aliasing | off | 2x | 4x |
+| Render scale | 0.8, FSR | 1 | 1 |
+| Ambient occlusion | off | on | on |
+| LOD bias | 1 | 1.5 | 2 |
+
+High is the look everything is made for. The first start guesses a level from the graphics card (`FirstQuality`); after that the player's choice counts. `QualityViewTests` takes a picture of the street at each level and measures it.
+
+## Detail levels
+
+Small and far things are left out, so that a wide view costs about half (street 7200 to 4150 draws, at 20:00 8450 to 4030).
+
+- **Shared prefabs** (props, belongings, finds, places for wearables, people, gulls, planters, benches, bollards) have a **LODGroup** on their root. The last number in it is the part of the picture height below which the thing is gone, times the LOD bias (2 at High, 1.5 at Medium, 1 at Low; never set it below 1, or small things vanish in front of you). Give a new small prefab one too: 0.009 for a loose thing, 0.004 for food and belongings, 0.008 for finds and people. Fade Mode is Cross Fade with Animate Cross-fading. People lose their faces and gulls their legs a step earlier.
+- **Shadows of small things** end nearer than the rest: `SandboxLight`, by layer. Drawn parts of small scenery without a collider are on the layer **Detail** for this.
+- **Ambient occlusion** is set in `Config/LookProfile`, no longer in the renderer asset (Unity 6.7 ignores the values there). After Opaque with source Depth saves drawing the whole town once more; Before Opaque or Depth Normals brings that back. It also darkens what glows, so `GlowMaterial` draws lit lamps just after it; a new lamp only needs its lamp group.
+- **GPU Resident Drawer is off** on purpose: it made 29 % fewer draws but no frame shorter (our plant and water shaders do not support it), and it needs Forward+ for every game here and Keep All for the BatchRendererGroup variants.
+- `DetailLevelTests` measures the three wide views, compares every metre of a walk along the street with a picture where nothing is left out, and checks from how far gulls, people and props are seen.
 
 ## Tests
 

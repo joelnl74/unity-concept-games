@@ -323,6 +323,11 @@ def house(b, x, y, z, w, d, h, wall, roof, detail=False):
 
 
 # ---------------------------------------------------------------- the level
+def at_market(x, y):
+    """Where the supermarket stands (osb_market.py, placed in the scene)."""
+    return 52 < x < 76 and 7 < y < 26
+
+
 def build():
     c = collection("Level")
     rng = random.Random(42)
@@ -413,7 +418,7 @@ def build():
     b.box((-42.2, FY - .16, 6.0), (5.2, .16, 1.35), "sign_red", 0, .05)
     b.make("CafeBalcony", c)
     for i, x in enumerate((-36.5, -33, -29.9)):
-        grab("balcony_cafe_%d" % i, x, FY - 1.8, 5.62)
+        grab("balcony_cafe_%d" % i, x, FY - 2.15, 5.62)            # in front of the railing, clear of the slab
     t = bpy.data.curves.new("CafeText", 'FONT')
     t.body, t.size, t.extrude, t.align_x, t.align_y = "CAF\u00c9", 1.05, .04, 'CENTER', 'CENTER'
     signs = [("CAF\u00c9", -41.6, FY - .27, 6.0, 1.0), ("BOOKS", -21, FY + .6 - .38, 4.55, .62), ("OUTFITTER", .5, FY - .38, 4.5, .6), ("BAKERY", 17.5, FY + .8 - .38, 4.55, .62), ("BOATHOUSE", 39.5, FY - .38, 4.5, .6)]
@@ -483,8 +488,8 @@ def build():
 
     # --- street furniture, one object per kind: single pieces (osb_street.py) take their place
     b = B(30)
-    for x in (-58, -47.5, -27, -10.5, 9, 28.5, 50, 58):
-        planter(b, x, 5.6 if x not in (-10.5, 28.5) else 7.5)
+    for x in (-58, -47.5, -27, -10.5, 9, 28.5, 78.3, 58):
+        planter(b, x, {-10.5: 7.5, 28.5: 7.5, 78.3: 11.4}.get(x, 5.6))
     for x in range(-60, 72, 12):
         planter(b, x + 4, -5.2, .14, 1.7, .7)
     b.make("StreetFurniture_Planters", c)
@@ -512,7 +517,7 @@ def build():
     for i, x in enumerate((-54, -32, -11, 13, 35, 62)):
         lamp(b, x, -4.9, 1)
         grab("lamp_%d" % i, x, -3.8, 4.5)
-    for i, (x, y) in enumerate(((-52, 6), (54, 6), (-20, 48.5), (20, 48.5), (60, 48.5))):
+    for i, (x, y) in enumerate(((-52, 6), (56.2, 6), (-20, 48.5), (20, 48.5), (60, 48.5))):
         lamp(b, x, y, -1 if y < 10 else 1, i < 2)
         grab("lampN_%d" % i, x, y + (-1.1 if y < 10 else 1.1), 4.5)
     b.make("Lamps", c)
@@ -541,12 +546,11 @@ def build():
     for i in (0, 3, 5):
         empty("MARK_smoke_%d" % i, smoke[i], c)
 
-    # --- treehouse
+    # the treehouse is a building of its own, see osb_treehouse_house.py
     tx, ty = TREEHOUSE
     tz = 10.35
     pz = tz + 4.2
     import osb_treehouse as H
-    H.treehouse(c)
 
     # --- trees: hillside, street and a branch route beside the track
     import osb_nature as N
@@ -558,6 +562,10 @@ def build():
     def pine(x, y, k=None):
         k = rng.randrange(4) if k is None else k
         s = rng.uniform(.85, 1.2)
+        if at_market(x, y):                  # keeps its number and its turn, so every other tree stays as it was
+            rng.uniform(0, 6.28)
+            placed.append((x, y))
+            return
         z = ground(x, y) - .1
         if first[k]:
             o = pines[k]
@@ -588,6 +596,8 @@ def build():
     # tall cedars behind the shops and at the end of the street: the skyline above the roofs
     cedars = [big_cedar(170 + i, h).make("NC_Cedar_%d" % i, c) for i, h in enumerate((29, 23))]
     for i, (x, y) in enumerate(((-27, 32.4), (-17.5, 32.2), (-6, 32.4), (3.5, 32.2), (19, 32.3), (25.2, 32.2), (37, 32.4), (47.5, 32.2), (54, 21), (66, 8.2), (73, 10.5), (62, 15), (71, 21), (104, -6.6), (113, -7), (-34, 32.3), (-46, 32.3))):
+        if at_market(x, y):
+            continue
         k = i % 2
         o = cedars[k] if i < 2 else bpy.data.objects.new("NC_Cedar_%d_%d" % (k, i), cedars[k].data)
         if i >= 2:
@@ -599,8 +609,11 @@ def build():
     trunks.make("COL_Trunks", c)
     trees = [street_tree(80 + i).make("NC_Tree_%d" % i, c) for i in range(3)]
     tr = B(78)
-    spots = [(-55.5, 7), (-49, 6.6), (51, 6.8), (57.5, 8), (-42, -6), (-20, -6), (2, -6), (24, -6), (46, -6), (70, -6), (-30, 49), (6, 49), (42, 49), (-66, -5.5), (-59, 11), (62, 12)]
+    spots = [(-55.5, 7), (-49, 6.6), (49.9, 5.4), (57.5, 8), (-42, -6), (-20, -6), (2, -6), (24, -6), (46, -6), (70, -6), (-30, 49), (6, 49), (42, 49), (-66, -5.5), (-59, 11), (62, 12)]
     for i, (x, y) in enumerate(spots):
+        if at_market(x, y):
+            rng.uniform(.88, 1.08), rng.uniform(0, 6.28)
+            continue
         k = i % 3
         o = trees[k] if i < 3 else bpy.data.objects.new("NC_Tree_%d_%d" % (k, i), trees[k].data)
         if i >= 3:

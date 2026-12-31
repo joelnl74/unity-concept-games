@@ -82,6 +82,10 @@ namespace OrangutanSandbox
         [SerializeField, Range(0.3f, 2f)] private float edgeAbove = 1.15f;
         [Tooltip("From its feet to the edge, at most, m.")]
         [SerializeField, Range(0.2f, 1.5f)] private float edgeReach = 0.75f;
+        [Tooltip("Along an edge by hand: the widest gap in it that an arm reaches over, m.")]
+        [SerializeField, Range(0f, 0.9f)] private float handOver = 0.45f;
+        [Tooltip("Along an edge by hand: a side at least this wide is worth going round the corner for. The end of a rail or beam is not, m.")]
+        [SerializeField, Range(0.1f, 1f)] private float leastSide = 0.35f;
         [Tooltip("Lower than this below the edge there is no reason to climb down, m.")]
         [SerializeField, Range(0.5f, 5f)] private float leastDrop = 1.6f;
         [Tooltip("Seconds to get backwards over the edge.")]
@@ -154,6 +158,8 @@ namespace OrangutanSandbox
         public float LargestSpeed => largestSpeed;
         public float EdgeAbove => edgeAbove;
         public float EdgeReach => edgeReach;
+        public float HandOver => handOver;
+        public float LeastSide => leastSide;
         public float LeastDrop => leastDrop;
         public float DownSeconds => downSeconds;
         public Vector3 Leap => leap;

@@ -252,12 +252,14 @@ namespace OrangutanSandbox.Tests
             var materials = Get<TownLampsConfig>(Object.FindAnyObjectByType<TownLamps>(), "config").Groups.ToArray().SelectMany(g => g.Glows.ToArray()).Select(g => g.Material)
                 .Concat(look.Config.DaylightMaterials.ToArray()).ToArray();
             var own = materials.Select(m => m.GetColor("_EmissionColor")).ToArray();
+            var queues = materials.Select(m => m.rawRenderQueue).ToArray();
             clock.Hold(23f);
             yield return null;
             yield return null;
             Assert.IsTrue(materials.Select(m => m.GetColor("_EmissionColor")).Where((c, i) => Apart(c, own[i]) > 0.1f).Count() > materials.Length / 2);
             SandboxGame.Instance.gameObject.SetActive(false);
             for (int i = 0; i < materials.Length; i++) Assert.Less(Apart(own[i], materials[i].GetColor("_EmissionColor")), 0.001f, materials[i].name);
+            CollectionAssert.AreEqual(queues, materials.Select(m => m.rawRenderQueue).ToArray(), "The order they are drawn in");
         }
 
         [UnityTest]

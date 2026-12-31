@@ -43,8 +43,10 @@ MonoBehaviour:
   settleSpeed: 6
   stepSpeed: 2.6
   largestSpeed: 7
-  edgeAbove: 1.15
+  edgeAbove: 1.3
   edgeReach: 0.75
+  handOver: 0.45
+  leastSide: 0.35
   leastDrop: 1.6
   downSeconds: 0.7
   leap: {x: 4.4, y: 5.4, z: 3.6}

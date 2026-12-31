@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3544692425022901149}
   - component: {fileID: 6929600001780466930}
   - component: {fileID: 1591531174902595223}
+  - component: {fileID: 7844248244956799923}
   m_Layer: 9
   m_Name: Coffee
   m_TagString: Untagged
@@ -112,6 +113,26 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: f37e5a5c6c8ad3c4dacfb091248493d3, type: 2}
   look: {fileID: 7928972836838218670}
   cracks: []
+--- !u!205 &7844248244956799923
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1693125615455545233}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.0029999986, z: 0}
+  m_Size: 0.126
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.004
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 7272147345629151105}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &7928972836838218670
 GameObject:
   m_ObjectHideFlags: 0

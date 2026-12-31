@@ -104,6 +104,7 @@ GameObject:
   - component: {fileID: 6744809608616963634}
   - component: {fileID: 4922375758678152258}
   - component: {fileID: 4400434688097101158}
+  - component: {fileID: 1509023978811569737}
   m_Layer: 9
   m_Name: PhonePink
   m_TagString: Untagged
@@ -204,6 +205,27 @@ MonoBehaviour:
   look: {fileID: 8319569402008696098}
   cracks:
   - {fileID: 401680285332829569}
+--- !u!205 &1509023978811569737
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 760665721054344268}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0, z: 0.0013169097}
+  m_Size: 0.196
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.004
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 3877678677245085044}
+    - renderer: {fileID: 7354749581643527143}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &4863479874008725125
 GameObject:
   m_ObjectHideFlags: 0

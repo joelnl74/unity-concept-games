@@ -43,6 +43,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2527200436358513103}
   - component: {fileID: 7413315984527620897}
+  - component: {fileID: 8059832239572120033}
   m_Layer: 0
   m_Name: SwimGogglesSpot
   m_TagString: Untagged
@@ -85,6 +86,28 @@ MonoBehaviour:
   item: {fileID: 11400000, guid: 84d1c0efe5276e447acac8094176bf4b, type: 2}
   display: {fileID: 1261855868117993990}
   point: {fileID: 8345641385547983188}
+--- !u!205 &8059832239572120033
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3584121463299546197}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.48999998, z: -0.013333619}
+  m_Size: 0.96
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.012
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 6371223793289434834}
+    - renderer: {fileID: 7797814362246474981}
+    - renderer: {fileID: 1545592955364802911}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &4238921592318161322
 GameObject:
   m_ObjectHideFlags: 0
@@ -190,7 +213,7 @@ GameObject:
   - component: {fileID: 5556560498918495140}
   - component: {fileID: 3946666690995987486}
   - component: {fileID: 6371223793289434834}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: TowelBox
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -284,6 +307,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SwimGoggles
       objectReference: {fileID: 0}
+    - target: {fileID: 5270116536813333452, guid: 6121ded85f9b2824eaf5fe24239b92e4, type: 3}
+      propertyPath: m_Layer
+      value: 12
+      objectReference: {fileID: 0}
     - target: {fileID: 8719263136224902524, guid: 6121ded85f9b2824eaf5fe24239b92e4, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.02
@@ -334,6 +361,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8719263136224902524, guid: 6121ded85f9b2824eaf5fe24239b92e4, type: 3}
   m_PrefabInstance: {fileID: 4957292779612764614}
   m_PrefabAsset: {fileID: 0}
+--- !u!23 &7797814362246474981 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2953430471428445475, guid: 6121ded85f9b2824eaf5fe24239b92e4, type: 3}
+  m_PrefabInstance: {fileID: 4957292779612764614}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6243832965627508425
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -345,6 +377,10 @@ PrefabInstance:
     - target: {fileID: 107954617295703918, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
       propertyPath: m_Name
       value: CapGlint
+      objectReference: {fileID: 0}
+    - target: {fileID: 107954617295703918, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
       propertyPath: m_LocalPosition.x
@@ -394,5 +430,10 @@ PrefabInstance:
 --- !u!4 &33387059775386717 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+  m_PrefabInstance: {fileID: 6243832965627508425}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &1545592955364802911 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4887955472742905750, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
   m_PrefabInstance: {fileID: 6243832965627508425}
   m_PrefabAsset: {fileID: 0}

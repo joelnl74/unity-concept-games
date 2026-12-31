@@ -1,3 +1,4 @@
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using Orangutan.Playtest.Editor;
@@ -31,6 +32,23 @@ namespace Orangutan.Playtest.Tests
             Assert.IsNotNull(profile, path);
             Assert.IsTrue(profile.overrideGlobalScenes, path);
             CollectionAssert.AreEqual(new[] { BootScene, GameScene }, profile.scenes.Where(s => s.enabled).Select(s => s.path));
+        }
+
+        // Windows keeps settings and unlocked things under these two names: with others every player would start again from nothing.
+        [Test]
+        public void SavedProgressIsFoundUnderTheSameNames()
+        {
+            string profile = File.ReadAllText(PlaytestBuild.ProfilePath(BuildTarget.StandaloneWindows64));
+            StringAssert.Contains("companyName: DefaultCompany", profile);
+            StringAssert.Contains("productName: Orangutan", profile);
+        }
+
+        [Test]
+        public void TheGameHasAnIcon()
+        {
+            string icon = AssetDatabase.AssetPathToGUID("Assets/OrangutanPlaytest/UI/GameIcon.png");
+            Assert.IsNotEmpty(icon);
+            StringAssert.Contains(icon, File.ReadAllText(PlaytestBuild.ProfilePath(BuildTarget.StandaloneWindows64)));
         }
 
         [Test]

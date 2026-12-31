@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -8,20 +9,27 @@ using UnityEngine.SceneManagement;
 namespace OrangutanSandbox.Tests
 {
     /// <summary>
-    /// The test scene of the golf course and a player in it. Places are those of the town, so a number here is a number there.
+    /// The golf course and a player in it, in its own test scene or in the town. Places are the same in both.
     /// The cart path runs from the fork in the south past the shelter to the north; the loop of the cart runs the other way, down through the bend.
     /// </summary>
     public sealed class GolfStage
     {
         public const string ScenePath = "Assets/Games/OrangutanSandbox/Scenes/GolfCourse.unity";
+        public const string TownPath = "Assets/Games/OrangutanSandbox/OrangutanSandbox.unity";
 
         /// <summary>Along the path at the shelter, and from the shelter over the path to the bank.</summary>
         public static readonly Vector3 North = new Vector3(-0.2425f, 0f, 0.970f), West = new Vector3(-0.970f, 0f, -0.2425f);
 
+        public GolfStage(bool isInTown = false) => IsInTown = isInTown;
+
+        /// <summary>In the scene of the game, or alone in the scene it was built in.</summary>
+        public bool IsInTown { get; }
         public SandboxGame Game { get; private set; }
         public OrangutanController Ape { get; private set; }
         public GolfCart Cart { get; private set; }
         public Transform Line { get; private set; }
+        /// <summary>The loop of the golf course, which the prefab brings along.</summary>
+        public LoopPath Path { get; private set; }
 
         public string Where => Ape.State + " at " + Ape.transform.position.ToString("0.00") + ", offer " + Ape.Offer + ", target " + (Ape.Target != null ? NameOf(Ape.Target) : "none") + (Ape.CartTargeted ? " and the cart" : "");
 
@@ -31,11 +39,12 @@ namespace OrangutanSandbox.Tests
         {
             Random.InitState(7);
             Time.captureFramerate = fps;
-            EditorSceneManager.LoadSceneInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            EditorSceneManager.LoadSceneInPlayMode(IsInTown ? TownPath : ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
             yield return null;
             Game = SandboxGame.Instance;
             Line = Game.Level.transform.Find("GolfLine");
+            Path = Line.GetComponentInChildren<LoopPath>();
             Ape = Game.Ape;
             Cart = Game.Cart;
             Ape.ExternalInput = true;
@@ -103,13 +112,13 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual(name, NameOf(Ape.Hold), Where);
         }
 
-        /// <summary>Swings towards the next hold and lets go in front, as a player does, once the ring is on it.</summary>
+        /// <summary>Swings towards the next hold and lets go in front, as a player does, once the ring is on it and not on the cart below.</summary>
         public IEnumerator Swing(string name, float ahead = 0.35f)
         {
             Vector3 way = Towards(Ape.Centre, Hold(name).Position);
             Look(way);
             Ape.ExternalMove = way;
-            yield return ClimbStage.Until(() => Ape.StateTime > 0.15f && Ape.Target != null && NameOf(Ape.Target) == name && Vector3.Dot(Ape.Centre - Ape.HoldPoint, way) > ahead && Vector3.Dot(Ape.Velocity, way) > 0f, 5f);
+            yield return ClimbStage.Until(() => Ape.StateTime > 0.15f && Ape.Target != null && NameOf(Ape.Target) == name && !Ape.CartTargeted && Vector3.Dot(Ape.Centre - Ape.HoldPoint, way) > ahead && Vector3.Dot(Ape.Velocity, way) > 0f, 5f);
             Assert.IsTrue(Ape.Target != null && NameOf(Ape.Target) == name, name + " is not offered: " + Where);
             Ape.PressTraverse();
             yield return Holds(name);
@@ -139,7 +148,7 @@ namespace OrangutanSandbox.Tests
         /// <summary>Takes the cart to the far side of the course, so that nothing here depends on it.</summary>
         public void NoCart()
         {
-            LoopPath loop = Game.Level.Loop;
+            LoopPath loop = Path;
             float s = loop.Closest(new Vector3(-189f, 0f, 14f), out _);
             Cart.Place(loop.At(s) + Vector3.up * 0.3f, Quaternion.LookRotation(loop.At(s + 1f) - loop.At(s)));
         }
@@ -147,7 +156,7 @@ namespace OrangutanSandbox.Tests
         /// <summary>The cart on the path near there, with the orangutan at the wheel, heading north or south.</summary>
         public IEnumerator Drive(Vector3 from, bool north, float speed)
         {
-            LoopPath loop = Game.Level.Loop;
+            LoopPath loop = Path;
             float s = loop.Closest(from, out _);
             Vector3 way = (loop.At(s + 0.5f) - loop.At(s - 0.5f)).normalized * (north ? -1f : 1f);
             Cart.Place(loop.At(s) + Vector3.up * 0.3f, Quaternion.LookRotation(way));
@@ -160,7 +169,7 @@ namespace OrangutanSandbox.Tests
         /// <summary>One frame at the wheel along the middle of the path, holding that speed.</summary>
         public void Steer(bool north, float speed)
         {
-            LoopPath loop = Game.Level.Loop;
+            LoopPath loop = Path;
             float s = loop.Closest(Cart.transform.position, out _);
             Vector3 to = Cart.transform.InverseTransformPoint(loop.At(s + (north ? -1f : 1f) * (3f + Cart.Speed * 0.4f)));
             Cart.Drive(Mathf.Clamp((speed - Cart.Speed) * 1.5f, -0.6f, 1f), Mathf.Clamp(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg / 20f, -1f, 1f), false);

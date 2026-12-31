@@ -1330,6 +1330,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5183989006035387155}
   - component: {fileID: 1339745351128115916}
+  - component: {fileID: 6237782415692012906}
   m_Layer: 10
   m_Name: ShopkeeperBakery
   m_TagString: Untagged
@@ -1379,6 +1380,54 @@ MonoBehaviour:
   wavesWithin: 4.5
   waveTime: 1.8
   neck: 65
+--- !u!205 &6237782415692012906
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8665593396114377091}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: -0.000000014901161, y: 0.87782615, z: 0.14617153}
+  m_Size: 1.7556523
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.05
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 2374389964354259804}
+    - renderer: {fileID: 2640561039153197903}
+    - renderer: {fileID: 4842129696899377151}
+    - renderer: {fileID: 6100993845891071203}
+    - renderer: {fileID: 2712206235319316558}
+    - renderer: {fileID: 5043212638795841009}
+    - renderer: {fileID: 1832726149632785194}
+    - renderer: {fileID: 8948061935264832064}
+    - renderer: {fileID: 4504105250596671974}
+    - renderer: {fileID: 2228917254979248201}
+    - renderer: {fileID: 7945536819156282586}
+    - renderer: {fileID: 5081311187868441932}
+    - renderer: {fileID: 2718576335517374247}
+    - renderer: {fileID: 4370630142781586655}
+    - renderer: {fileID: 7787645025496514115}
+  - screenRelativeHeight: 0.008
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 2374389964354259804}
+    - renderer: {fileID: 2640561039153197903}
+    - renderer: {fileID: 1832726149632785194}
+    - renderer: {fileID: 8948061935264832064}
+    - renderer: {fileID: 4504105250596671974}
+    - renderer: {fileID: 2228917254979248201}
+    - renderer: {fileID: 7945536819156282586}
+    - renderer: {fileID: 5081311187868441932}
+    - renderer: {fileID: 2718576335517374247}
+    - renderer: {fileID: 4370630142781586655}
+    - renderer: {fileID: 7787645025496514115}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &8736597449341610121
 GameObject:
   m_ObjectHideFlags: 0

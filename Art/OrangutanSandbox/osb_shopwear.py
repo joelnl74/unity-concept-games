@@ -392,7 +392,21 @@ def build():
 TRADED = {                                          # name of the picture: the object, or the mesh, in the models
     "Coffee": ("Coffee",), "Donut": ("Donut",), "IceCream": ("IceCream",), "Handbag": ("Handbag",), "Camera": ("Camera",), "Phone": ("PhoneBlue",),
     "Hat": ("Hat.003",), "Toolbox": ("Toolbox",), "Apple": ("Apple",), "Banana": ("Banana",), "Bucket": ("Bucket",), "Box": ("Box",), "Crate": ("Crate",), "Cone": ("Cone",), "Umbrella": ("Umbrella",),
+    "Orange": ("MarketFruit_Orange",), "GreenApple": ("MarketFruit_GreenApple",),
 }
+
+
+def supermarket_fruit():
+    """The fruit of the supermarket shares one chart of colours, which has to be looked up next to the model."""
+    art = os.path.join(ROOT, "Assets", "Games", "OrangutanSandbox", "Art")
+    bpy.ops.import_scene.fbx(filepath=os.path.join(art, "Models", "Supermarket", "MarketFruit.fbx"))
+    chart = bpy.data.images.load(os.path.join(art, "Textures", "Supermarket", "market_colours.png"))
+    for m in bpy.data.materials:
+        if m.name.startswith("M_market_colours") and m.node_tree:
+            shader = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+            picture = m.node_tree.nodes.new("ShaderNodeTexImage")
+            picture.image = chart
+            m.node_tree.links.new(picture.outputs[0], shader.inputs["Base Color"])
 
 
 def trade_pictures():
@@ -402,6 +416,7 @@ def trade_pictures():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     for f in ("Props.fbx", "People.fbx", "Toolbox.fbx"):
         bpy.ops.import_scene.fbx(filepath=os.path.join(folder, f))
+    supermarket_fruit()
     bpy.context.view_layer.update()
     for name, (root,) in TRADED.items():
         top = bpy.data.objects.get(root) or next((o for o in bpy.data.objects if o.type == 'MESH' and o.data.name == root), None)

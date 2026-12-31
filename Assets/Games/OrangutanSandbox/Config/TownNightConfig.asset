@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a75cbcdfdac8e04489a81a46afdfb92c, type: 3}
   m_Name: TownNightConfig
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.TownNightConfig
-  stayOut: 8
+  stayOut: 9
   leaveWithin: {x: 1, y: 45}
   returnWithin: {x: 1, y: 40}
   tryAgain: 12

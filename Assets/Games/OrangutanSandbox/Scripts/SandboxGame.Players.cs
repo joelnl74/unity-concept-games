@@ -18,6 +18,8 @@ namespace OrangutanSandbox
 
         /// <summary>Every orangutan in the town, the one of this window first. Empty while a shared town waits for its players.</summary>
         public IReadOnlyList<IOrangutan> Everyone => everyone;
+        /// <summary>For townspeople who got stuck on their way.</summary>
+        public WayFinder Ways { get; } = new WayFinder();
         /// <summary>Two people play. Pausing then only blocks the input of this window.</summary>
         public bool IsShared { get; private set; }
         /// <summary>Townspeople, the job and everything else that belongs to nobody are decided here. True alone and for the host.</summary>

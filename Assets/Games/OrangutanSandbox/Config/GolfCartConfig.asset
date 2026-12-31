@@ -40,8 +40,12 @@ MonoBehaviour:
   FinishSpeed: 4
   FinishGap: 10
   CruiseDrift: 2.2
+  TightBendSpeed: 2.5
   CruiseTimeout: 75
   CruiseGiveUp: 5
+  LoopReach: 6
+  LoopHeading: 0.3
+  LoopHold: 1.5
   CrashSpeed: 3.5
   NoisePerSpeed: 1.5
   NoiseMax: 14

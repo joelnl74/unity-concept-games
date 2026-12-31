@@ -336,6 +336,7 @@ namespace OrangutanSandbox
                 hold.Normal = Vector3.up;
                 hold.Space = top.collider.transform;
                 hold.IsEdge = true;
+                hold.IsThin = isHand && IsThin(ref hold.Point, flat);
                 return true;
             }
             if (!isWall)
@@ -380,6 +381,31 @@ namespace OrangutanSandbox
             radius = Mathf.Max(width * 0.5f, 0.03f);
             middle = (left.point + right.point) * 0.5f + flat * Mathf.Max(radius - 0.05f, 0f);
             space = front.collider.transform;
+            return true;
+        }
+
+        /// <summary>Whether fingers go all the way round this edge. Then the point moves to the middle of it.</summary>
+        private bool IsThin(ref Vector3 point, Vector3 into)
+        {
+            const float Thickest = 0.13f, Under = 0.02f, Beyond = 0.17f;        // m
+            Casts++;
+            if (!Physics.Raycast(point + into * Beyond + Vector3.down * Under, -into, out RaycastHit back, Beyond, Layers.World, QueryTriggerInteraction.Ignore))
+            {
+                return false;       // it goes on behind the edge
+            }
+            Casts += 2;
+            if (!Physics.Raycast(point - into * Beyond + Vector3.down * Under, into, out RaycastHit front, 2f * Beyond, Layers.World, QueryTriggerInteraction.Ignore)
+                || Vector3.Dot(back.point - front.point, into) > Thickest)
+            {
+                return false;
+            }
+            Vector3 middle = (back.point + front.point) * 0.5f;
+            if (!Physics.Raycast(middle + Vector3.down * Beyond, Vector3.up, out RaycastHit under, Beyond, Layers.World, QueryTriggerInteraction.Ignore) || point.y - under.point.y > Thickest)
+            {
+                return false;
+            }
+            middle.y = (point.y + under.point.y) * 0.5f;
+            point = middle;
             return true;
         }
 
@@ -484,18 +510,74 @@ namespace OrangutanSandbox
             edge = normal = default;
             on = null;
             float highest = config.EdgeAbove;
-            for (float far = 0.2f; far < reach + 0.05f; far += Step)
+            // first something flat; then once more with a thick cast, for rails that fit between two thin ones
+            for (int i = 0; i < 2; i++)
             {
-                Casts++;
-                Vector3 from = centre + want * far + Vector3.up * highest;
-                if (!Physics.Raycast(from, Vector3.down, out RaycastHit top, highest - 0.05f, Layers.World, QueryTriggerInteraction.Ignore) || top.normal.y < 0.7f)
+                for (float far = 0.2f; far < reach + 0.05f; far += Step)
                 {
-                    continue;
+                    Casts++;
+                    Vector3 from = centre + want * far + Vector3.up * highest;
+                    RaycastHit top;
+                    bool isTop = i == 0
+                        ? Physics.Raycast(from, Vector3.down, out top, highest - 0.05f, Layers.World, QueryTriggerInteraction.Ignore) && top.normal.y >= 0.7f
+                        : Physics.SphereCast(from, Step * 0.5f, Vector3.down, out top, highest - 0.05f, Layers.World, QueryTriggerInteraction.Ignore) && top.normal.y > 0.3f;
+                    if (!isTop)
+                    {
+                        continue;
+                    }
+                    return FindFront(centre - want * 0.1f, want, top.point.y, far + 0.3f, out edge, out normal, out on)
+                        && Vector3.Dot(-normal, want) > Mathf.Cos(config.AirAngle * Mathf.Deg2Rad);
                 }
-                return FindFront(centre - want * 0.1f, want, top.point.y, far + 0.3f, out edge, out normal, out on)
-                    && Vector3.Dot(-normal, want) > Mathf.Cos(config.AirAngle * Mathf.Deg2Rad);
             }
             return false;
+        }
+
+        /// <summary>Along an edge by hand: another edge of about the same height across the way, as in the corner of a yard.</summary>
+        /// <param name="way">Along the edge, the way it goes.</param>
+        public bool FindInnerCorner(Vector3 centre, Vector3 way, Vector3 edge, out EdgeSpot spot)
+        {
+            return FindSpot(centre, way, edge.y, config.BodyGap + 0.02f, out spot) && Vector3.Dot(spot.Away, way) < -0.6f;
+        }
+
+        /// <summary>
+        /// Where an edge goes on when it ends here: straight on behind a gap that an arm reaches over, or round the corner. The
+        /// end of a rail or a beam is no corner.
+        /// </summary>
+        public bool FindNext(Vector3 edge, Vector3 towards, Vector3 way, out EdgeSpot spot)
+        {
+            const float Step = 0.15f, Back = 0.3f, Deep = 0.14f;
+            for (float far = Step; far < config.HandOver + 0.01f; far += Step)
+            {
+                if (FindSpot(edge + way * far - towards * Back, towards, edge.y, Back + 0.25f, out spot) && Vector3.Dot(spot.Away, -towards) > 0.7f
+                    && IsClear(edge - towards * Back, spot.Edge - towards * Back))
+                {
+                    return true;
+                }
+            }
+            Vector3 beyond = edge + way * (Back + 0.1f);
+            return FindSpot(beyond + towards * Deep, -way, edge.y, 2f * Back + 0.1f, out spot) && Vector3.Dot(spot.Away, way) > 0.5f
+                && FindSpot(beyond + towards * config.LeastSide, -way, edge.y, 2f * Back + 0.3f, out EdgeSpot further) && Vector3.Dot(further.Away, spot.Away) > 0.8f;
+        }
+
+        /// <summary>Whether the edge is still there a hand further on.</summary>
+        public bool GoesOn(Vector3 edge, Vector3 towards)
+        {
+            const float Back = 0.2f;
+            return FindSpot(edge - towards * Back, towards, edge.y, 2f * Back, out _);
+        }
+
+        private bool FindSpot(Vector3 from, Vector3 way, float height, float reach, out EdgeSpot spot)
+        {
+            bool isThere = FindFront(from, way, height, reach, out Vector3 edge, out Vector3 away, out Collider on);
+            spot = new EdgeSpot { Edge = edge, Away = away, On = on };
+            return isThere;
+        }
+
+        /// <summary>Hands pass here, above whatever is lower than the edge.</summary>
+        private bool IsClear(Vector3 from, Vector3 to)
+        {
+            Casts++;
+            return !Physics.Linecast(from + Vector3.up * 0.05f, to + Vector3.up * 0.05f, Layers.World, QueryTriggerInteraction.Ignore);
         }
 
         private bool FindTopBehind(Vector3 at, out RaycastHit top)
@@ -521,7 +603,8 @@ namespace OrangutanSandbox
             {
                 return false;
             }
-            if (!FindTopBehind(front.point + towards * 0.06f, out RaycastHit top) && !FindTopBehind(front.point + towards * Rolled, out top))
+            // the last one is for a rail or a frame that is thinner than that
+            if (!FindTopBehind(front.point + towards * 0.06f, out RaycastHit top) && !FindTopBehind(front.point + towards * Rolled, out top) && !FindTopBehind(front.point + towards * 0.015f, out top))
             {
                 return false;
             }

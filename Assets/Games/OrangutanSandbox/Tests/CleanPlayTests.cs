@@ -15,7 +15,7 @@ namespace OrangutanSandbox.Tests
 
         static readonly object[] Places =
         {
-            new object[] { "swing_set", new Vector3(56.8f, .3f, 25.6f), Vector3.forward },
+            new object[] { "swing_set", new Vector3(56.8f, .3f, 27.2f), Vector3.forward },
             new object[] { "clothes_line", new Vector3(-48.3f, 5.3f, 38.4f), new Vector3(1f, 0f, -.5f) },
             new object[] { "yard_scaffold", new Vector3(103.4f, 4.4f, 18.9f), Vector3.left },
             new object[] { "yard_scaffold", new Vector3(104.6f, 7.2f, 18.9f), Vector3.left }

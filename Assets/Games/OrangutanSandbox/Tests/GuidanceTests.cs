@@ -65,7 +65,7 @@ namespace OrangutanSandbox.Tests
         public IEnumerator SomethingInTheHandQuietensTheHint()
         {
             yield return Walk(2.5f);
-            PropItem fruit = game.Level.Props.First(p => p.Type == "Apple");
+            PropItem fruit = game.Level.Props.First(p => p.Type == "Apple" && !p.IsShopStock);
             game.Ape.Teleport(fruit.transform.position + new Vector3(0f, 0.1f, -0.9f));
             yield return StyleCapture.Wait(0.5f);
             game.Ape.PressInteract();

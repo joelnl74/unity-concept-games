@@ -126,6 +126,7 @@ GameObject:
   - component: {fileID: 36821498348215174}
   - component: {fileID: 5783763568779418604}
   - component: {fileID: 7197360094581323662}
+  - component: {fileID: 3140708466239050766}
   m_Layer: 9
   m_Name: Crate
   m_TagString: Untagged
@@ -189,3 +190,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropItem
   definition: {fileID: 11400000, guid: 15726d54b38e8e3448a5b210d8c70cde, type: 2}
+--- !u!205 &3140708466239050766
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7715301101694289785}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.1935, z: 0}
+  m_Size: 0.51
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.009
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 1669452899192124463}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0

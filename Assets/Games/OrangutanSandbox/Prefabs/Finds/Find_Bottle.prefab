@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2102751921594092313}
   - component: {fileID: 4693907064949189266}
   - component: {fileID: 4644175861430770755}
+  - component: {fileID: 3531314783304380090}
   m_Layer: 0
   m_Name: Find_Bottle
   m_TagString: Untagged
@@ -93,3 +94,23 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!205 &3531314783304380090
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 158573402176918577}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: -0.020500004, y: 0.15848185, z: 0}
+  m_Size: 0.491
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.008
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 4644175861430770755}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0

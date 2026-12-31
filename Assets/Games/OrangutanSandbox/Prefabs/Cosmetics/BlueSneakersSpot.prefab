@@ -107,6 +107,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7486856404629938064}
   - component: {fileID: 469311616120448092}
+  - component: {fileID: 8287026477172333629}
   m_Layer: 0
   m_Name: BlueSneakersSpot
   m_TagString: Untagged
@@ -148,11 +149,33 @@ MonoBehaviour:
   display: {fileID: 678129310991968816}
   showsPanel: 0
   giveAfter: 3
-  taskText: 'Win the Blue Sneakers: leap from the rolling cart, swing over the roofs
-    and land back in the cart.'
+  taskText: 'Win the Blue Sneakers: leap from the rolling cart, swing over the roofs and land back in the cart.'
   tellRange: 6
   tellPause: 45
   tellTime: 7
+--- !u!205 &8287026477172333629
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8082426258475272353}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.625, z: 0}
+  m_Size: 1.25
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.012
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 5870387341996813931}
+    - renderer: {fileID: 202903438472610524}
+    - renderer: {fileID: 5840104202906598515}
+    - renderer: {fileID: 4380613866837830147}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &8441759928840898822
 GameObject:
   m_ObjectHideFlags: 0
@@ -164,7 +187,7 @@ GameObject:
   - component: {fileID: 5876156146842903176}
   - component: {fileID: 3285632128908225999}
   - component: {fileID: 5870387341996813931}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Podium
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -298,11 +321,20 @@ PrefabInstance:
       propertyPath: m_Name
       value: SneakerR
       objectReference: {fileID: 0}
+    - target: {fileID: 5651861323719334114, guid: a6dc44dffbac11f438e68592d1faf482, type: 3}
+      propertyPath: m_Layer
+      value: 12
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a6dc44dffbac11f438e68592d1faf482, type: 3}
+--- !u!23 &5840104202906598515 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 274638506532458512, guid: a6dc44dffbac11f438e68592d1faf482, type: 3}
+  m_PrefabInstance: {fileID: 5963752789963287651}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6871345972107901897 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 979653117275330474, guid: a6dc44dffbac11f438e68592d1faf482, type: 3}
@@ -319,6 +351,10 @@ PrefabInstance:
     - target: {fileID: 5336779418548638839, guid: bf5915eafe93d4f4d8d3992dd6c13a57, type: 3}
       propertyPath: m_Name
       value: SneakerL
+      objectReference: {fileID: 0}
+    - target: {fileID: 5336779418548638839, guid: bf5915eafe93d4f4d8d3992dd6c13a57, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 7815742248205280711, guid: bf5915eafe93d4f4d8d3992dd6c13a57, type: 3}
       propertyPath: m_LocalPosition.x
@@ -365,6 +401,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: bf5915eafe93d4f4d8d3992dd6c13a57, type: 3}
+--- !u!23 &202903438472610524 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8188842503903131888, guid: bf5915eafe93d4f4d8d3992dd6c13a57, type: 3}
+  m_PrefabInstance: {fileID: 8319352772719393324}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &2234734768628457451 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7815742248205280711, guid: bf5915eafe93d4f4d8d3992dd6c13a57, type: 3}
@@ -381,6 +422,10 @@ PrefabInstance:
     - target: {fileID: 107954617295703918, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
       propertyPath: m_Name
       value: CapGlint
+      objectReference: {fileID: 0}
+    - target: {fileID: 107954617295703918, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
       propertyPath: m_LocalPosition.x
@@ -430,5 +475,10 @@ PrefabInstance:
 --- !u!4 &3012486875468848897 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+  m_PrefabInstance: {fileID: 9159917575470095765}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &4380613866837830147 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4887955472742905750, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
   m_PrefabInstance: {fileID: 9159917575470095765}
   m_PrefabAsset: {fileID: 0}

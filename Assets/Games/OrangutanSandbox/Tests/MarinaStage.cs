@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace OrangutanSandbox.Tests
 {
     /// <summary>
-    /// The test scene of the working pier and a player in it. Places are given in the space of the Marina prefab: x along the quay
+    /// The working pier and a player in it, in its own test scene or where it stands in the town. Places are given in the space of the Marina prefab: x along the quay
     /// to the east, y up from the ground of the town, z towards the town. The water begins at z 0.
     /// </summary>
     public sealed class MarinaStage
@@ -19,6 +19,10 @@ namespace OrangutanSandbox.Tests
 
         public static readonly Vector3 East = Vector3.right, West = Vector3.left, North = Vector3.forward, South = Vector3.back;
 
+        public MarinaStage(bool isInTown = false) => IsInTown = isInTown;
+
+        /// <summary>In the scene of the game, or alone in the scene it was built in.</summary>
+        public bool IsInTown { get; }
         public SandboxGame Game { get; private set; }
         public OrangutanController Ape { get; private set; }
         public Transform Marina { get; private set; }
@@ -30,7 +34,14 @@ namespace OrangutanSandbox.Tests
         {
             Random.InitState(7);
             Time.captureFramerate = fps;
-            EditorSceneManager.LoadSceneInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            if (IsInTown)
+            {
+                SceneManager.LoadScene("OrangutanSandbox");
+            }
+            else
+            {
+                EditorSceneManager.LoadSceneInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            }
             yield return null;
             yield return null;
             Game = SandboxGame.Instance;

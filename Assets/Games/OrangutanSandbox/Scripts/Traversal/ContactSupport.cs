@@ -18,10 +18,26 @@ namespace OrangutanSandbox
 
         private readonly SupportMotionTracker tracker = new SupportMotionTracker();
         private Rigidbody body;
+        private GripId id;
+        private string idText;      // the placement ID that "id" was made from
 
         public string PlacementId => placementId;
         public SupportMotion Motion => motion;
-        public GripId Id => GripId.From(placementId, "");
+
+        /// <summary>Asked for every hold on it in every physics step, so it is worked out only once.</summary>
+        public GripId Id
+        {
+            get
+            {
+                if (!ReferenceEquals(idText, placementId))
+                {
+                    idText = placementId;
+                    id = GripId.From(placementId, "");
+                }
+                return id;
+            }
+        }
+
         public bool CanMove => motion != SupportMotion.Still;
         public Rigidbody Body => body;
 

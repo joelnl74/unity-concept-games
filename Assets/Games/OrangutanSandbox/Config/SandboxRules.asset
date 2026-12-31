@@ -49,9 +49,11 @@ MonoBehaviour:
   LandingNoiseMax: 10
   ScaryLanding: 7
   ScaryLandingRadius: 3.5
-  ControlsHint: WASD move     Mouse look     Space jump / grab / swing     E drive
-    / pick up     LMB throw / blow     R call cart
+  ControlsHint: WASD move     Mouse look     Space jump / grab / swing     E drive / pick up     LMB throw / blow     R call cart
   ControlsHintTime: 16
+  TooHeavyText: Too heavy to climb with. Put it down first.
+  ShimmyHint: Move along the edge, hand over hand
+  ShimmyHintTime: 5
   CartDeliveredText: Cart delivered to the nearest bit of road.
   CartSunkText: The harbour crew fished the cart out. Again.
   CouncilAfter: 3

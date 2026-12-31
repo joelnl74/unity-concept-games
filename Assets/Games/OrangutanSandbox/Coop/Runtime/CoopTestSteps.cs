@@ -52,7 +52,7 @@ namespace OrangutanSandbox.Coop
     ///   collect=n                    stand at the n-th thing to find and take it
     ///   mine                         wait until the town is one for a single player, after the host went
     ///   kill                         end this window at once, as a crash does
-    ///   and those about the night and the connection, see CoopNightSteps and CoopNetSteps
+    ///   and those about the night, the connection and what they do by themselves, see CoopNightSteps, CoopNetSteps and CoopActSteps
     /// </summary>
     public static partial class CoopTestSteps
     {
@@ -73,7 +73,7 @@ namespace OrangutanSandbox.Coop
         [AutoStaticsCleanup]
         public static PropItem Watched { get; private set; }
 
-        public static bool Knows(string verb) => Array.IndexOf(Verbs, verb) >= 0 || CoopNightSteps.Knows(verb) || CoopNetSteps.Knows(verb);
+        public static bool Knows(string verb) => Array.IndexOf(Verbs, verb) >= 0 || CoopNightSteps.Knows(verb) || CoopNetSteps.Knows(verb) || CoopActSteps.Knows(verb);
 
         /// <summary>A scripted run never touches the bests, the finds and the hat of whoever plays on this computer. Before a town is loaded.</summary>
         public static void KeepSavesApart()
@@ -94,6 +94,7 @@ namespace OrangutanSandbox.Coop
             ape.ExternalInput = true;
             if (CoopNightSteps.Knows(verb)) { yield return CoopNightSteps.Run(verb, value); }
             if (CoopNetSteps.Knows(verb)) { yield return CoopNetSteps.Run(value); }
+            if (CoopActSteps.Knows(verb)) { yield return CoopActSteps.Run(verb, value); }
             var parts = value.Split(':');
             float Number(int i) => float.Parse(parts[i], CultureInfo.InvariantCulture);
             switch (verb)
@@ -101,6 +102,11 @@ namespace OrangutanSandbox.Coop
                 case "both":
                     while (game.Everyone.Count < 2 || !(game.Everyone[1] is RemoteOrangutan other) || !other.Track.HasAny)
                     {
+                        if (game == null)
+                        {
+                            Mark("the town was loaded a second time");
+                            yield return new WaitForSecondsRealtime(float.MaxValue);       // the step runs out of time: FAILED
+                        }
                         yield return null;
                     }
                     break;

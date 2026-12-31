@@ -84,6 +84,7 @@ namespace OrangutanSandbox
                 for (int i = 0; i < entries.Length; i++)
                 {
                     glows[g][i].Show(Color.LerpUnclamped(glows[g][i].Own, entries[i].Lit, levels[g]));
+                    glows[g][i].Light(levels[g] > 0f);
                 }
             }
             ShineNearest();

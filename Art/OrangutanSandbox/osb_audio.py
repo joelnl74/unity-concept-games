@@ -122,6 +122,11 @@ def props():
     save("hit_book", mix((hiss(.05, 500, 3200, 9, .001), 0), (.9 * sweep(210, 95, .12, .5) * env(.12, .002, 6), 0), (.35 * hiss(.16, 1800, 6000, 3, .02), .04)), .6)      # a flat slap, then the pages
     save("hit_bread", mix((hiss(.12, 250, 1300, 7), 0), (.45 * sweep(260, 150, .1) * env(.1), .005), (.3 * hiss(.06, 2200, 6500, 8), .02)), .45)      # a crust over something soft
     save("hit_lifering", mix((ring(.2, (145, 22, 1), (330, 32, .6)), 0), (.5 * hiss(.1, 300, 1800, 7), 0), (.35 * ring(.14, (170, 28, 1), (390, 40, .5)), .09)), .65)      # hollow foam that bounces once
+    # the supermarket
+    save("hit_trolley", mix((ring(.34, (612, 13, 1), (1385, 17, .8), (2270, 22, .6), (3480, 30, .4)), 0), (.6 * ring(.2, (690, 22, 1), (1540, 28, .7), (2610, 34, .5)), .055), (.45 * ring(.16, (655, 26, 1), (1460, 32, .7)), .13), (.3 * hiss(.06, 1200, 6500), 0)), .65)      # a wire basket that rattles on
+    save("hit_fruitcrate", mix((ring(.2, (290, 30, 1), (655, 40, .7), (1240, 54, .4)), 0), (.45 * ring(.11, (720, 52, 1), (1380, 66, .5)), .05), (.4 * sweep(520, 300, .05) * env(.05), .09), (.25 * hiss(.07, 400, 3000), 0)), .7)      # thin slats, and the fruit in it
+    save("hit_orange", mix((sweep(560, 330, .08) * env(.08, .001, 6), 0), (.3 * hiss(.06, 500, 2400, 8), 0)), .5)
+    save("hit_greenapple", mix((sweep(1040, 690, .05) * env(.05, .001, 6), 0), (.35 * hiss(.045, 2400, 7000, 9), 0)), .5)
 
 
 def main():

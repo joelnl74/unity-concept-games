@@ -44,7 +44,7 @@ GameObject:
   - component: {fileID: 5990814093311453478}
   - component: {fileID: 4724244300350084949}
   - component: {fileID: 8378686958183114322}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: PackRack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -229,6 +229,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6362690113085504810}
   - component: {fileID: 2332394061482413673}
+  - component: {fileID: 7110220351381434473}
   m_Layer: 0
   m_Name: TrailPackSpot
   m_TagString: Untagged
@@ -271,8 +272,7 @@ MonoBehaviour:
   display: {fileID: 878567042722072199}
   showsPanel: 1
   giveAfter: 0.6
-  taskText: 'Win the Trail Pack: the red toolbox was left on the roof of the Outfitter.
-    Bring it to this bench.'
+  taskText: 'Win the Trail Pack: the red toolbox was left on the roof of the Outfitter. Bring it to this bench.'
   tellRange: 6
   tellPause: 45
   tellTime: 7
@@ -285,6 +285,28 @@ MonoBehaviour:
   restTime: 0.3
   nearRange: 25
   countText: '{0} of {1}'
+--- !u!205 &7110220351381434473
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7936781319720168813}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.72375, z: 0.13319138}
+  m_Size: 1.5
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.012
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 8378686958183114322}
+    - renderer: {fileID: 2639153801799402456}
+    - renderer: {fileID: 6745213189139078218}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1001 &2183768849033096156
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -296,6 +318,10 @@ PrefabInstance:
     - target: {fileID: 107954617295703918, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
       propertyPath: m_Name
       value: CapGlint
+      objectReference: {fileID: 0}
+    - target: {fileID: 107954617295703918, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
       propertyPath: m_LocalPosition.x
@@ -347,6 +373,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
   m_PrefabInstance: {fileID: 2183768849033096156}
   m_PrefabAsset: {fileID: 0}
+--- !u!23 &6745213189139078218 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4887955472742905750, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+  m_PrefabInstance: {fileID: 2183768849033096156}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5737933859210310081
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -358,6 +389,10 @@ PrefabInstance:
     - target: {fileID: 953234282060706803, guid: 21f1b18bc0e19174eb96ffeaf73b5e27, type: 3}
       propertyPath: m_Name
       value: TrailPack
+      objectReference: {fileID: 0}
+    - target: {fileID: 953234282060706803, guid: 21f1b18bc0e19174eb96ffeaf73b5e27, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 6405339897469045444, guid: 21f1b18bc0e19174eb96ffeaf73b5e27, type: 3}
       propertyPath: m_LocalPosition.x
@@ -407,5 +442,10 @@ PrefabInstance:
 --- !u!4 &1676863820014631685 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6405339897469045444, guid: 21f1b18bc0e19174eb96ffeaf73b5e27, type: 3}
+  m_PrefabInstance: {fileID: 5737933859210310081}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &2639153801799402456 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 7710466130095813145, guid: 21f1b18bc0e19174eb96ffeaf73b5e27, type: 3}
   m_PrefabInstance: {fileID: 5737933859210310081}
   m_PrefabAsset: {fileID: 0}

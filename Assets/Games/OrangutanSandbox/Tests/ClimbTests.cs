@@ -332,12 +332,11 @@ namespace OrangutanSandbox.Tests
             yield return ClimbStage.Wait(0.8f);
             Assert.IsTrue(ape.IsHanging, Where);
             Assert.AreEqual(ClimbStage.Far.y + 2.95f, stage.Pose.Read(Limb.HandL).Target.y, 0.03f, "Its hands are on the edge");
-            // along to the end of it, and no further
+            // along it, and up. What it does at the end of an edge is in ShimmyTests
             ape.ExternalMove = Vector3.right;
-            yield return ClimbStage.Wait(3.5f);
+            yield return ClimbStage.Until(() => ape.Centre.x > ClimbStage.Far.x + 2.3f, 3.5f);
             Assert.AreEqual(ApeState.Climb, ape.State, Where);
             Assert.Greater(ape.Centre.x, ClimbStage.Far.x + 2.3f);
-            Assert.Less(ape.Centre.x, ClimbStage.Far.x + 3.05f);
             ape.ExternalMove = Vector3.forward;
             yield return ClimbStage.Until(() => ape.State == ApeState.Ground, 2f);
             Assert.AreEqual(ApeState.Ground, ape.State, Where);
@@ -403,7 +402,7 @@ namespace OrangutanSandbox.Tests
         {
             yield return Load();
             var body = new BodySize(0.3f, 1.16f);
-            foreach (float slope in new[] { 0f, 20f, 34.4f })
+            foreach (float slope in new[] { 0f, 20f, 34.4f, 40f, 44f })
             {
                 GameObject roof = stage.Box("Roof" + slope, new Vector3(30f, 3f, slope), new Vector3(4f, 0.4f, 4f));
                 roof.transform.rotation = Quaternion.Euler(-slope, 0f, 0f);

@@ -77,8 +77,10 @@ namespace OrangutanSandbox
         Townsperson speaker;
         HudAction promptAction;
         readonly ParkingGuide parking = new();
+        readonly NamedText take = new("Take "), takeFrom = new("Take the ");
         TeachingHints teaching, driving;        // the first steps and the first drive; each waits while the other one fits
         bool hasDriven, isTeaching, wasInCart;
+        readonly EdgeHint edgeHint = new EdgeHint();
         string title = "", task = "", promptVerb;
         float speechUntil, bannerAt = -10f, hintUntil, jobUntil;
 
@@ -457,6 +459,7 @@ namespace OrangutanSandbox
                 hintUntil = 0f;
             }
             isTeaching = lesson != null;
+            edgeHint.Tick(ape, this, game.Rules, lesson != null || HintShown != null, dt);
             if (game.InputBlocked) hint.Show(false);        // the menu has its own line of keys in this place
             else hint.Fade(Time.time < hintUntil, FadeRate, dt);
         }
@@ -479,10 +482,10 @@ namespace OrangutanSandbox
                 var use = ape.Interaction;
                 bool isParked = verb == null && ape.State == ApeState.Cart && Mathf.Abs(game.Cart.Speed) < 1f;
                 if (ape.OnFeet && use == Interaction.EnterCart) { action = HudAction.Interact; verb = game.Cart.FreeSeat == CartSeat.Passenger ? "Ride along" : "Drive"; at = game.Cart.SeatPosition + Vector3.up * 1.0f; isGrab = false; }
-                else if (use == Interaction.Snatch) { action = HudAction.Interact; verb = "Take the " + ape.NearPerson.Things.Loot.Definition.Label; at = ape.NearPerson.transform.position + Vector3.up * 1.9f; isGrab = false; }
+                else if (use == Interaction.Snatch) { action = HudAction.Interact; verb = takeFrom.For(ape.NearPerson.Things.Loot.Definition.Label); at = ape.NearPerson.transform.position + Vector3.up * 1.9f; isGrab = false; }
                 else if (use == Interaction.GiveBack) { action = HudAction.Interact; verb = "Give it back"; at = ape.NearPerson.transform.position + Vector3.up * 1.9f; isGrab = false; }
                 else if (use == Interaction.PickUp && (ape.OnFeet || isParked)) { action = HudAction.Interact; verb = ape.NearProp.IsBlower ? "Leaf blower" : "Pick up"; at = ape.NearProp.Centre + Vector3.up * 0.25f; isGrab = false; }
-                if (game.PickupInReach is { } find) { action = HudAction.Interact; verb = "Take " + find.Item.DisplayName; at = find.Point + Vector3.up * 0.25f; isGrab = false; }
+                if (game.PickupInReach is { } find) { action = HudAction.Interact; verb = take.For(find.Item.DisplayName); at = find.Point + Vector3.up * 0.25f; isGrab = false; }
                 else if (game.CounterInReach is { } counter) { action = HudAction.Interact; verb = ape.Carried != null && counter.Shop.WishFor(ape.Carried) != null ? "Sell or shop" : "Shop"; at = counter.SignPoint; isGrab = false; }
                 if (verb == null && ape.CanClimbDown) { action = HudAction.Drop; verb = "Climb down"; at = ape.DownPoint; isGrab = false; }
                 if (verb == null && ape.Carried != null) { action = HudAction.Use; verb = ape.Carried.IsBlower ? "Blow" : "Throw"; at = ape.Centre + Vector3.up * 1.15f; }

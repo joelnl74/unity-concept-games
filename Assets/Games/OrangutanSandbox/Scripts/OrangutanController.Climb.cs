@@ -90,7 +90,7 @@ namespace OrangutanSandbox
                     }
                     break;
                 case ApeState.Climb:
-                    if (Motor.IsAtTop && CanClimbUp(Motor.Edge, Motor.Towards))
+                    if (Motor.IsAtTop && !IsGoingOnTo(Target) && CanClimbUp(Motor.Edge, Motor.Towards))
                     {
                         Take(TraverseOffer.ClimbUp, lipPoint);
                     }
@@ -102,6 +102,12 @@ namespace OrangutanSandbox
                     }
                     break;
             }
+        }
+
+        /// <summary>From an edge: the stick points along it to this hold, so the button means that and not the roof above.</summary>
+        private bool IsGoingOnTo(Grip next)
+        {
+            return next != null && Mathf.Abs(ClimbStick().x) > Climbs.StickThreshold && IsPushingTo(Vector3.ProjectOnPlane(TargetPoint - Centre, Vector3.up).normalized);
         }
 
         private void Take(TraverseOffer offer, Vector3 at)
@@ -118,7 +124,7 @@ namespace OrangutanSandbox
             bool isInAir = State == ApeState.Air;
             isEdgeFound = false;
             bool isFound = Motor.Probe.FindWall(Centre, want, reach, !isInAir, out wallPoint, out wallNormal, out wallFound);
-            if (!isFound && isInAir && Target == null)
+            if (!isFound && isInAir && (Target == null || isPushing && !game.AttemptLive))
             {
                 isFound = isEdgeFound = Motor.Probe.FindLedge(Centre, want, reach, out wallPoint, out wallNormal, out wallFound);
             }
@@ -255,7 +261,7 @@ namespace OrangutanSandbox
         /// <summary>The next hold comes first; only somebody who hangs still and pushes on over the edge means the roof.</summary>
         private bool IsSlowEnoughToClimbUp()
         {
-            float speed = (swingVel - HoldVelocity).magnitude;
+            float speed = (swing.Velocity - HoldVelocity).magnitude;
             return Target == null ? speed < Climbs.MantleBelowSpeed : !game.AttemptLive && speed < Climbs.MantleStillSpeed && IsPushingTo(LipInward());
         }
 

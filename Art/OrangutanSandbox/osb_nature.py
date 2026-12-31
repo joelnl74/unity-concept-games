@@ -1134,6 +1134,10 @@ def _ground_cover(c, W):
         x, y = (r.uniform(53, 79), r.uniform(13, 35)) if i % 2 else (r.uniform(-57, 65), r.choice((r.uniform(35, 37), r.uniform(45.4, 48.4))))
         if i % 2 and (math.hypot(x - 74.5, y - 30.8) < 3.4 or abs(y - 18.4) < 1.4 or math.hypot(x - 70, y - 23) < 3):
             continue
+        if i % 4 == 1:                                                       # beside the supermarket
+            x, y = 77.2 + (x - 53) / 26 * 2.2, 13 + (y - 13) / 22 * 13
+        elif i % 4 == 3:                                                     # and behind it
+            y = 28.4 + (y - 13) / 22 * 6.5
         grass_clump(grass.at(x, y), x, y, .17, r.uniform(.12, .22))
     grass.make()
     n = tries = 0

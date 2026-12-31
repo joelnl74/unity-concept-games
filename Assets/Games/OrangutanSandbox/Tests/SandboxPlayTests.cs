@@ -91,7 +91,7 @@ namespace OrangutanSandbox.Tests
             CollectionAssert.IsEmpty(game.Level.Grips.Select(g => g.Name).Where(n => n.StartsWith("awning_") || n.StartsWith("balcony_bakery")));
             Assert.Greater(game.Level.Loop.Length, 300f);
             Assert.Greater(game.Level.Props.Count, 40);
-            Assert.AreEqual(22, game.Level.People.Count);
+            Assert.AreEqual(25, game.Level.People.Count);
             Assert.AreEqual(4, game.Cart.WheelsDown, "The cart does not rest on its wheels");
             Assert.AreEqual(ApeState.Ground, game.Ape.State);
             foreach (var r in game.GetComponentsInChildren<Renderer>())

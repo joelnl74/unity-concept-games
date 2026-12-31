@@ -28,7 +28,9 @@ namespace OrangutanSandbox.Coop
         private readonly Queue<MomentReport> moments = new Queue<MomentReport>();
         private SandboxGame game;
         private OrangutanSnapshot shown;
-        private double stateSince;
+        private double stateSince, actSince;
+        private IdleAct act;
+        private int actHand;
         private float lookYaw, lookPitch, blowSound;
 
         public int Number { get; private set; }
@@ -88,6 +90,7 @@ namespace OrangutanSandbox.Coop
             Facing = lookYaw = transform.eulerAngles.y;
             GetComponent<Rigidbody>().interpolation = RigidbodyInterpolation.None;      // placed every frame already
             pose.Init(this, game);
+            pose.Follow(IdleAct.None, 1, 0f);
             // the cart is simulated by its owner; there it must not run into this one as if it were a wall
             foreach (var part in game.Cart.GetComponentsInChildren<Collider>())
             {
@@ -172,11 +175,29 @@ namespace OrangutanSandbox.Coop
                 Facing = Mathf.LerpAngle(shown.Facing, next.Facing, blend);
                 transform.SetPositionAndRotation(position, Quaternion.identity);
             }
+            FollowAct();
             Blow(Time.deltaTime);
             while (moments.Count > 0 && track.Clock.Unwrap(moments.Peek().Clock) <= track.PlayTime)
             {
                 Repeat(moments.Dequeue().Read());
             }
+        }
+
+        /// <summary>
+        /// A wave, sitting down and all that: its own window decides, here it only starts and ends with it. The first report of an act
+        /// was sent as it began. Somebody who comes in the middle knows roughly since when, and better with every step of the age.
+        /// </summary>
+        private void FollowAct()
+        {
+            double told = track.Clock.Unwrap(shown.Clock), from = told - shown.ActAge - OrangutanSnapshot.ActAgeStep, until = told - shown.ActAge;
+            if (shown.Act != act || shown.ActHand != actHand)
+            {
+                act = shown.Act;
+                actHand = shown.ActHand;
+                actSince = until;
+            }
+            actSince = System.Math.Min(shown.IsActAgeOpen ? actSince : System.Math.Max(actSince, from), until);
+            pose.Follow(act, actHand, Mathf.Max(0f, (float)(track.PlayTime - actSince)));
         }
 
         private void Repeat(in SandboxFeedback.Report moment)

@@ -148,7 +148,7 @@ namespace OrangutanSandbox.Tests
             Photograph("gull_asleep", asleep.OrderBy(g => g.transform.position.y).First(), new Vector3(1.1f, 0.5f, -1.4f));
 
             // Food in the open next to a sleeper, with the orangutan near enough to make it worth stealing. By day it is gone in seconds.
-            PropItem banana = game.Level.Props.First(p => p.Type == "Banana" && p.Chain == null && p.Belonging == null);
+            PropItem banana = game.Level.Props.First(p => p.Type == "Banana" && !p.IsShopStock && p.Chain == null && p.Belonging == null);
             Assert.IsTrue(FindTable(asleep, out Vector3 table, out Vector3 watcher), "No sleeper with open ground next to it");
             ape.Teleport(watcher + Vector3.up * 0.05f);
             banana.PickUp(ape.transform);
@@ -214,7 +214,7 @@ namespace OrangutanSandbox.Tests
             yield return Load();
             yield return Nightfall();
             Gull gull = gulls.First(g => g.Now == Gull.Mode.Sleep);
-            PropItem apple = game.Level.Props.First(p => p.Type == "Apple" && p.Belonging == null);
+            PropItem apple = game.Level.Props.First(p => p.Type == "Apple" && !p.IsShopStock && p.Belonging == null);
             apple.PickUp(ape.transform);
             apple.Release(gull.transform.position + new Vector3(-2.4f, 0.9f, 0f), new Vector3(8f, 0.5f, 0f));
             yield return Until(() => gull.Now != Gull.Mode.Sleep, 1.2f);

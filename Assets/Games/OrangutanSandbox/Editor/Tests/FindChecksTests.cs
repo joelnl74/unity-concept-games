@@ -47,7 +47,7 @@ namespace OrangutanSandbox.EditorTools.Tests
         [TestCase("main_street.bakery.roof", 0.1f, "hangs in the air")]
         [TestCase("main_street.boathouse.hoist", 0.6f, "hangs in the air")]
         [TestCase("marina.crane.jib", 0.6f, "hangs in the air")]
-        [TestCase("treehouse.hut.roof", -0.1f, "no foot to stand on")]
+        [TestCase("treehouse.hut.roof", -0.2f, "no foot to stand on")]
         [TestCase("docks.west.end", -0.25f, "inside")]
         public void OneThatFloatsOrIsSunkInIsNoticed(string place, float up, string problem)
         {

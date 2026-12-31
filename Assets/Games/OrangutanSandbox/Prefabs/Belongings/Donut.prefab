@@ -103,6 +103,7 @@ GameObject:
   - component: {fileID: 3804474910049247904}
   - component: {fileID: 2085664671302557863}
   - component: {fileID: 623006199314654528}
+  - component: {fileID: 505403634592069695}
   m_Layer: 9
   m_Name: Donut
   m_TagString: Untagged
@@ -202,6 +203,26 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: c7dcc7cc5b38bcc47bc7def381a87052, type: 2}
   look: {fileID: 8160667298439041596}
   cracks: []
+--- !u!205 &505403634592069695
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6240362977964068222}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: -0.012683868, z: 0.0034644715}
+  m_Size: 0.14550376
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.004
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 6189390416091141815}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &8160667298439041596
 GameObject:
   m_ObjectHideFlags: 0

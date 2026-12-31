@@ -42,7 +42,7 @@ GameObject:
   - component: {fileID: 8359977315128152008}
   - component: {fileID: 8553124227276339421}
   - component: {fileID: 5051672223116826075}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: MarketBasket
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -201,6 +201,7 @@ GameObject:
   m_Component:
   - component: {fileID: 216388987440855211}
   - component: {fileID: 2571948318215349646}
+  - component: {fileID: 4294745918602662450}
   m_Layer: 0
   m_Name: MarketApronSpot
   m_TagString: Untagged
@@ -243,8 +244,7 @@ MonoBehaviour:
   display: {fileID: 8889860770016220813}
   showsPanel: 1
   giveAfter: 0.6
-  taskText: 'Win the Market Apron: put three pieces of fruit in the basket. Carry
-    them or throw them.'
+  taskText: 'Win the Market Apron: put three pieces of fruit in the basket. Carry them or throw them.'
   tellRange: 6
   tellPause: 45
   tellTime: 7
@@ -258,6 +258,29 @@ MonoBehaviour:
   restTime: 0.3
   nearRange: 25
   countText: 'Fruit in the basket: {0} of {1}'
+--- !u!205 &4294745918602662450
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8029546799582448204}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: -0.31483734, y: 0.825, z: 0.007714033}
+  m_Size: 1.9503253
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.012
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 5051672223116826075}
+    - renderer: {fileID: 3424051350515583831}
+    - renderer: {fileID: 3443909891398488117}
+    - renderer: {fileID: 1658084715040967386}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &8889860770016220813
 GameObject:
   m_ObjectHideFlags: 0
@@ -344,6 +367,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ApronSkirt
       objectReference: {fileID: 0}
+    - target: {fileID: 8820778979435662311, guid: 452de6667c612614e9f66b0e6bc52dab, type: 3}
+      propertyPath: m_Layer
+      value: 12
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -352,6 +379,11 @@ PrefabInstance:
 --- !u!4 &2654297248222304217 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3192772239180858765, guid: 452de6667c612614e9f66b0e6bc52dab, type: 3}
+  m_PrefabInstance: {fileID: 620076350237889108}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &3443909891398488117 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2833272050042143329, guid: 452de6667c612614e9f66b0e6bc52dab, type: 3}
   m_PrefabInstance: {fileID: 620076350237889108}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2727366603779243705
@@ -365,6 +397,10 @@ PrefabInstance:
     - target: {fileID: 2390001407173577721, guid: ec0818941357836418872c5f248de0cc, type: 3}
       propertyPath: m_Name
       value: ApronBib
+      objectReference: {fileID: 0}
+    - target: {fileID: 2390001407173577721, guid: ec0818941357836418872c5f248de0cc, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 4249421220431108068, guid: ec0818941357836418872c5f248de0cc, type: 3}
       propertyPath: m_LocalPosition.x
@@ -416,6 +452,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4249421220431108068, guid: ec0818941357836418872c5f248de0cc, type: 3}
   m_PrefabInstance: {fileID: 2727366603779243705}
   m_PrefabAsset: {fileID: 0}
+--- !u!23 &3424051350515583831 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 746790453905192430, guid: ec0818941357836418872c5f248de0cc, type: 3}
+  m_PrefabInstance: {fileID: 2727366603779243705}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6113410929741921612
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -427,6 +468,10 @@ PrefabInstance:
     - target: {fileID: 107954617295703918, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
       propertyPath: m_Name
       value: CapGlint
+      objectReference: {fileID: 0}
+    - target: {fileID: 107954617295703918, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
       propertyPath: m_LocalPosition.x
@@ -476,5 +521,10 @@ PrefabInstance:
 --- !u!4 &146123460800266200 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+  m_PrefabInstance: {fileID: 6113410929741921612}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &1658084715040967386 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4887955472742905750, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
   m_PrefabInstance: {fileID: 6113410929741921612}
   m_PrefabAsset: {fileID: 0}

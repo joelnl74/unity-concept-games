@@ -1,5 +1,6 @@
 // Leaves, needles, ferns and flowers: light wraps softly round them and shines through from behind, their hearts are dark and
 // their tips move in the wind. SandboxModelImport gives it to every material from Blender whose name starts like a plant.
+// In front of the lens of the chase camera they thin out, see ThinOut.hlsl.
 Shader "OrangutanSandbox/Foliage"
 {
     Properties
@@ -36,6 +37,7 @@ Shader "OrangutanSandbox/Foliage"
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
             #include "Foliage.hlsl"
+            #include "ThinOut.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             struct A { float4 pos : POSITION; float3 n : NORMAL; half4 col : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -73,6 +75,7 @@ Shader "OrangutanSandbox/Foliage"
             half4 frag(V i, bool face : SV_IsFrontFace) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
+                ThinOut(i.positionCS, 1);
                 half open = i.shade.r;
                 half3 n = normalize(i.n) * (face ? 1.0 : -1.0);
                 half3 view = GetWorldSpaceNormalizeViewDir(i.w);
@@ -141,13 +144,14 @@ Shader "OrangutanSandbox/Foliage"
             #pragma fragment frag
             #pragma multi_compile_instancing
             #include "Foliage.hlsl"
+            #include "ThinOut.hlsl"
             struct A { float4 pos : POSITION; half4 col : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             float4 vert(A i) : SV_POSITION
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 return TransformWorldToHClip(Windblown(TransformObjectToWorld(i.pos.xyz), i.col.g));
             }
-            half frag(float4 p : SV_POSITION) : SV_Target { return p.z; }
+            half frag(float4 p : SV_POSITION) : SV_Target { ThinOut(p, 1); return p.z; }
             ENDHLSL
         }
 
@@ -161,6 +165,7 @@ Shader "OrangutanSandbox/Foliage"
             #pragma fragment frag
             #pragma multi_compile_instancing
             #include "Foliage.hlsl"
+            #include "ThinOut.hlsl"
             struct A { float4 pos : POSITION; float3 n : NORMAL; half4 col : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 pos : SV_POSITION; float3 n : TEXCOORD0; };
             V vert(A i)
@@ -171,7 +176,7 @@ Shader "OrangutanSandbox/Foliage"
                 o.n = TransformObjectToWorldNormal(i.n);
                 return o;
             }
-            half4 frag(V i, bool face : SV_IsFrontFace) : SV_Target { return half4(NormalizeNormalPerPixel(i.n) * (face ? 1 : -1), 0); }
+            half4 frag(V i, bool face : SV_IsFrontFace) : SV_Target { ThinOut(i.pos, 1); return half4(NormalizeNormalPerPixel(i.n) * (face ? 1 : -1), 0); }
             ENDHLSL
         }
     }

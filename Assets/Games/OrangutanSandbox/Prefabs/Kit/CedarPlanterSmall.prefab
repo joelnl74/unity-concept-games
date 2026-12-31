@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2794613286401719090}
   - component: {fileID: 6081764326551310304}
   - component: {fileID: 6213027707130637334}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Cafe_HydrangeaSmall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -104,6 +104,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6432857268930511772}
+  - component: {fileID: 4165353441085400852}
   m_Layer: 0
   m_Name: CedarPlanterSmall
   m_TagString: Untagged
@@ -128,6 +129,27 @@ Transform:
   - {fileID: 2794613286401719090}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!205 &4165353441085400852
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3224858379743768917}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: -0.015745878, y: 0.36801478, z: -0.0070317984}
+  m_Size: 1.9359269
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.016
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 7220207311781213974}
+    - renderer: {fileID: 6213027707130637334}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &6805975549683083057
 GameObject:
   m_ObjectHideFlags: 0
@@ -139,7 +161,7 @@ GameObject:
   - component: {fileID: 412635690142065329}
   - component: {fileID: 1681488246297527890}
   - component: {fileID: 7220207311781213974}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Cafe_PlanterSmall
   m_TagString: Untagged
   m_Icon: {fileID: 0}

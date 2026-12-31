@@ -67,8 +67,14 @@ namespace OrangutanSandbox.Tests
             document.rootVisualElement.RegisterCallback<NavigationCancelEvent>(_ => cancels++, TrickleDown.TrickleDown);
             submits = cancels = 0;
             yield return null;
-            first.Focus();
+            // after a long run the panel of the test before can still be closing, and takes the focus along with it
+            for (int i = 0; i < 60 && first.focusController.focusedElement != first; i++)
+            {
+                first.Focus();
+                yield return null;
+            }
             yield return null;
+            Assert.AreSame(first, first.focusController.focusedElement, "focus before the first key");
         }
 
         /// <summary>
@@ -80,7 +86,8 @@ namespace OrangutanSandbox.Tests
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
             {
                 var scene = SceneManager.GetSceneAt(i);
-                if (scene.buildIndex >= 0) yield return SceneManager.UnloadSceneAsync(scene);      // not the one of the test runner
+                if (scene.name.StartsWith("InitTestScene")) continue;     // the test runner lives in it: without it a run never ends
+                if (scene.buildIndex >= 0) yield return SceneManager.UnloadSceneAsync(scene);
             }
         }
 

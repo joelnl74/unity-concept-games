@@ -10,6 +10,8 @@ namespace OrangutanSandbox
     public sealed class ClimbMotor
     {
         private const float Watch = 0.22f;          // s, over which it has to get somewhere, or it is stopped
+        private const float HandWidth = 0.1f;       // m
+        private const float SharpestBend = 30f;     // degrees from one step along an edge to the next
         private const float LookRound = 0.1f;       // s, between looks round something that hangs over it
 
         private readonly ClimbConfig config;
@@ -23,6 +25,8 @@ namespace OrangutanSandbox
         private Vector2 speed, stoppedBy, watchedStick;
         private float age, watchAge, pushedFor, lookedRound, settling;
         private bool isStopped, canGoRound, isBlockedAbove;
+        private readonly EdgeTurn turn = new EdgeTurn();        // round a corner, or over to the next piece of the edge
+        private bool isTurning;
         private float aside, lookedAside, asideFrom;        // on its way past something above it, m to go; and where it did that last
 
         public ClimbMotor(ClimbConfig config)
@@ -58,6 +62,8 @@ namespace OrangutanSandbox
 
         /// <summary>Only its hands have hold, of an edge without a wall under it.</summary>
         public bool IsHanging { get; private set; }
+        /// <summary>On its way round a corner of the edge, or over a gap in it.</summary>
+        public bool IsTurning => IsHanging && isTurning;
 
         /// <summary>Of the wall where it is, m/s. Steadier than Carry, which is only right for the step it was measured in.</summary>
         public Vector3 SupportVelocity { get; private set; }
@@ -85,7 +91,7 @@ namespace OrangutanSandbox
             feltOffset = Vector3.zero;
             feltTowards = towards;
             IsHanging = false;
-            isStopped = IsAtEdge = IsAtTop = canGoRound = false;
+            isStopped = IsAtEdge = IsAtTop = canGoRound = isTurning = false;
             aside = 0f;
             lookedAside = asideFrom = -100f;
             Carry = SupportVelocity = VelocityOf(wall, centre);
@@ -105,7 +111,7 @@ namespace OrangutanSandbox
 
         public void Leave()
         {
-            IsHanging = false;
+            IsHanging = isTurning = false;
             IsOn = IsAtEdge = IsAtTop = false;
             Carry = SupportVelocity = Vector3.zero;
             support = null;
@@ -235,10 +241,23 @@ namespace OrangutanSandbox
         /// <summary>One step along an edge by its hands. Where there is a wall for its feet it climbs again.</summary>
         private bool Hang(float dt)
         {
-            Vector3 beside = Centre + Along * (speed.x * dt);
-            if (!probe.FindFront(beside - towards * 0.15f, towards, Edge.y, config.BodyGap + 0.95f, out Vector3 edge, out Vector3 away, out Collider thing))
+            if (isTurning)
             {
-                return false;
+                return Turn(dt);
+            }
+            const float Back = 0.15f;       // m, it looks from this far behind the middle of the body
+            Vector3 beside = Centre + Along * (speed.x * dt);
+            float side = Mathf.Abs(speed.x) > 0.05f ? Mathf.Sign(speed.x) : 0f;
+            if (side != 0f && !IsSettling && probe.FindInnerCorner(Centre, Along * side, Edge, out EdgeSpot spot))
+            {
+                return BeginTurn(spot, side, dt);
+            }
+            // once it hangs, an edge further back is another edge; and it stops before the hand is at the very end, round or square
+            float reach = Back + config.BodyGap + (age < 0.6f ? 0.8f : 0.3f);
+            if (!probe.FindFront(beside - towards * Back, towards, Edge.y, reach, out Vector3 edge, out Vector3 away, out Collider thing)
+                || side != 0f && age > 0.6f && (Vector3.Angle(away, -towards) > SharpestBend || !probe.GoesOn(edge + Along * (side * HandWidth), towards)))
+            {
+                return side != 0f && probe.FindNext(Edge, towards, Along * side, out spot) && BeginTurn(spot, side, dt);
             }
             Vector3 place = edge + away * config.BodyGap;
             place.y = edge.y - config.TopRoom;
@@ -259,6 +278,42 @@ namespace OrangutanSandbox
             {
                 WallFeel feel = probe.Feel(centre, towards, config.BodyGap + 0.15f);
                 IsHanging = !feel.Holds || feel.Ahead > config.BodyGap + 0.15f;
+            }
+            return true;
+        }
+
+        private bool BeginTurn(in EdgeSpot to, float side, float dt)
+        {
+            Vector3 centre = to.Edge + to.Away * config.BodyGap;
+            centre.y = to.Edge.y - config.TopRoom;
+            if (!probe.IsFree(centre) || !turn.Begin(support, Edge, towards, to, side, config, probe))
+            {
+                return false;
+            }
+            isTurning = true;
+            return Turn(dt);
+        }
+
+        /// <summary>One step round the corner. Pushing the other way takes it back.</summary>
+        private bool Turn(float dt)
+        {
+            turn.Advance(speed.x * dt);
+            turn.Now(support, out Vector3 edge, out Vector3 facing);
+            Vector3 place = edge - facing * config.BodyGap;
+            place.y = edge.y - config.TopRoom;
+            Centre += Vector3.ClampMagnitude(place - Centre, config.StepSpeed * dt);
+            Edge = edge;
+            towards = facing;
+            normal = Vector3.RotateTowards(normal, -facing, config.TurnSpeed * Mathf.Deg2Rad * dt, 0f).normalized;
+            IsAtEdge = IsAtTop = true;
+            if (turn.IsOver)
+            {
+                isTurning = false;
+                if (turn.IsThere && turn.To != null)
+                {
+                    on = turn.To;
+                    support = on.transform;
+                }
             }
             return true;
         }
@@ -379,9 +434,9 @@ namespace OrangutanSandbox
         /// <summary>Notices when pushing on leads nowhere, and then stays put instead of trembling.</summary>
         private void Notice(Vector2 stick, float moved, float share, float dt)
         {
-            bool isPushing = stick.magnitude > config.StickThreshold && !IsSettling;
+            bool isPushing = stick.magnitude > config.StickThreshold && !IsSettling && !isTurning;
             watchAge += dt;
-            if (!isPushing || Vector2.Angle(stick, watchedStick) > 35f || Vector2.Dot(speed, stick) < 0f)
+            if (!isPushing || watchedStick.magnitude < config.StickThreshold || Vector2.Angle(stick, watchedStick) > 35f || Vector2.Dot(speed, stick) < 0f)
             {
                 // just pushed that way: only from here on does it count
                 watchAge = 0f;

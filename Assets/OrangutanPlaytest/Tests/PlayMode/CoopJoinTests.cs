@@ -7,6 +7,7 @@ using OrangutanSandbox.Coop;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace Orangutan.Playtest.Tests
@@ -43,6 +44,53 @@ namespace Orangutan.Playtest.Tests
             Assert.IsTrue(Town.IsShared && Town.DecidesWorld);
             Assert.AreEqual(PlayerPhase.Town, NetworkManager.Singleton.GetComponent<CoopSession>().Phase);
             Assert.IsTrue(Object.FindAnyObjectByType<CoopItems>().IsTold);
+        }
+
+        // Let in on the way, they would load the town twice: once with what is open here, once with everybody else.
+        [UnityTest]
+        public IEnumerator WhoKnocksWhileTheHostLoadsTheTownWaitsUntilItIsThere()
+        {
+            yield return SceneManager.LoadSceneAsync("OrangutanPlaytest");
+            yield return null;
+            yield return null;
+            panel = Object.FindAnyObjectByType<PlaytestPanel>();
+            FreePort.GiveTo(panel);
+            Click("hostLocal");
+            yield return WaitFor(() => NetworkManager.Singleton.IsHost);
+            var manager = NetworkManager.Singleton;
+            var session = manager.GetComponent<CoopSession>();
+            NetworkManager.ConnectionApprovalResponse Knock(ulong client, byte[] version)
+            {
+                var answer = new NetworkManager.ConnectionApprovalResponse();
+                manager.PendingClients[client] = new PendingClient();
+                manager.ConnectionApprovalCallback(new NetworkManager.ConnectionApprovalRequest { ClientNetworkId = client, Payload = version }, answer);
+                return answer;
+            }
+
+            var same = manager.NetworkConfig.ConnectionData;
+            var last = Knock(6, same);
+            Assert.IsTrue(last.Approved, "the host is still in the room");
+            Click("start");
+            Assert.AreEqual(PlayerPhase.Loading, session.Phase);
+            Assert.IsTrue(last.Pending && !last.Approved, "told yes in the frame in which the host set off");
+            var friend = Knock(7, same);
+            var gone = Knock(8, same);
+            manager.PendingClients.Remove(8);
+            var other = Knock(9, new byte[] { 1 });
+            Assert.IsTrue(friend.Pending && gone.Pending);
+            Assert.IsFalse(other.Pending || other.Approved, "another build is told so at once");
+            while (!session.IsInTown)
+            {
+                Assert.IsTrue(friend.Pending && last.Pending, "let in on the way");
+                yield return null;
+            }
+            for (int i = 0; i < 5 && friend.Pending; i++)
+            {
+                yield return null;
+            }
+            Assert.IsTrue(last.Approved && friend.Approved && !friend.Pending, "forgotten at the door");
+            yield return null;
+            Assert.IsFalse(gone.Approved, "nobody is there any more");
         }
 
         // The number that says who moved a thing last starts over at 256. A fresh window would take 200 for old news.

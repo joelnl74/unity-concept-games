@@ -72,6 +72,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2572868184070564252}
+  - component: {fileID: 2117968564972454396}
   m_Layer: 0
   m_Name: StreetPlanterLong
   m_TagString: Untagged
@@ -96,6 +97,26 @@ Transform:
   - {fileID: 7030511143623303707}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!205 &2117968564972454396
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1717212165782775048}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0.0063154697, y: 0.55652124, z: 0.012400627}
+  m_Size: 1.8169639
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.016
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 3340140800150965503}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &7210762488993276328
 GameObject:
   m_ObjectHideFlags: 0
@@ -107,7 +128,7 @@ GameObject:
   - component: {fileID: 782072341619048616}
   - component: {fileID: 4941936200526912337}
   - component: {fileID: 3340140800150965503}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Street_PlanterLong
   m_TagString: Untagged
   m_Icon: {fileID: 0}

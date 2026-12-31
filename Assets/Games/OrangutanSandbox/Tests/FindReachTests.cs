@@ -32,7 +32,7 @@ namespace OrangutanSandbox.Tests
             ("main_street.cafe.balcony", new Vector3(-29.7f, 0.3f, 3.8f), new[] { new Vector3(-29.9f, 4.6f, 8f) }),
             ("main_street.boathouse.hoist", new Vector3(49.6f, 0.3f, 12f), new[] { new Vector3(47f, 8.1f, 12.4f), new Vector3(44.5f, 8.1f, 13f), new Vector3(44.5f, 11.1f, 10.5f) }),
             ("golf.cart_shelter.roof", new Vector3(-138.8f, 3.7f, 20f), new Vector3[0]),
-            ("treehouse.hut.roof", new Vector3(-29.6f, 14.8f, 96.4f), new Vector3[0]),
+            ("treehouse.hut.roof", new Vector3(-33.1f, 14.8f, 96.2f), new Vector3[0]),
             ("marina.crane.jib", new Vector3(99.5f, 0.4f, 4f), new Vector3[0]),
             ("green.bandstand.roof", new Vector3(80f, 0.4f, 30.8f), new Vector3[0]),
             ("main_street.bakery.roof", new Vector3(27.6f, 0.3f, 13f), new Vector3[0]),

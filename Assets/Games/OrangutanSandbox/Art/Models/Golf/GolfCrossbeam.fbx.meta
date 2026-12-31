@@ -8,32 +8,32 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: OS_cedar
-    second: {fileID: 4656715418915941482, guid: b961d650badfc1c489b91c6cb9038b30, type: 3}
+    second: {fileID: 2100000, guid: 0e0daa5dc907c904886c33a93beee8ab, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: OS_golf_block
-    second: {fileID: -6773775269502966152, guid: b961d650badfc1c489b91c6cb9038b30, type: 3}
+    second: {fileID: 2100000, guid: b4f19bd5b2ac1c446ab5c5b066379335, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: OS_golf_bolt
-    second: {fileID: -8512951581760857615, guid: b961d650badfc1c489b91c6cb9038b30, type: 3}
+    second: {fileID: 2100000, guid: 277e734ace723c742834bb6fb21f42e1, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: OS_golf_plate
-    second: {fileID: 5141378315262026083, guid: b961d650badfc1c489b91c6cb9038b30, type: 3}
+    second: {fileID: 2100000, guid: f858683b4899c304caa9bc8c6b7c2148, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: OS_paving
-    second: {fileID: -4350856246121231650, guid: b961d650badfc1c489b91c6cb9038b30, type: 3}
+    second: {fileID: 2100000, guid: ce97a0b8d3187c1468157232501c5b99, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: OS_shop_colours
-    second: {fileID: 778730366014818887, guid: af53e039bcd9f2e47ab6774a77dfc359, type: 3}
+    second: {fileID: 2100000, guid: e6068d69796b2f242b99aae78b3bf4e7, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

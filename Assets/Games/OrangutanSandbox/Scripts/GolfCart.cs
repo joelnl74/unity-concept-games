@@ -4,7 +4,7 @@ namespace OrangutanSandbox
 {
     /// <summary>
     /// Arcade golf cart on four sprung wheels. When the orangutan leaps out of a rolling cart it keeps going round
-    /// the loop by itself and paces the rooftops, so it is under the last hold when they want to drop back in.
+    /// the loop it was driving along by itself and paces the rooftops, so it is under the last hold when they want to drop back in.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public partial class GolfCart : MonoBehaviour
@@ -32,8 +32,10 @@ namespace OrangutanSandbox
         readonly float[] spin = new float[4];
         readonly bool[] grounded = new bool[4];
         readonly float[] lastDrop = new float[4];
+        readonly LoopFollower route = new LoopFollower();
         Quaternion steeringRest;
         SandboxGame game;
+        float wheelbase;
         float throttle, steer, steerInput, cruiseTime, cruiseWant, apeTrail, overFor, rightingFor, lastCrash;
         bool handbrake, righting;
         Vector3 rightingForward, beforeHit, startPosition;
@@ -48,6 +50,7 @@ namespace OrangutanSandbox
             startPosition = transform.position;
             startRotation = transform.rotation;
             for (int i = 0; i < wheels.Length; i++) anchors[i] = transform.InverseTransformPoint(wheels[i].position);
+            wheelbase = anchors[0].z - anchors[2].z;
             steeringRest = steering.localRotation;
             motor.volume = 0f;
         }
@@ -60,17 +63,12 @@ namespace OrangutanSandbox
             throttle = steerInput = 0f;
             if (!on && keepRolling && Speed > config.CruiseMinStart)
             {
-                game.Level.Loop.Closest(transform.position, out float off);
-                Cruising = off < 6f && AlongLoop() > 0.3f;
+                route.Track(game.Level.Loops, transform.position, transform.forward, config);
+                Cruising = route.Loop != null;
                 cruiseTime = 0f;
                 cruiseWant = Speed;
-                apeTrail = off < 6f ? game.Level.Loop.Closest(transform.position, out _) - Speed * config.PaceMemory : 0f;
+                apeTrail = Cruising ? route.Loop.Closest(transform.position, out _) - route.Way * Speed * config.PaceMemory : 0f;
             }
-        }
-
-        float AlongLoop()
-        {
-            return Vector3.Dot(LoopForward(), transform.forward);
         }
 
         public void Drive(float gas, float turn, bool brake)
@@ -83,10 +81,13 @@ namespace OrangutanSandbox
 
         public void StopCruise() => Cruising = false;
 
-        /// <summary>Puts the cart back on its wheels on the loop, close to a point.</summary>
+        /// <summary>The loop it goes round by itself, or null.</summary>
+        public LoopPath CruiseLoop => Cruising ? route.Loop : null;
+
+        /// <summary>Puts the cart back on its wheels on the nearest loop, close to a point.</summary>
         public void ResetNear(Vector3 p, float back = 0f)
         {
-            var loop = game.Level.Loop;
+            var loop = game.Level.NearestLoop(p);
             float s = loop.Closest(p, out _) - back;
             Vector3 a = loop.At(s), b = loop.At(s + 1f);
             Place(a + Vector3.up * 0.35f, Quaternion.LookRotation(b - a));
@@ -110,7 +111,8 @@ namespace OrangutanSandbox
             beforeHit = Body.linearVelocity;
             if (IsMirror) { FollowReal(); return; }
             if (Cruising) Cruise();
-            else if (!Occupied) { throttle = 0f; steerInput = 0f; }
+            else if (Occupied) route.Track(game.Level.Loops, transform.position, transform.forward, config);
+            else { throttle = 0f; steerInput = 0f; }
 
             float speed = Speed;
             float maxSteer = Mathf.Lerp(config.SteerSlow, config.SteerFast, Mathf.Clamp01(Mathf.Abs(speed) / config.TopSpeed));
@@ -176,9 +178,8 @@ namespace OrangutanSandbox
 
         Vector3 LoopForward()
         {
-            var loop = game.Level.Loop;
-            float s = loop.Closest(transform.position, out _);
-            return (loop.At(s + 2f) - loop.At(s)).normalized;
+            var loop = game.Level.NearestLoop(transform.position);
+            return loop.Direction(loop.Closest(transform.position, out _));
         }
 
         bool Wheel(int i, float speed)
@@ -230,15 +231,16 @@ namespace OrangutanSandbox
         void Cruise()
         {
             cruiseTime += Time.fixedDeltaTime;
-            var loop = game.Level.Loop;
-            float s = loop.Closest(transform.position, out _);
+            var loop = route.Loop;
+            float s = loop.Closest(transform.position, out _), way = route.Way;
             float speed = Speed;
             float dt = Time.fixedDeltaTime;
 
             // nobody holds the wheel: it drifts across the lane and corrects late, but it does stay on the road
-            float drift = (Mathf.PerlinNoise(cruiseTime * 0.35f, 7.3f) - 0.5f) * config.CruiseDrift;
-            float s2 = s + 4f + speed * 0.45f;
-            var along = (loop.At(s2 + 1f) - loop.At(s2)).normalized;
+            float limit = BendLimit(loop, s, way), room = Mathf.Clamp01(limit / config.CruiseTopSpeed);
+            float drift = (Mathf.PerlinNoise(cruiseTime * 0.35f, 7.3f) - 0.5f) * config.CruiseDrift * room;
+            float s2 = s + way * (4f + speed * 0.45f) * Mathf.Lerp(0.6f, 1f, room);
+            var along = (loop.At(s2 + way) - loop.At(s2)).normalized;
             var local = transform.InverseTransformPoint(loop.At(s2) + Vector3.Cross(Vector3.up, along) * drift);
             float aim = Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg / 20f, -1f, 1f);
             steerInput = Mathf.MoveTowards(steerInput, aim, 3f * dt);
@@ -248,19 +250,32 @@ namespace OrangutanSandbox
             var ape = game.Ape;
             float apeAt = loop.Closest(ape.transform.position, out float off);
             apeTrail += loop.Gap(apeTrail, apeAt) * dt / config.PaceMemory;
-            float pace = loop.Gap(apeTrail, apeAt) / config.PaceMemory;
-            float gap = loop.Gap(s, apeAt);
+            float pace = way * loop.Gap(apeTrail, apeAt) / config.PaceMemory;
+            float gap = way * loop.Gap(s, apeAt);
             float slowest = Mathf.Lerp(1.8f, 1.3f, (-gap - 6f) / 8f);
             // where the stunt ends it takes its time, unless the orangutan is still well ahead of it. It brakes in time for that
             bool finish = gap < config.FinishGap && game.AtFinish(transform.position + transform.forward * (speed * speed / (2f * config.CruiseBrake)), game.HoldsThisStunt);
             float want = off < 30f ? pace + gap * 0.3f : 5f;
             want *= 0.85f + 0.3f * Mathf.PerlinNoise(3.1f, cruiseTime * 0.4f);
-            want = Mathf.Clamp(want, slowest, finish ? config.FinishSpeed : config.CruiseTopSpeed);
+            want = Mathf.Min(Mathf.Clamp(want, slowest, finish ? config.FinishSpeed : config.CruiseTopSpeed), limit);
             // it is heavy: speed changes gradually, slowing down is mostly rolling out
             cruiseWant = Mathf.MoveTowards(cruiseWant, want, (want < cruiseWant ? config.CruiseBrake : gap < config.FinishGap ? config.CruisePull : config.CatchUpPull) * dt);
             throttle = Mathf.Clamp((cruiseWant - speed) * 1.5f, -0.35f, 0.5f);
             if (speed < 0.5f && throttle < 0f) throttle = 0f;
             if (cruiseTime > config.CruiseTimeout || ape.GroundedTime > config.CruiseGiveUp || Vector3.Dot(transform.up, Vector3.up) < 0.5f) Cruising = false;
+        }
+
+        /// <summary>How fast it may go here to get round the bends ahead, and out of the last one. The street has none that are tight enough to matter.</summary>
+        float BendLimit(LoopPath loop, float s, float way)
+        {
+            float limit = config.CruiseTopSpeed, least = config.TightBendSpeed, brake = config.CruiseBrake * 1.2f;     // 0.6 of its braking, twice
+            for (float ahead = -4f; least * least + brake * ahead < config.CruiseTopSpeed * config.CruiseTopSpeed; ahead += 2f)
+            {
+                float angle = Mathf.Atan(wheelbase / loop.Bend(s + way * ahead)) * Mathf.Rad2Deg * 1.35f;      // the tyres slip a little
+                float there = Mathf.Max(least, config.TopSpeed * Mathf.InverseLerp(config.SteerSlow, config.SteerFast, angle));
+                limit = Mathf.Min(limit, Mathf.Sqrt(there * there + brake * Mathf.Max(0f, ahead)));
+            }
+            return limit;
         }
 
         void SplashReset()

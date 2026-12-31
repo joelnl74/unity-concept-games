@@ -35,6 +35,11 @@ MonoBehaviour:
   ReachSpeedTimed: 22
   ArcSpeedTimed: 12.5
   LongestFlight: 1.55
+  FlightPull: 175
+  MaxFlightSpeed: 30
+  GrabSpeed: 12
+  GrabTiltFalling: 70
+  GrabTiltRising: 30
   TimedReleaseSpeed: 5
   BackswingSpeed: 2
   PerpendicularWeight: 2
@@ -52,12 +57,14 @@ MonoBehaviour:
   StretchPerSpeed: 0.03
   StretchRecovery: 0.6
   MaxSwingSpeed: 10.5
+  GrabBrake: 120
+  WayOutSpeed: 3
   SwingPush: 13
   DragPushing: 0.25
   DragIdle: 0.9
   WallBounce: 0.35
-  DropKeeps: 0.6
-  HopKeeps: 0.8
+  DropKeeps: 1
+  HopKeeps: 1
   HopSpeed: 9.4
   ThrowLight: 16
   ThrowHeavy: 10

@@ -51,7 +51,7 @@ namespace OrangutanSandbox
             }
             found.Edge = top.point - over * Inside;
             found.Height = top.point.y - feet.y;
-            Measure(ref found, over, body, mask);
+            Measure(ref found, over, top.normal.y, body, mask);
             return true;
         }
 
@@ -81,7 +81,7 @@ namespace OrangutanSandbox
                     // the bar in the hand is thin and lies in front of the roof; the roof is what can be stood on
                     found.Edge = top.point;
                     found.Height = top.point.y - lip.y;
-                    Measure(ref found, over, body, mask);
+                    Measure(ref found, over, top.normal.y, body, mask);
                     if (found.Top.IsFree || found.Behind.IsFree && found.IsPathClear)
                     {
                         return true;
@@ -124,12 +124,14 @@ namespace OrangutanSandbox
             return !Physics.CheckCapsule(low, HighEnd(feet, body, lift), body.Radius, mask | (1 << Layers.PlayArea), QueryTriggerInteraction.Ignore);
         }
 
-        private static void Measure(ref ObstacleInfo found, Vector3 over, BodySize body, int mask)
+        private static void Measure(ref ObstacleInfo found, Vector3 over, float edgeNormalY, BodySize body, int mask)
         {
             float radius = body.Radius;
+            // on a steep roof the place to stand lies higher than the edge
+            float rise = edgeNormalY > 0.9f || edgeNormalY < LevelNormal ? 0f : Mathf.Sqrt(1f - edgeNormalY * edgeNormalY) / edgeNormalY * (1.6f * radius + 0.05f);
             found.Over = over;
             found.Thickness = ThicknessOf(found.Edge, over, mask);
-            found.Top = Stand(found.Edge + over * (radius + 0.05f) + Vector3.up * 0.4f, over, 0.7f, body, mask);
+            found.Top = Stand(found.Edge + over * (radius + 0.05f) + Vector3.up * (0.4f + rise), over, 0.7f + rise, body, mask);
             found.Behind = default;
             found.IsPathClear = found.IsExitClear = false;
             if (!float.IsInfinity(found.Thickness))

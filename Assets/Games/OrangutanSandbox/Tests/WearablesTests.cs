@@ -212,8 +212,8 @@ namespace OrangutanSandbox.Tests
             DeliveryObjective basket = Objective<DeliveryObjective>("torso.market_apron");
             yield return stage.StandAt(basket.Zone + basket.transform.forward * 2.5f, 0f);
             yield return Told(basket);
-            List<PropItem> fruit = Game.Level.Props.Where(p => p.Type == "Apple").Take(3).ToList();
-            PropItem wrong = Game.Level.Props.First(p => p.Type == "Bucket");
+            List<PropItem> fruit = Game.Level.Props.Where(p => p.Type == "Apple" && !p.IsShopStock).Take(3).ToList();
+            PropItem wrong = Game.Level.Props.First(p => p.Type == "Bucket" && !p.IsShopStock);
             yield return Drop(wrong, basket.Zone);
             yield return StyleCapture.Wait(1f);
             Assert.AreEqual(0, basket.Delivered, "A bucket is no fruit");
@@ -236,7 +236,7 @@ namespace OrangutanSandbox.Tests
         public IEnumerator TheToolboxOnTheRoofEarnsThePack()
         {
             DeliveryObjective bench = Objective<DeliveryObjective>("back.trail_pack");
-            PropItem box = Game.Level.Props.Single(p => p.Type == "Toolbox");
+            PropItem box = Game.Level.Props.Single(p => p.Type == "Toolbox" && !p.IsShopStock);
             yield return stage.StandAt(box.transform.position + new Vector3(0f, 0.1f, -1.1f), 0f);
             Assert.AreEqual(ApeState.Ground, Ape.State);
             Assert.Greater(Ape.transform.position.y, 7f, "The toolbox is not on the roof");

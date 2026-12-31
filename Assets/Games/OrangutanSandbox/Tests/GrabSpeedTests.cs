@@ -53,12 +53,22 @@ namespace OrangutanSandbox.Tests
         [UnityTest]
         public IEnumerator TheArmGivesAndComesBack()
         {
+            // a flight arrives square to the arm, so this is somebody who falls into it: straight down at 4 m/s
             yield return GrabFromTheStreet(t => { t.MaxStretch = 0.15f; t.StretchPerSpeed = 0.1f; });
-            float most = 0f, end = Time.time + 1.5f;
-            while (Time.time < end) { most = Mathf.Max(most, game.Ape.ArmStretch); yield return null; }
+            var tuning = game.Ape.Tuning;
+            var swing = new SwingMotor();
+            var hand = new Vector3(600f, 40f, 600f);
+            swing.Take(hand + Vector3.down * tuning.ArmLength, Vector3.down * 4f, Vector3.zero);
+            float most = 0f, now = 0f;
+            for (int i = 0; i < 75; i++)
+            {
+                swing.Step(hand, Vector3.zero, Vector3.zero, Vector3.zero, tuning.DragIdle, tuning, 0.02f);
+                now = (swing.Position - hand).magnitude - tuning.ArmLength;
+                most = Mathf.Max(most, now);
+            }
             Assert.Greater(most, 0.05f, "The arm did not stretch");
             Assert.LessOrEqual(most, 0.151f);
-            Assert.Less(game.Ape.ArmStretch, 0.01f, "The arm stayed stretched");
+            Assert.Less(now, 0.01f, "The arm stayed stretched");
         }
 
         [UnityTest]

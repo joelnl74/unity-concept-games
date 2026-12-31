@@ -22,7 +22,7 @@ namespace OrangutanSandbox.EditorTools
         /// <summary>LIB_ meshes are parts for prefabs, such as the gull. They are not shown in the block itself.</summary>
         const string PrefabPart = "LIB_", Pool = "NC_Pool";
 
-        public override uint GetVersion() => 11;
+        public override uint GetVersion() => 12;
         public override int GetPostprocessOrder() => 1100;     // after ConceptModelImport
 
         /// <summary>Materials whose name starts like this are plants and get the soft, wind-moved shader.</summary>
@@ -88,13 +88,28 @@ namespace OrangutanSandbox.EditorTools
         void OnPostprocessModel(GameObject root)
         {
             if (!assetPath.StartsWith(Folder)) return;
+            StillWithoutShade(root);
             switch (Path.GetFileNameWithoutExtension(assetPath))
             {
-                case "Level": case "Golf": case "Town": FinishLevel(root); break;
+                case "Level": case "Golf": case "Town": FinishLevel(root); KeepOnGraphicsCardOnly(root); break;
                 case "Orangutan": Join(root.transform); ShowCurledHands(root); break;
                 case "People": foreach (Transform person in root.transform) Join(person); break;
             }
-            StillWithoutShade(root);
+        }
+
+        /// <summary>
+        /// A readable mesh is in memory twice, once for the scripts and once for the graphics card. Collision is made from the
+        /// first when the town loads; what is only drawn does without it. Most of the town is only drawn.
+        /// </summary>
+        static void KeepOnGraphicsCardOnly(GameObject root)
+        {
+            var solid = new HashSet<Mesh>();
+            foreach (var collider in root.GetComponentsInChildren<MeshCollider>(true)) solid.Add(collider.sharedMesh);
+            foreach (var part in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                // parts for prefabs may get their collision there
+                if (part.sharedMesh.isReadable && !solid.Contains(part.sharedMesh) && !part.name.StartsWith(PrefabPart)) part.sharedMesh.UploadMeshData(true);
+            }
         }
 
         static void FinishLevel(GameObject root)

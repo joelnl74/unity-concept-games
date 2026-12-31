@@ -1494,6 +1494,7 @@ GameObject:
   - component: {fileID: 5683030357356897587}
   - component: {fileID: 1159296308045872735}
   - component: {fileID: 3021753440652437965}
+  - component: {fileID: 2475004702309892347}
   m_Layer: 10
   m_Name: PersonC
   m_TagString: Untagged
@@ -1678,6 +1679,55 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.TownspersonPhotos
   config: {fileID: 11400000, guid: 33cb3d1f7a6e7a745be8ce3f4da207ed, type: 2}
   warning: {fileID: 8974275287521493710}
+--- !u!205 &2475004702309892347
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8074867723962721426}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: -0.000000029802322, y: 0.8173913, z: 0.07791228}
+  m_Size: 1.6347826
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.05
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 2039793122691359105}
+    - renderer: {fileID: 7689403708495855953}
+    - renderer: {fileID: 5329363371489822644}
+    - renderer: {fileID: 2777040645568410011}
+    - renderer: {fileID: 1079129602313623106}
+    - renderer: {fileID: 9210314729269957782}
+    - renderer: {fileID: 5474184900248517005}
+    - renderer: {fileID: 6600609742285872182}
+    - renderer: {fileID: 2778777382733188334}
+    - renderer: {fileID: 3263776106621898655}
+    - renderer: {fileID: 2597950752862413668}
+    - renderer: {fileID: 8844341467447836126}
+    - renderer: {fileID: 1314342770120011192}
+    - renderer: {fileID: 2641541736282318884}
+    - renderer: {fileID: 4570890430187317011}
+    - renderer: {fileID: 2162784409151762568}
+  - screenRelativeHeight: 0.008
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 2039793122691359105}
+    - renderer: {fileID: 5329363371489822644}
+    - renderer: {fileID: 6600609742285872182}
+    - renderer: {fileID: 2778777382733188334}
+    - renderer: {fileID: 3263776106621898655}
+    - renderer: {fileID: 2597950752862413668}
+    - renderer: {fileID: 8844341467447836126}
+    - renderer: {fileID: 1314342770120011192}
+    - renderer: {fileID: 2641541736282318884}
+    - renderer: {fileID: 4570890430187317011}
+    - renderer: {fileID: 2162784409151762568}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &8794850788349802133
 GameObject:
   m_ObjectHideFlags: 0

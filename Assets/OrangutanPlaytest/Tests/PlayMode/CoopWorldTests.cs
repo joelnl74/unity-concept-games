@@ -51,7 +51,7 @@ namespace Orangutan.Playtest.Tests
             items.Receive(new ItemEvent(item.Index, turn, ItemEvent.Orangutan, item.Prop.transform.position, item.Prop.transform.rotation, CoopTime.Clock), Now());
         }
 
-        private SharedItem Item(string type) => items.Items.First(i => i.Prop.Type == type);
+        private SharedItem Item(string type) => items.Items.First(i => i.Prop.Type == type && !i.Prop.IsShopStock);
 
         private static IEnumerator PickUp(PropItem prop)
         {

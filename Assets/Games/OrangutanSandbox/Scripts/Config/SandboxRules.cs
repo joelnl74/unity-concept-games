@@ -92,6 +92,10 @@ namespace OrangutanSandbox
         [Min(0f)] public float ControlsHintTime = 16f;
         [Tooltip("Pressing the button at a wall with something that takes both hands. The key next to it puts it down.")]
         public string TooHeavyText = "Too heavy to climb with. Put it down first.";
+        [Tooltip("While it hangs from an edge by its hands, behind the keys for moving. Goes away for good once the player has done it.")]
+        public string ShimmyHint = "Move along the edge, hand over hand";
+        [Tooltip("Seconds it stays.")]
+        [Min(0f)] public float ShimmyHintTime = 5f;
         public string CartDeliveredText = "Cart delivered to the nearest bit of road.";
         public string CartSunkText = "The harbour crew fished the cart out. Again.";
         [Tooltip("Shown once this many people have been knocked over.")]

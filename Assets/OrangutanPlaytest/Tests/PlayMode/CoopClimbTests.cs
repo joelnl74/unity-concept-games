@@ -16,6 +16,8 @@ namespace Orangutan.Playtest.Tests
     {
         private const string PrefabPath = "Assets/Games/OrangutanSandbox/Coop/Prefabs/Orangutan_Coop.prefab";
         private static readonly Vector3 Far = new Vector3(600f, 20f, 600f);
+        /// <summary>Above the houses: without something that moves the place itself is sent, and that has room for the town only.</summary>
+        private static readonly Vector3 InTown = new Vector3(100f, 120f, 100f);
 
         [TearDown]
         public void CleanUp()
@@ -106,6 +108,76 @@ namespace Orangutan.Playtest.Tests
             Assert.Less(Vector3.Angle(ape.WallNormal, remote.WallNormal), 3f);
             Assert.Less((remote.transform.position - ape.transform.position).magnitude, 0.12f, "It hangs beside the wall");
             Assert.IsTrue(other.GetComponent<OrangutanPose>().HoldsWall(Limb.HandL) || other.GetComponent<OrangutanPose>().HoldsWall(Limb.HandR), "Its hands feel the wall in this window");
+            Object.Destroy(other);
+        }
+
+        [UnityTest]
+        public IEnumerator TheOtherWindowSeesItGoHandOverHandRoundACorner()
+        {
+            // by the real clock, as the snapshots go
+            yield return SceneManager.LoadSceneAsync("OrangutanSandbox");
+            yield return null;
+            SandboxGame game = SandboxGame.Instance;
+            OrangutanController ape = game.Ape;
+            game.Level.Area.enabled = false;
+            ape.ExternalInput = true;
+            Box("Floor", InTown - Far + new Vector3(0f, -0.5f, 0f), new Vector3(60f, 1f, 60f));
+            Box("Canopy", InTown - Far + new Vector3(0f, 2.9f, 3f), new Vector3(3f, 0.1f, 3f)).AddComponent<NotClimbable>();
+            game.Level.Collect();
+            Physics.SyncTransforms();
+            ape.Teleport(InTown + new Vector3(0f, 0.05f, -0.6f));
+            yield return new WaitForSeconds(0.4f);
+            ape.ExternalMove = Vector3.forward;
+            yield return new WaitForSeconds(0.1f);
+            ape.PressTraverse();
+            for (float end = Time.time + 1f; (ape.State != ApeState.Air || ape.Offer != TraverseOffer.Climb) && Time.time < end;)
+            {
+                yield return null;
+            }
+            ape.PressTraverse();
+            ape.ExternalMove = Vector3.zero;
+            yield return new WaitForSeconds(0.8f);
+            Assert.IsTrue(ape.IsHanging);
+
+            GameObject other = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
+            RemoteOrangutan remote = other.GetComponent<RemoteOrangutan>();
+            OrangutanPose pose = ape.GetComponent<OrangutanPose>(), seen = other.GetComponent<OrangutanPose>();
+            remote.Begin(game, 2);
+            remote.enabled = true;
+            seen.enabled = true;
+            int left = 0, right = 0, held = 0, own = 0, frames = 0;
+            bool wasLeft = true, wasRight = true;
+            float farthest = 0f, seenFrom = Time.time + 0.5f;
+            for (float end = Time.time + 5f; ape.Centre.z < InTown.z + 2.6f && Time.time < end;)
+            {
+                Vector3 towards = Vector3.ProjectOnPlane(-ape.WallNormal, Vector3.up).normalized;
+                ape.ExternalMove = Vector3.Cross(Vector3.up, towards);
+                ushort clock = (ushort)((ulong)(Time.unscaledTimeAsDouble * 1000.0) & ushort.MaxValue);
+                remote.Receive(Send(OrangutanSnapshot.Take(ape, pose, game.Level, clock), out _));
+                yield return null;
+                if (Time.time < seenFrom)
+                {
+                    continue;       // the other one is only just there
+                }
+                frames++;
+                own += pose.HoldsWall(Limb.HandL) || pose.HoldsWall(Limb.HandR) ? 1 : 0;
+                bool isLeft = seen.HoldsWall(Limb.HandL), isRight = seen.HoldsWall(Limb.HandR);
+                left += isLeft && !wasLeft ? 1 : 0;
+                right += isRight && !wasRight ? 1 : 0;
+                held += isLeft || isRight ? 1 : 0;
+                wasLeft = isLeft;
+                wasRight = isRight;
+                farthest = Mathf.Max(farthest, (remote.transform.position - ape.transform.position).magnitude);
+                Assert.AreEqual(ApeState.Climb, remote.State);
+            }
+            float share = held / (float)frames, ownShare = own / (float)frames;
+            Debug.Log("[Coop] shimmy seen by the partner: left hand took hold " + left + " times, right " + right + ", at least one hand on the edge in " + (share * 100f).ToString("0") + "% of the frames (in its own window " + (ownShare * 100f).ToString("0") + "%), at most " + farthest.ToString("0.00") + " m behind");
+            Assert.Greater(ape.Centre.z, InTown.z + 2.5f, "It went round the corner");
+            Assert.Greater(left, 1);
+            Assert.Greater(right, 1);
+            Assert.Greater(share, ownShare - 0.1f);
+            Assert.Greater(share, 0.75f);
+            Assert.Less(farthest, 0.6f);
             Object.Destroy(other);
         }
     }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Orange
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropDefinition
   TypeName: Orange
-  HitSound: {fileID: 8300000, guid: 4a5f0c905d7655b448e6df42fab38952, type: 3}
+  HitSound: {fileID: 8300000, guid: a6911191306a49446949f6dfde559894, type: 3}
   Food: 1
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}

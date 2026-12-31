@@ -61,7 +61,7 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual(r, who.Reaction, "Wrong reaction: " + who.Describe());
         }
 
-        PropItem Prop(string type) => game.Level.Props.Where(p => p.Type == type).OrderBy(p => (p.Home - who.transform.position).magnitude).First();
+        PropItem Prop(string type) => game.Level.Props.Where(p => p.Type == type && !p.IsShopStock).OrderBy(p => (p.Home - who.transform.position).magnitude).First();
 
         void Move(PropItem p, Vector3 to)
         {
@@ -152,13 +152,33 @@ namespace OrangutanSandbox.Tests
                 var side = dock ? Vector3.forward : who.transform.position.x > 50f ? -East : East;
                 who.Posted = dock ? 0f : side == East ? 90f : 270f;
                 yield return new WaitForSeconds(1f);
-                Put(side * 4.5f + (dock ? East * (middle[i] - who.transform.position.x) : Vector3.zero));
+                // in the supermarket there is not always room on the usual side, or that far away
+                float away = 4.5f;
+                if (!dock && !HasRoom(side * away))
+                {
+                    (Vector3 way, float far)[] others = { (-side, 4.5f), (side, 3f), (-side, 3f), (side, 2.2f), (-side, 2.2f) };
+                    int free = System.Array.FindIndex(others, o => HasRoom(o.way * o.far));
+                    Assert.GreaterOrEqual(free, 0, "Nowhere to stand near " + who.name + " at " + who.transform.position);
+                    (side, away) = others[free];
+                    who.Posted = side == East ? 90f : 270f;
+                    yield return new WaitForSeconds(1f);
+                }
+                Put(side * away + (dock ? East * (middle[i] - who.transform.position.x) : Vector3.zero));
                 yield return Until(() => who.State == TownState.React, 5f);
                 Assert.AreEqual(TownState.React, who.State, i + " " + who.name + " " + who.transform.position + " " + who.Describe());
                 yield return new WaitForSeconds(0.4f);
                 probe.Shot("all_" + i);
                 who.Posted = null;
             }
+        }
+
+        /// <summary>The orangutan fits there and nothing hides it from the townsperson.</summary>
+        bool HasRoom(Vector3 off)
+        {
+            const int Solid = Layers.World | (1 << Layers.Prop);
+            Vector3 feet = who.transform.position + off, eye = who.transform.position + Vector3.up * 1.6f;
+            return !Physics.CheckCapsule(feet + Vector3.up * 0.5f, feet + Vector3.up * 0.9f, 0.4f, Solid, QueryTriggerInteraction.Ignore)
+                && !Physics.Linecast(eye, feet + Vector3.up * 0.5f, Solid, QueryTriggerInteraction.Ignore);
         }
 
         [UnityTest]

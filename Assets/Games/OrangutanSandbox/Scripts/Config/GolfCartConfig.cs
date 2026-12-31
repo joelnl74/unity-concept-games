@@ -72,10 +72,20 @@ namespace OrangutanSandbox
         [Min(0f)] public float FinishGap = 10f;
         [Tooltip("How far it drifts across the lane, m.")]
         [Min(0f)] public float CruiseDrift = 2.2f;
+        [Tooltip("It slows down for a bend that is too tight for its wheels at that speed, but never below this, m/s.")]
+        [Min(0.5f)] public float TightBendSpeed = 2.5f;
         [Tooltip("It stops by itself after this many seconds.")]
         [Min(1f)] public float CruiseTimeout = 75f;
         [Tooltip("It stops once the orangutan has stood on the ground for this many seconds.")]
         [Min(0f)] public float CruiseGiveUp = 5f;
+
+        [Header("Which loop it follows")]
+        [Tooltip("Only a loop whose middle is less than this far away counts, m.")]
+        [Min(0.5f)] public float LoopReach = 6f;
+        [Tooltip("How well the cart has to head along it: 1 is exactly, 0 is straight across.")]
+        [Range(0f, 1f)] public float LoopHeading = 0.3f;
+        [Tooltip("Where two loops meet, it keeps the one it has until the other is this much nearer, m.")]
+        [Min(0f)] public float LoopHold = 1.5f;
 
         [Header("Crashes")]
         [Tooltip("Slowest hit that counts as a crash, m/s.")]

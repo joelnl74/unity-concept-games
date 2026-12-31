@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 5159743567345760256}
   - component: {fileID: 7029406825716629485}
   - component: {fileID: 2572935809001507634}
+  - component: {fileID: 3180678399464008929}
   m_Layer: 9
   m_Name: FruitCrate
   m_TagString: Untagged
@@ -184,6 +185,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropItem
   definition: {fileID: 11400000, guid: 63d4a7db35bb4a940af340aaac3dc3ec, type: 2}
+--- !u!205 &3180678399464008929
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2022728949475686939}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.17, z: 0}
+  m_Size: 0.62
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.004
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 7590083510413541841}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &8588342209633994339
 GameObject:
   m_ObjectHideFlags: 0

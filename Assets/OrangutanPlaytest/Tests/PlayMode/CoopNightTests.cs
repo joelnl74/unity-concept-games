@@ -63,13 +63,14 @@ namespace Orangutan.Playtest.Tests
             }
         }
 
-        /// <summary>Somewhere this far away, from where nothing is in front of them.</summary>
+        /// <summary>Somewhere this far away, from where nothing is in front of them, neither for a camera there nor for an orangutan standing there.</summary>
         private static Vector3 ClearSpot(Townsperson who, float distance)
         {
             for (int i = 0; i < 96; i++)
             {
                 Vector3 spot = who.transform.position + Quaternion.Euler(-10f - i / 24 * 20f, i * 15f, 0f) * Vector3.forward * distance;
-                if (!Physics.Linecast(spot, who.transform.position + Vector3.up, Layers.World) && !Physics.Linecast(spot, who.transform.position + Vector3.up * 1.6f, Layers.World))
+                if (!Physics.Linecast(spot, who.transform.position + Vector3.up, Layers.World) && !Physics.Linecast(spot, who.transform.position + Vector3.up * 1.6f, Layers.World)
+                    && !Physics.Linecast(spot + Vector3.up, who.transform.position + Vector3.up * 1.6f, Layers.World))
                 {
                     return spot;
                 }

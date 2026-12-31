@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7358430335894343266}
   - component: {fileID: 3429830123210050718}
   - component: {fileID: 2341557480218700716}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Street_PlanterSquare
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -170,6 +170,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2171681555377527818}
+  - component: {fileID: 8986992817839970214}
   m_Layer: 0
   m_Name: StreetPlanterSquare
   m_TagString: Untagged
@@ -194,3 +195,23 @@ Transform:
   - {fileID: 3857084763848738431}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!205 &8986992817839970214
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3773320470543707715}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0.006330192, y: 0.5458984, z: -0.0113764405}
+  m_Size: 1.0917968
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.016
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 2341557480218700716}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0

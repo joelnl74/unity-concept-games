@@ -44,7 +44,7 @@ GameObject:
   - component: {fileID: 3551383418000089798}
   - component: {fileID: 5793829989918615881}
   - component: {fileID: 4560369446136981348}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: StarterPost
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -203,6 +203,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8843046530062074327}
   - component: {fileID: 928156501647972432}
+  - component: {fileID: 6924479285730602884}
   m_Layer: 0
   m_Name: FairwayVisorSpot
   m_TagString: Untagged
@@ -245,8 +246,7 @@ MonoBehaviour:
   display: {fileID: 562673264772003165}
   showsPanel: 1
   giveAfter: 0.6
-  taskText: 'Win the Fairway Visor: drive one full lap in the golf cart, then park
-    it by this flag.'
+  taskText: 'Win the Fairway Visor: drive one full lap in the golf cart, then park it by this flag.'
   tellRange: 6
   tellPause: 45
   tellTime: 7
@@ -259,6 +259,28 @@ MonoBehaviour:
   parkingRadius: 5
   parkedSpeed: 0.5
   parkedTime: 0.8
+--- !u!205 &6924479285730602884
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6626060147776327528}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: -0.32999998, y: 1.041, z: 0.060944445}
+  m_Size: 2.082
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.012
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 4560369446136981348}
+    - renderer: {fileID: 1281544999918516639}
+    - renderer: {fileID: 8313904126279224911}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &7530483032954957952
 GameObject:
   m_ObjectHideFlags: 0
@@ -301,6 +323,10 @@ PrefabInstance:
     - target: {fileID: 107954617295703918, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
       propertyPath: m_Name
       value: CapGlint
+      objectReference: {fileID: 0}
+    - target: {fileID: 107954617295703918, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
       propertyPath: m_LocalPosition.x
@@ -352,6 +378,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6255517864893629076, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
   m_PrefabInstance: {fileID: 3509828419942840793}
   m_PrefabAsset: {fileID: 0}
+--- !u!23 &8313904126279224911 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4887955472742905750, guid: 8e25582196827ed41ac0c15c6d1d2318, type: 3}
+  m_PrefabInstance: {fileID: 3509828419942840793}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5972775881226357800
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -363,6 +394,10 @@ PrefabInstance:
     - target: {fileID: 2441002805770674041, guid: d8fecea66311bb343a50b2e1d07834c1, type: 3}
       propertyPath: m_Name
       value: FairwayVisor
+      objectReference: {fileID: 0}
+    - target: {fileID: 2441002805770674041, guid: d8fecea66311bb343a50b2e1d07834c1, type: 3}
+      propertyPath: m_Layer
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 3607714148222469552, guid: d8fecea66311bb343a50b2e1d07834c1, type: 3}
       propertyPath: m_LocalPosition.x
@@ -409,6 +444,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d8fecea66311bb343a50b2e1d07834c1, type: 3}
+--- !u!23 &1281544999918516639 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4840074820871173559, guid: d8fecea66311bb343a50b2e1d07834c1, type: 3}
+  m_PrefabInstance: {fileID: 5972775881226357800}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6985853659115882904 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3607714148222469552, guid: d8fecea66311bb343a50b2e1d07834c1, type: 3}

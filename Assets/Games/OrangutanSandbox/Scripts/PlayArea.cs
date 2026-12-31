@@ -65,8 +65,9 @@ namespace OrangutanSandbox
             if (outFor < patience) return;
             outFor = 0f;
             if (!cart) game.Cart.ResetNear(game.Cart.transform.position);
-            var loop = game.Level.Loop;
-            if (!ape && game.Ape.State != ApeState.Cart) game.Ape.Teleport(loop.At(loop.Closest(game.Ape.transform.position, out _)) + Vector3.up * 0.5f);
+            if (ape || game.Ape.State == ApeState.Cart) return;
+            var loop = game.Level.NearestLoop(game.Ape.transform.position);
+            game.Ape.Teleport(loop.At(loop.Closest(game.Ape.transform.position, out _)) + Vector3.up * 0.5f);
         }
 
         void OnDrawGizmos()

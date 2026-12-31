@@ -75,6 +75,35 @@ namespace OrangutanSandbox.EditorTools.Tests
             Assert.IsEmpty(gone, "Update the lists at the top of ValueChecks.cs: " + string.Join(", ", gone));
         }
 
+        /// <summary>
+        /// A fresh project imports the models in any order. A model that takes its material from inside another model gets none
+        /// when that one comes later, so remaps point to material files.
+        /// </summary>
+        [Test]
+        public void NoModelTakesItsMaterialsFromAnotherModel()
+        {
+            List<string> wrong = new List<string>();
+            int remaps = 0;
+            foreach (string path in AssetDatabase.FindAssets("t:Model", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).Distinct())
+            {
+                if (!(AssetImporter.GetAtPath(path) is ModelImporter model))
+                {
+                    continue;
+                }
+                foreach (KeyValuePair<AssetImporter.SourceAssetIdentifier, Object> remap in model.GetExternalObjectMap())
+                {
+                    remaps++;
+                    string target = remap.Value == null ? "" : AssetDatabase.GetAssetPath(remap.Value);
+                    if (target == "" || AssetImporter.GetAtPath(target) is ModelImporter)
+                    {
+                        wrong.Add(path + ": " + remap.Key.name + " -> " + (target == "" ? "nothing" : target));
+                    }
+                }
+            }
+            Assert.Greater(remaps, 0);
+            Assert.IsEmpty(wrong, "Make a material file and remap to that:\n" + string.Join("\n", wrong));
+        }
+
         [Test]
         public void LookingChangesNothing()
         {
@@ -444,6 +473,28 @@ namespace OrangutanSandbox.EditorTools.Tests
             {
                 return BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(text)));
             }
+        }
+
+        // The first screen borrows boats and wood from the model of the town. They turned pink when that model was made anew.
+        [Test]
+        public void EverySceneOfTheBuildHasAllItsParts()
+        {
+            string[] others = EditorBuildSettings.scenes.Where(s => s.enabled && s.path != ProjectCheck.ScenePath && s.path.Contains("Orangutan")).Select(s => s.path).ToArray();
+            CollectionAssert.IsNotEmpty(others);
+            List<Finding> found = new List<Finding>();
+            List<string> slots = new List<string>();
+            foreach (string path in others)
+            {
+                foreach (GameObject root in EditorSceneManager.OpenScene(path).GetRootGameObjects())
+                {
+                    ReferenceChecks.Check(root, found);
+                    slots.AddRange(root.GetComponentsInChildren<MeshFilter>(true)
+                        .Where(m => m.sharedMesh != null && m.TryGetComponent(out MeshRenderer seen) && seen.sharedMaterials.Length != m.sharedMesh.subMeshCount)
+                        .Select(m => path + ": " + m.name + " has " + m.GetComponent<MeshRenderer>().sharedMaterials.Length + " materials for " + m.sharedMesh.subMeshCount + " parts"));
+                }
+            }
+            AssertNoErrors(found);
+            CollectionAssert.IsEmpty(slots);
         }
     }
 }

@@ -9,9 +9,13 @@ namespace ConceptGames
     public static partial class ConceptSettings
     {
         const string Prefix = "concept.";
+        // not "quality": that one counted six levels which all looked the same
+        const string QualityKey = Prefix + "graphics", VSyncKey = Prefix + "vsync", FrameLimitKey = Prefix + "fps";
         static bool loaded;
         static float master = 1f, music = 0.7f, sfx = 1f;
         static bool screenShake = true;
+        static bool vSync = true;
+        static int frameLimit;
 
         public static event Action Changed;
 
@@ -22,8 +26,36 @@ namespace ConceptGames
 
         public static bool Fullscreen
         {
-            get => Screen.fullScreen;
-            set { Screen.fullScreen = value; Changed?.Invoke(); }
+            get => ConceptScreen.IsFullscreen;
+            set { ConceptScreen.IsFullscreen = value; Changed?.Invoke(); }
+        }
+
+        /// <summary>Waits for the display, so the picture never tears. While it is on there is no other frame limit.</summary>
+        public static bool VSync
+        {
+            get { Load(); return vSync; }
+            set
+            {
+                Load();
+                vSync = value;
+                PlayerPrefs.SetInt(VSyncKey, value ? 1 : 0);
+                ApplyFrameRate();
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>Frames per second, 0 for no limit.</summary>
+        public static int FrameLimit
+        {
+            get { Load(); return frameLimit; }
+            set
+            {
+                Load();
+                frameLimit = Mathf.Max(0, value);
+                PlayerPrefs.SetInt(FrameLimitKey, frameLimit);
+                ApplyFrameRate();
+                Changed?.Invoke();
+            }
         }
 
         public static int Quality
@@ -31,9 +63,11 @@ namespace ConceptGames
             get => QualitySettings.GetQualityLevel();
             set
             {
+                Load();
                 int v = Mathf.Clamp(value, 0, QualitySettings.names.Length - 1);
                 QualitySettings.SetQualityLevel(v, true);
-                PlayerPrefs.SetInt(Prefix + "quality", v);
+                ApplyFrameRate();       // every level brings its own vertical sync
+                PlayerPrefs.SetInt(QualityKey, v);
                 Changed?.Invoke();
             }
         }
@@ -46,12 +80,20 @@ namespace ConceptGames
             music = PlayerPrefs.GetFloat(Prefix + "music", music);
             sfx = PlayerPrefs.GetFloat(Prefix + "sfx", sfx);
             screenShake = PlayerPrefs.GetInt(Prefix + "shake", 1) == 1;
-            if (PlayerPrefs.HasKey(Prefix + "quality"))
-            {
-                int q = PlayerPrefs.GetInt(Prefix + "quality");
-                if (q >= 0 && q < QualitySettings.names.Length) QualitySettings.SetQualityLevel(q, true);
-            }
+            // in the Editor the level picked in Project Settings stays until somebody uses the settings page
+            int quality = PlayerPrefs.GetInt(QualityKey, Application.isEditor ? -1 : FirstQuality.Guess());
+            if (quality >= 0 && quality < QualitySettings.names.Length) QualitySettings.SetQualityLevel(quality, true);
+            vSync = PlayerPrefs.GetInt(VSyncKey, 1) == 1;
+            frameLimit = Mathf.Max(0, PlayerPrefs.GetInt(FrameLimitKey, 0));
+            // until the player chooses, a game may have its own limit
+            if (PlayerPrefs.HasKey(VSyncKey) || PlayerPrefs.HasKey(FrameLimitKey)) ApplyFrameRate();
             AudioListener.volume = master;
+        }
+
+        static void ApplyFrameRate()
+        {
+            QualitySettings.vSyncCount = vSync ? 1 : 0;
+            Application.targetFrameRate = vSync || frameLimit == 0 ? -1 : frameLimit;
         }
 
         static void Save()

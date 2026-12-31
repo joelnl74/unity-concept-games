@@ -1,11 +1,11 @@
-"""The playable line round the treehouse, as single pieces for prefabs: boards and shelves on the trunk, the low deck with its
-ladder, and the neighbour tree with two boughs to swing from, a broad one to walk on and a fork to come back by.
+"""The playable line round the treehouse, as single pieces for prefabs: boards and shelves on the trunk, the low deck with the
+slim stair from the clearing, and the neighbour tree with two boughs to swing from, a broad one to walk on and a fork to come back by.
 
     blender -b --factory-startup --python build_batch.py -- treehouse_line
 
-Everything is measured from the middle of the home tree with z = 0 on the planks of its deck, as in osb_treehouse.py, which also
-gives the builder and the materials. Pivots: boards and shelves have theirs in the middle of the trunk, at the height one stands on,
-towards +X; the ladder at its foot against the wall; low deck and neighbour tree are drawn round AT[...], where they are put down.
+Everything is measured from the middle of the home tree with z = 0 on the planks of its deck. The house itself, which also gives
+the builder, is in osb_treehouse_house.py. Pivots: boards and shelves have theirs in the middle of the trunk, at the height one stands on,
+towards +X; low deck and neighbour tree are drawn round AT[...], where they are put down.
 Nothing here places anything: prefabs are put together and set down by hand in the Unity Editor.
 Every piece is a file of its own. Names: COL_ is collision only, _LOD1 the leaves of the tree from afar.
 """
@@ -14,7 +14,8 @@ import os
 
 from mathutils import Matrix
 from osb_core import ROOT, UP, B, V, collection, export
-from osb_treehouse import DARK, GREENS, GROUND, IRON, WOOD, T, _between, _dir, crown, flower_box, lantern, rail, tip
+from osb_treehouse import DARK, GREENS, GROUND, IRON, WOOD, _between, _dir, crown, flower_box, lantern, rail, tip
+from osb_treehouse_house import T, stair
 
 MODELS = os.path.join(ROOT, "Assets", "Games", "OrangutanSandbox", "Art", "Models", "Treehouse")
 STAND = -1.90                                              # low deck, shelves and the end of the broad branch, below the home deck
@@ -82,19 +83,6 @@ def shelf(c):
     k.make("COL_TreehouseShelf", c)
 
 
-def ladder(c):
-    """Boards on two posts, from the low deck to the rim of the home deck. The wall is towards +X."""
-    b, h = T(4), -STAND - .02
-    for y in (-.29, .29):
-        b.rbox((-.07, y, h / 2), (.13, .13, h), WOOD, .025)
-    for i in range(6):
-        z = .24 + .30 * i
-        b.rbox((-.10, 0, z), (.17, .74, .15), WOOD, .03)
-        for y in (-.29, .29):
-            b.bolt((-.187, y, z), (-1, 0, 0), .034)
-    b.make("TreehouseLadder", c)
-
-
 def low_deck(c):
     b, n, l, k, up = T(5), T(6), T(7), B(8), UP * STAND
     xs = lambda y: (-8.6, min(-5.0, -5.0 - (-3.1 - y)) if y < -3.1 else -5.0)
@@ -136,17 +124,18 @@ def low_deck(c):
         b.stone((x, y, GROUND + .06), (.40, .40, .26), 60 + int(x * 3 + y), "treehouse_stone", 2)
         for ex, ey in ((1 if x < -7 else -1, 0), (0, -1 if y > -1 else 1)):
             b.beam((x + ex * .05, y + ey * .05, STAND - 1.25), (x + ex * .95, y + ey * .95, STAND - .30), .14, .18, WOOD, .025)
-    # railings, open to the broad branch, the ladder and the gangway
+    # railings, open to the broad branch, the two stairs and the gangway
     r = [T(9), T(10), B(11)]
     rail(r[0], r[1], r[2], (-8.5, -1.85), (-8.5, .3), (True, True))
     rail(r[0], r[1], r[2], (-8.5, .3), (-5.35, .3), (False, True))
-    rail(r[0], r[1], r[2], (-8.5, -3.5), (-5.75, -3.5), (True, True))
+    rail(r[0], r[1], r[2], (-7.22, -3.5), (-5.75, -3.5), (True, True))
     for q in r:
         q.v = [p + up for p in q.v]
     b.join(r[0]); n.join(r[1])
     flower_box(b, l, V((-7.0, .56, STAND + .22)), (1, 0, 0), (0, 1, 0), 1.35, 7, 6)
-    flower_box(b, l, V((-7.0, -3.76, STAND + .22)), (1, 0, 0), (0, -1, 0), 1.35, 7, 6)
+    flower_box(b, l, V((-6.45, -3.76, STAND + .22)), (1, 0, 0), (0, -1, 0), 1.15, 6, 5)
     lantern(n, (-8.5, .3, STAND + 1.22), .9)
+    stair(b, n, k, (-7.90, -7.60, GROUND + .06), (-7.90, -3.58, STAND), .52, (-1,))
     # collision: boxes
     z0 = STAND - .39
     k.prism(PAD, z0, STAND, "deck", 'z')
@@ -264,7 +253,7 @@ def holds():
 
 def build():
     os.makedirs(MODELS, exist_ok=True)
-    for name, piece in (("Step", step), ("Shelf", shelf), ("Ladder", ladder), ("LowDeck", low_deck), ("Neighbour", neighbour)):
+    for name, piece in (("Step", step), ("Shelf", shelf), ("LowDeck", low_deck), ("Neighbour", neighbour)):
         c = collection("Treehouse" + name)
         piece(c)
         export(c, os.path.join(MODELS, "Treehouse%s.fbx" % name), True)

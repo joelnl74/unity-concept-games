@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2349533900574072353}
   - component: {fileID: 3218774031752450747}
   - component: {fileID: 8033356216388692146}
+  - component: {fileID: 32913748892144086}
   m_Layer: 9
   m_Name: Chair
   m_TagString: Untagged
@@ -74,6 +75,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropItem
   definition: {fileID: 11400000, guid: 753b1c45645549c49bde348727915d7c, type: 2}
+--- !u!205 &32913748892144086
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3335808869798450351}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0.4435008, z: -0.03690499}
+  m_Size: 0.8897012
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.009
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 7815249991811162936}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &7446023955277111181
 GameObject:
   m_ObjectHideFlags: 0

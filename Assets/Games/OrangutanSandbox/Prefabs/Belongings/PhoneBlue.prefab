@@ -46,6 +46,7 @@ GameObject:
   - component: {fileID: 8998238910228341704}
   - component: {fileID: 7814403393908085127}
   - component: {fileID: 339732564568954826}
+  - component: {fileID: 6660817252540081576}
   m_Layer: 9
   m_Name: PhoneBlue
   m_TagString: Untagged
@@ -146,6 +147,27 @@ MonoBehaviour:
   look: {fileID: 6051867611682758102}
   cracks:
   - {fileID: 6752086646835471388}
+--- !u!205 &6660817252540081576
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6530080891994517456}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0, z: 0.0013169097}
+  m_Size: 0.196
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.004
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 1402550589302353387}
+    - renderer: {fileID: 8447323931939434740}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &6752086646835471388
 GameObject:
   m_ObjectHideFlags: 0

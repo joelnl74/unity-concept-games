@@ -9,9 +9,14 @@ namespace OrangutanSandbox.Tests
     /// Pictures of the working pier from the places of the three reference pictures, by day and at 20:00, and what they cost to draw.
     /// They are only made when OSB_SHOTS names a folder.
     /// </summary>
+    [TestFixture(false)]
+    [TestFixture(true)]
     public class MarinaViewTests
     {
-        private readonly MarinaStage stage = new MarinaStage();
+        private readonly MarinaStage stage;
+
+        /// <summary>Everything here has to work in the town as well as in the test scene of the place.</summary>
+        public MarinaViewTests(bool isInTown) => stage = new MarinaStage(isInTown);
 
         [TearDown]
         public void CleanUp() => Time.captureFramerate = 0;
@@ -34,7 +39,7 @@ namespace OrangutanSandbox.Tests
             yield return ClimbStage.Wait(0.4f);
             Shoot("1_dock_climb", night, new Vector3(-4.9f, 0.8f, -16.6f), new Vector3(1.6f, 1.5f, -9.6f), 52f);
             yield return null;                      // the picture itself would be counted as well
-            StyleCapture.Cost("1_dock_climb" + Name(night));
+            StyleCapture.Cost(Place + "1_dock_climb" + Name(night));
         }
 
         /// <summary>On the jib over the water, on the way to the shed.</summary>
@@ -48,7 +53,7 @@ namespace OrangutanSandbox.Tests
             yield return ClimbStage.Until(() => Mathf.Abs(stage.Ape.Centre.x - stage.Ape.HoldPoint.x) < 0.15f && stage.Ape.Velocity.x > 0f, 3f);
             Shoot("2_davit_swing", night, new Vector3(1.0f, 4.8f, -12.6f), new Vector3(6.8f, 3.9f, -6.2f), 58f);
             yield return null;
-            StyleCapture.Cost("2_davit_swing" + Name(night));
+            StyleCapture.Cost(Place + "2_davit_swing" + Name(night));
         }
 
         /// <summary>Just down from the pier, on hands and feet on the low dock.</summary>
@@ -66,7 +71,7 @@ namespace OrangutanSandbox.Tests
             Vector3 at = stage.Here;
             Shoot("3_dock_landing", night, new Vector3(at.x - 0.5f, 0.5f, at.z - 3.5f), new Vector3(at.x + 0.45f, 0.4f, at.z), 52f);
             yield return null;
-            StyleCapture.Cost("3_dock_landing" + Name(night));
+            StyleCapture.Cost(Place + "3_dock_landing" + Name(night));
         }
 
         /// <summary>From outside and from above, for the report and for placing it in the town.</summary>
@@ -89,10 +94,10 @@ namespace OrangutanSandbox.Tests
             yield return Begin(night);
             StyleCapture.Frame(stage.At(-9f, 9f, -30f), stage.At(7f, 1.5f, -8f), 48f);
             yield return null;
-            StyleCapture.Cost("with_the_pier" + Name(night));
+            StyleCapture.Cost(Place + "with_the_pier" + Name(night));
             stage.Marina.gameObject.SetActive(false);
             yield return null;
-            StyleCapture.Cost("without_the_pier" + Name(night));
+            StyleCapture.Cost(Place + "without_the_pier" + Name(night));
         }
 
         private IEnumerator Begin(bool night)
@@ -106,6 +111,8 @@ namespace OrangutanSandbox.Tests
             yield return ClimbStage.Wait(1f);
         }
 
+        private string Place => stage.IsInTown ? "town_" : "";
+
         private static string Name(bool night) => night ? "_night" : "_day";
 
         private void Shoot(string name, bool night, Vector3 eye, Vector3 lookAt, float fov)
@@ -115,7 +122,7 @@ namespace OrangutanSandbox.Tests
             {
                 flash.enabled = false;              // people take pictures too, and theirs would bleach this one
             }
-            StyleCapture.Shot(name + Name(night), false);
+            StyleCapture.Shot(Place + name + Name(night), false);
         }
     }
 }

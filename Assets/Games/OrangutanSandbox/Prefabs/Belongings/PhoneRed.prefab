@@ -105,6 +105,7 @@ GameObject:
   - component: {fileID: 2326751924064866360}
   - component: {fileID: 4692928988210442685}
   - component: {fileID: 6343443968450430}
+  - component: {fileID: 1596105356661523136}
   m_Layer: 9
   m_Name: PhoneRed
   m_TagString: Untagged
@@ -205,6 +206,27 @@ MonoBehaviour:
   look: {fileID: 6922218705775500250}
   cracks:
   - {fileID: 5609917004539103092}
+--- !u!205 &1596105356661523136
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2545259406393179866}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 0, z: 0.0013169097}
+  m_Size: 0.196
+  m_FadeMode: 1
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.004
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 435401380408510772}
+    - renderer: {fileID: 1202972409793465528}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1 &5609917004539103092
 GameObject:
   m_ObjectHideFlags: 0

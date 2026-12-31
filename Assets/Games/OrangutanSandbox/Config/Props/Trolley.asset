@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Trolley
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.PropDefinition
   TypeName: Shopping trolley
-  HitSound: {fileID: 8300000, guid: 0945b02b8f8adf0449478e7e14997239, type: 3}
+  HitSound: {fileID: 8300000, guid: 47075d949b10cf644978d2c59f0d454c, type: 3}
   Food: 0
   IsBlower: 0
   Handle: {x: 0, y: 0.16, z: 0}

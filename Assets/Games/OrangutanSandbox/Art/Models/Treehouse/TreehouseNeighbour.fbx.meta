@@ -14,6 +14,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: OS_treehouse_bark
     second: {fileID: 2100000, guid: db0e06230ce6be0408fc9c5793766199, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OS_treehouse_colours
+    second: {fileID: 2100000, guid: 21755d08b780dd1459e7945b32990c52, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

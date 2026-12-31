@@ -11,5 +11,7 @@ namespace OrangutanSandbox
         /// <summary>What it is on.</summary>
         public Transform Space;
         public bool IsEdge;
+        /// <summary>That edge is a rail or a frame thin enough to close a hand round. Point is the middle of it then.</summary>
+        public bool IsThin;
     }
 }

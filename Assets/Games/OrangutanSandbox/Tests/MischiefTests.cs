@@ -79,8 +79,8 @@ namespace OrangutanSandbox.Tests
 
         IEnumerator Grab(string type)
         {
-            var p = game.Level.Props.Where(x => x.Type == type && x.Chain == null && !x.Held).OrderBy(x => (x.Home - who.transform.position).sqrMagnitude).FirstOrDefault()
-                    ?? game.Level.Props.First(x => x.Type == type && !x.Held);
+            var p = game.Level.Props.Where(x => x.Type == type && !x.IsShopStock && x.Chain == null && !x.Held).OrderBy(x => (x.Home - who.transform.position).sqrMagnitude).FirstOrDefault()
+                    ?? game.Level.Props.First(x => x.Type == type && !x.IsShopStock && !x.Held);
             var at = ape.transform.position + Vector3.left * 0.7f + Vector3.up * 0.2f;
             p.Body.position = at;
             p.transform.position = at;
