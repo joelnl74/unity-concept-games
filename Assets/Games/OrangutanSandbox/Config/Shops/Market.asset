@@ -40,6 +40,11 @@ MonoBehaviour:
     propName: Bread
     propIcon: {fileID: 2800000, guid: 220d0e0df1310334ab506ded9acb2d15, type: 3}
     price: 10
+  - outfit: {fileID: 0}
+    prop: {fileID: 11400000, guid: 25d7fc66859858449a45726ec99cd488, type: 2}
+    propName: Can of beer
+    propIcon: {fileID: 2800000, guid: 018fb880bb537b24aaa7e65a1fb8f5fc, type: 3}
+    price: 5
   wishes:
   - prop: {fileID: 11400000, guid: 5f825fad2cf9ad04788c688be9817260, type: 2}
     title: Apple

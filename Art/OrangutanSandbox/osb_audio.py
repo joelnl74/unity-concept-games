@@ -321,8 +321,35 @@ def mischief():
     save("gull_flap", mix(*[(band(noise(.10), 250, 1500) * np.sin(np.pi * T(.10) / .10) ** 1.5 * (1 - .14 * i), .115 * i) for i in range(5)]), .5)
 
 
+def drinks():
+    """A can of beer: it opens, three swallows of the same kind, a happy burp, and the can crumples. Own random numbers again."""
+    r = np.random.default_rng(41)
+
+    def hiss(d, lo, hi, k=6, a=.002): return band(r.uniform(-1, 1, int(SR * d)), lo, hi) * env(d, a, k) * 4
+    def ring(d, *modes): return sum(g * np.sin(2 * np.pi * f * T(d)) * np.exp(-k * T(d)) for f, k, g in modes) * np.minimum(1, (d - T(d)) / .01)
+    tick = ring(.05, (1850, 90, 1), (3400, 110, .7), (5200, 130, .4))
+    save("drink_open", mix((.9 * tick, 0), (hiss(.42, 2600, 9000, 5, .004) * 1.1, .035), (.5 * tick, .05), (.4 * sweep(700, 260, .07) * env(.07, .002, 5), .04)), .5)
+    # a swallow: the throat closes with a low knock, and the drink glugs after it
+    glug = lambda f0, f1, d: sweep(f0, f1, d, .7) * env(d, .008, 3.5)
+    save("drink_gulp", mix((glug(170, 95, .09), 0), (.8 * glug(230, 430, .11), .07), (.35 * glug(420, 610, .06), .16), (.15 * hiss(.10, 300, 1200, 5, .01), .02)), .55)
+    # the burp: a rough throat whose pitch sags and then lifts at the end, so that it sounds pleased
+    d = .62
+    t = T(d)
+    f = 92 - 26 * np.sin(np.pi * np.clip(t / d * 1.15, 0, 1)) + 34 * np.clip((t / d - .72) / .28, 0, 1) ** 2
+    f = f * (1 + .10 * band(r.uniform(-1, 1, len(t)), 12, 40) * 4)
+    p = np.cumsum(f) / SR
+    saw = 2 * (p % 1) - 1 + .30 * r.uniform(-1, 1, len(t))
+    flutter = .72 + .28 * np.sin(2 * np.pi * np.cumsum(27 - 8 * t / d) / SR)
+    open_ = np.sin(np.pi * np.clip(t / d, 0, 1)) ** .45 * np.minimum(1, (d - t) / .03)
+    save("drink_burp", (band(saw, 260, 620) + .7 * band(saw, 700, 1300) + .12 * band(saw, 1900, 3000)) * flutter * open_, .62)
+    crinkle = [(ring(.045, (r.uniform(1300, 2600), 95, 1), (r.uniform(3000, 5600), 120, .7)) * r.uniform(.4, 1), .012 + .30 * (i / 13) ** 1.2 + r.uniform(0, .012)) for i in range(14)]
+    save("drink_crush", mix((.8 * hiss(.30, 1400, 6500, 4, .01), 0), (.7 * ring(.10, (410, 45, 1), (930, 60, .6)), .02), *crinkle), .55)
+    save("hit_can", mix((ring(.20, (870, 26, 1), (1930, 34, .8), (3260, 46, .5)), 0), (.5 * ring(.12, (980, 38, 1), (2150, 48, .7)), .07), (.3 * ring(.09, (910, 48, 1), (2040, 60, .6)), .125), (.25 * hiss(.04, 1500, 7000, 9), 0)), .5)      # thin tin that hops twice
+
+
 if __name__ == "__main__":
     main()
     townsfolk()
     ambience()
     mischief()
+    drinks()

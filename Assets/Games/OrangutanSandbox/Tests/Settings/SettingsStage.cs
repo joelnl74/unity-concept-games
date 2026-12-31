@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using ConceptGames;
 using NUnit.Framework;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -40,8 +41,8 @@ namespace OrangutanSandbox.Tests
         private static PropertyInfo UpdateMode => typeof(UIDocument).Assembly.GetType("UnityEngine.UIElements.UIElementsRuntimeUtility")
             .GetProperty("eventSystemUpdateMode", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
 
-        /// <summary>Only the devices asked for exist, so nothing can lean on another one.</summary>
-        public IEnumerator Open(bool keyboard, bool mouse, bool pad)
+        /// <summary>Only the devices asked for exist, so nothing can lean on another one. A test scene is given by its path.</summary>
+        public IEnumerator Open(bool keyboard, bool mouse, bool pad, string testScene = null)
         {
             background = InputSystem.settings.backgroundBehavior;
             inEditor = InputSystem.settings.editorInputBehaviorInPlayMode;
@@ -64,7 +65,8 @@ namespace OrangutanSandbox.Tests
                 InputSystem.RegisterLayout<RumblePad>();
                 Pad = InputSystem.AddDevice<RumblePad>();
             }
-            yield return SceneManager.LoadSceneAsync("OrangutanSandbox");
+            yield return testScene == null ? SceneManager.LoadSceneAsync("OrangutanSandbox")
+                : EditorSceneManager.LoadSceneAsyncInPlayMode(testScene, new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
             Game = SandboxGame.Instance;
             Reader.Options.StopSaving();        // the player's own settings stay as they are

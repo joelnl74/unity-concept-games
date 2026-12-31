@@ -569,38 +569,46 @@ def sheet(c):
     used = {}
     b.f = [[used.setdefault(k, len(used)) for k in f] for f in b.f]
     b.v = [b.v[k] for k in sorted(used, key=used.get)]
+    low = {}                                                               # where path_east() takes over, the grass under its end stays down on the land
+    for f, m in zip(b.f, b.m):
+        q = near(*(sum((b.v[k].xy for k in f), V((0, 0))) / len(f))) if b.mats[m] == "grass" else None
+        if q and q[2] < s0:
+            for i, k in enumerate(f):
+                p = b.v[k]
+                q = near(p.x, p.y)
+                if abs(q[2] - s0) < .05 and q[0] < LIP - .02:
+                    if k not in low:
+                        low[k] = len(b.v)
+                        b.v.append(V((p.x, p.y, at(p.x, p.y))))
+                    f[i] = low[k]
     b.make("GolfGround", c, recalc=False)
     return count
 
 
 def path_east(c):
-    """The path from the road past the park, up to where the sheet takes over. Over the kerb it lies as a low ramp."""
+    """The path from the road past the park, up to where the sheet takes over. It begins level with the road: kerb and pavement
+    dip down to it, see osb_ground.py."""
     b, edge, end = S(5), net()["kerb"], net()["sheet"] + .04
-    n = round(end / .7)
+    first = edge - .8                                                      # under the asphalt
+    n = round((end - first) / .7)
     prof = ((-LIP - .06, -.30, (-1, 0)), (-LIP, -.05, (-.8, .5)), (-1.78, .045, (-.4, 1)), (-1.65, .045, (.1, 1)), (-HALF, 0, (0, 1)), (HALF, 0, (0, 1)), (1.65, .045, (-.1, 1)), (1.78, .045, (.4, 1)), (LIP, -.05, (.8, .5)), (LIP + .06, -.30, (1, 0)))
     rings, nor = [], []
     for i in range(n + 1):
-        x, y, z, a = on_line(end * i / n)
-        s = end * i / n
+        s = first + (end - first) * i / n
+        x, y, z, a = on_line(s)
         w = smooth(edge + .2, edge + 1.6, s)                              # no edging where the wheels come from the road
         t = V((-math.sin(a), math.cos(a), 0))
-        rings.append([V((x, y, max(z, at(x, y) + GAP) + ramp(s) + (h if h < 0 else h * w))) + t * d for d, h, q in prof])
+        rings.append([V((x, y, max(z, at(x, y) + GAP) + (h if h < 0 else h * w))) + t * d for d, h, q in prof])
         nor.append([t * q[0] + UP * q[1] for d, h, q in prof])
+        rings[-1] = [p + UP * swell(s) for p in rings[-1]]
     for k in range(9):
         b.loft([[q[k], q[k + 1]] for q in rings], "golf_path" if k == 4 else "golf_edging", [[q[k], q[k + 1]] for q in nor], False)
     b.make("GolfPathEast", c)
 
 
-def ramp(s):
-    """Extra height of the path where it crosses the kerb and the pavement of the ring road (12 percent)."""
-    e = net()["kerb"]
-    k = [(e - 2.50, -.09), (e - .25, .165), (e + 3.3, .165), (e + 5.4, 0)]
-    if s <= k[0][0]:
-        return k[0][1]
-    for (a, u), (b, w) in zip(k, k[1:]):
-        if s <= b:
-            return u + (w - u) * (s - a) / (b - a)
-    return 0
+def swell(s):
+    """A finger's breadth more where the path cuts into the foot of the slope: the grass of the level came through beside the edging."""
+    return .012 * max(0, 1 - abs(s - 27.5) / 4)
 
 
 def joints(c):
@@ -608,9 +616,15 @@ def joints(c):
     b, L, br, edge = B(1), net()["length"], net()["bridge"], net()["kerb"]
 
     def mark(s, t0, t1, up):
+        if s >= 34 and t1 - t0 > 3:                                           # beside the fork the path is not flat across: there the line follows it in short pieces
+            h = [near(*on_line(s, t)[:2])[3] for t in (t0, (t0 + t1) / 2, t1)]
+            if abs(h[1] - (h[0] + h[2]) / 2) > .004:
+                for i in range(4):
+                    mark(s, t0 + (t1 - t0) * i / 4, t0 + (t1 - t0) * (i + 1) / 4, up + .011)
+                return
         q = []
         z0 = on_line(s)
-        z0 = max(z0[2], at(z0[0], z0[1]) + GAP) if s < 34 else z0[2]
+        z0 = max(z0[2], at(z0[0], z0[1]) + GAP) + swell(s) if s < 34 else z0[2]
         for ds, t in ((-.022, t0), (.022, t0), (.022, t1), (-.022, t1)):
             x, y, z, a = on_line(s + ds, t)
             q.append((x, y, (z0 if s < 34 else near(x, y)[3]) + up))
@@ -869,10 +883,10 @@ def plate(b, x, y, z, w, h, ny=-1, n=2):
             b.lathe([(.052, 0, "golf_bolt"), (.045, .022, "golf_bolt"), (0, .034, "golf_bolt")], 8, Matrix.Translation((u, y + ny * .024, v)) @ Matrix.Rotation(math.pi / 2 * (1 if ny < 0 else -1), 4, 'X'), 60)
 
 
-def lantern(b, x, y, z):
-    """Hanging lamp, z is where its rod is fixed."""
+def lantern(b, x, y, z, up=0):
+    """Hanging lamp, z is where its rod is fixed; up: how much further the rod goes, into the roof."""
     m = "golf_frame"
-    b.tube([(x, y, z), (x, y, z - .34)], .014, m, 5, (False, False))
+    b.tube([(x, y, z + up), (x, y, z - .34)], .014, m, 5, (False, False))
     T = Matrix.Translation((x, y, z - .78))
     b.lathe([(0, -.03, m), (.12, -.03, m), (.13, .0, m), (.10, .02, m)], 10, T)
     b.lathe([(.088, .02, "golf_lamp_glow"), (.112, .28, "golf_lamp_glow")], 10, T)
@@ -907,8 +921,8 @@ def slope(b, x0, x1, y0, y1, z0, z1, t, m, under, seams=0, along='y'):
     return n
 
 
-def block_wall(b, x0, x1, y, z0, z1, ny=-1, step=.95, rows=.42, m="golf_block", deep=.30, rz=0, at0=(0, 0)):
-    """Face of a wall of big bevelled stones; rz turns it round at0."""
+def block_wall(b, x0, x1, y, z0, z1, ny=-1, step=.95, rows=.42, m="golf_block", deep=.30, rz=0, at0=(0, 0), back=False):
+    """Face of a wall of big bevelled stones; rz turns it round at0. back: it can be seen from behind as well."""
     R = Matrix.Translation((*at0, 0)) @ Matrix.Rotation(rz, 4, 'Z')
     k = max(1, round((z1 - z0) / rows))
     h = (z1 - z0) / k
@@ -917,7 +931,7 @@ def block_wall(b, x0, x1, y, z0, z1, ny=-1, step=.95, rows=.42, m="golf_block", 
         cuts = [x0] + [x0 + (x1 - x0) * (i + (.5 if j % 2 else 0) + b.r.uniform(-.12, .12)) / n for i in range(0 if j % 2 else 1, n)] + [x1]
         for a, c in zip(cuts, cuts[1:]):
             if c - a > .08:
-                b.rbox(R @ V(((a + c) / 2, y - ny * deep / 2, z0 + h * (j + .5))), (c - a - .008, deep, h - .008), b.r.choice((m, m, m, "golf_stone_warm")), .030, rz, hide=(1, -ny))
+                b.rbox(R @ V(((a + c) / 2, y - ny * deep / 2, z0 + h * (j + .5))), (c - a - .008, deep, h - .008), b.r.choice((m, m, m, "golf_stone_warm")), .030, rz, hide=None if back else (1, -ny))
 
 
 # ---------------------------------------------------------------- cart shelter
@@ -959,8 +973,8 @@ def shelter(c):
     beam(b, (0, -1.05, ridge - .20), (0, D + 1.05, ridge - .20), .22, .30, "cedar", .04)
     b.tube([(0, -1.27, ridge + .155), (0, D + 1.27, ridge + .155)], .085, "golf_roof_dark", 8)
     for x in (-W / 2, W / 2):
-        lantern(b, x, 1.1, ridge - W / 2 * rise - .30)
-        lantern(b, x, D - 1.4, ridge - W / 2 * rise - .30)
+        lantern(b, x, 1.1, ridge - W / 2 * rise - .30, .34)
+        lantern(b, x, D - 1.4, ridge - W / 2 * rise - .30, .34)
     b.make("Golf_Shelter", c)
     k = S()
     k.hull((0, D / 2, -.03), (2 * W + 1.7, D + 1.5, .22))
@@ -979,6 +993,32 @@ def shelter(c):
 
 
 # ---------------------------------------------------------------- clubhouse
+def gable_planks(b, at, out, z0, z1, ends, h=.285):
+    """Planks that close a gable up to the slope of its roof. at(u, z, k): point u along the wall, z high, k behind its face;
+    out: where it looks; ends(z): left and right end at a height, and the heights where these lines bend."""
+    out, along = V(out), (at(1, 0, 0) - at(0, 0, 0)).normalized()
+
+    def outline(lo, hi, k):
+        zs = [lo, *(z for z in ends(lo)[2] if lo + .01 < z < hi - .01), hi]
+        return [at(ends(z)[0], z, k) for z in zs] + [at(ends(z)[1], z, k) for z in zs[::-1]]
+
+    def face(p, n):
+        """Quads and the like, turned so that they look out."""
+        if (p[1] - p[0]).cross(p[2] - p[0]).dot(out) < 0:
+            p, n = p[::-1], n[::-1]
+        b.quad(p, n, "cedar", uv)
+    b.quad(outline(z0, z1, .022), out, "golf_frame")                          # dark, behind the gaps
+    n = max(1, round((z1 - z0) / h))
+    for i in range(n):
+        lo, hi, e = z0 + (z1 - z0) * i / n + .003, z0 + (z1 - z0) * (i + 1) / n - .003, .018
+        a, c = ends(lo)[:2]
+        uv = b.place_uv("cedar", along, UP, at((a + c) / 2, (lo + hi) / 2, 0), c - a, hi - lo)
+        p = outline(lo + e, hi - e, 0)
+        face(p, [out] * len(p))
+        for u, w, up in ((lo, lo + e, -UP), (hi, hi - e, UP)):
+            face([at(ends(u)[0], u, e), at(ends(u)[1], u, e), at(ends(w)[1], w, 0), at(ends(w)[0], w, 0)], [up, up, out, out])
+
+
 def glazing(b, x0, x1, y, z0, z1, cols, rows, lit=(), post=.12, glass="golf_glass"):
     """Window wall facing -y in a dark slate frame. rows: heights of the cross bars. lit: numbers of the panes with light behind."""
     n = V((0, -1, 0))
@@ -1016,6 +1056,7 @@ def clubhouse(c):
         for i in range(4):
             b.rbox((s * (X + .18), -T + .4 + 1.65 * (i + .5), F - .02), (.48, 1.64, .16), "golf_block", .035)
     N, tread = 10, .36                                                      # stairs
+    b.quad([(CLUB_STAIR - 1.6, -T, F), (CLUB_STAIR + 1.6, -T, F), (CLUB_STAIR + 1.6, -T, F - .20), (CLUB_STAIR - 1.6, -T, F - .20)][::-1], (0, -1, 0), "golf_block")      # the last riser
     for i in range(N):
         z = F - (F - low) * (i + 1) / N
         b.rbox((CLUB_STAIR, -T - tread * (i + .5) + .03, z - .12), (3.1, tread + .10, .34), "golf_block", .030, hide=(2, -1))
@@ -1083,7 +1124,7 @@ def clubhouse(c):
     for s in (-1, 1):
         x = gx + s * gw
         b.rbox((x, gy, (F + top(x)) / 2 + .1), (.44, .44, top(x) - F + .2), "cedar", .045)
-        block_wall(b, x - .34, x + .34, gy - .34, F, 1.0, -1, .7, .44, deep=.68)
+        block_wall(b, x - .34, x + .34, gy - .34, F, 1.0, -1, .7, .44, deep=.68, back=True)
         b.rbox((x, (gy + .2) / 2, 2.2), (.20, 1.3, 4.0), "cedar", .02)
         beam(b, (gx + s * .10, gy - .10, 3.80), (gx + s * 2.0, gy - .10, top(gx + 2.0) - .02), .20, .24, "cedar", .035)
         beam(b, (x + s * .95, gy - 1.75, gz - (gw + .95) * r2 - .16), (gx, gy - 1.75, gz - .16), .20, .34, "cedar", .04)      # barge boards
@@ -1100,6 +1141,9 @@ def clubhouse(c):
         for i, (xa, xb) in [(i, q) for i in range(rows) for q in (((-X - 1.0, gx - gw - .15), (gx + gw + .15, X + 1.0)) if y0 < 0 else ((-X - 1.0, X + 1.0),))]:
             a, d = y0 + (y1 - y0) * i / rows, y0 + (y1 - y0) * (i + 1) / rows
             k = .035
+            if y0 < 0 and i > 2:                                              # the upper rows go on until they meet the roof of the gable
+                q = (gz - roof(d) - .17) / r2
+                xa, xb = (xa, max(xb, gx - q)) if xa < 0 else (min(xa, gx + q), xb)
             slope(b, a, d, xa, xb, roof(a) + k, roof(d) - (.0 if i < rows - 1 else -k), .13, ("golf_slate", "golf_slate", "golf_slate_dark")[(i * 2) % 3 if y0 < 0 else 0], "golf_soffit", 0, 'x')
         for s in (-1, 1):
             beam(b, (s * (X + .92), y0 + .05 * (1 if y0 < 0 else -1), roof(y0) - .10), (s * (X + .92), y1, roof(y1) - .10), .16, .30, "cedar", .035)
@@ -1118,7 +1162,7 @@ def clubhouse(c):
             x = x0 + .15 + (x1 - x0 - .3) * i / round((x1 - x0) / 1.25)
             beam(b, (x, -3.3, roof(-3.3) - .10), (x, .1, roof(.1) - .10), .13, .20, "cedar", .025)
     for x in (-X + 2.05, -X + 5.6):
-        lantern(b, x, -1.7, roof(-1.7) - .1)
+        lantern(b, x, -1.7, roof(-1.7) - .1, .17)
     # chimney
     cx, cy, cz = gx + gw + 1.05, -.2, 8.6
     for j in range(19):
@@ -1130,6 +1174,13 @@ def clubhouse(c):
             b.rbox((cx + (x0 + x1) / 2, cy, z), (x1 - x0 - .008, dp, h - .008), b.r.choice(("golf_block", "golf_block", "golf_stone_warm")), .03)
     b.rbox((cx, cy, cz + .07), (1.72, 1.36, .20), "golf_block", .05)
     b.rbox((cx, cy, cz + .30), (.90, .66, .30), "golf_frame", .04)
+    # the triangles under the roofs: both ends of the house and the back of the gable
+    e = lambda y: (rz + .03 - y) / r1
+    for s in (-1, 1):
+        gable_planks(b, lambda u, z, k: V((s * (X + .03 - k), u, z)), (s, 0, 0), .85 + .285 * 12, rz - .05,
+                     lambda z: (max(.1, ry - e(z)), min(D - .1, ry + e(z)), [rz + .03 - (ry - .1) * r1, rz + .03 - (D - .1 - ry) * r1]))
+    gable_planks(b, lambda u, z, k: V((u, D - 1.6 - k, z)), (0, 1, 0), roof(D - 1.6) - .02, gz - .10,
+                 lambda z: (gx - (gz + .03 - z) / r2, gx + (gz + .03 - z) / r2, []))
     b.make("Golf_Clubhouse", c)
     k = S()
     k.hull((0, -T / 2, (low - .5 + F) / 2), (2 * X + .6, T, F - low + .5))
@@ -1139,7 +1190,9 @@ def clubhouse(c):
     y0 = -T - N * tread
     k.add([(CLUB_STAIR + s * 1.55, y, z) for y, z in ((y0, low), (-T, F), (-T, low - .4), (y0, low - .4)) for s in (-1, 1)], [[0, 1, 3, 2], [4, 5, 7, 6], [2, 3, 5, 4], [6, 7, 1, 0], [0, 2, 4, 6], [1, 7, 5, 3]], "golf_block")
     for s in (-1, 1):
-        k.hull((CLUB_STAIR + s * 1.75, -T - 1.88, low + .5), (.46, 3.75, 2.0))
+        for i in range(3):                                                  # as high as the stones one sees
+            top = F + .20 - (F - low) * i / 3
+            k.hull((CLUB_STAIR + s * 1.75, -T - 1.25 * (i + .5), (top + low - .5) / 2), (.46, 1.25, top - low + .5))
         k.hull((s * (X + .1), -T / 2, F + .6), (.17, T - .3, 1.15))
     for x0, x1 in ((-X, CLUB_STAIR - 1.65), (CLUB_STAIR + 1.65, X)):
         k.hull(((x0 + x1) / 2, -T + .15, F + .6), (x1 - x0, .17, 1.15))
@@ -1151,6 +1204,10 @@ def clubhouse(c):
     for s in (-1, 1):
         q = gx + s * (gw + 1.15)
         k.prism([(q, gz - (gw + 1.15) * r2), (gx, gz), (gx, gz + .2), (q, gz - (gw + 1.15) * r2 + .2)], gy - 1.95, D - 1.2, "golf_slate", 'y')
+    # up to the roofs the house is solid: nobody climbs in over its walls
+    k.prism([(0, 3.9), (D, 3.9), (D, roof(D)), (ry, rz), (0, roof(0))], -X, X, "golf_slate")
+    q = gw + .2
+    k.prism([(gx - q, 3.7), (gx + q, 3.7), (gx + q, gz - q * r2), (gx, gz), (gx - q, gz - q * r2)], gy - .2, D - 1.6, "golf_slate", 'y')
     k.make("COL_Golf_Clubhouse", c)
 
 
@@ -1247,6 +1304,7 @@ def small(c):
     b.tube([(0, 0, 1.24), (0, 0, 1.36)], .016, "golf_bolt", 7, (False, False))
     b.ball((0, 0, 1.385), .042, "golf_flag", 9, 6)
     b.ring((.17, 0, .80), (0, 0, 1), .06, .010, "golf_bolt", 12, 5)
+    b.tube([(.03, 0, .80), (.115, 0, .80)], .013, "golf_bolt", 6, (False, False))      # the arm that holds the towel ring
     b.soft((.19, 0, .62), (.05, .20, .36), .02, "golf_white", None, 1)
     b.make("Golf_BallWasher", c)
     # stand with two golf bags
@@ -1301,6 +1359,7 @@ def small(c):
             boulder(b, (-.80 + .80 * i + .40 * j + b.r.uniform(-.03, .03), 0, .16 + .34 * j), (.88, .60, .46), None, b.r.uniform(-.05, .05), 3)
     boulder(b, (-.92, .02, .50), (.56, .56, .42), None, .1, 3)
     boulder(b, (.93, -.01, .50), (.56, .56, .42), None, -.1, 3)
+    b.rbox((0, 0, .27), (2.1, .30, .42), "nature_rock", .05)                 # the filling, seen in the joints: no daylight through the wall
     b.make("Golf_StoneWall", c)
     # planter box
     b = S(88)
@@ -1341,6 +1400,11 @@ def small(c):
     b.make("Golf_UmbrellaTable", c)
     k = S()
     k.cyl((0, 0, 0), (0, 0, .77), .58, None, "cedar", 8)
+    for i in range(3):                                                      # chairs, as solid as those of the café
+        a = i * 2.094 + .4
+        T = Matrix.Translation((math.cos(a), math.sin(a), 0)) @ Matrix.Rotation(a, 4, 'Z')
+        k.hull(T @ V((0, 0, .25)), (.44, .46, .50), "cedar", a)
+        k.hull(T @ V((.20, 0, .45)), (.08, .44, .88), "cedar", a)
     k.make("COL_Golf_UmbrellaTable", c)
 
 
@@ -1395,9 +1459,10 @@ def cart(c):
     bpy.data.meshes.remove(me)
     for y in (O.FRONT, O.REAR):
         b.rbox((0, y, .40), (.60, .56, .30), D, .03)
+        b.tube([(-O.TRACK + .06, y, O.WHEEL_R), (O.TRACK - .06, y, O.WHEEL_R)], .035, D, 6, (False, False))      # axle
         for s in (-1, 1):
             T = Matrix.Translation((s * O.TRACK, y, O.WHEEL_R)) @ Matrix.Rotation(s * math.pi / 2, 4, 'Y')
-            b.lathe([(.10, -.08, "tyre"), (.20, -.088, "tyre"), (.232, -.05, "tyre"), (.232, .05, "tyre"), (.20, .088, "tyre"), (.140, .080, "hull_white"), (.10, .05, "hull_white"), (.045, .066, "hull_white"), (0, .07, "hull_white")], 16, T, 50)
+            b.lathe([(0, -.07, "tyre"), (.10, -.08, "tyre"), (.20, -.088, "tyre"), (.232, -.05, "tyre"), (.232, .05, "tyre"), (.20, .088, "tyre"), (.140, .080, "hull_white"), (.10, .05, "hull_white"), (.045, .066, "hull_white"), (0, .07, "hull_white")], 16, T, 50)
             n = 7
             sec = [((.283, .50), (-.7, .7)), ((.300, .552), (0, 1)), ((.335, .535), (.9, .5)), ((.340, .44), (1, 0))]
             rings, nor = [], []
@@ -1421,6 +1486,9 @@ def cart(c):
     b.soft((0, .02, 1.612), (1.11, 1.61, .088), .040, C, None, 3)
     b.ring((.24, -.42, .98), (0, .75, .66), .135, .019, D, 14, 5)
     b.tube([(.24, -.42, .98), (.24, -.57, .83)], .022, D, 6, (False, False))
+    o, d = V((.24, -.42, .98)), V((0, -.66, .75)).normalized()             # three spokes, as in the cart that drives
+    for t in (-math.pi / 2, .35, math.pi - .35):
+        b.tube([o, o + V((math.cos(t), 0, 0)) * .132 + d * math.sin(t) * .132], .013, D, 5, (False, False))
     T = Matrix.Translation((-.27, .900, .660)) @ Matrix.Rotation(-.06, 4, 'X')
     b.lathe([(0, 0, D), (.140, 0, D), (.136, .355, D), (.156, .375, D), (.156, .455, D), (.12, .45, "tyre"), (0, .44, "tyre")], 12, T)
     for x, y, lx, ly, t, L in ((-.05, .02, -.16, .03, 2.8, .30), (.045, .05, .05, .10, .3, .34), (.0, -.05, .02, -.05, .6, .43)):

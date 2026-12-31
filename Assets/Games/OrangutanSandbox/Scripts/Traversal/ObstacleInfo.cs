@@ -17,6 +17,10 @@ namespace OrangutanSandbox
         public LandingSpot Top;
         /// <summary>Standing on the ground behind it.</summary>
         public LandingSpot Behind;
+        /// <summary>From the lip to where the body has to go up, to get round what hangs over it, m, level. Zero when it goes up where it hangs.</summary>
+        public Vector3 WayOut;
+        /// <summary>What the hands take on that way: the outer edge of what hangs over the lip. Only when there is a WayOut.</summary>
+        public Vector3 Eave;
         /// <summary>A crouched body can pass over it to the place behind.</summary>
         public bool IsPathClear;
         /// <summary>A body can go on for another metre, from behind it or else from on top.</summary>

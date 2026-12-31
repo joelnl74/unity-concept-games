@@ -625,6 +625,10 @@ namespace OrangutanSandbox
             {
                 StartClimbDown();
             }
+            else if (OnFeet && Carried != null && Carried.Drink != null)
+            {
+                PutDown();      // Interact drinks it
+            }
         }
     }
 }

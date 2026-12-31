@@ -26,6 +26,9 @@ namespace OrangutanSandbox.Coop
         public ItemEvent Pending;
         public double PendingAt;
         public bool HasPending;
+        /// <summary>Told that it was drunk, or that there is a new one, but that moment is not shown yet.</summary>
+        public bool HasPendingDrink, IsDrunk;
+        public double DrunkAt;
         /// <summary>Somebody had it in hand until just now.</summary>
         public bool WasInHand;
         /// <summary>When the newest of those happened. Whatever left before that is old news.</summary>
@@ -34,6 +37,8 @@ namespace OrangutanSandbox.Coop
         public Handover Handover;
         public Vector3 RestPosition;
         public Quaternion RestRotation;
+        /// <summary>See PropItem.Handled, as both windows know it while it rests.</summary>
+        public bool RestHandled;
         /// <summary>How long it has been away from its place without anybody having touched it, s.</summary>
         public float StrayFor;
 
@@ -63,6 +68,7 @@ namespace OrangutanSandbox.Coop
         {
             RestPosition = Prop.transform.position;
             RestRotation = Prop.transform.rotation;
+            RestHandled = Prop.Handled;
             StrayFor = 0f;
         }
     }

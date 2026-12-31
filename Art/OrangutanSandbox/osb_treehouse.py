@@ -551,16 +551,33 @@ def camp(b, n, x, y, g):
     for a, h in ((0, .62), (2.1, .48), (4.2, .44)):                           # a small friendly flame
         m = "treehouse_fire_glow"
         n.lathe([(.02, .06, m), (.15, .20, m), (.10, .20 + h * .5, m), (0, .20 + h, m)], 8, Matrix.Translation(o + _dir(a) * .10), 80)
-    for a in (.4, 2.4, 4.3):
-        p, s = o + _dir(a) * 2.35 + UP * .29, _dir(a + math.pi / 2) * 1.05
+    for a, up in ((.4, .19), (2.4, .29), (4.3, .29)):                         # the ground falls away under the first
+        p, s = o + _dir(a) * 2.35 + UP * up, _dir(a + math.pi / 2) * 1.05
         log(b, p - s, p + s)
 
 
-def tent(b, n, x, y, g):
-    """Honey canvas over a ridge pole, open to the south."""
+def shell(k, rows, off):
+    """Collision of a cloth: the grid of points and the same moved by off, closed all round."""
+    a, n, off = len(rows), len(rows[0]), V(off)
+    q = [[i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j] for i in range(a - 1) for j in range(n - 1)]
+    rim = [j for j in range(n)] + [i * n + n - 1 for i in range(1, a)] + [(a - 1) * n + j for j in range(n - 2, -1, -1)] + [i * n for i in range(a - 2, 0, -1)]
+    fs = q + [[a * n + i for i in f[::-1]] for f in q] + [[j, i, a * n + i, a * n + j] for i, j in zip(rim, rim[1:] + rim[:1])]
+    u, v = V(rows[0][1]) - V(rows[0][0]), V(rows[1][0]) - V(rows[0][0])
+    k.add([p for r in rows for p in r] + [V(p) + off for r in rows for p in r], fs if u.cross(v).dot(off) < 0 else [f[::-1] for f in fs], WOOD)
+
+
+def tent(b, n, k, x, y, g):
+    """Honey canvas over a ridge pole, open to the south. k takes the collision of the cloth."""
+    from osb_town import closed
     H, W, D = 2.05, 1.7, 1.75
+    side = lambda sg, ts, vs: [[V((x + sg * W * (1 - t) ** 1.12, y + v * D, g + .02 + H * t - .16 * (1 - v * v) * t)) for t in ts] for v in vs]
+    for a, e, u, h in ((D * .4, D - .02, .93, .88), (D - .10, D, .97, 1)):    # it is full from the dark cloth to the back
+        closed(k, [(x - W * u, g - .05), (x + W * u, g - .05), (x, g + H * h)], y + a, y + e)
+    closed(k, [(x - .5, g - .05), (x + .5, g - .05), (x + .5, g + .18), (x - .5, g + .18)], y - 1.45, y + .45)       # the bed
     for sg in (-1, 1):
-        rows = [[V((x + sg * W * (1 - t) ** 1.12, y + v * D, g + .02 + H * t - .16 * (1 - v * v) * t)) for t in (0, .2, .4, .6, .8, 1)] for v in (-1, -.67, -.33, 0, .33, .67, 1)]
+        shell(k, side(sg, (0, .25, .5, .75, 1), (-1, -.5, 0, .5, 1)), (-sg * .06, 0, -.05))
+        k.tube([(x + sg * .10, y - D - .02, g + H - .14), (x + sg * .62, y - D - .03, g + .95), (x + sg * 1.12, y - D + .02, g + .10)], [.05, .10, .07], WOOD, 6)
+        rows = side(sg, (0, .2, .4, .6, .8, 1), (-1, -.67, -.33, 0, .33, .67, 1))
         n.sheet(rows if sg > 0 else rows[::-1], SAIL)
         n.sheet([[p - V((sg * .03, 0, .03)) for p in q] for q in (rows[::-1] if sg > 0 else rows)], SAIL)
         n.tube([(x + sg * .10, y - D - .02, g + H - .14), (x + sg * .62, y - D - .03, g + .95), (x + sg * 1.12, y - D + .02, g + .10)], [.05, .10, .07], SAIL, 8)
@@ -576,7 +593,7 @@ def tent(b, n, x, y, g):
     n.soft((x, y + .1, g + .22), (.62, .34, .14), .06, "@cream", None, 2)
 
 
-def hammock(b, n, p, q):
+def hammock(b, n, k, p, q):
     p, q = V(p), V(q)
     u = (q - p).normalized()
     s = V((-u.y, u.x, 0))
@@ -590,6 +607,7 @@ def hammock(b, n, p, q):
         t = i / 12
         wide, c = .62 * math.sin(math.pi * (.10 + .80 * t)) ** .8, p.lerp(q, .16 + .68 * t) + UP * (1.42 - 2.9 * t * (1 - t))
         rows.append([c + s * wide * v + UP * .24 * v * v * (.6 + math.sin(math.pi * t)) for v in (-1, -.6, -.2, .2, .6, 1)])
+    shell(k, rows[::2], (0, 0, -.06))
     n.sheet(rows, "treehouse_hammock")
     n.sheet([[w - UP * .02 for w in r[::-1]] for r in rows], "treehouse_hammock")
     for h, row in zip(hook, (rows[0], rows[-1])):
@@ -643,6 +661,8 @@ def track_fences(b, trail, ground):
             elif last is None or math.hypot(e.x - last[0], e.y - last[1]) > 2.0:
                 last = (e.x, e.y)
                 runs[-1].append(last)
+    import osb_ground as N
+    runs[0] = [p for p in runs[0] if N.off_road(*p) > N.WALK + .3]            # the pavement of the ring road stays free
     from osb_level import TREEHOUSE
     arc = [_dir(math.radians(252 + 98 * i / 13)) * 13.9 for i in range(14)]
     runs.append([(TREEHOUSE[0] + p.x, TREEHOUSE[1] + p.y) for p in arc])
@@ -655,10 +675,10 @@ def clearing(c):
     from osb_level import TRAIL, TREEHOUSE, ground
     tx, ty = TREEHOUSE
     g = 10.36
-    b, n, l = T(890), T(891), T(892)
+    b, n, l, k = T(890), T(891), T(892), T(893)
     camp(b, n, tx + 8.6, ty - 5.7, g)
-    tent(b, n, tx + 11.0, ty + 1.4, g)
-    hammock(b, n, (tx - 6.4, ty + 9.2, g), (tx - 1.6, ty + 10.6, g))
+    tent(b, n, k, tx + 11.0, ty + 1.4, g)
+    hammock(b, n, k, (tx - 6.4, ty + 9.2, g), (tx - 1.6, ty + 10.6, g))
     tool_bench(b, n, tx - 9, ty + 3.9, g, .5)
     for dx, dy, z, s, rz in ((-11.4, .3, 0, .80, .1), (-10.45, .25, 0, .72, -.12), (-11.35, 1.25, 0, .70, .3), (-10.95, .35, .59, .64, .35)):
         crate(b, n, (tx + dx, ty + dy, g + z + s * .36 + .02), s, rz)
@@ -674,9 +694,7 @@ def clearing(c):
         n.rope([h - UP * .05, h - UP * .20], .012, 4)
         lantern(n, h - UP * .42, 1.05)
     track_fences(b, TRAIL, ground)
-    for x, y, rz, L in ((-24, 84, .5, 4.5), (-62, 78, 1.9, 5), (-48, 77, .2, 4), (-88, 58, 1.2, 4), (-22, 107, None, 5)):       # fallen logs
-        if rz is None:                                                        # across the slope
-            rz = math.atan2(ground(x, y + 2) - ground(x, y - 2), ground(x + 2, y) - ground(x - 2, y)) + math.pi / 2
+    for x, y, rz, L in ((-24, 84, .5, 4.5), (-60.9, 76.4, 2.75, 5), (-48, 77, .2, 4), (-88, 58, 1.2, 4), (-23.5, 105, 2.62, 5)):      # fallen logs, where the ground is even; the compass lies behind the second
         p, d = V((x, y, 0)), _dir(rz) * L / 2
         z0, z1 = ground(x - d.x, y - d.y), ground(x + d.x, y + d.y)
         up = max(ground(x + d.x * k, y + d.y * k) - (z0 + z1) / 2 - (z1 - z0) / 2 * k for k in (-1, -.5, 0, .5, 1)) + .22
@@ -698,3 +716,4 @@ def clearing(c):
     b.make("HillThings", c)
     n.make("NC_HillDetail", c)
     l.make("NC_HillLeaves", c)
+    k.make("COL_Camp", c)

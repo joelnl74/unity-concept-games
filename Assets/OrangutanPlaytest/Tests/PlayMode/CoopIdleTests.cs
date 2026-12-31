@@ -144,7 +144,8 @@ namespace Orangutan.Playtest.Tests
             }
         }
 
-        private static IEnumerable<IdleAct> Acts => Enum.GetValues(typeof(IdleAct)).Cast<IdleAct>().Where(a => a != IdleAct.None);
+        /// <summary>Without drinking, which goes with a can in the hand: CoopDrinkTests.</summary>
+        private static IEnumerable<IdleAct> Acts => Enum.GetValues(typeof(IdleAct)).Cast<IdleAct>().Where(a => a != IdleAct.None && a != IdleAct.Drink);
 
         private IEnumerator PlayAll(IEnumerable<IdleAct> acts, Func<int, bool> isLost)
         {

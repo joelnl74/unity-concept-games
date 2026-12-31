@@ -38,10 +38,10 @@ namespace OrangutanSandbox
             return moved / dt;
         }
 
-        /// <summary>How hard it has to brake at the end to arrive like that, m/s2.</summary>
-        public static float PullAtEnd(Vector3 to, Vector3 now, Vector3 arrival, float left)
+        /// <summary>The pull it needs at the end to arrive like that, m/s2. Against the arrival it has to brake, along with it to speed up.</summary>
+        public static Vector3 PullAtEnd(Vector3 to, Vector3 now, Vector3 arrival, float left)
         {
-            return ((now + arrival * 2f) * 2f - to * (6f / left)).magnitude / left;
+            return ((now + arrival * 2f) * 2f - to * (6f / left)) / left;
         }
 
         private static float Hump(float at, float all, float rise)

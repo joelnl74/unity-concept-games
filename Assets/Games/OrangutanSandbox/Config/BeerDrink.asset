@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ad09244f8f9a6642b2ea5d13ac9ab6f, type: 3}
+  m_Name: BeerDrink
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.DrinkConfig
+  verb: Drink
+  openAfter: 0.25
+  liftSeconds: 0.5
+  gulps: 3
+  gulpSeconds: 0.6
+  lowerSeconds: 0.45
+  breakOffSeconds: 0.3
+  bodyDownSeconds: 0.2
+  pauseSeconds: 0.3
+  burpSeconds: 0.6
+  crushSeconds: 0.5
+  lips: {x: 0, y: 0.01, z: 0.318}
+  rim: {x: 0, y: 0.1187, z: -0.069}
+  firstTip: 40
+  lastTip: 78
+  headBack: 30
+  mostLeft: 15
+  burpNod: 18
+  burpKick: 2.5
+  crushAt: {x: -0.04, y: 0.1, z: 0.08}
+  palm: {x: 0.06, y: -0.05, z: 0}
+  foamColor: {r: 1, g: 0.96, b: 0.86, a: 1}
+  foamSpeed: 5
+  openSound: {fileID: 8300000, guid: 4ab71f92a1457654da2c25239c985a66, type: 3}
+  gulpSound: {fileID: 8300000, guid: 54274b1e29bb7384c8b2baa6c07d8277, type: 3}
+  burpSound: {fileID: 8300000, guid: 9b2958269cf4e57428f1d7e31ec40573, type: 3}
+  crushSound: {fileID: 8300000, guid: 3b3a3ecadc8f6a04993ab076dc0f2575, type: 3}

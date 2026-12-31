@@ -452,11 +452,11 @@ def fridge(c):
     """Cooler with three glass doors and light inside."""
     W, D, H = 2.0, .85, 2.35
     b, g = M(120), M(121)
-    b.rbox((0, .04, .11), (W, D - .08, .22), "@teal_dark", .02)
+    b.rbox((0, .035, .11), (W - .02, D - .09, .22), "@teal_dark", .02)
     b.rbox((0, 0, H - .14), (W, D, .28), "@teal", .03)
     for x in (-W / 2 + .04, W / 2 - .04):
         b.rbox((x, .02, H / 2), (.08, D - .04, H - .1), "@teal", .016)
-    b.slab((0, D / 2 - .01, H / 2), (W, .02, H), "@teal_dark", "K")
+    b.slab((0, D / 2 - .016, H / 2 - .07), (W - .06, .02, H - .36), "@teal_dark", "K")                       # the back, a little inside its frame
     b.quad([(-W / 2 + .08, D / 2 - .10, .22), (W / 2 - .08, D / 2 - .10, .22), (W / 2 - .08, D / 2 - .10, H - .28), (-W / 2 + .08, D / 2 - .10, H - .28)], (0, -1, 0), "market_cold_glow")
     b.quad([(-W / 2 + .1, -D / 2 - .003, H - .21), (W / 2 - .1, -D / 2 - .003, H - .21), (W / 2 - .1, -D / 2 - .003, H - .09), (-W / 2 + .1, -D / 2 - .003, H - .09)], (0, -1, 0), "market_cold_glow")
     r = random.Random(6)
@@ -475,6 +475,8 @@ def fridge(c):
             b.rbox((x + s * (w / 2 - .025), -D / 2 + .02, H / 2 - .03), (.045, .05, H - .52), "@iron", .010)
             b.rbox((x, -D / 2 + .02, H / 2 - .03 + s * (H / 2 - .285)), (w - .02, .05, .05), "@iron", .010)
         b.rbox((x + w / 2 - .085, -D / 2 - .03, 1.15), (.025, .035, .55), "@bolt", .010)
+        for s in (-1, 1):                                                     # what holds the handle on the frame
+            b.rbox((x + w / 2 - .068, -D / 2 - .012, 1.15 + s * .22), (.06, .03, .03), "@bolt", .006)
         g.quad([(x - w / 2 + .04, -D / 2 + .02, .25), (x + w / 2 - .04, -D / 2 + .02, .25), (x + w / 2 - .04, -D / 2 + .02, H - .30), (x - w / 2 + .04, -D / 2 + .02, H - .30)], (0, -1, 0), "glass")
     b.make("MarketFridge", c)
     g.make("MarketFridge_Glass", c)
@@ -499,7 +501,7 @@ def checkout(c):
     for i, (k, col) in enumerate((("box", "yellow"), ("can", "red"), ("box", "green"))):
         unit(b, k, col, -.95 + i * .24, -.20, H + .03, .15, .26, .16, True)
     b.fruit((-.22, -.08, H + .07), .07, "@orange")
-    b.rbox((L / 2 - .26, -D / 2 - .02, H + .13), (.26, .03, .20), "@teal", .012)
+    b.rbox((L / 2 - .26, -D / 2 + .05, H + .115), (.26, .03, .23), "@teal", .012)
     # lamp with the apple of the shop
     x = -L / 2 + .16
     b.tube([(x, D / 2 - .12, H), (x, D / 2 - .12, 2.42)], .028, "@iron", 8)

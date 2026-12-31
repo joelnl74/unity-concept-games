@@ -47,11 +47,11 @@ namespace OrangutanSandbox
         float leapShow, flipFor = -1f, landedAt = -10f, landSide, dangling;
 
         /// <summary>What it is doing by itself right now.</summary>
-        public IdleAct Act => act;
+        public IdleAct Act => IsDrinking ? IdleAct.Drink : act;
         /// <summary>Seconds since that began.</summary>
-        public float ActAge => actAge;
+        public float ActAge => IsDrinking ? drinkAge : actAge;
         /// <summary>The arm it does that with: 0 left, 1 right.</summary>
-        public int ActHand => actHand;
+        public int ActHand => IsDrinking ? 1 : actHand;
         /// <summary>0 standing, 1 sitting on the ground.</summary>
         public float Seated => seated;
         /// <summary>Whom or what it looks at by itself, null when it looks where its player looks.</summary>
@@ -64,6 +64,11 @@ namespace OrangutanSandbox
         /// <summary>Starts one of its idle moves now. For pictures and tests; any input still ends it.</summary>
         public void Play(IdleAct wanted, int hand = 1)
         {
+            if (wanted == IdleAct.Drink && !IsLounging)       // in the beach chair it takes a few gulps and keeps the can
+            {
+                Drink();
+                return;
+            }
             act = wanted;
             actAge = 0f;
             actSeconds = SecondsOf(wanted);
@@ -77,7 +82,8 @@ namespace OrangutanSandbox
         public void Follow(IdleAct told, int hand, float age)
         {
             isTold = true;
-            toldAct = told;
+            toldAct = told == IdleAct.Drink ? IdleAct.None : told;     // that is no whim: it goes with the can in its hand
+            toldDrink = told == IdleAct.Drink ? age : -1f;
             toldHand = hand;
             toldAge = age;
         }
@@ -215,7 +221,7 @@ namespace OrangutanSandbox
         void UpdateRest(float dt)
         {
             bool isStill = !isMoving && !hasStick && ape.enabled && ape.State == ApeState.Ground;
-            bool isResting = isStill && ape.Carried == null && !IsBorrowed(0) && !IsBorrowed(1);
+            bool isResting = isStill && ape.Carried == null && inHand == null && !IsBorrowed(0) && !IsBorrowed(1);
             waitedFor = isStill ? waitedFor + dt : 0f;
             if (isTold)
             {
@@ -253,9 +259,11 @@ namespace OrangutanSandbox
                     EndAct(isFirst: false);
                 }
             }
-            bool isUp = isRising || ape.CarriesHeavy, isDown = isLow && isActing && (seated > 0f || AreFeetOut || actAge > LongestStepOut);
+            bool isUp = isRising || ape.CarriesHeavy || IsDrinking, isDown = isLow && isActing && (seated > 0f || AreFeetOut || actAge > LongestStepOut);
             isQuick &= (upright > 0f || seated > 0f) && !isUp && !isDown;
-            upright = Mathf.MoveTowards(upright, isUp ? 1f : 0f, dt / (isQuick ? motion.DropSeconds : motion.RiseSeconds));
+            // with a can on its way down from the mouth the body does not drop away under it
+            float drop = lowered != null ? lowered.Config.BodyDownSeconds : motion.DropSeconds;
+            upright = Mathf.MoveTowards(upright, isUp ? 1f : 0f, dt / (isQuick ? drop : motion.RiseSeconds));
             seated = Mathf.MoveTowards(seated, isDown ? 1f : 0f, dt / (isQuick ? 1.4f * motion.DropSeconds : motion.SitDownSeconds));
 
             bool eats = isStill && ape.Carried != null && ape.Carried.Definition.Food && waitedFor > motion.NibbleAfterSeconds && Mathf.Repeat(waitedFor - motion.NibbleAfterSeconds, 6f) < 3.4f;
@@ -326,6 +334,8 @@ namespace OrangutanSandbox
             {
                 look += new Vector3(12f + 4f * Mathf.Sin(Time.time * 13f), 6f, 0f) * nibble;
             }
+            look += DrinkingHead;
+            turn.x -= 5f * drinking.Back;
             float k = 1f - Mathf.Exp(-(isStill ? ease : 24f) * dt);
             actLook = Vector3.Lerp(actLook, look, k);
             actTurn = Vector3.Lerp(actTurn, turn, k);
@@ -335,8 +345,8 @@ namespace OrangutanSandbox
         BodyKey OnSeat => new BodyKey { HipHeight = motion.SeatHeight, HipBack = motion.FourHipBack, Pitch = motion.SeatPitch, Bend = 20f, Extra = 0.02f };
 
         /// <summary>Not for walking on: it carries or throws something, or it is up on two feet, sitting or scratching.</summary>
-        bool IsHandBusy(int hand) => isRising || ape.CarriesHeavy || isActing && (act == IdleAct.Sit || act == IdleAct.ScratchSide && hand == actHand)
-            || hand == 1 && (ape.Carried != null || Time.time - throwAt < ThrowTime);
+        bool IsHandBusy(int hand) => isRising || ape.CarriesHeavy || IsDrinking || isActing && (act == IdleAct.Sit || act == IdleAct.ScratchSide && hand == actHand)
+            || hand == 1 && (ape.Carried != null || inHand != null || Time.time - throwAt < ThrowTime);
 
         /// <summary>A place on the head, whichever way it is turned: to the right, up, and out of the face.</summary>
         Vector3 OnHead(float x, float y, float z) => head.T.position + model.rotation * head.Now * new Vector3(x, y, z);

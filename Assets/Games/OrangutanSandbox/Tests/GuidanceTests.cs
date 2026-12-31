@@ -144,5 +144,20 @@ namespace OrangutanSandbox.Tests
             yield return InputStage.Until(() => Said(low[1]) > 0, 13f);
             Assert.AreEqual(1, Said(low[1]), "The second one never came");
         }
+
+        [UnityTest]
+        public IEnumerator TheMapReachesEverywhereAPlayerCanGo()
+        {
+            yield return null;
+            var map = game.Hud.GetComponentInChildren<Camera>(true);
+            float half = map.orthographicSize;
+            Vector3 middle = map.transform.position;
+            foreach (Collider wall in game.Level.Area.GetComponentsInChildren<Collider>())
+            {
+                Bounds b = wall.bounds;
+                Assert.That(b.min.x >= middle.x - half && b.max.x <= middle.x + half && b.min.z >= middle.z - half && b.max.z <= middle.z + half, Is.True,
+                    "The map camera of the HUD does not see as far as the edge of the play area at " + b.center + ". Move it or make its size larger, in Hud.prefab.");
+            }
+        }
     }
 }

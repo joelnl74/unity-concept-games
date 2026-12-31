@@ -1,98 +1,116 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:cg="ConceptGames">
-    <Style src="PlaytestPanel.uss" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:osb="OrangutanSandbox">
+    <ui:Template name="Settings" src="../../Games/OrangutanSandbox/UI/Settings.uxml" />
+    <ui:Style src="../../Games/OrangutanSandbox/UI/Menus.uss" />
+    <ui:Style src="PlaytestPanel.uss" />
     <ui:VisualElement name="overlay" picking-mode="Ignore">
-        <ui:VisualElement name="card">
-            <ui:VisualElement class="header">
-                <ui:Label text="Orangutan" class="title" />
-                <ui:Label text="Harbour playtest" class="subtitle" />
-            </ui:VisualElement>
-            <ui:VisualElement class="body">
-                <ui:VisualElement name="idleControls">
-                    <ui:Button name="solo" text="Play solo" class="cg-item primary" />
-                    <ui:Label text="Starts at once. No internet needed." class="hint" />
-                    <ui:Label text="Play with a friend" class="section" />
-                    <ui:Button name="host" text="Host a private game" class="cg-item" />
-                    <ui:Button name="openJoin" text="Join with a code" class="cg-item" />
-                    <ui:Label name="onlineHint" class="hint" />
-                    <ui:VisualElement name="localControls">
-                        <ui:Label text="Two windows on this computer" class="section" />
-                        <ui:VisualElement class="row">
-                            <ui:Button name="hostLocal" text="Host A" class="cg-item" />
-                            <ui:Button name="joinLocal" text="Join B" class="cg-item" />
+        <ui:VisualElement name="safe" class="menu-safe" picking-mode="Ignore">
+            <ui:VisualElement class="stage" picking-mode="Ignore">
+                <ui:VisualElement name="card">
+                    <ui:VisualElement class="header">
+                        <ui:Label text="Orangutan" class="title" />
+                        <ui:Label text="Harbour playtest" class="subtitle" />
+                    </ui:VisualElement>
+                    <ui:ScrollView class="body" horizontal-scroller-visibility="Hidden" focusable="false">
+                        <ui:VisualElement class="pages">
+                            <ui:VisualElement name="idleControls">
+                                <ui:Button name="solo" text="Play solo" class="cg-item primary" />
+                                <ui:Label text="Starts at once. No internet needed." class="hint" />
+                                <ui:Label text="Play with a friend" class="section" />
+                                <ui:Button name="host" text="Host a private game" class="cg-item" />
+                                <ui:Button name="openJoin" text="Join with a code" class="cg-item" />
+                                <ui:Label name="onlineHint" class="hint" />
+                                <ui:VisualElement name="localControls">
+                                    <ui:Label text="Two windows on this computer" class="section" />
+                                    <ui:VisualElement class="row">
+                                        <ui:Button name="hostLocal" text="Host A" class="cg-item" />
+                                        <ui:Button name="joinLocal" text="Join B" class="cg-item" />
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                                <ui:VisualElement class="row">
+                                    <ui:Button name="openSettings" text="Settings" class="cg-item half" />
+                                    <ui:Button name="quit" text="Quit" class="cg-item half" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="joinControls">
+                                <ui:Label text="Game code of your friend" class="section section--first" />
+                                <ui:Label name="typed" class="code" />
+                                <ui:VisualElement class="row">
+                                    <ui:Button text="1" class="cg-item key" />
+                                    <ui:Button text="2" class="cg-item key" />
+                                    <ui:Button text="3" class="cg-item key" />
+                                    <ui:Button text="4" class="cg-item key" />
+                                    <ui:Button text="5" class="cg-item key" />
+                                    <ui:Button text="6" class="cg-item key" />
+                                    <ui:Button text="7" class="cg-item key" />
+                                    <ui:Button text="8" class="cg-item key" />
+                                    <ui:Button text="9" class="cg-item key" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="row">
+                                    <ui:Button text="0" class="cg-item key" />
+                                    <ui:Button text="A" class="cg-item key" />
+                                    <ui:Button text="B" class="cg-item key" />
+                                    <ui:Button text="C" class="cg-item key" />
+                                    <ui:Button text="D" class="cg-item key" />
+                                    <ui:Button text="E" class="cg-item key" />
+                                    <ui:Button text="F" class="cg-item key" />
+                                    <ui:Button text="G" class="cg-item key" />
+                                    <ui:Button text="H" class="cg-item key" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="row">
+                                    <ui:Button text="I" class="cg-item key" />
+                                    <ui:Button text="J" class="cg-item key" />
+                                    <ui:Button text="K" class="cg-item key" />
+                                    <ui:Button text="L" class="cg-item key" />
+                                    <ui:Button text="M" class="cg-item key" />
+                                    <ui:Button text="N" class="cg-item key" />
+                                    <ui:Button text="O" class="cg-item key" />
+                                    <ui:Button text="P" class="cg-item key" />
+                                    <ui:Button text="Q" class="cg-item key" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="row">
+                                    <ui:Button text="R" class="cg-item key" />
+                                    <ui:Button text="S" class="cg-item key" />
+                                    <ui:Button text="T" class="cg-item key" />
+                                    <ui:Button text="U" class="cg-item key" />
+                                    <ui:Button text="V" class="cg-item key" />
+                                    <ui:Button text="W" class="cg-item key" />
+                                    <ui:Button text="X" class="cg-item key" />
+                                    <ui:Button text="Y" class="cg-item key" />
+                                    <ui:Button text="Z" class="cg-item key" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="row">
+                                    <ui:Button name="erase" text="Delete" class="cg-item half" />
+                                    <ui:Button name="paste" text="Paste" class="cg-item half" />
+                                </ui:VisualElement>
+                                <ui:Button name="join" text="Join" class="cg-item primary" />
+                                <ui:Button name="joinBack" text="Back" class="cg-item" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="sessionControls">
+                                <ui:VisualElement name="codeBox">
+                                    <ui:Label text="Game code for your friend" class="section section--first" />
+                                    <ui:Label name="code" class="code" />
+                                    <ui:Button name="copy" text="Copy code" class="cg-item" />
+                                </ui:VisualElement>
+                                <ui:Button name="start" text="Into the town" class="cg-item primary" />
+                                <ui:Button name="wave" text="Send a wave" class="cg-item" />
+                                <ui:Button name="leave" text="Leave" class="cg-item" />
+                            </ui:VisualElement>
                         </ui:VisualElement>
+                    </ui:ScrollView>
+                    <ui:VisualElement class="foot">
+                        <ui:Label name="status" class="status" />
+                        <ui:Label name="build" class="revision" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement name="joinControls">
-                    <ui:Label text="Game code of your friend" class="section section--first" />
-                    <ui:Label name="typed" class="code" />
-                    <ui:VisualElement class="row">
-                        <ui:Button text="1" class="cg-item key" />
-                        <ui:Button text="2" class="cg-item key" />
-                        <ui:Button text="3" class="cg-item key" />
-                        <ui:Button text="4" class="cg-item key" />
-                        <ui:Button text="5" class="cg-item key" />
-                        <ui:Button text="6" class="cg-item key" />
-                        <ui:Button text="7" class="cg-item key" />
-                        <ui:Button text="8" class="cg-item key" />
-                        <ui:Button text="9" class="cg-item key" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="row">
-                        <ui:Button text="0" class="cg-item key" />
-                        <ui:Button text="A" class="cg-item key" />
-                        <ui:Button text="B" class="cg-item key" />
-                        <ui:Button text="C" class="cg-item key" />
-                        <ui:Button text="D" class="cg-item key" />
-                        <ui:Button text="E" class="cg-item key" />
-                        <ui:Button text="F" class="cg-item key" />
-                        <ui:Button text="G" class="cg-item key" />
-                        <ui:Button text="H" class="cg-item key" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="row">
-                        <ui:Button text="I" class="cg-item key" />
-                        <ui:Button text="J" class="cg-item key" />
-                        <ui:Button text="K" class="cg-item key" />
-                        <ui:Button text="L" class="cg-item key" />
-                        <ui:Button text="M" class="cg-item key" />
-                        <ui:Button text="N" class="cg-item key" />
-                        <ui:Button text="O" class="cg-item key" />
-                        <ui:Button text="P" class="cg-item key" />
-                        <ui:Button text="Q" class="cg-item key" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="row">
-                        <ui:Button text="R" class="cg-item key" />
-                        <ui:Button text="S" class="cg-item key" />
-                        <ui:Button text="T" class="cg-item key" />
-                        <ui:Button text="U" class="cg-item key" />
-                        <ui:Button text="V" class="cg-item key" />
-                        <ui:Button text="W" class="cg-item key" />
-                        <ui:Button text="X" class="cg-item key" />
-                        <ui:Button text="Y" class="cg-item key" />
-                        <ui:Button text="Z" class="cg-item key" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="row">
-                        <ui:Button name="erase" text="Delete" class="cg-item half" />
-                        <ui:Button name="paste" text="Paste" class="cg-item half" />
-                    </ui:VisualElement>
-                    <ui:Button name="join" text="Join" class="cg-item primary" />
-                    <ui:Button name="joinBack" text="Back" class="cg-item" />
-                </ui:VisualElement>
-                <ui:VisualElement name="sessionControls">
-                    <ui:VisualElement name="codeBox">
-                        <ui:Label text="Game code for your friend" class="section section--first" />
-                        <ui:Label name="code" class="code" />
-                        <ui:Button name="copy" text="Copy code" class="cg-item" />
-                    </ui:VisualElement>
-                    <ui:Button name="start" text="Into the town" class="cg-item primary" />
-                    <ui:Button name="wave" text="Send a wave" class="cg-item" />
-                    <ui:Button name="leave" text="Leave" class="cg-item" />
-                </ui:VisualElement>
-                <ui:Label name="status" class="status" />
-                <ui:Label name="build" class="revision" />
+                <ui:Instance template="Settings" class="fill" picking-mode="Ignore" />
             </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement name="help" picking-mode="Ignore">
-            <cg:KeyHint action="UI/Submit" text="Select" />
-            <cg:KeyHint name="backHelp" action="UI/Cancel" text="Back" />
+            <ui:VisualElement name="help" class="osb-plate help" picking-mode="Ignore">
+                <osb:KeyChip action="Submit" /><ui:Label text="Select" class="help__text" />
+                <ui:VisualElement name="erasePart" class="help__part"><osb:KeyChip name="eraseKey" /><ui:Label text="Delete" class="help__text" /></ui:VisualElement>
+                <ui:VisualElement name="changePart" class="help__part"><osb:KeyChip action="Change" /><ui:Label text="Change" class="help__text" /></ui:VisualElement>
+                <ui:VisualElement name="pagePart" class="help__part"><osb:KeyChip action="NextPage" /><ui:Label text="Next page" class="help__text" /></ui:VisualElement>
+                <ui:VisualElement name="backPart" class="help__part"><osb:KeyChip action="Back" /><ui:Label name="backHelp" text="Back" class="help__text" /></ui:VisualElement>
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

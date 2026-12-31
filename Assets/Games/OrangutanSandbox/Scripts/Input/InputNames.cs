@@ -33,5 +33,6 @@ namespace OrangutanSandbox
         public const string Cancel = "UI/Cancel";
         public const string PreviousPage = "UI/PreviousPage";
         public const string NextPage = "UI/NextPage";
+        public const string Erase = "UI/Erase";
     }
 }

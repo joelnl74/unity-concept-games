@@ -218,21 +218,21 @@ namespace OrangutanSandbox
             {
                 case RebindAnswer.Taken:
                     string users = Users();
-                    string trade = string.IsNullOrEmpty(old) ? "If you take it, the other key still does that." : "If you swap, " + NameOf(old) + " goes there.";
-                    Open(key + " is taken", "It is used for " + users + ". " + trade, (string.IsNullOrEmpty(old) ? "Take it" : "Swap", () =>
+                    string trade = string.IsNullOrEmpty(old) ? "If you take it, the other " + Word + " still does that." : "If you swap, " + NameOf(old) + " goes there.";
+                    Open(key + " is taken", "It is used for " + users + ". " + trade, keep, another, (string.IsNullOrEmpty(old) ? "Take it" : "Swap", () =>
                     {
                         Rebinds.TrySet(row.Input, row.BindingAt(slot), path, true, conflicts);
                         Close();
-                    }), another, keep);
+                    }));
                     break;
                 case RebindAnswer.OnlyOne:
-                    Open(key + " is taken", "It is the only key for " + LabelOf(blocker) + ". Give that another key first.", another, keep);
+                    Open(key + " is taken", "It is the only " + Word + " for " + LabelOf(blocker) + ". Give that another " + Word + " first.", keep, another);
                     break;
                 case RebindAnswer.Crossed:
-                    Open(key + " is taken", "It is used for " + Users() + ", and that cannot have " + NameOf(old) + " in return: it is needed for " + LabelOf(blocker) + ".", another, keep);
+                    Open(key + " is taken", "It is used for " + Users() + ", and that cannot have " + NameOf(old) + " in return: it is needed for " + LabelOf(blocker) + ".", keep, another);
                     break;
                 default:
-                    Open(key + " cannot be used", "It always opens a menu of the game.", another, keep);
+                    Open(key + " cannot be used", "It always opens a menu of the game.", keep, another);
                     break;
             }
         }
@@ -242,11 +242,11 @@ namespace OrangutanSandbox
             var answer = Rebinds.Reset(row.Input, Scheme, row.Part, swap, conflicts, out var blocker);
             if (answer == RebindAnswer.Taken)
             {
-                Open(row.Label, "Its standard key is used for " + Users() + " now. If you swap, the present one goes there.", ("Swap", () => ResetOne(row, true)), ("Cancel", Close));
+                Open(row.Label, "Its standard " + Word + " is used for " + Users() + " now. If you swap, the present one goes there.", ("Cancel", Close), ("Swap", () => ResetOne(row, true)));
             }
             else if (answer is RebindAnswer.Crossed or RebindAnswer.OnlyOne)
             {
-                Open(row.Label, "Its standard key is used for " + Users() + " now, and " + LabelOf(blocker) + " is in the way of a swap. Change that one first, or reset all.", ("OK", Close));
+                Open(row.Label, "Its standard " + Word + " is used for " + Users() + " now, and " + LabelOf(blocker) + " is in the way of a swap. Change that one first, or reset all.", ("OK", Close));
             }
             else
             {
@@ -310,6 +310,8 @@ namespace OrangutanSandbox
         }
 
         // ------------------------------------------------------------------ words
+        private string Word => list == 0 ? "key" : "button";
+
         private string NameOf(string path) => ControlNames.OfPath(path, Device).Text;
 
         private string LabelOf(InputRebindConflict conflict)

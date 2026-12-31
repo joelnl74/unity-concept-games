@@ -9,19 +9,20 @@
                     <ui:Label name="jobText" text="Return the golf cart" class="job__text" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="map" class="map">
-                <ui:VisualElement name="mapWindow" class="map__window">
-                    <ui:VisualElement name="mapPicture" class="map__picture" />
-                    <osb:VectorShape name="mapGoal" kind="Diamond" class="map__mark map__goal" />
-                    <osb:VectorShape name="mapCart" kind="Square" class="map__mark map__cart" />
-                    <osb:VectorShape name="mapPartner" kind="Diamond" class="map__mark map__partner" />
-                    <osb:VectorShape name="mapApe" kind="Arrow" class="map__mark map__ape" />
+            <ui:VisualElement class="corner">
+                <osb:CoinPurse name="purse" class="osb-plate" />
+                <ui:VisualElement name="mapPlace" class="map-place">
+                    <ui:VisualElement name="map" class="map">
+                        <ui:VisualElement name="mapWindow" class="map__window">
+                            <ui:VisualElement name="mapPicture" class="map__picture" />
+                            <osb:VectorShape name="mapGoal" kind="Diamond" class="map__mark map__goal" />
+                            <osb:VectorShape name="mapCart" kind="Square" class="map__mark map__cart" />
+                            <osb:VectorShape name="mapPartner" kind="Diamond" class="map__mark map__partner" />
+                            <osb:VectorShape name="mapApe" kind="Arrow" class="map__mark map__ape" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="map__ring" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="map__ring" />
-            </ui:VisualElement>
-            <ui:VisualElement name="purse" class="osb-plate purse">
-                <ui:VisualElement class="purse__coin" />
-                <ui:Label name="purseText" text="120" class="purse__text" />
             </ui:VisualElement>
             <ui:VisualElement name="toasts" class="toasts">
                 <ui:VisualElement class="osb-plate toast"><ui:Label class="osb-kind" /><ui:Label class="toast__text" /></ui:VisualElement>

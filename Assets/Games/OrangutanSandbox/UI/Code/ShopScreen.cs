@@ -13,17 +13,22 @@ namespace OrangutanSandbox
         private const int Columns = 2, RowsInView = 2;
         private const string TabOn = "wear__tab--on";
         private const string NotSaved = "That could not be saved. Nothing was changed.";
+        private const string Gone = "Somebody else just took it. You keep your coins.";
+        private const string FullHands = "Your hands are full.";
 
         private readonly SandboxGame game;
         private readonly PlayerCosmetics cosmetics;
         private readonly List<CosmeticTile> tiles = new();
         private readonly List<ShopEntry> entries = new();
-        private readonly Label title, greeting, coins, status;
+        private readonly Label title, greeting, status;
+        private readonly CoinPurse coins;
         private readonly VisualElement grid;
         private readonly ScrollView scroll;
         private readonly Button buyTab, sellTab, confirm, leave;
         private ShopCounter counter;
         private int chosen;
+        private bool isTrading;
+        private PropItem bought;        // while the counter is open
 
         public ShopScreen(VisualElement root, SandboxGame game, Action close)
         {
@@ -31,7 +36,7 @@ namespace OrangutanSandbox
             cosmetics = game.Cosmetics;
             title = root.Q<Label>("shopTitle");
             greeting = root.Q<Label>("shopGreeting");
-            coins = root.Q<Label>("shopCoins");
+            coins = root.Q<CoinPurse>("shopCoins");
             status = root.Q<Label>("shopStatus");
             grid = root.Q("shopTiles");
             scroll = root.Q<ScrollView>("shopScroll");
@@ -56,13 +61,21 @@ namespace OrangutanSandbox
         public void Open(ShopCounter at)
         {
             counter = at;
+            bought = null;
+            game.Wallet.Changed -= OnCoinsChanged;
+            game.Wallet.Changed += OnCoinsChanged;
             title.text = counter.Shop.DisplayName;
             greeting.text = counter.Shop.Greeting;
+            coins.Set(game.Wallet.Coins);
             ShowPage(counter.Shop.WishFor(game.Ape.Carried) != null);
         }
 
         /// <summary>Shows what is worn and saved, whatever was tried on.</summary>
-        public void Close() => cosmetics.EndPreview();
+        public void Close()
+        {
+            game.Wallet.Changed -= OnCoinsChanged;
+            cosmetics.EndPreview();
+        }
 
         public VisualElement Turn()
         {
@@ -180,7 +193,7 @@ namespace OrangutanSandbox
         /// <summary>What the big button would do now, and why it may not.</summary>
         private void Refresh(string news)
         {
-            coins.text = game.Wallet.Coins.ToString();
+            coins.Show(game.Wallet.Coins);
             for (int i = 0; i < tiles.Count; i++)
             {
                 tiles[i].Mark(i == chosen, NoteOf(entries[i]));
@@ -214,7 +227,7 @@ namespace OrangutanSandbox
             }
             else if (entry.Outfit == null && game.Ape.Carried != null)
             {
-                Offer(buy, false, news ?? "Your hands are full.");
+                Offer(buy, false, news ?? FullHands);
             }
             else
             {
@@ -259,9 +272,32 @@ namespace OrangutanSandbox
                 return;
             }
             ShopEntry entry = entries[chosen];
+            isTrading = true;
             string news = IsSelling ? Sell(entry) : Buy(entry);
+            isTrading = false;
             Fill();
             Refresh(news);
+            KeepFocus();
+        }
+
+        /// <summary>Coins came or went while the counter is open: a stunt was paid, or the other player was faster and they are back.</summary>
+        private void OnCoinsChanged()
+        {
+            if (isTrading)
+            {
+                return;
+            }
+            bool isGone = bought != null && game.Ape.Carried != bought;
+            if (isGone)
+            {
+                bought = null;
+            }
+            Refresh(isGone ? Gone : null);
+            KeepFocus();
+        }
+
+        private void KeepFocus()
+        {
             // the thing or the button may be gone
             VisualElement focused = confirm.focusController?.focusedElement as VisualElement;
             if (focused == null || focused is CosmeticTile && !tiles.Contains((CosmeticTile)focused) || focused == confirm && !confirm.enabledSelf)
@@ -288,11 +324,25 @@ namespace OrangutanSandbox
                 return "Sold! It is in your wardrobe now.";
             }
             ShopStock stock = counter.StockOf(entry.Good.Prop);
-            if (stock == null || !game.Wallet.Pay(entry.Price))
+            if (stock == null)
+            {
+                return Gone;
+            }
+            if (game.Ape.Carried != null || !game.MayCarry)
+            {
+                return FullHands;
+            }
+            if (!game.Wallet.Pay(entry.Price))
             {
                 return NotSaved;
             }
             game.Ape.Receive(stock.Prop);
+            game.TellBought(stock.Prop, entry.Price);
+            if (game.Ape.Carried != stock.Prop)
+            {
+                return Gone;        // the other player has it already, and the coins are back
+            }
+            bought = stock.Prop;
             counter.Keeper.Thank();
             return "Sold! It is in your hand.";
         }
@@ -315,6 +365,8 @@ namespace OrangutanSandbox
             {
                 return NotSaved;
             }
+            bought = null;
+            game.TellSold(prop, entry.Price);
             game.Ape.Forget(prop);
             if (prop.Belonging != null && game.DecidesWorld)
             {

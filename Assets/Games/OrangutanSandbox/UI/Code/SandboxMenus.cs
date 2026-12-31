@@ -25,11 +25,11 @@ namespace OrangutanSandbox
         private VisualElement root;
         private VisualElement safe;
         private VisualElement overlay;
+        private VisualElement help;
         private VisualElement changeHelp;
         private VisualElement pageHelp;
         private Label backHelp;
         private ScrollView logScroll;
-        private ScrollView settingsScroll;
         private SettingsScreen settings;
         private DebugScreen debug;
         private int lastBackFrame = -10;
@@ -97,7 +97,7 @@ namespace OrangutanSandbox
                 return;
             }
             lastBackFrame = Time.frameCount;
-            if (settings != null && settings.TakeBack())
+            if (settings != null && settings.TakeBack() || TakeBackLeaving())
             {
                 return;
             }
@@ -185,11 +185,11 @@ namespace OrangutanSandbox
             }
             safe = Find<VisualElement>("safe");
             overlay = Find<VisualElement>("overlay");
+            help = Find<VisualElement>("help");
             changeHelp = Find<VisualElement>("changeHelp");
             pageHelp = Find<VisualElement>("pageHelp");
             backHelp = Find<Label>("backHelp");
             logScroll = Find<ScrollView>("logScroll");
-            settingsScroll = Find<ScrollView>("settingsScroll");
             cards.Clear();
             remembered.Clear();
             cards[MenuScreen.Pause] = Find<VisualElement>("pause");
@@ -199,11 +199,9 @@ namespace OrangutanSandbox
             Click("resume", Resume);
             Click("openSettings", () => Show(MenuScreen.Settings));
             Click("openLog", () => Show(MenuScreen.Log));
-            Click("restart", ConceptRuntime.ReloadCurrentScene);
-            Click("hub", ConceptRuntime.BackToHub);
-            Click("quit", ConceptRuntime.Quit);
             Click("settingsBack", () => Show(MenuScreen.Pause));
             Click("logBack", () => Show(MenuScreen.Pause));
+            BindLeaving();
             BindCosmetics();
             BindInvite();
             BindShop();
@@ -216,6 +214,11 @@ namespace OrangutanSandbox
             overlay.RegisterCallback<NavigationSubmitEvent>(OnSubmit, TrickleDown.TrickleDown);
             overlay.RegisterCallback<PointerMoveEvent>(OnPointerMove);
             overlay.RegisterCallback<FocusOutEvent>(OnFocusOut);
+            overlay.Query<ScrollView>().ForEach(view =>
+            {
+                view.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => KeepInView(view));
+                view.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => KeepInView(view));
+            });
             Show(Screen);
             ApplyOptions();
             RefreshKeys();
@@ -245,6 +248,7 @@ namespace OrangutanSandbox
 
         private void Show(MenuScreen next)
         {
+            CloseLeaving();
             Remember();
             LeaveCosmetics(Screen, next);
             if (next != MenuScreen.Settings)
@@ -262,7 +266,7 @@ namespace OrangutanSandbox
                 card.Value.style.display = card.Key == next ? DisplayStyle.Flex : DisplayStyle.None;
             }
             ShowHelp(next);
-            backHelp.text = next == MenuScreen.Pause ? "Resume" : next == MenuScreen.Found ? "Keep for later" : next == MenuScreen.Shop ? "Leave" : "Back";
+            ShowPauseReason();
             if (next == MenuScreen.Settings)
             {
                 settings.Refresh();
@@ -282,7 +286,10 @@ namespace OrangutanSandbox
 
         private void ShowHelp(MenuScreen screen)
         {
+            // whatever is pressed now becomes the new key, so none of these buttons does what it says
+            help.style.visibility = settings.IsListening ? Visibility.Hidden : Visibility.Visible;
             bool isPlain = !settings.IsAsking;      // a question has nothing to change and no pages
+            backHelp.text = screen == MenuScreen.Pause && !leaving.IsOpen ? "Resume" : screen == MenuScreen.Found ? "Keep for later" : screen == MenuScreen.Shop ? "Leave" : "Back";
             changeHelp.style.display = screen == MenuScreen.Settings && isPlain ? DisplayStyle.Flex : DisplayStyle.None;
             pageHelp.style.display = screen == MenuScreen.Settings && isPlain || screen == MenuScreen.Wardrobe || screen == MenuScreen.Shop ? DisplayStyle.Flex : DisplayStyle.None;
         }
@@ -320,7 +327,7 @@ namespace OrangutanSandbox
             {
                 return;
             }
-            (Screen == MenuScreen.Settings ? settings.FocusRoot : cards[Screen]).Query(className: Item).ForEach(e =>
+            FocusRoot.Query(className: Item).ForEach(e =>
             {
                 bool otherTab = Screen == MenuScreen.Settings && settings.IsTab(e) && e != settings.Tab;
                 if (!otherTab && e.enabledInHierarchy && IsDisplayed(e))
@@ -329,6 +336,9 @@ namespace OrangutanSandbox
                 }
             });
         }
+
+        /// <summary>What can have the focus now: a whole card, or only the question on top of it.</summary>
+        private VisualElement FocusRoot => Screen == MenuScreen.Settings ? settings.FocusRoot : leaving.IsOpen ? leaving.Root : cards[Screen];
 
         // The style we set, not the resolved one: a card opened this frame has no resolved style yet.
         private bool IsDisplayed(VisualElement e)
@@ -346,10 +356,24 @@ namespace OrangutanSandbox
         private void Focus(VisualElement e)
         {
             e.Focus();
-            if (Screen == MenuScreen.Settings && settingsScroll.Contains(e))
+            BringIntoView(e.GetFirstAncestorOfType<ScrollView>(), e);
+        }
+
+        private static void BringIntoView(ScrollView view, VisualElement e)
+        {
+            if (view != null)
             {
-                settingsScroll.ScrollTo(SettingsScreen.WithHeading(e));
-                settingsScroll.ScrollTo(e);
+                view.ScrollTo(SettingsScreen.WithHeading(e));
+                view.ScrollTo(e);
+            }
+        }
+
+        /// <summary>A card that has just opened, or got larger text, has its size only now.</summary>
+        private void KeepInView(ScrollView view)
+        {
+            if (IsOpen && root.focusController?.focusedElement is VisualElement focused && view.contentContainer.Contains(focused))
+            {
+                BringIntoView(view, focused);
             }
         }
 

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using System.Threading;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -18,6 +19,9 @@ namespace Orangutan.Playtest.Editor
         // as the Room Camera of the first screen; wider, for ultrawide windows
         private const float FieldOfView = 35f;
         private const int Width = 4096, Height = 1576, ReflectionSize = 64;
+        private const int TryWidth = 512, TryHeight = 197, FewestTries = 3, MostTries = 40;
+        // of 255, on average: leaves in the wind make 0.1, materials that get their own colours 76
+        private const double StillAlike = 0.5;
         private static readonly Vector3 Spot = new Vector3(0f, 0.3f, -48f);
         // the side of the quay towards the bay; what lies wholly before it is left out, the first screen has its own boats and jetty
         private const float QuayFront = -11f;
@@ -49,12 +53,60 @@ namespace Orangutan.Playtest.Editor
             camera.fieldOfView = FieldOfView;
             camera.farClipPlane = 3000f;
             camera.cullingMask = ~LayerMask.GetMask("UI");
-            TakePicture(camera);
-            TakeReflection(camera);
+            bool wasAsync = ShaderUtil.allowAsyncCompilation;
+            ShaderUtil.allowAsyncCompilation = false;       // otherwise what is not compiled yet is drawn in plain blue
+            try
+            {
+                WaitUntilEverythingIsDrawn(camera);
+                TakePicture(camera);
+                TakeReflection(camera);
+            }
+            finally
+            {
+                ShaderUtil.allowAsyncCompilation = wasAsync;
+            }
             if (!string.IsNullOrEmpty(before))
             {
                 EditorSceneManager.OpenScene(before);
             }
+        }
+
+        /// <summary>In a Unity that has only just started, the materials have each other's colours in the first picture: black trees, a yellow quay.</summary>
+        private static void WaitUntilEverythingIsDrawn(Camera camera)
+        {
+            var target = RenderTexture.GetTemporary(TryWidth, TryHeight, 24, RenderTextureFormat.ARGB32);
+            var pixels = new Texture2D(TryWidth, TryHeight, TextureFormat.RGB24, false);
+            byte[] last = null;
+            bool isSame = false;
+            for (int i = 0; i < MostTries && !isSame; i++)
+            {
+                camera.targetTexture = target;
+                camera.Render();
+                RenderTexture.active = target;
+                pixels.ReadPixels(new Rect(0, 0, TryWidth, TryHeight), 0, 0);
+                byte[] now = pixels.GetRawTextureData();
+                isSame = i + 1 >= FewestTries && Difference(now, last) < StillAlike;
+                last = now;
+                Thread.Sleep(100);
+            }
+            RenderTexture.active = null;
+            camera.targetTexture = null;
+            Object.DestroyImmediate(pixels);
+            RenderTexture.ReleaseTemporary(target);
+            if (!isSame)
+            {
+                Debug.LogWarning("[Orangutan Playtest] The town still changed after " + MostTries + " tries. Look at " + Picture + " before keeping it.");
+            }
+        }
+
+        private static double Difference(byte[] a, byte[] b)
+        {
+            double sum = 0;
+            for (int i = 0; i < a.Length; i++)
+            {
+                sum += Mathf.Abs(a[i] - b[i]);
+            }
+            return sum / a.Length;
         }
 
         private static void TakePicture(Camera camera)

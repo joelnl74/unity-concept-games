@@ -21,13 +21,16 @@ namespace ConceptGames
         private readonly VisualElement screen;
         private readonly Action back;
         private readonly Func<VisualElement, NavigationMoveEvent.Direction, VisualElement> rule;
+        private readonly string itemClass;
         private readonly List<VisualElement> items = new();
         private VisualElement remembered;
+        private ScrollView list;
         private int openedFrame;
 
-        /// <summary>"rule" gives the next item for a direction, or null for the plain order.</summary>
-        public MenuFocus(VisualElement screen, Action back, Func<VisualElement, NavigationMoveEvent.Direction, VisualElement> rule = null)
+        /// <summary>"rule" gives the next item for a direction, or null for the plain order. "itemClass" is for a page made for another menu.</summary>
+        public MenuFocus(VisualElement screen, Action back, Func<VisualElement, NavigationMoveEvent.Direction, VisualElement> rule = null, string itemClass = ItemClass)
         {
+            this.itemClass = itemClass;
             this.screen = screen;
             this.back = back;
             this.rule = rule;
@@ -96,7 +99,26 @@ namespace ConceptGames
         {
             remembered = item;
             item.Focus();
-            item.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(item);
+            var around = item.GetFirstAncestorOfType<ScrollView>();
+            if (around != list)
+            {
+                // what surrounds the list can take room away from it at any time: a longer message, another window
+                list?.contentViewport.UnregisterCallback<GeometryChangedEvent>(OnListChanged);
+                list = around;
+                list?.contentViewport.RegisterCallback<GeometryChangedEvent>(OnListChanged);
+            }
+            list?.ScrollTo(item);
+        }
+
+        private void OnListChanged(GeometryChangedEvent e) => ScrollToFocused();
+
+        private void ScrollToFocused()
+        {
+            var focused = Focused;
+            if (IsOpen && focused != null && screen.Contains(focused))
+            {
+                focused.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(focused);
+            }
         }
 
         private void Remember()
@@ -114,13 +136,14 @@ namespace ConceptGames
             if (items.Count > 0)
             {
                 Focus(remembered != null && items.Contains(remembered) ? remembered : items[0]);
+                screen.schedule.Execute(ScrollToFocused);       // a screen opened this frame has no sizes to scroll by yet
             }
         }
 
         private void Collect()
         {
             items.Clear();
-            screen.Query(className: ItemClass).ForEach(e =>
+            screen.Query(className: itemClass).ForEach(e =>
             {
                 if (e.enabledInHierarchy && IsDisplayed(e))
                 {
@@ -194,7 +217,7 @@ namespace ConceptGames
                 return;
             }
             var over = e.target as VisualElement;
-            while (over != null && over != screen && !over.ClassListContains(ItemClass))
+            while (over != null && over != screen && !over.ClassListContains(itemClass))
             {
                 over = over.parent;
             }

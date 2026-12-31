@@ -14,17 +14,19 @@
 .card__scroll { flex-shrink: 1; }
 .card--wide .card__scroll { flex-grow: 1; }
 .card__foot { flex-shrink: 0; padding: 0 32px 22px 32px; }
+/* why the game stopped by itself */
+.card .card__reason { flex-shrink: 0; max-width: 700px; margin: 18px 32px 0 32px; padding: 12px 18px; border-width: 3px; border-color: var(--osb-accent); border-radius: 14px; background-color: var(--osb-item); font-size: var(--osb-text-s); white-space: normal; }
 .page { padding: 18px 32px 18px 32px; }
 .card .note { margin: 0 0 10px 0; font-size: var(--osb-text-s); color: var(--osb-ink-soft); white-space: normal; }
 
-/* one thing has the focus: filled, ringed and slightly larger */
-.menu-item { margin: 5px 0 5px 0; min-height: 58px; border-width: 3px; border-color: var(--osb-item-line); border-radius: 14px; background-color: var(--osb-item); color: var(--osb-ink); font-size: var(--osb-text-m); transition-property: scale, background-color; transition-duration: var(--osb-time); }
-.menu-item:focus { border-color: var(--osb-focus-line); background-color: var(--osb-focus); color: var(--osb-focus-text); scale: 1.02 1.02; }
+/* one thing has the focus: filled and ringed. Not larger, or its edges would no longer line up with its neighbours. */
+.menu-item { margin: 5px 0 5px 0; min-height: 58px; border-width: 3px; border-color: var(--osb-item-line); border-radius: 14px; background-color: var(--osb-item); color: var(--osb-ink); font-size: var(--osb-text-m); transition-property: background-color; transition-duration: var(--osb-time); }
+.menu-item:focus { border-color: var(--osb-focus-line); background-color: var(--osb-focus); color: var(--osb-focus-text); }
 .menu-item:disabled { opacity: 0.5; }
 .button { padding: 6px 28px 6px 28px; background-image: none; -unity-text-align: middle-center; }
 
-.tabs { flex-shrink: 0; flex-direction: row; padding: 16px 32px 0 32px; }
-.tab { flex-grow: 1; margin: 0 4px 0 4px; padding: 4px 18px 4px 18px; background-image: none; font-size: var(--osb-text-s); -unity-text-align: middle-center; border-color: rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0); }
+.tabs { flex-shrink: 0; flex-direction: row; column-gap: var(--osb-gap-s); padding: 16px 32px 0 32px; }
+.tab { flex-grow: 1; margin: 0; padding: 4px 18px 4px 18px; background-image: none; font-size: var(--osb-text-s); -unity-text-align: middle-center; border-color: rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0); }
 .tab--on { -unity-font-style: bold; border-bottom-color: var(--osb-card-line); border-radius: 0; }
 .tab:focus { border-radius: 14px; border-color: var(--osb-focus-line); }
 
@@ -45,17 +47,28 @@
 .log-line .log-line__time { width: auto; min-width: 100px; margin: 0 0 0 14px; font-size: var(--osb-text-s); color: var(--osb-ink-soft); }
 .log-line__text { flex-grow: 1; flex-shrink: 1; flex-basis: 0; font-size: var(--osb-text-s); white-space: normal; }
 
-.help { flex-shrink: 0; flex-direction: row; align-items: center; margin-top: 16px; padding: 7px 10px 7px 12px; }
+.help { flex-shrink: 0; flex-direction: row; align-items: center; margin-top: 16px; padding: 8px 0 8px 10px; }
 .help__part { flex-direction: row; align-items: center; }
-.help__text { margin: 0 28px 0 0; font-size: var(--osb-text-s); }
-.help .osb-chip { margin-right: 10px; }
+.help__text { margin: 0 var(--osb-plate-end) 0 0; font-size: var(--osb-text-s); }
 
-.unity-scroller--vertical { width: 14px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+/* it lies in the margin of the card, so what scrolls stays as wide as what does not */
+.unity-scroller--vertical { position: absolute; right: 9px; top: 0; bottom: 0; width: 14px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
 .unity-scroller--vertical > .unity-scroller__low-button { display: none; }
 .unity-scroller--vertical > .unity-scroller__high-button { display: none; }
 .unity-scroller--vertical > .unity-slider { margin: 6px 0 6px 0; }
 .unity-scroller--vertical .unity-base-slider__tracker { border-width: 0; background-color: rgba(0, 0, 0, 0); }
 .unity-scroller--vertical .unity-base-slider__dragger { left: 2px; width: 10px; border-width: 0; border-radius: 5px; background-color: var(--osb-item-line); }
+
+/* a question on top of a card. Question.uxml */
+.ask { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; border-radius: 20px; background-color: rgba(6, 24, 28, 0.62); }
+.ask__card { width: 720px; max-width: 94%; padding: 24px 32px 22px 32px; border-width: 3px; border-color: var(--osb-focus-line); border-radius: 22px; background-color: var(--osb-card); }
+.ask__title { font-size: var(--osb-text-l); -unity-font-style: bold; white-space: normal; }
+.card .ask__text { margin: 10px 0 16px 0; font-size: var(--osb-text-s); white-space: normal; }
+.ask__time { height: 14px; margin-bottom: 14px; border-radius: 7px; background-color: rgb(214, 226, 220); }
+.ask__time-left { height: 100%; border-radius: 7px; background-color: rgb(43, 128, 173); }
+.osb-high-contrast .ask { background-color: rgba(0, 0, 0, 0.8); }
+.osb-high-contrast .ask__time { background-color: rgb(70, 70, 70); }
+.osb-high-contrast .ask__time-left { background-color: rgb(255, 255, 255); }
 
 /* developers only: small text is fine here */
 .debug { position: absolute; left: 1%; top: 8%; flex-direction: row; }

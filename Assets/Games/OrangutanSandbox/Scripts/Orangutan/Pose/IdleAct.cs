@@ -24,5 +24,7 @@ namespace OrangutanSandbox
         Cheer,
         /// <summary>Bats at a gull that flies up.</summary>
         Swat,
+        /// <summary>Drinks the can in its hand. Never by itself: see OrangutanPose.Drink, and OrangutanPose.Lounge for the beach chair.</summary>
+        Drink,
     }
 }

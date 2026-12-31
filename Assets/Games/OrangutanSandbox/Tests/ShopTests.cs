@@ -104,7 +104,8 @@ namespace OrangutanSandbox.Tests
             Press(Confirm);
             Assert.IsTrue(stage.Cosmetics.Owns(beanie), Screen.Status);
             Assert.AreEqual(10, Coins);
-            Assert.AreEqual("10", stage.Part<Label>("shopCoins").text);
+            var purse = stage.Part<CoinPurse>("shopCoins");
+            Assert.AreEqual("40 -30", purse.Number + " " + purse.Change);
             StringAssert.Contains(beanie.Id, File.ReadAllText(stage.Cosmetics.Store.FilePath));
             if (stage.Cosmetics.Worn(CosmeticSlot.Head) != beanie)
             {
@@ -258,6 +259,36 @@ namespace OrangutanSandbox.Tests
         }
 
         [UnityTest]
+        public IEnumerator ACanOfBeerIsBoughtAndDrunk()
+        {
+            ShopCounter counter = Counter("Market");
+            int place = counter.Shop.Goods.ToList().FindIndex(g => g.Prop != null && g.Prop.TypeName == "Can of beer");
+            Assert.GreaterOrEqual(place, 0);
+            PropItem can = counter.StockOf(counter.Shop.Goods[place].Prop).Prop;
+            yield return StandAt("Market");
+            Give(5);
+            Ape.PressInteract();
+            yield return CosmeticStage.Settle();
+            for (int i = 0; i < place; i++)
+            {
+                UiPress.Move(stage.Menus, NavigationMoveEvent.Direction.Right);
+            }
+            yield return CosmeticStage.Settle();
+            StyleCapture.Shot("shop_Market_beer");
+            Assert.AreEqual("Buy for 5", Confirm.text);
+            Press(Confirm);
+            Assert.AreSame(can, Ape.Carried);
+            Assert.AreEqual(0, Coins);
+            Game.Menus.Resume();
+            yield return stage.StandAt(new Vector3(74f, 0.3f, 7f), 180f);
+            Assert.AreEqual(Interaction.Drink, Ape.Interaction);
+            Ape.PressInteract();
+            yield return StyleCapture.Wait(can.Drink.Config.Seconds + 0.5f);
+            Assert.IsTrue(can.Drink.IsEmpty);
+            Assert.AreEqual(0, Coins, "Drinking brings nothing");
+        }
+
+        [UnityTest]
         public IEnumerator TheMarketBuysFruitButNotItsOwnCratesAndTrolleys()
         {
             ShopDefinition market = Counter("Market").Shop;
@@ -385,6 +416,21 @@ namespace OrangutanSandbox.Tests
             {
                 CollectionAssert.IsEmpty(counter.Shop.Goods.Where(g => g.Outfit != null && hidden.Contains(g.Outfit)).Select(g => g.Title));
             }
+        }
+
+        [UnityTest]
+        public IEnumerator CoinsThatCouldNotBePaidBackAreTriedAgain()
+        {
+            Give(5);
+            using (CosmeticStage.BlockSaving())
+            {
+                Game.Wallet.Refund(20);
+                Assert.AreEqual(5, Coins);
+            }
+            yield return new WaitForSecondsRealtime(2f);
+            Assert.AreEqual(25, Coins);
+            yield return new WaitForSecondsRealtime(1.5f);
+            Assert.AreEqual(25, Coins, "They came twice");
         }
 
         private static ShopCounter Counter(string shop) => ShopCounter.Placed.First(c => c.Shop.name == shop);

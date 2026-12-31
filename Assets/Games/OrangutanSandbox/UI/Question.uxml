@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="ask__card">
+        <ui:Label name="askTitle" text="Jump, grab, let go" class="ask__title" />
+        <ui:Label name="askText" text="Press the new key or mouse button. Esc cancels." class="ask__text" />
+        <ui:VisualElement name="askTime" class="ask__time"><ui:VisualElement name="askTimeLeft" class="ask__time-left" /></ui:VisualElement>
+        <ui:Button name="askFirst" text="Cancel" class="menu-item button" />
+        <ui:Button name="askSecond" text="Choose another" class="menu-item button" />
+        <ui:Button name="askThird" text="Swap" class="menu-item button" />
+    </ui:VisualElement>
+</ui:UXML>

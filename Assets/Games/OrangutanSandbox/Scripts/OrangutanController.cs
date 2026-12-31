@@ -4,7 +4,7 @@ using UnityEngine;
 namespace OrangutanSandbox
 {
     public enum ApeState { Ground, Air, Reach, Swing, Cart, Flop, Climb, Mantle, Vault }
-    public enum Interaction { None, EnterCart, LeaveCart, PickUp, PutDown, Snatch, GiveBack }
+    public enum Interaction { None, EnterCart, LeaveCart, PickUp, PutDown, Snatch, GiveBack, Drink }
 
     /// <summary>
     /// The orangutan. One traversal button (Space) does everything: jump, reach for a hold, let go towards the next one,
@@ -30,6 +30,7 @@ namespace OrangutanSandbox
         const float MostLate = 0.4f;         // s, by which a flight may take longer than planned
         const float WallAhead = 0.6f;       // m
         const float SoftHit = 3f;           // m/s, into a wall next to a hold
+        const float SlowestGrab = 3f;       // m/s; no slower than this at the end of a flight that ran into something
         const float Bump = 4f;              // m/s, lost in one step: it ran into something
         const float LeapTiming = 0.04f;      // a leap from the cart flies a little faster than a jump, but is no timed release
 
@@ -137,7 +138,7 @@ namespace OrangutanSandbox
                 if (State == ApeState.Cart && NearProp == null) return Interaction.LeaveCart;
                 if (NearCart) return Interaction.EnterCart;
                 if (NearPerson != null && (Carried != null || NearPerson.Things.Loot != null)) return Carried != null ? Interaction.GiveBack : Interaction.Snatch;
-                if (Carried != null) return Interaction.PutDown;
+                if (Carried != null) return pose.IsDrinking ? Interaction.None : State == ApeState.Ground && Carried.Drink != null && !Carried.Drink.IsEmpty ? Interaction.Drink : Interaction.PutDown;
                 return NearProp != null ? Interaction.PickUp : Interaction.None;
             }
         }
@@ -278,7 +279,7 @@ namespace OrangutanSandbox
             }
             var now = input.Current;
             var use = State == ApeState.Cart ? now.CartUse : now.Use;
-            var f = Vector3.ProjectOnPlane(game.Cam.Forward, Vector3.up).normalized;
+            var f = Vector3.ProjectOnPlane(game.Cam.StickForward, Vector3.up).normalized;
             rawStick = now.Move;
             MoveInput = f * now.Move.y + Vector3.Cross(Vector3.up, f) * now.Move.x;
             if (State == ApeState.Cart) cart.Drive(now.Throttle, now.Steer, now.Handbrake);
@@ -658,14 +659,14 @@ namespace OrangutanSandbox
             reachStuck = isHeldUp ? reachStuck + dt : 0f;
             reachFrom = at;
             reachGap = to.magnitude;
+            if (lastHold != null && !reachCart) GoOnAfterBump(to, dt);
             // the last part of a flight that was held up is the shortest way there
             Vector3 arc = reachCart || t > reachLeft + 1e-4f ? GripRules.ArcVelocity(to, t, t, reachGravity)
                 : FlightPath.Velocity(to, Body.linearVelocity, arrival + HoldVelocity, reachLeft, reachAll, reachRise, dt);
             float reached = (reachCart ? cart.SeatPosition + Vector3.up * CentreHeight - Centre : to).magnitude;
             if (!reachCart && isTimeUp && reached < CatchDistance) { Arrive(); Swing(dt); return; }
-            reachBumped |= (Body.linearVelocity - reachWanted).magnitude > Bump;
             bool isLate = (arc - Body.linearVelocity).magnitude > 1.3f * Tuning.FlightPull * dt
-                || reachBumped && reachLeft > 2f * dt && FlightPath.PullAtEnd(to, Body.linearVelocity, arrival + HoldVelocity, reachLeft) > Tuning.FlightPull;
+                || reachBumped && reachLeft > 2f * dt && HasToRush(to);
             if (lastHold != null && !reachCart && reachLate < MostLate && isLate)
             {
                 // held up, or turned round: it takes longer, instead of making up for it with a speed no arm can stop
@@ -696,6 +697,42 @@ namespace OrangutanSandbox
                 Body.linearVelocity = Vector3.ClampMagnitude(Body.linearVelocity, 5f);
                 Enter(ApeState.Air);
             }
+        }
+
+        /// <summary>It would come in too fast to be stopped by an arm.</summary>
+        bool HasToRush(Vector3 to)
+        {
+            var pull = FlightPath.PullAtEnd(to, Body.linearVelocity, arrival + HoldVelocity, reachLeft);
+            return pull.magnitude > Tuning.FlightPull && Vector3.Dot(pull, arrival) < 0f;
+        }
+
+        /// <summary>
+        /// Something on the way took speed or gave it another direction. From there it is a new flight to the same hold. With the time
+        /// and the speed at the end that it had before, it could be there too early, and would stop in the air to wait and speed up
+        /// again. So it arrives slower, and sooner if that is not enough. Being too late is another matter: see MostLate.
+        /// </summary>
+        void GoOnAfterBump(Vector3 to, float dt)
+        {
+            var now = Body.linearVelocity;
+            bool isNew = (now - reachWanted).magnitude > Bump;
+            reachBumped |= isNew;
+            float way = to.magnitude;
+            if (!reachBumped || reachLeft < 2.5f * dt || way < 0.05f) return;
+            float has = Vector3.Dot(now, to) / way, end = Vector3.Dot(arrival + HoldVelocity, to) / way, all = reachLeft;
+            float even = 2f * way / reachLeft - has;        // the speed at the end with which it never gets slower than at both ends
+            if (end > 0.1f && end > even)
+            {
+                float slower = Mathf.Max(even, Mathf.Min(SlowestGrab, end));
+                arrival *= slower / end;
+                reachLeft = Mathf.Clamp(Mathf.Ceil(2f * way / ((has + slower) * dt)) * dt, 2f * dt, reachLeft);
+            }
+            if (!isNew)
+            {
+                reachAll -= all - reachLeft;
+                return;
+            }
+            reachAll = reachLeft;
+            reachRise = FlightPath.Rise(reachGravity, reachAll, now, arrival + HoldVelocity);
         }
 
         void Arrive()
@@ -1065,7 +1102,8 @@ namespace OrangutanSandbox
                     Carried.PickUp(pose.CarryHand);
                     game.Audio.Play("pickup", 0.6f, 0.1f);
                     break;
-                case Interaction.PutDown: DropCarried(Velocity + Quaternion.Euler(0f, Facing, 0f) * Vector3.forward * 1.2f); break;
+                case Interaction.PutDown: PutDown(); break;
+                case Interaction.Drink: pose.Drink(); break;
                 case Interaction.PickUp:
                     Carried = NearProp;
                     Carried.PickUp(pose.CarryHand);
@@ -1073,6 +1111,8 @@ namespace OrangutanSandbox
                     break;
             }
         }
+
+        void PutDown() => DropCarried(Velocity + Quaternion.Euler(0f, Facing, 0f) * Vector3.forward * 1.2f);
 
         public void Throw()
         {
@@ -1106,7 +1146,9 @@ namespace OrangutanSandbox
             Blowing = false;
             var f = Quaternion.Euler(0f, Facing, 0f) * Vector3.forward;
             var aim = v.magnitude > 5f ? Vector3.ProjectOnPlane(v, Vector3.up).normalized : f;
-            p.Release(Centre + aim * (State == ApeState.Cart ? 1.5f : 0.75f) + Vector3.up * (State == ApeState.Cart ? 0.9f : 0.45f), v);
+            var from = Centre + aim * (State == ApeState.Cart ? 1.5f : 0.75f) + Vector3.up * (State == ApeState.Cart ? 0.9f : 0.45f);
+            if (pose.HoldsUp(p.Drink)) from = p.Drink.transform.TransformPoint(p.Drink.Middle);      // from the mouth it falls where it is
+            p.Release(from, v);
         }
 
         void UpdateBlower()

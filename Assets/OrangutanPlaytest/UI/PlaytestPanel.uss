@@ -1,37 +1,28 @@
-/* Style A: cream card, dark teal header and text, yellow for the one thing to press first.
-   The panel is 800 high whatever the window: 1 here is 1.35 pixels at 1920x1080, so 20 is the smallest text (27 pixels). */
-#overlay { flex-grow: 1; align-items: center; justify-content: center; }
-#card { width: 580px; border-radius: 22px; background-color: rgb(250, 243, 226); color: rgb(18, 58, 66); }
+/* The first screen: the menus of the town, with one card of its own. Pixels at 1920x1080. Colours and text sizes: StyleA.uss of the town. */
+#overlay { flex-grow: 1; }
+#card { width: 784px; max-width: 100%; max-height: 100%; border-width: 2px; border-color: var(--osb-card-line); border-radius: 30px; background-color: var(--osb-card); color: var(--osb-ink); }
 
-.header { flex-direction: row; align-items: flex-end; justify-content: space-between; padding: 8px 28px 9px 28px; border-bottom-width: 5px; border-bottom-color: rgb(255, 199, 44); border-top-left-radius: 22px; border-top-right-radius: 22px; background-color: rgb(17, 66, 76); }
-.title { margin: 0; padding: 0; font-size: 42px; -unity-font-style: bold; color: rgb(255, 250, 236); }
-.subtitle { margin: 0 0 7px 0; padding: 0; font-size: 20px; color: rgb(168, 218, 209); }
-.body { padding: 16px 28px 12px 28px; }
+.header { flex-shrink: 0; flex-direction: row; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; padding: 8px 38px 9px 38px; border-bottom-width: 6px; border-bottom-color: var(--osb-accent); border-top-left-radius: 28px; border-top-right-radius: 28px; background-color: var(--osb-head); }
+.title { margin: 0; padding: 0; font-size: 56px; -unity-font-style: bold; color: rgb(255, 250, 236); }
+.subtitle { margin: 0 0 9px 0; padding: 0; font-size: var(--osb-text-s); color: var(--osb-head-soft); }
+.body { flex-shrink: 1; }
+.pages { padding: 16px 38px 6px 38px; }
+.foot { flex-shrink: 0; padding: 6px 38px 12px 38px; }
 
-.section { margin: 14px 0 2px 0; padding: 0; font-size: 20px; -unity-font-style: bold; }
+.section { margin: 14px 0 2px 0; padding: 0; font-size: var(--osb-text-s); -unity-font-style: bold; }
 .section--first { margin-top: 0; }
-.hint { margin: 4px 0 0 0; padding: 0; font-size: 20px; color: rgb(66, 94, 97); white-space: normal; -unity-text-align: middle-center; }
-.row { flex-direction: row; }
-.status { margin: 12px 0 0 0; padding: 8px 14px; min-height: 68px; border-radius: 12px; background-color: rgb(224, 236, 226); font-size: 20px; white-space: normal; -unity-text-align: middle-left; }
-.revision { margin: 6px 0 0 0; padding: 0; font-size: 20px; color: rgb(66, 94, 97); -unity-text-align: middle-center; }
-.code { margin: 2px 0 2px 0; padding: 4px; border-radius: 12px; background-color: rgb(17, 66, 76); color: rgb(255, 250, 236); font-size: 58px; -unity-font-style: bold; letter-spacing: 8px; -unity-text-align: middle-center; white-space: pre; }
+.hint { margin: 5px 0 0 0; padding: 0; font-size: var(--osb-text-s); color: var(--osb-ink-soft); white-space: normal; -unity-text-align: middle-center; }
+.row { flex-direction: row; column-gap: var(--osb-gap-s); }
+.status { margin: 0; padding: 8px 18px; min-height: 86px; border-width: 2px; border-color: var(--osb-item-line); border-radius: 16px; background-color: var(--osb-item); font-size: var(--osb-text-s); white-space: normal; -unity-text-align: middle-left; }
+.revision { margin: 6px 0 0 0; padding: 0; font-size: var(--osb-text-s); color: var(--osb-ink-soft); -unity-text-align: middle-center; }
+.code { margin: 2px 0 2px 0; padding: 2px; border-width: 2px; border-color: var(--osb-card-line); border-radius: 16px; background-color: var(--osb-head); color: rgb(255, 250, 236); font-size: 76px; -unity-font-style: bold; letter-spacing: 10px; -unity-text-align: middle-center; white-space: pre; }
 
-#card Button { flex-grow: 1; min-height: 46px; margin: 6px 0 0 0; border-width: 3px; border-color: rgb(17, 66, 76); border-radius: 12px; font-size: 21px; background-image: none; background-color: rgb(255, 252, 243); color: rgb(17, 66, 76); transition-property: background-color, scale; transition-duration: 0.12s; }
-#card Button:hover { background-color: rgb(214, 234, 226); }
-#card Button:active { background-color: rgb(190, 218, 210); }
+#card Button { flex-grow: 1; min-height: 62px; margin: 8px 0 0 0; border-width: 4px; border-color: var(--osb-card-line); border-radius: 16px; font-size: var(--osb-text-m); background-image: none; background-color: var(--osb-item); color: var(--osb-ink); transition-property: background-color; transition-duration: var(--osb-time); }
 #card Button:disabled { opacity: 0.42; }
-#card Button.primary { min-height: 56px; border-color: rgb(226, 158, 12); font-size: 24px; -unity-font-style: bold; background-color: rgb(255, 199, 44); }
-#card Button.primary:hover { background-color: rgb(255, 214, 92); }
-#card Button.primary:active { background-color: rgb(244, 182, 22); }
-/* one thing has the focus: filled, ringed and slightly larger, as in the menus of the town */
-#card Button:focus { border-color: rgb(255, 199, 44); background-color: rgb(17, 66, 76); color: rgb(255, 250, 236); scale: 1.02 1.02; }
+#card Button.primary { min-height: 72px; border-color: rgb(226, 158, 12); -unity-font-style: bold; background-color: rgb(255, 199, 44); color: rgb(17, 66, 76); }
+.osb-high-contrast #card Button.primary { border-color: var(--osb-accent); background-color: var(--osb-item); color: var(--osb-ink); }
+/* one thing has the focus: filled and ringed, as in the menus of the town */
+#card Button:focus, .osb-high-contrast #card Button.primary:focus { border-color: var(--osb-focus-line); background-color: var(--osb-focus); color: var(--osb-focus-text); }
 
-#card Button.key { flex-basis: 0; min-height: 40px; margin: 4px 2px 0 2px; padding: 0; font-size: 23px; -unity-font-style: bold; }
-#card Button.key:focus { scale: 1.08 1.08; }
-#card Button.half, #card #hostLocal, #card #joinLocal { flex-basis: 0; margin-left: 2px; margin-right: 2px; }
-
-#help { position: absolute; right: 5%; bottom: 5%; flex-direction: row; align-items: center; padding: 6px 4px 6px 12px; border-radius: 14px; background-color: rgba(9, 34, 40, 0.84); }
-.cg-key { flex-direction: row; align-items: center; margin-right: 16px; }
-.cg-key__chip { margin: 0 8px 0 0; padding: 0 6px; min-width: 30px; height: 30px; border-radius: 7px; background-color: rgb(255, 250, 236); color: rgb(14, 38, 44); font-size: 20px; -unity-font-style: bold; -unity-text-align: middle-center; }
-.cg-key--pad .cg-key__chip { border-radius: 15px; }
-.cg-key__text { margin: 0; padding: 0; color: rgb(255, 250, 236); font-size: 20px; }
+#card Button.key { flex-basis: 0; min-height: 54px; padding: 0; -unity-font-style: bold; }
+#card Button.half, #card #hostLocal, #card #joinLocal { flex-basis: 0; }

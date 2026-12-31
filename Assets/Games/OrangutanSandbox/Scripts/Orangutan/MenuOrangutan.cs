@@ -19,6 +19,9 @@ namespace OrangutanSandbox
         [SerializeField, Tooltip("What it faces with its head. Set where it is placed.")]
         [OptionalReference("The prefab cannot know the scene. Without it, it looks straight ahead.")]
         private Transform looksAt;
+        [SerializeField, Tooltip("It lies in this beach chair. What it holds hangs on its CarryHand. Set where it is placed.")]
+        [OptionalReference("Without a chair it stands.")]
+        private BeachChair liesIn;
         [SerializeField, Tooltip("Worn from the start. A place that is not named keeps what is built into the model, the sunglasses.")]
         private CosmeticDefinition[] outfit = { };
         [SerializeField, Tooltip("Takes off the sunglasses when the outfit has nothing for the eyes.")]
@@ -71,6 +74,10 @@ namespace OrangutanSandbox
         private void Awake()
         {
             pose.Init(this, null);
+            if (liesIn != null)
+            {
+                pose.LieIn(liesIn);
+            }
             waited = pause - startsAfter;
         }
 

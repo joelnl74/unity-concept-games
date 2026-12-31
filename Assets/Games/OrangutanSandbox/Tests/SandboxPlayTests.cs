@@ -98,12 +98,27 @@ namespace OrangutanSandbox.Tests
                 foreach (var m in r.sharedMaterials)
                     Assert.IsTrue(m != null && m.shader.name != "Hidden/InternalErrorShader", r.name + " has a broken material");
             Shot("start");
-            var map = game.Hud.GetComponentInChildren<UIDocument>().rootVisualElement.Q("mapPicture").resolvedStyle.backgroundImage.texture;
+            var map = Copy(game.Hud.GetComponentInChildren<UIDocument>().rootVisualElement.Q("mapPicture").resolvedStyle.backgroundImage.texture, 1024);
             if (!string.IsNullOrEmpty(ShotDir)) File.WriteAllBytes(Path.Combine(ShotDir, "map.png"), map.EncodeToPNG());
             if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
-                Assert.Greater(map.GetPixels32(5).Select(c => c.r / 16 * 256 + c.g / 16 * 16 + c.b / 16).Distinct().Count(), 20, "The map is blank");
+                Assert.Greater(map.GetPixels32().Where((_, i) => i % 97 == 0).Select(c => c.r / 16 * 256 + c.g / 16 * 16 + c.b / 16).Distinct().Count(), 20, "The map is blank");
             game.Ape.transform.Find("Visual").rotation = Quaternion.identity;
             var cam = game.Cam.Cam.transform; cam.position = game.Ape.transform.position + new Vector3(2.2f, 1.1f, 1.1f); cam.LookAt(game.Ape.Centre); Shot("face");
+        }
+
+        /// <summary>The map is only on the graphics card, so its picture is drawn once more to read it.</summary>
+        static Texture2D Copy(Texture picture, int size)
+        {
+            var target = RenderTexture.GetTemporary(size, size, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(picture, target);
+            var before = RenderTexture.active;
+            RenderTexture.active = target;
+            var copy = new Texture2D(size, size, TextureFormat.RGB24, false);
+            copy.ReadPixels(new Rect(0, 0, size, size), 0, 0);
+            copy.Apply();
+            RenderTexture.active = before;
+            RenderTexture.ReleaseTemporary(target);
+            return copy;
         }
 
         [UnityTest]

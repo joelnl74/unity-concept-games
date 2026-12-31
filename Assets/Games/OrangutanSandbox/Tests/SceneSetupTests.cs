@@ -57,6 +57,31 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual(props + 1, propsNow);
         }
 
+        /// <summary>Loose things sleep until somebody touches them, so one that is placed too high stays in the air.</summary>
+        [UnityTest]
+        public IEnumerator NoPropHangsInTheAir()
+        {
+            const float Lift = 0.1f, Reach = 1f, MostGap = 0.015f;
+            yield return Load();
+            var hanging = new List<string>();
+            foreach (var p in game.Level.Props)
+            {
+                if (p.Held || p.Body.isKinematic) continue;
+                var stands = p.transform.position;
+                p.transform.position = stands + Vector3.up * Lift;      // a sweep does not see what it already touches
+                Physics.SyncTransforms();
+                bool isAbove = p.Body.SweepTest(Vector3.down, out var below, Reach, QueryTriggerInteraction.Ignore);
+                p.transform.position = stands;
+                Physics.SyncTransforms();
+                float gap = isAbove ? below.distance - Lift : Reach;
+                if (gap > MostGap)
+                {
+                    hanging.Add(p.name + " at " + stands + " hangs " + (gap * 100f).ToString("0.0") + " cm above " + (isAbove ? below.collider.name : "nothing"));
+                }
+            }
+            Assert.IsEmpty(hanging, string.Join("\n", hanging));
+        }
+
         [UnityTest]
         public IEnumerator EverySoundIsInTheLibrary()
         {

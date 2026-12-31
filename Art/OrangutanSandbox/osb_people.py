@@ -114,6 +114,7 @@ class P:
 
     def __init__(self):
         self.v, self.f, self.uv, self.m, self.s = [], [], [], [], []
+        self.flat = []                                           # (first face, end, normal) of open sheets, which make() would turn either way
 
     def add(self, vs, fs, col, smooth=True, look="matte", uvs=None):
         """col is a colour or a pattern; for a pattern uvs gives (u, v) from 0 to 1 per corner of each face."""
@@ -230,6 +231,11 @@ class P:
         bm = bmesh.new()
         bm.from_mesh(me)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.faces.ensure_lookup_table()
+        for first, end, n in self.flat:
+            for f in bm.faces[first:end]:
+                if f.normal.dot(n) < 0:
+                    f.normal_flip()
         bm.to_mesh(me)
         bm.free()
         me.update()
@@ -802,13 +808,33 @@ def person_f(c):
 
 
 # ---------------------------------------------------------------- what they carry
+def picture(b, y, z, w, h):
+    """What is being filmed, lit, on a screen that faces +Y: sky, a hill, the sun going down behind it and a bar with a red button.
+    One plane without overlaps, so nothing flickers. The glow makes every colour far brighter, so these are the dark ones."""
+    first, bar, n = len(b.f), .15, 14
+    def cell_(u0, u1, low, high, col):
+        """From u0 to u1 of the width; low and high are the heights at both ends."""
+        if max(high[0] - low[0], high[1] - low[1]) > 1e-4:
+            b.add([(w * (u - .5), y, z + h * (v - .5)) for u, v in ((u0, low[0]), (u0, high[0]), (u1, high[1]), (u1, low[1]))], [[0, 1, 2, 3]], col, False, "glow")
+    hill = lambda u: .34 + .16 * math.sin(u * 5.2 + .4)
+    sun = lambda u: max(hill(u), .42 + .34 * math.sqrt(max(0, 1 - ((u - .66) / .15) ** 2)) if abs(u - .66) < .15 else 0)
+    us = sorted({bar + (1 - bar) * i / n for i in range(n + 1)} | {.51, .53, .66, .79, .81})
+    for a, c in zip(us, us[1:]):
+        cell_(a, c, (0, 0), (hill(a), hill(c)), "rubber")
+        cell_(a, c, (hill(a), hill(c)), (sun(a), sun(c)), "mustard_d")
+        cell_(a, c, (sun(a), sun(c)), (1, 1), "cap_blue_d")
+    for low, high, col in ((0, .38, "dead"), (.38, .62, "case_red"), (.62, 1, "dead")):
+        cell_(0, bar, (low, low), (high, high), col)
+    b.flat.append((first, len(b.f), V((0, 1, 0))))
+
+
 def phone(c, name, case):
     """Origin in the middle, screen towards the holder (+Y), lens away from them (-Y). Wide side along X, as when filming."""
     root = empty(name, (0, 0, 0), c)
     b = P()
     b.box((0, 0, 0), (.196, .020, .104), case, .009)
     b.box((0, .0105, 0), (.178, .004, .088), "dead", .0018, "gloss")
-    b.box((0, .0125, 0), (.166, .002, .078), "screen_on", .0008, "glow")
+    picture(b, .0135, 0, .166, .078)
     b.box((.062, -.012, .022), (.046, .008, .042), "dead", .004)
     for z in (.032, .012):
         b.ball((.062, -.016, z), (.0085, .004, .0085), "lens", 10, 6, "gloss")
@@ -847,7 +873,7 @@ def camera(c):
     b.ball((-.006, -.114, .012), (.010, .003, .008), "eye_white", 8, 6, "glow")
     b.tube([(-.068, .004, .060), (-.068, .004, .072)], [.012, .012], "shoe_red", 12, 1)
     b.tube([(.066, .004, .058), (.066, .004, .074)], [.016, .015], "metal", 14, 1)
-    b.box((0, .040, -.004), (.108, .004, .070), "screen_on", .0015, "glow")
+    picture(b, .042, -.004, .108, .070)
     b.make("Camera_Body", c, root)
     b = P()
     b.box((0, .0415, -.004), (.110, .004, .072), "dead", .0015, "gloss")

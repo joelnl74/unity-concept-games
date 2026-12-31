@@ -1113,6 +1113,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "Erase",
+                    "type": "Button",
+                    "id": "5b0d0b1e-6a53-4b0e-9d0c-2f6f1f0f7c41",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -1476,6 +1486,17 @@
                     "processors": "",
                     "groups": "Gamepad",
                     "action": "NextPage",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c7a4c1de-0b42-4c39-8a35-91d1f6f3b2aa",
+                    "path": "<Gamepad>/buttonWest",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Erase",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

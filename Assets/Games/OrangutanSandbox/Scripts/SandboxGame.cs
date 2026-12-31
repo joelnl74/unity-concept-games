@@ -55,7 +55,7 @@ namespace OrangutanSandbox
         /// <summary>The hour of the day. Missions hold it with Day.Hold(18.5f) and let go with Day.Release().</summary>
         public DayClock Day => day;
 
-        public bool InputBlocked => ConceptRuntime.Paused || menus.IsOpen || menus.IsDebugOpen || IsWaiting;
+        public bool InputBlocked => ConceptRuntime.Paused || menus.IsOpen || IsHomeOpen || menus.IsDebugOpen || IsWaiting;
         public bool ShakeAllowed => ConceptSettings.ScreenShake && !Options.ReduceMotion;
         public int HoldsThisStunt { get; private set; }
         public int StuntsDone { get; private set; }
@@ -289,7 +289,13 @@ namespace OrangutanSandbox
         public string Title => "Orangutan Sandbox";
         public void OnPauseChanged(bool paused) { }
         public bool OnBack() => false;
-        public void ToggleMenu() => Menus.Back();
+        public void ToggleMenu()
+        {
+            if (Home == null || !Home.Page.TakeBack())
+            {
+                Menus.Back();
+            }
+        }
         public void ToggleDebug() => Menus.ToggleDebug();
 
         public IReadOnlyList<DebugCommand> DebugCommands => debug ??= MakeDebugCommands();

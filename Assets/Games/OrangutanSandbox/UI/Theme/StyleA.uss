@@ -26,6 +26,10 @@
     --osb-text-l: 40px;
     --osb-text-xl: 46px;
     --osb-text-chip: 40px;
+    /* between tiles, buttons and blocks; between small things in a row; after the last word on a plate */
+    --osb-gap: 14px;
+    --osb-gap-s: 8px;
+    --osb-plate-end: 22px;
 }
 
 /* text size setting */
@@ -69,6 +73,15 @@
 .osb-chip__text { margin: 0; padding: 0; font-size: var(--osb-text-s); -unity-font-style: bold; color: var(--osb-key-text); -unity-text-align: middle-center; }
 .osb-chip__shape { width: 56%; height: 56%; --shape-line: var(--osb-key-text); --shape-line-width: 4; }
 .osb-chip__picture { width: 100%; height: 100%; -unity-background-scale-mode: scale-to-fit; }
+
+/* Coins, the same everywhere. What came or went hangs beside the plate, slides in and joins the number. CoinPurse.cs */
+.purse { flex-shrink: 0; flex-direction: row; align-items: center; padding: 5px 18px 5px 14px; border-width: 2px; border-color: var(--osb-plate-line); border-radius: 30px; }
+.purse__coin { flex-shrink: 0; width: 30px; height: 30px; margin-right: 10px; border-width: 5px; border-radius: 15px; border-color: rgb(196, 132, 20); background-color: rgb(255, 206, 74); }
+.purse .purse__number { margin: 0; padding: 0; font-size: var(--osb-text-m); -unity-font-style: bold; color: var(--osb-accent); }
+.purse__change { position: absolute; left: 100%; top: -2px; bottom: -2px; flex-direction: row; align-items: center; margin-left: var(--osb-gap-s); padding: 0 18px; border-width: 2px; border-color: var(--osb-plate-line); border-radius: 30px; background-color: var(--osb-plate); opacity: 0; translate: -20px 0; transition-property: opacity, translate; transition-duration: var(--osb-time); }
+.purse__change--on { opacity: 1; translate: 0 0; }
+.purse .purse__amount { margin: 0; padding: 0; font-size: var(--osb-text-m); -unity-font-style: bold; color: var(--osb-accent); white-space: nowrap; }
+.purse .purse__reason { margin: 0 0 0 10px; padding: 0; font-size: var(--osb-text-s); color: var(--osb-plate-text); white-space: nowrap; }
 
 /* kind of message: colour and sign, never colour alone */
 .osb-kind { flex-shrink: 0; width: var(--osb-text-chip); height: var(--osb-text-chip); border-radius: 30px; font-size: var(--osb-text-s); -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(14, 38, 44); background-color: rgb(140, 196, 255); }

@@ -90,7 +90,7 @@ namespace OrangutanSandbox.Tests
             yield return stage.Heard();
             Assert.IsTrue(Page.IsAsking);
             yield return Shoot("set_taken");
-            yield return stage.Key(Key.Enter);
+            yield return stage.Key(Key.UpArrow, Key.Enter);
             yield return Shoot("set_changed");
 
             Page.ShowList(1);

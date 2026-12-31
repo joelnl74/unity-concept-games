@@ -724,14 +724,14 @@ namespace OrangutanSandbox
             return Physics.Raycast(feet + d * (far + 0.3f) + Vector3.up * 0.8f, Vector3.down, 1.6f, Layers.World, QueryTriggerInteraction.Ignore);     // not off the edge of the quay
         }
 
-        /// <summary>Whoever touches a wall walks along it: pressing into it at a slant, the friction would hold them there for good.</summary>
+        /// <summary>Whoever touches a wall, a bin or somebody else walks along it, but not along an orangutan or what they came for: pressing into it at a slant, the friction would hold them there for good.</summary>
         Vector3 AlongWall(Vector3 walk, out bool blocked)
         {
             const float Radius = 0.2f, Touch = 0.1f;
             var feet = transform.position;
             RaycastHit touched = default;
             blocked = walk.sqrMagnitude > 0.01f && Physics.CapsuleCast(feet + Vector3.up * 0.55f, feet + Vector3.up * 1.4f, Radius, walk, out touched, Touch, Layers.Everything | (1 << Layers.Ape), QueryTriggerInteraction.Ignore);
-            if (!blocked || touched.collider.gameObject.layer != 0) return walk;
+            if (!blocked || touched.collider.gameObject.layer == Layers.Ape || IsTarget(touched)) return walk;
             var wall = Flat(touched.normal);
             float into = Vector3.Dot(walk, wall.normalized);
             if (wall.sqrMagnitude < 0.3f || into >= 0f) return walk;

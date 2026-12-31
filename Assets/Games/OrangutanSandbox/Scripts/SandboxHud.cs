@@ -13,7 +13,7 @@ namespace OrangutanSandbox
     [DefaultExecutionOrder(100)]     // after the camera, so markers do not trail behind the picture
     public class SandboxHud : MonoBehaviour
     {
-        const int MapPixels = 1024;
+        const int MapPixels = 2048;
         const float FadeRate = 7f;                  // per second: about 0.15 s
         const float PromptGap = 24f;                // panel pixels between the pinned point and its card
         const float MovingSpeed = 0.6f;
@@ -66,7 +66,8 @@ namespace OrangutanSandbox
 
         VisualElement root, layer, safe, mapWindow, promptCard, speechCard;
         HudPart job, map, mapPicture, apeArrow, cartDot, goalDot, partnerDot, prompt, diamond, speech, banner, hint, purse;
-        Label jobTitle, jobText, promptText, speechText, bannerTitle, bannerText, hintText, purseText;
+        Label jobTitle, jobText, promptText, speechText, bannerTitle, bannerText, hintText;
+        CoinPurse coins;
         KeyChip promptKey, hintKey;
         int coinsShown = -1;
         float purseUntil;
@@ -77,11 +78,13 @@ namespace OrangutanSandbox
         Townsperson speaker;
         HudAction promptAction;
         readonly ParkingGuide parking = new();
-        readonly NamedText take = new("Take "), takeFrom = new("Take the ");
+        readonly NamedText take = new("Take "), takeFrom = new("Take the "), takeDown = new("Take the "), hangUp = new("Hang up the ");
         TeachingHints teaching, driving;        // the first steps and the first drive; each waits while the other one fits
         bool hasDriven, isTeaching, wasInCart;
         readonly EdgeHint edgeHint = new EdgeHint();
         string title = "", task = "", promptVerb;
+        Vector2 speechPoint;
+        Rect speechRoom;
         float speechUntil, bannerAt = -10f, hintUntil, jobUntil;
 
         public ToastStack Toasts => toasts;
@@ -113,6 +116,7 @@ namespace OrangutanSandbox
             Follow(g.Ape, g.Cam.Cam);
             Labels ??= keys;
             game.Options.Changed += ApplyOptions;
+            if (game.HasShops) game.Wallet.Changed += OnCoins;
             mapWorld = mapCamera.orthographicSize * 2f;
             mapCentre = new Vector2(mapCamera.transform.position.x, mapCamera.transform.position.z);
             mapCamera.enabled = false;
@@ -157,6 +161,7 @@ namespace OrangutanSandbox
             promptText = Find<Label>("promptText");
             speech = new HudPart(Find<VisualElement>("speech"));
             speechCard = Find<VisualElement>("speechCard");
+            speechCard.RegisterCallback<GeometryChangedEvent>(_ => PlaceSpeech());
             speechText = Find<Label>("speechText");
             banner = new HudPart(Find<VisualElement>("banner"));
             bannerTitle = Find<Label>("bannerTitle");
@@ -164,8 +169,8 @@ namespace OrangutanSandbox
             hint = new HudPart(Find<VisualElement>("hint"));
             hintKey = Find<KeyChip>("hintKey");
             hintText = Find<Label>("hintText");
-            purse = new HudPart(Find<VisualElement>("purse"));
-            purseText = Find<Label>("purseText");
+            coins = Find<CoinPurse>("purse");
+            purse = new HudPart(coins);
             coinsShown = -1;
             toasts.Bind(Find<VisualElement>("toasts"));
             promptVerb = null;
@@ -188,7 +193,9 @@ namespace OrangutanSandbox
 
         void ApplyOptions()
         {
-            if (root != null) game.Options.ApplyTo(root, safe);
+            if (root == null) return;
+            game.Options.ApplyTo(root, safe);
+            root.Q(className: "corner").EnableInClassList("corner--plain", game.Options.Map == HudShow.Off);        // then the coins are alone there
         }
 
         void RefreshKeys()
@@ -213,7 +220,8 @@ namespace OrangutanSandbox
             var was = RenderTexture.active;
             RenderTexture.active = rt;
             mapTexture.ReadPixels(new Rect(0, 0, MapPixels, MapPixels), 0, 0);
-            mapTexture.Apply(true);
+            mapTexture.Compress(false);     // a sixth of the memory, and nobody sees it in so small a window
+            mapTexture.Apply(true, true);
             RenderTexture.active = was;
             RenderTexture.ReleaseTemporary(rt);
             RenderSettings.fog = fog;
@@ -235,7 +243,8 @@ namespace OrangutanSandbox
         {
             var show = game.Options.Map;
             if (ape.Velocity.sqrMagnitude > MovingSpeed * MovingSpeed) mapUntil = Time.time + mapStillTime;
-            map.Fade(show == HudShow.Always || show == HudShow.WhenNeeded && Time.time < mapUntil, 2f, Time.deltaTime);
+            bool wanted = show == HudShow.Always || show == HudShow.WhenNeeded && Time.time < mapUntil;
+            map.Fade(wanted && HasCorners, HasCorners ? 2f : FadeRate, Time.unscaledDeltaTime);       // a card stops the clock
             if (!map.Visible || mapScale <= 0f) return;
             var c = OnMap(ape.transform.position);
             mapPicture.Move(-c);
@@ -337,11 +346,13 @@ namespace OrangutanSandbox
             UpdatePurse();
             UpdateJob();
             var show = game.Options.Job;
-            var menu = game.Menus.Screen;       // the pause menu reminds of the job; the wide cards need its place
-            bool wanted = show == HudShow.Always || show == HudShow.WhenNeeded && (Time.time < jobUntil || menu == MenuScreen.Pause);
-            job.Fade(wanted && (menu == MenuScreen.None || menu == MenuScreen.Pause) && !PromptCovers(job.Element.layout, inside), FadeRate, Time.unscaledDeltaTime);
+            bool wanted = show == HudShow.Always || show == HudShow.WhenNeeded && (Time.time < jobUntil || game.Menus.Screen == MenuScreen.Pause);     // the pause menu reminds of it
+            job.Fade(wanted && HasCorners && !PromptCovers(job.Element.layout, inside), FadeRate, Time.unscaledDeltaTime);
             toasts.Tick(Time.unscaledDeltaTime);
         }
+
+        /// <summary>The one rule for job, map and coins: a wide card needs their corners. The small pause card leaves them alone.</summary>
+        bool HasCorners => !game.IsHomeOpen && game.Menus.Screen is (MenuScreen.None or MenuScreen.Pause);
 
         /// <summary>The job comes back for whoever sits down in the cart, and near the end of it says how far there is to go.</summary>
         void UpdateJob()
@@ -366,16 +377,23 @@ namespace OrangutanSandbox
         void UpdatePurse()
         {
             if (!game.HasShops) return;
+            CountCoins(null);
+            bool wanted = Time.unscaledTime < purseUntil || game.Menus.Screen == MenuScreen.Pause || game.CounterInReach != null || game.HomeOffer.Use == HomeUse.Plan;
+            purse.Fade(wanted && HasCorners, FadeRate, Time.unscaledDeltaTime);
+        }
+
+        void OnCoins()
+        {
+            if (Bind()) CountCoins(game.Wallet.Reason);
+        }
+
+        void CountCoins(string why)
+        {
             int now = game.Wallet.Coins;
-            if (now != coinsShown)
-            {
-                if (coinsShown >= 0) purseUntil = Time.unscaledTime + purseTime;
-                coinsShown = now;
-                purseText.text = now.ToString();
-            }
-            var menu = game.Menus.Screen;
-            bool wanted = Time.unscaledTime < purseUntil || menu == MenuScreen.Pause || game.CounterInReach != null;
-            purse.Fade(wanted && (menu == MenuScreen.None || menu == MenuScreen.Pause), FadeRate, Time.unscaledDeltaTime);
+            if (now == coinsShown) return;
+            if (coinsShown >= 0) purseUntil = Time.unscaledTime + purseTime;
+            coinsShown = now;
+            coins.Show(now, why);
         }
 
         /// <summary>The prompt stays with its hold, so the job gives way when a hold is in that corner.</summary>
@@ -390,20 +408,30 @@ namespace OrangutanSandbox
 
         void UpdateSpeech(Vector2 screen, Rect inside, float dt)
         {
-            Vector2 p = default;
-            bool talk = Time.time < speechUntil && speaker != null && ToPanel(speaker.transform.position + Vector3.up * 2f, screen, out p);
+            bool talk = Time.time < speechUntil && speaker != null && ToPanel(speaker.transform.position + Vector3.up * 2f, screen, out speechPoint);
             if (talk)
             {
-                var card = speechCard.layout.size;
-                if (card.x > 0f)        // the balloon is centred above the point and must stay on screen
-                {
-                    float half = card.x * 0.5f;
-                    p.x = Mathf.Clamp(p.x, inside.xMin + half, Mathf.Max(inside.xMin + half, inside.xMax - half));
-                    p.y = Mathf.Clamp(p.y, TopFor(p.x - half, p.x + half, inside) + card.y + PromptGap, inside.yMax);
-                }
-                speech.Move(p);
+                speechRoom = inside;
+                PlaceSpeech();
             }
             speech.Fade(talk, FadeRate, dt);
+        }
+
+        /// <summary>
+        /// The balloon is centred above the speaker and must stay on screen. Its size is known only after the layout, so this
+        /// runs again when that changes, before the balloon is drawn.
+        /// </summary>
+        void PlaceSpeech()
+        {
+            var card = speechCard.layout.size;
+            var p = speechPoint;
+            if (card.x > 0f)
+            {
+                float half = card.x * 0.5f;
+                p.x = Mathf.Clamp(p.x, speechRoom.xMin + half, Mathf.Max(speechRoom.xMin + half, speechRoom.xMax - half));
+                p.y = Mathf.Clamp(p.y, TopFor(p.x - half, p.x + half, speechRoom) + card.y + PromptGap, speechRoom.yMax);
+            }
+            speech.Move(p);
         }
 
         /// <summary>The highest a balloon may reach: below the banner while the two would cover each other.</summary>
@@ -464,6 +492,14 @@ namespace OrangutanSandbox
             else hint.Fade(Time.time < hintUntil, FadeRate, dt);
         }
 
+        string HomeVerb(in HomeOffer home) => home.Use switch
+        {
+            HomeUse.Plan => "Plan your home",
+            HomeUse.HangUp => hangUp.For(home.Hook.Gear.DisplayName),
+            HomeUse.TakeDown => takeDown.For(home.Hook.Gear.DisplayName),
+            _ => "Look at the board"
+        };
+
         static string VerbFor(TraverseOffer offer) => offer == TraverseOffer.Climb ? "Climb" : offer == TraverseOffer.Vault ? "Vault" : "Climb up";
 
         void UpdatePrompt(Vector2 screen, Rect inside)
@@ -485,10 +521,12 @@ namespace OrangutanSandbox
                 else if (use == Interaction.Snatch) { action = HudAction.Interact; verb = takeFrom.For(ape.NearPerson.Things.Loot.Definition.Label); at = ape.NearPerson.transform.position + Vector3.up * 1.9f; isGrab = false; }
                 else if (use == Interaction.GiveBack) { action = HudAction.Interact; verb = "Give it back"; at = ape.NearPerson.transform.position + Vector3.up * 1.9f; isGrab = false; }
                 else if (use == Interaction.PickUp && (ape.OnFeet || isParked)) { action = HudAction.Interact; verb = ape.NearProp.IsBlower ? "Leaf blower" : "Pick up"; at = ape.NearProp.Centre + Vector3.up * 0.25f; isGrab = false; }
+                else if (use == Interaction.Drink && verb == null) { action = HudAction.Interact; verb = ape.Carried.Drink.Config.Verb; at = ape.Centre + Vector3.up * 1.15f; }
                 if (game.PickupInReach is { } find) { action = HudAction.Interact; verb = take.For(find.Item.DisplayName); at = find.Point + Vector3.up * 0.25f; isGrab = false; }
                 else if (game.CounterInReach is { } counter) { action = HudAction.Interact; verb = ape.Carried != null && counter.Shop.WishFor(ape.Carried) != null ? "Sell or shop" : "Shop"; at = counter.SignPoint; isGrab = false; }
+                else if (game.HomeOffer is { Use: not HomeUse.None } home) { action = HudAction.Interact; verb = HomeVerb(home); at = home.Point; isGrab = false; }
                 if (verb == null && ape.CanClimbDown) { action = HudAction.Drop; verb = "Climb down"; at = ape.DownPoint; isGrab = false; }
-                if (verb == null && ape.Carried != null) { action = HudAction.Use; verb = ape.Carried.IsBlower ? "Blow" : "Throw"; at = ape.Centre + Vector3.up * 1.15f; }
+                if (verb == null && ape.Carried != null && use != Interaction.None) { action = HudAction.Use; verb = ape.Carried.IsBlower ? "Blow" : "Throw"; at = ape.Centre + Vector3.up * 1.15f; }
             }
             Vector2 p = default;
             bool ahead = verb != null && ToPanel(at, screen, out p);
@@ -519,6 +557,7 @@ namespace OrangutanSandbox
         {
             if (labels != null) labels.Changed -= RefreshKeys;
             if (game != null && game.Options != null) game.Options.Changed -= ApplyOptions;
+            if (game != null && game.Wallet != null) game.Wallet.Changed -= OnCoins;
             Destroy(mapTexture);
         }
     }

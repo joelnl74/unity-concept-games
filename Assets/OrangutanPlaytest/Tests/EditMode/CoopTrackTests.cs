@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using OrangutanSandbox;
 using OrangutanSandbox.Coop;
+using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace Orangutan.Playtest.Tests
@@ -164,6 +167,42 @@ namespace Orangutan.Playtest.Tests
             Quantize.Place(Vector3.one * 1e9f, out x, out _, out _);
             Assert.AreEqual(ushort.MaxValue, x, "clamped");
             Assert.Less(Quantize.Speed(Quantize.Speed(Vector3.one * 1e9f)).magnitude, 60f, "clamped");
+        }
+
+        // the golf course once lay 60 m outside: there the other player and everything on the grass was shown at the wrong place
+        [Test]
+        public void EveryPlaceOfTheTownFitsInAMessage()
+        {
+            const float Margin = 40f;       // a gull flies, and a thrown thing lands, outside the outline
+            var scene = EditorSceneManager.OpenScene("Assets/Games/OrangutanSandbox/OrangutanSandbox.unity", OpenSceneMode.Single);
+            var wrong = new List<string>();
+            var area = Object.FindAnyObjectByType<PlayArea>();
+            var outline = (Transform)new SerializedObject(area).FindProperty("outline").objectReferenceValue;
+            Assert.Greater(outline.childCount, 2);
+            foreach (Transform corner in outline)
+            {
+                foreach (var side in new[] { Vector3.left, Vector3.right, Vector3.back, Vector3.forward })
+                {
+                    Check(corner.name, corner.position + side * Margin, wrong);
+                }
+            }
+            var items = Object.FindObjectsByType<PropItem>();
+            Assert.Greater(items.Length, 50);
+            foreach (var item in items)
+            {
+                Check(item.name, item.transform.position, wrong);
+            }
+            Assert.IsEmpty(wrong, scene.name + ": " + string.Join(", ", wrong));
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+
+        private static void Check(string name, Vector3 place, List<string> wrong)
+        {
+            Quantize.Place(place, out ushort x, out ushort y, out ushort z);
+            if ((Quantize.Place(x, y, z) - place).magnitude > 0.01f)
+            {
+                wrong.Add(name + " " + place);
+            }
         }
 
         [Test]

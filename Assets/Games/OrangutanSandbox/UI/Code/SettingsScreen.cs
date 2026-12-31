@@ -93,6 +93,9 @@ namespace OrangutanSandbox
 
         public bool IsAsking => controls != null && controls.IsAsking;
 
+        /// <summary>The next key or button becomes the new one for an action.</summary>
+        public bool IsListening => controls != null && controls.IsListening;
+
         /// <summary>The menu ignores keys and buttons for a moment, see <see cref="ControlsPage.IsDeaf"/>.</summary>
         public bool IsDeaf => controls != null && controls.IsDeaf;
 

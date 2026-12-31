@@ -16,6 +16,7 @@ import random
 
 import bpy
 from mathutils import Matrix
+from mathutils.bvhtree import BVHTree
 from osb_core import PALETTE, TEX, UP, V, collection, export, hexv, save_tex
 from osb_cafe import STONE
 from osb_street import S
@@ -164,10 +165,11 @@ PIER, RECESS = .70, .17
 class Shop:
     """Sizes of one shop. w, depth, h: as in osb_level.shop(). hide: height below which a neighbour covers the left and right wall."""
 
-    def __init__(self, name, w, depth, h, wall, paint, light, trim=STONE, side=None, hide=(0, 0), wins=4, seed=1, open=(0, 0)):
+    def __init__(self, name, w, depth, h, wall, paint, light, trim=STONE, side=None, hide=(0, 0), wins=4, seed=1, open=(0, 0), belt=-.02):
         self.name, self.X, self.D, self.H, self.wall, self.paint, self.light, self.trim = name, w / 2, depth, h, wall, paint, light, trim
         self.side, self.hide, self.seed = side or wall, hide, seed
         self.open = open                                                      # how much of a covered wall shows at the street and at the back
+        self.belt = belt                                                      # where plinth and belt of the left wall begin
         self.base = None                                                      # another material for the ground floor
         self.winx = [-w / 2 + w * (i + .5) / wins for i in range(wins)]
         self.winz = GF + (h - GF) * .52
@@ -249,8 +251,9 @@ def shell(b, g, s, lit, curtain, room, floor="deck", frame=None, planks=False, q
                     if e > a:
                         b.panel((sg * X, 0, 0), U, N, *sorted((sg * a, sg * e)), z0, min(cover, z1), m)
         if not cover:
-            b.rbox((sg * (X + .02), D / 2, .30), (.10, D + .04, .60), s.trim, .03, hide=(0, -sg))
-            b.rbox((sg * (X + .02), D / 2, 3.80), (.10, D + .04, .30), s.trim, .03, hide=(0, -sg))
+            y0 = s.belt if sg < 0 else -.02
+            b.rbox((sg * (X + .02), (y0 + D + .02) / 2, .30), (.10, D + .02 - y0, .60), s.trim, .03, hide=(0, -sg))
+            b.rbox((sg * (X + .02), (y0 + D + .02) / 2, 3.80), (.10, D + .02 - y0, .30), s.trim, .03, hide=(0, -sg))
     k = len(s.winx)
     zb = GF + (H - GF) * .5
     b.panel((0, D, 0), *BACK, -X, X, 0, 3.8, s.base or s.side)
@@ -304,23 +307,26 @@ def shell(b, g, s, lit, curtain, room, floor="deck", frame=None, planks=False, q
     b.quad([(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)], (-1, 0, 0), room)
     for a, e in ((x0, s.W0 + .05), (s.W1 - .05, x1)):
         b.quad([(a, .5, z0), (e, .5, z0), (e, .5, z1), (a, .5, z1)], (0, 1, 0), room)
+    a, e = s.W0, s.W1                                                         # closes the slit between the head of the shop window and the ceiling
+    b.quad([(a, y0, 3.36), (e, y0, 3.36), (e, y0, z1), (a, y0, z1)], (0, 1, 0), room)
+    b.quad([(a, .20, 3.368), (e, .20, 3.368), (e, y0, 3.368), (a, y0, 3.368)], -UP, room)
 
 
 def column(b, s, x, w, y=.10, d=.40):
     """Painted pilaster of the shop front: foot, shaft with a raised panel, head."""
     P, F = "@" + s.paint, "@" + s.light
-    b.rbox((x, y, 1.80), (w, d, 3.30), P, .025, hide=(1, 1))
-    b.rbox((x, y - .03, .42), (w + .08, d, .62), P, .03, hide=(1, 1))
-    b.rbox((x, y - .03, 3.24), (w + .08, d, .20), P, .03, hide=(1, 1))
-    b.rbox((x, y - .03, 3.08), (w + .04, d, .05), "@brass", .015, hide=(1, 1))
+    b.rbox((x, y, 1.80), (w, d, 3.30), P, .025)                               # with a back: one looks out past it from the room
+    b.rbox((x, y - .03, .42), (w + .08, d, .62), P, .03)
+    b.rbox((x, y - .03, 3.24), (w + .08, d, .20), P, .03)
+    b.rbox((x, y - .03, 3.08), (w + .04, d, .05), "@brass", .015)
     b.rbox((x, y - d / 2 - .005, 1.88), (w * .55, .05, 2.10), F, .018, hide=(1, 1))
 
 
 def bay(b, g, s, x0, x1, n, glaze=("glass",)):
     """One shop window between two pilasters: stone foot, panelled wall, sill, panes and a row of small panes over them."""
     P, F, y, L, m = "@" + s.paint, "@" + s.light, .12, x1 - x0, (x0 + x1) / 2
-    b.rbox((m, .06, .21), (L, .30, .22), s.trim, .03, hide=(1, 1))
-    b.rbox((m, .10, .47), (L, .20, .34), P, .012, hide=(1, 1))
+    b.rbox((m, .06, .21), (L, .30, .22), s.trim, .03)                          # both with a back: over a low display one sees them from the room
+    b.rbox((m, .10, .47), (L, .20, .34), P, .012)
     for i in range(n):
         w = L / n
         b.rbox((x0 + w * (i + .5), .0, .47), (w - .22, .045, .20), F, .018, hide=(1, 1))
@@ -376,6 +382,10 @@ def entrance(b, g, s, x, leaf, w=1.24, back=.62, sign=True):
         b.text("OPEN", .16, (x, y - .075, 1.86), "@" + (s.light if s.paint == "white" else s.paint), .01, .006, 0, 2)
         for sg in (-1, 1):
             b.rod((x + sg * .18, y - .06, 1.98), (x, y - .06, 2.16), .006, "@iron", 4, caps=False)
+        o = Q(1)                                                              # the same on its back: one also reads it from the room
+        o.slab((0, .014, 0), (.48, .002, .22), "@cream", "F")
+        o.text("OPEN", .16, (0, .013, 0), "@" + (s.light if s.paint == "white" else s.paint), .01, .006, 0, 2)
+        b.merge(o, at(x, y - .031, 1.86, math.pi))
     door = Q(1)
     door.merge(b, at(-(x + lw / 2), -y, 0))
     s.door = door
@@ -398,8 +408,8 @@ def sign_board(c, s, name, w, h, size, board, border, space=1.12):
     return b, tw
 
 
-def bracket(b, out, top=.62):
-    """Iron arm for a hanging sign; the wall is at y 0, the hooks hang at z 0."""
+def bracket(b, out, low=-.02, top=.62):
+    """Iron arm for a hanging sign; the wall is at y 0. low: where its two rods end, inside the sign."""
     m = "@iron"
     b.rbox((0, -.02, .02 + top * .3), (.10, .05, .46), m, .012, hide=(1, 1))
     b.rod((0, 0, .16), (0, -out - .10, .16), .026, m, 8)
@@ -407,7 +417,7 @@ def bracket(b, out, top=.62):
     pts = [(0, -.04, .42), (0, -.24, .40), (0, -.48, .30), (0, -.62, .18)]
     b.tube(pts, .016, m, 6)
     for y in (-out * .28, -out * .86):
-        b.rod((0, y, .15), (0, y, -.02), .010, m, 5, caps=False)
+        b.rod((0, y, .15), (0, y, low), .010, m, 5, caps=False)
 
 
 def flower_box(c, name, blooms, deep):
@@ -418,7 +428,7 @@ def flower_box(c, name, blooms, deep):
     b.rbox((0, y, h - .02), (w + .07, d + .06, .06), "@oak_light", .018)
     for sg in (-1, 1):
         b.rbox((sg * .72, y - d / 2 - .012, h / 2 - .01), (.07, .03, h), "@oak_dark", .010, hide=(1, 1))
-    b.quad([(-w / 2 + .04, y - d / 2 + .04, h + .012), (w / 2 - .04, y - d / 2 + .04, h + .012), (w / 2 - .04, y + d / 2 - .04, h + .012), (-w / 2 + .04, y + d / 2 - .04, h + .012)], UP, "@walnut")
+    b.quad([(-w / 2 + .04, y - d / 2 + .04, h + .018), (w / 2 - .04, y - d / 2 + .04, h + .018), (w / 2 - .04, y + d / 2 - .04, h + .018), (-w / 2 + .04, y + d / 2 - .04, h + .018)], UP, "@walnut")
     n = 7
     for i in range(n):
         x = -w / 2 + .12 + (w - .24) * i / (n - 1)
@@ -606,10 +616,13 @@ def armchair(b, x, y, z, rz, m="@teal_light", legs="@oak_dark"):
 
 
 def rug(b, x, y, w, d, m, edge, z=.186):
-    b.quad([(x - w / 2, y - d / 2, z), (x + w / 2, y - d / 2, z), (x + w / 2, y + d / 2, z), (x - w / 2, y + d / 2, z)], UP, edge)
-    for k, c in ((.12, m), (.26, edge), (.32, m)):
-        z += .003
-        b.quad([(x - w / 2 + k, y - d / 2 + k, z), (x + w / 2 - k, y - d / 2 + k, z), (x + w / 2 - k, y + d / 2 - k, z), (x - w / 2 + k, y + d / 2 - k, z)], UP, c)
+    ring = lambda k: [(x - w / 2 + k, y - d / 2 + k, z), (x + w / 2 - k, y - d / 2 + k, z), (x + w / 2 - k, y + d / 2 - k, z), (x - w / 2 + k, y + d / 2 - k, z)]
+    for k0, k1, c in ((0, .12, edge), (.12, .26, m), (.26, .32, edge)):         # frames side by side: nothing lies on anything
+        p, q = ring(k0), ring(k1)
+        for i in range(4):
+            j = (i + 1) % 4
+            b.quad([p[i], p[j], q[j], q[i]], UP, c)
+    b.quad(ring(.32), UP, m)
 
 
 # ---------------------------------------------------------------- bookstore
@@ -736,7 +749,7 @@ def bookstore(c):
     b.make("Shop_Books_Sign", c)
 
     b = Q(55)                                                                 # hanging sign: a thick open book seen from both sides
-    bracket(b, 1.15)
+    bracket(b, 1.15, -.20)
     yc, zc = -.66, -.40
     for sg in (-1, 1):
         o = Q(1)
@@ -774,7 +787,7 @@ def bookstore(c):
     b.rbox((0, -.20, 1.31), (.62, .03, .26), "@slate", .010, 0, -.12)
     b.text("SALE", .19, (0, -.215, 1.31), "@sun", .012, .006, 0, 2)
     for sg in (-1, 1):
-        b.rod((sg * .24, -.18, 1.20), (sg * .24, -.18, 1.24), .012, "@iron", 5)
+        b.rod((sg * .24, -.192, .81), (sg * .24, -.207, 1.27), .012, "@iron", 5)     # from the lip of the upper shelf
     b.make("Shop_Books_Cart", c)
     k = Q()
     k.hull((0, 0, .62), (L, W, 1.24), STONE)
@@ -954,7 +967,7 @@ def folded(i, x0, x1, y, z, r, d=.26):
 
 
 def outfitter(c):
-    s = Shop("Outfitter", 17, 16, 8.2, "cedar", "green", "green_light", hide=(0, 8.2), seed=13, open=(.9, 1.3))
+    s = Shop("Outfitter", 17, 16, 8.2, "cedar", "green", "green_light", hide=(0, 8.2), seed=13, open=(.9, 1.3), belt=1.14)     # the trellis stands at y .1 to 1.1
     s.room, s.base = 5.2, STONE
     b, g = Q(151), Q(152)
     shell(b, g, s, (0, 2), ("@sun", "@cream"), "warm_wall", frame="@green", planks=True, quoins=False)
@@ -973,7 +986,7 @@ def outfitter(c):
 
     i, r = Q(153), random.Random(8)
     steps(i, L[0], L[1], (.66, .92))
-    steps(i, R[0], R[1], (.40,), d=1.5)
+    i.rbox(((R[0] + R[1]) / 2, 1.05, .255), (R[1] - R[0], 1.5, .17), "@oak", .018)     # the camp: low enough to walk onto (StepHeight .20)
     for k, (x, m, t, hood) in enumerate(((-6.55, "@orange", "@slate", False), (-4.55, "@sun", "@blue", True), (-2.55, "@tomato", "@cream", False), (-.72, "@aqua", "@sun", True))):
         jacket(i, x, .88, .92, m, t, (-.12, .10)[k % 2], 1.12, hood)
     for x, m, f, z in ((-5.55, "@green_light", "@orange", .92), (-3.55, "@blue", "@sun", .92), (-1.65, "@violet", "@lime", .92)):
@@ -981,18 +994,18 @@ def outfitter(c):
     for k, x in enumerate((-7.05, -5.95, -5.05, -4.0, -3.05, -2.05, -1.15)):
         boots(i, x, .52, .66, ("@oak_dark", "@orange", "@wine", "@denim")[k % 4], ("@cream", "@sun")[k % 2], (.35, -.3, .2)[k % 3], 1.05)
     # a small camp in the right window
-    i.quad([(R[0], .30, .405), (R[1], .30, .405), (R[1], 1.80, .405), (R[0], 1.80, .405)], UP, "@leaf")
-    tent(i, 5.35, .55, .41, 1.95, 1.15, 1.45, "@orange", .10)
+    i.quad([(R[0], .30, .345), (R[1], .30, .345), (R[1], 1.80, .345), (R[0], 1.80, .345)], UP, "@leaf")
+    tent(i, 5.35, .55, .35, 1.95, 1.15, 1.45, "@orange", .10)
     for k in range(5):
         a = k * 1.257
-        i.rod((3.62 + .13 * math.cos(a), .80 + .13 * math.sin(a), .43), (3.62 - .02 * math.cos(a), .80 - .02 * math.sin(a), .62), .030, "@oak_dark", 6)
-    i.lathe([(0, .44, LAMP), (.085, .50, LAMP), (.07, .62, LAMP), (0, .84, LAMP)], 7, at(3.62, .80, 0))
+        i.rod((3.62 + .13 * math.cos(a), .80 + .13 * math.sin(a), .37), (3.62 - .02 * math.cos(a), .80 - .02 * math.sin(a), .56), .030, "@oak_dark", 6)
+    i.lathe([(0, .44, "@orange"), (.085, .50, "@orange"), (.07, .62, "@ember"), (.038, .74, LAMP), (0, .84, LAMP)], 7, at(3.62, .80, -.06))
     for k in range(7):
         a = k * .9
-        i.ball((3.62 + .25 * math.cos(a), .80 + .25 * math.sin(a), .45), (.065, .060, .05), "@grey:%s" % (.85, 1)[k % 2], 6, 4)
-    backpack(i, 6.85, .85, .41, "@tomato", "@slate", -.3, 1.15)
-    camp_lamp(i, 4.25, .62, .41, 1.25)
-    boots(i, 4.3, 1.02, .41, "@wine", "@cream", .5)
+        i.ball((3.62 + .25 * math.cos(a), .80 + .25 * math.sin(a), .39), (.065, .060, .05), "@grey:%s" % (.85, 1)[k % 2], 6, 4)
+    backpack(i, 6.85, .85, .35, "@tomato", "@slate", -.3, 1.15)
+    camp_lamp(i, 4.25, .62, .35, 1.25)
+    boots(i, 4.3, 1.02, .35, "@wine", "@cream", .5)
     # back wall: shelves of folded clothes, a big mountain picture, paddles
     y1 = s.room
     for x0, x1 in ((-7.9, -3.7), (3.9, 7.9)):
@@ -1034,9 +1047,9 @@ def outfitter(c):
             q.soft((u, -.25, 1.18), (.11, .13, .50), .05, m + ":.92")
             q.rod((u, 0, 1.43), (u, 0, 1.55), .010, "@iron", 4, caps=False)
         i.merge(q, at(x, 2.75, .18, .12))
-    for x, m in ((-7.4, "@red"), (7.4, "@blue")):                               # two canoes' paddles and a pack by the side walls
+    for sg, m in ((-1, "@red"), (1, "@blue")):                                 # paddles that lean against the side walls
         for k in range(3):
-            paddle(i, at(x, 2.2 + .5 * k, .5, math.pi / 2, .10), (m, "@sun", "@white")[k], 1.9)
+            paddle(i, at(sg * (s.X - .40), 2.2 + .5 * k, .18, math.pi / 2, sg * .11), (m, "@sun", "@white")[k], 1.9)
     beams(i, s)
     for x, y in ((-6.0, 1.75), (-3.4, 1.75), (-.8, 1.75), (1.3, 2.6), (3.6, 1.95), (6.6, 1.95), (-4.4, 3.8), (4.4, 3.8)):
         pendant_dome(i, x, y, 2.70, "@green_light")
@@ -1053,7 +1066,7 @@ def outfitter(c):
     b.make("Shop_Outfitter_Sign", c)
 
     b = Q(155)
-    bracket(b, 1.10)
+    bracket(b, 1.10, -.17)
     for sg in (-1, 1):
         q = Q(1)
         q.lathe([(0, 0, "@oak_light"), (.50, 0, "@oak_light"), (.50, .05, "@oak_light"), (.44, .065, "@oak_light"), (.44, .045, "@sky"), (0, .045, "@sky")], 24, at(0, 0, 0, 0, math.pi / 2))
@@ -1094,22 +1107,37 @@ def pendant_dome(b, x, y, z, m, top=3.5, r=.30):
 
 
 # ---------------------------------------------------------------- bakery
+def scored(o, marks, m, n=2):
+    """Cuts in the crust: strips that follow what is in o already. marks: (x, y, length, width, direction)."""
+    tree = BVHTree.FromPolygons(o.v, o.f)
+    for x, y, L, w, a in marks:
+        d, s, rows = V((math.cos(a), math.sin(a), 0)), V((-math.sin(a), math.cos(a), 0)), []
+        for i in range(n + 1):
+            c = V((x, y, 5)) + d * L * (i / n - .5)
+            hits = [tree.ray_cast(c + s * w * e, -UP)[0] for e in (-.5, .5)]
+            if all(hits):
+                rows.append([h + UP * .007 for h in hits])
+        for p, q in zip(rows, rows[1:]):
+            o.quad([p[0], q[0], q[1], p[1]], UP, m)
+
+
 def loaf(b, x, y, z, L=.34, w=.17, h=.13, m="@crust", rz=0, cuts=3):
     """Loaf with pale cuts across the crust."""
     o = Q(1)
     o.ball((0, 0, h * .42), (L / 2, w / 2, h * .58), m, 7, 4)
+    marks = []
     for k in range(cuts):
         u = L * (.62 * (k + .5) / cuts - .31)
         t = math.sqrt(max(0, 1 - (u / (L / 2)) ** 2))
-        o.slab((u, 0, h * .42 + h * .56 * t), (.034, w * .55 * t, .020), "@crust_light", "FT", .5)
+        marks.append((u, 0, w * .55 * t, .034, .5 + math.pi / 2))
+    scored(o, marks, "@crust_light")
     b.merge(o, at(x, y, z, rz))
 
 
 def baguette(b, xf, L=.62, m="@crust"):
     o = Q(1)
     o.tube([(-L / 2, 0, 0), (-L * .42, 0, 0), (0, 0, .012), (L * .42, 0, 0), (L / 2, 0, 0)], (.012, .042, .050, .042, .012), m, 5)
-    for k in range(4):
-        o.slab((L * (-.30 + .2 * k), 0, .048), (.080, .024, .014), "@crust_light", "FT", .55)
+    scored(o, [(L * (-.30 + .2 * k), 0, .080, .024, .55) for k in range(4)], "@crust_light")
     b.merge(o, xf)
 
 
@@ -1201,9 +1229,10 @@ def bread_shelf(i, x0, x1, y, zs, r):
                 loaf(i, x + .20, y - .26, z + .035, .40, .26, .22, r.choice(("@crust", "@crust_dark", "@crust")), r.uniform(-.12, .12))
                 x += .43
             elif kind == 1:
-                i.ball((x + .13, y - .25, z + .11), (.135, .15, .10), r.choice(("@crust_dark", "@crust")), 9, 5)
-                for a in (.6, -.6):
-                    i.slab((x + .13, y - .27, z + .205), (.18, .028, .014), "@crust_light", "FT", a)
+                o = Q(1)
+                o.ball((0, 0, 0), (.135, .15, .10), r.choice(("@crust_dark", "@crust")), 9, 5)
+                scored(o, [(0, -.02, .18, .028, a) for a in (.6, -.6)], "@crust_light", 4)
+                i.merge(o, at(x + .13, y - .25, z + .11))
                 x += .32
             else:
                 baguette(i, at(x + .06, y - .24, z + .08, math.pi / 2 + r.uniform(-.06, .06), 0, 0), .40, r.choice(("@crust", "@crust_light:.95")))
@@ -1219,7 +1248,7 @@ def bakery(c):
         n, w = 9, 2.30
         for k in range(n):
             a = math.pi * (k + .5) / n
-            b.rbox((x + w * .5 * math.cos(a), -.03, s.winz + .985 + .30 * math.sin(a)), (.36 * (.45 + .55 * math.sin(a)) + .10, .12, .16), "@terracotta:%s" % (1.06 if k % 2 else .95), .025, 0, 0, -(a - math.pi / 2) * .42, hide=(1, 1))
+            b.rbox((x + w * .5 * math.cos(a), -.03 - .008 * (k % 2), s.winz + .985 + .30 * math.sin(a)), (.36 * (.45 + .55 * math.sin(a)) + .10, .12, .16), "@terracotta:%s" % (1.06 if k % 2 else .95), .025, 0, 0, -(a - math.pi / 2) * .42, hide=(1, 1))
         b.relief([(x + 1.06 * math.cos(math.pi * k / 10), s.winz + .985 + .26 * math.sin(math.pi * k / 10)) for k in range(11)], 0, -.03, "@cream", .006)
         for sg in (-1, 1):
             b.rbox((x + sg * 1.22, -.035, s.winz), (.42, .08, 1.95), "@red", .018, hide=(1, 1))
@@ -1299,10 +1328,10 @@ def bakery(c):
     for k in range(4):
         i.rod((ox - .38 + .2 * k, y1 - .75, 1.60), (ox - .18 + .2 * k, y1 - .45, 1.66), .045, "@walnut", 6)
     for k in range(5):
-        i.lathe([(0, 0, LAMP), (.075, .05, LAMP), (.055, .16, LAMP), (0, .36, LAMP)], 6, at(ox - .36 + .18 * k, y1 - .52, 1.62, 0, 0, 0, (1, 1.2, 1.35, 1.1, .9)[k]))
+        i.lathe([(0, 0, "@orange"), (.075, .05, "@orange"), (.055, .16, "@ember"), (.030, .25, "@sun"), (0, .36, "@sun")], 6, at(ox - .36 + .18 * k, y1 - .52, 1.62, 0, 0, 0, (1, 1.2, 1.35, 1.1, .9)[k]))
     i.rbox((ox, y1 - .45, 3.10), (.80, .70, .80), "@brick", .02, hide=(1, 1))
     x = ox + 1.62                                                             # long wooden peel
-    i.rod((x, y1 - .95, .3), (x + .06, y1 - .12, 2.55), .024, "@oak_light", 6)
+    i.rod((x, y1 - .95, .19), (x + .06, y1 - .12, 2.55), .024, "@oak_light", 6)
     i.rbox((x + .06, y1 - .10, 2.62), (.36, .04, .46), "@oak_light", .015)
     bread_shelf(i, -7.9, -5.05, y1, (.55, 1.12, 1.69, 2.26), r)
     bread_shelf(i, -4.95, -2.25, y1, (.55, 1.12, 1.69, 2.26), r)
@@ -1347,7 +1376,7 @@ def bakery(c):
     b.make("Shop_Bakery_Sign", c)
 
     b = Q(255)
-    bracket(b, 1.15)
+    bracket(b, 1.15, -.17)
     pretzel(b, at(0, -.66, -.45, math.pi / 2), .046, 1.05)
     b.make("Shop_Bakery_Blade", c)
 
@@ -1482,9 +1511,11 @@ def ship_wheel(b, xf, R=.55):
     b.merge(o, xf)
 
 
-def vest(b, x, y, z, m="@orange", rz=0, s=1.0):
-    """Life vest on a hanger."""
+def vest(b, x, y, z, m="@orange", rz=0, s=1.0, rail=.38):
+    """Life vest on a hanger; the rail is that much above its middle."""
     o = Q(1)
+    o.rod((-.22, .01, .31), (.22, .01, .31), .014, "@oak_dark", 5)
+    o.rod((0, .01, .31), (0, .01, rail), .010, "@iron", 5, caps=False)
     for sg in (-1, 1):
         o.soft((sg * .125, -.05, 0), (.22, .13, .52), .055, m)
         o.soft((sg * .125, .08, .02), (.22, .10, .52), .045, m + ":.92")
@@ -1522,7 +1553,7 @@ def boathouse(c):
             i.rod((x + .16, .92 + sg * .30, .52), (x, .92 + sg * .22, 1.00), .032, "@oak_dark", 6)
         i.rbox((x, .92, 1.02), (.12, .78, .07), "@oak_dark", .015)
     canoe(i, at(2.40, .92, 1.06, .02), 4.9, "@tomato")
-    paddle(i, at(1.35, .86, 1.62, 0, 0, math.pi / 2 - .10), "@sun", 1.9)
+    paddle(i, at(1.15, .92, 1.455, .02, 0, math.pi / 2) @ Matrix.Rotation(math.pi / 2, 4, 'Z'), "@sun", 2.35)     # across both thwarts
     coil(i, .15, .62, .52, .22, 4)
     coil(i, 5.15, .70, .52, .23, 5, "@sky")
     float_buoy(i, 2.35, .55, .76, "@sun", "@white", 1.0)
@@ -1540,13 +1571,14 @@ def boathouse(c):
         paddle(i, at(-5.25 + .07 * (k - 1), .85 + .04 * k, 2.52, 0, math.pi + .05 * (k - 1), .12 * (k - 1)), m, 1.65)
     coil(i, -4.45, .62, .60, .22, 5)
     camp_lamp(i, -5.8, .52, .60, 1.3, "@tomato")
-    float_buoy(i, -4.35, 1.0, 1.05, "@navy_light", "@white", 1.05, 2.4)
+    float_buoy(i, -4.35, 1.0, 1.05, "@navy_light", "@white", 1.05, 3.5)
     # hanging from the ceiling
-    canoe(i, at(3.2, 3.0, 2.45, .06), 4.6, "@sky", "@oak", "@white")
-    for x in (1.7, 4.7):
-        for sg in (-1, 1):
-            i.rod((x, 3.0 + sg * .46, 2.55), (x, 3.0 + sg * .36, 3.5), .013, "@rope", 5, caps=False)
-        i.rod((x, 2.54, 2.55), (x, 3.46, 2.55), .016, "@rope", 5)
+    q = Q(1)
+    canoe(q, at(0, 0, 0), 4.6, "@sky", "@oak", "@white")
+    sling = [(.36, 1.05), (.385, .47), (.36, .20), (.25, .04), (0, -.012)]        # under the hull and up to the ceiling
+    for x in (-1.5, 1.5):
+        q.tube([(x, -y, z) for y, z in sling] + [(x, y, z) for y, z in sling[-2::-1]], .013, "@rope", 5, (False, False))
+    i.merge(q, at(3.2, 3.0, 2.45, .06))
     for k, (x, m, z) in enumerate(((-.9, "@buoy", 2.55), (-.45, "@sun", 2.25), (.0, "@white", 2.60), (.4, "@leaf", 2.30))):
         float_buoy(i, x, 1.75, z, m, "@white" if m != "@white" else "@tomato", .95, 3.5)
     # back wall: chart, oars, ropes, vests, tins of paint
@@ -1611,7 +1643,7 @@ def boathouse(c):
     b.make("Shop_Boathouse_Sign", c)
 
     b = Q(355)
-    bracket(b, 1.10)
+    bracket(b, 1.10, -.15)
     life_ring(b, at(0, -.63, -.52, math.pi / 2), .42, .115)
     anchor(b, at(0, -.63, -.54, math.pi / 2), .62, "@navy", .07)
     b.make("Shop_Boathouse_Blade", c)

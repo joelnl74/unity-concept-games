@@ -847,6 +847,13 @@ def car_piece(m, van=False):
         return fn
     b.glaze(end(1, .86, .14, .86), 10, .20, g, (1, 0, .4))
     b.glaze(end(-1, .80, .36 if van else .18, .84), 10, .22, g, (-1, 0, .3))
+
+    def flank(x, z):
+        """Half the width of the painted body at this place, as it is drawn."""
+        i = min(range(len(P) - 1), key=lambda i: abs((P[i][3].x + P[i + 1][3].x) / 2 - x))
+        t = max(0, min(1, (x - P[i][3].x) / (P[i + 1][3].x - P[i][3].x)))
+        side = [P[i][j].lerp(P[i + 1][j], t) for j in range(7)]
+        return next(p.y + (q.y - p.y) * (z - p.z) / (q.z - p.z) for p, q in zip(side, side[1:]) if p.z <= z <= q.z)
     for sg in (-1, 1):
         def side_window(xa0, xa1, xb0, xb1):
             """lower edge from xa0 to xa1, upper edge from xb0 to xb1"""
@@ -862,8 +869,12 @@ def car_piece(m, van=False):
             side_window(-1.20, -.28, -.98, -.28)
         dx = .36 if van else -.25                                            # door, handle, mirror
         b.slab((dx, sg * w / 2 * .985, belt - .32), (.014, .02, .50), "marina_dark", "F" if sg < 0 else "K")
-        b.rbox((dx + .22, sg * (w / 2 + .008), belt - .15), (.17, .035, .035), "marina_rim", .012)
-        b.soft((x1 - (.14 if van else .30), sg * (w / 2 + .08), belt + .10), (.12, .20, .13), .045, m, None, 1)
+        b.rbox((dx + .22, sg * (flank(dx + .22, belt - .15) + .008), belt - .15), (.17, .035, .035), "marina_rim", .012)
+        mx, h = x1 - (.26 if van else .30), .10
+        xa, xb = x0 + f0 * h ** 1.1, x1 - f1 * h ** 1.1
+        my = wide(h) * (1 - min(1, abs(mx - (xa + xb) / 2) / ((xb - xa) / 2)) ** 2.94) ** .34              # where the cabin is, below the window
+        b.tube([(mx, sg * (my - .10), high(h)), (mx, sg * (my + .13), belt + .07)], .022, "marina_dark", 6)
+        b.soft((mx, sg * (my + .15), belt + .10), (.12, .20, .13), .045, m, None, 1)
         r = .36 if van else .33                                              # wheels under dark arches with a raised lip
         for f in (-n * .305, n * .305):
             y = body(.5 + f / n, .25).y
@@ -1144,6 +1155,13 @@ def davit(c, cx, cy):
     t.tube(curve([(cx, cy - .52, 2.36), (cx, cy - .53, 1.9), (cx, cy - .72, 1.5), (cx, cy - .80, .5)]), .045, "marina_dark", 7)
     t.tube(curve([(cx + .30, cy - .45, 3.1), (cx + .30, cy - .52, 6.2), (cx + .12, cy - .57, 6.95), (cx - .4, cy - .57, 7.7)]), .035, "marina_dark", 6)
     t.rbox((cx - .43, cy - .57, 7.74), (.20, .11, .16), "marina_steel", .025)
+    # back beam with the counterweight: exactly the end of the boom in COL_MarinaCrane, the way up to the boom starts on it
+    b.rbox((cx + .355, cy, bz), (1.71, .43, .55), n, .04)
+    b.box((cx + 1.58, cy, bz), (.78, .38, .47), "marina_dark")
+    for i, m in enumerate(("marina_dark", y, "marina_dark")):
+        b.rbox((cx + 1.33 + .27 * i, cy, bz), (.25, .45, .55), m, .035)
+        for sy in (-1, 1):
+            t.bolt((cx + 1.33 + .27 * i, cy + sy * .225, bz), (0, sy, 0), .06)
     b.make("MarinaCrane", c)
     t.make("NC_CraneTrim", c)
 
@@ -1175,13 +1193,10 @@ def shed(c, X1):
         rz, n, g = math.atan2(U.y, U.x), round(L / .52), .012
         for k in range(n):
             a, e = L * k / n, L * (k + 1) / n
-            spans = [(.42, H)]
-            for h in holes:
-                if h[0] < e - .02 and h[1] > a + .02:
-                    spans = [(.42, h[2]), (h[3], H)]
-            pr = [(a, g), (a + g, 0), (e - g, 0), (e, g)]
-            for z0, z1 in spans:
-                for (ua, da), (ub, db), lean in ((pr[0], pr[1], -.7), (pr[1], pr[2], 0), (pr[2], pr[3], .7)):
+            cuts = [a + g, *(s for h in holes for s in h[:2] if a + g + .01 < s < e - g - .01), e - g]        # a window may begin in the middle of a board
+            for (ua, da), (ub, db), lean in (((a, g), (a + g, 0), -.7), *(((s, 0), (t, 0), 0) for s, t in zip(cuts, cuts[1:])), ((e - g, 0), (e, g), .7)):
+                h = next((h for h in holes if h[0] < (ua + ub) / 2 < h[1]), None)
+                for z0, z1 in ((.42, h[2]), (h[3], H)) if h else ((.42, H),):
                     b.quad([p + U * ua - N * da + UP * z0, p + U * ub - N * db + UP * z0, p + U * ub - N * db + UP * z1, p + U * ua - N * da + UP * z1], N + U * lean, "marina_plank")
         b.rbox((p + q) / 2 + UP * .21 - N * .08, (L + .06, .32, .42), "concrete", .03, rz)
         b.panel(p - N * P, U, -N, 0, L, 0, H, "marina_room", holes)
@@ -1346,7 +1361,9 @@ def shed(c, X1):
     for y in (13.5, 14.3, 15.0):
         i.absorb(move(hung_rope(), at(x0 + .13, y, 2.1, math.pi / 2)))
     for x, y, z in ((1.5, 10.1, 3.55), (1.5, 17.9, 3.75), (7.2, 9.6, 4.1), (9.4, 17.9, 4.1)):
-        lamp_dome(i, x0 + x, y, z, 5.85)
+        top = H + slope * (xr - ex - abs(x0 + x - xr)) - th * math.hypot(1, slope)
+        lamp_dome(i, x0 + x, y, z, top + .02)                                 # up to the boards of the roof
+        i.rbox((x0 + x, y, top - .01), (.15, .15, .10), "marina_dark", .015)
     # outside: life ring on the pier, wall lamps
     life_ring(t, at(fx - .12, ym, 2.55, -math.pi / 2), .46, .125)
     t.tube([(fx - .02, ym, 3.20), (fx - .16, ym, 3.21)], .03, "marina_metal", 6)

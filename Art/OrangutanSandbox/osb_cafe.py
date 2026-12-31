@@ -411,6 +411,8 @@ def window(b, side, u, z0, z1, w, mull=1, sill=True, door=False):
         box(u, .07, z0 + .30, w - .2, .10, .36, "black_metal", .012)
         for s in (-1, 1):
             box(u + s * .10, -.03, z0 + h * .44, .03, .05, .34, "hub", .01)
+            for e in (-.12, .12):                                             # what the handle is held by
+                box(u + s * .10, .05, z0 + h * .44 + e, .02, .13, .02, "hub", .004)
     if sill:
         box(u, -.05, z0 - .05, w + .22, .30, .11, STONE, .025)
     return (u - w / 2 + .02, u + w / 2 - .02, z0 + .02, z1 - .02)
@@ -482,7 +484,7 @@ def base(c):
     b.wall((0, 4.36, 0), *FRONT, -2.4, 4.2, .24, 1.22, "cedar", [.24 + .245 * i for i in range(5)], 1.65, (), "cc", "timber")
     b.rbox((.9, 4.68, 1.28), (6.86, .86, .08), "curb", .025)
     # coffee machine
-    b.rbox((2.9, 4.76, 1.40), (1.10, .52, .10), "black_metal", .02)
+    b.rbox((2.9, 4.76, 1.385), (1.10, .52, .13), "black_metal", .02)
     b.rbox((2.9, 4.86, 1.66), (1.06, .34, .46), "steel", .05)
     b.rbox((2.9, 4.74, 1.86), (1.10, .56, .20), "steel", .06)
     b.rbox((2.9, 4.78, 1.98), (1.00, .46, .05), "black_metal", .015)
@@ -510,7 +512,7 @@ def base(c):
                 b.ball((x, 4.68, z + .04), (.06, .06, .04), "hydrangea" if lv else "sign_dark", 6, 4)
             else:
                 b.ring((x, 4.68, z - .01), (0, .25, 1), .052, .030, "crate" if lv else "awning_yellow", 8, 4)
-    b.rbox((.85, 4.76, 1.42), (.34, .30, .16), "sign_dark", .03)
+    b.rbox((.85, 4.76, 1.405), (.34, .30, .19), "sign_dark", .03)
     b.rbox((.85, 4.82, 1.62), (.38, .05, .26), "black_metal", .015, 0, -.25)
     # shelves behind the counter
     for z in (1.72, 2.16):

@@ -402,7 +402,7 @@ namespace OrangutanSandbox.Tests
         }
 
         /// <summary>In at both doors and out again, along the aisles, at the till and up on the gallery. Places as in MarketStage.</summary>
-        [UnityTest]
+        [UnityTest, Timeout(400000)]        // 95 s alone, twice that beside other editors
         public IEnumerator InTheSupermarket()
         {
             yield return Load();

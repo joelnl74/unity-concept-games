@@ -12,6 +12,7 @@ namespace OrangutanSandbox
         const float RestPhase = 0.03f;          // of the stride, where it starts: the lower hand and the lower foot go first
         const float SwingLook = 0.11f, LateLook = 0.05f, RestLook = 0.3f;      // s, between looks for a place to hold on to
         const float LipDistance = 0.05f;        // m, a hand on an edge corrects more than this
+        const float LipLeft = 0.7f;             // m from the lip, where a hand no longer belongs to it
         const float MinRate = 0.15f;            // strides per second under which it stands still
 
         readonly ClimbLimb[] holds = { new ClimbLimb(), new ClimbLimb(), new ClimbLimb(), new ClimbLimb() };
@@ -494,7 +495,8 @@ namespace OrangutanSandbox
                         MaxStretch = look.HandStretch,
                     }, 0.07f);
                 }
-                else if (share >= look.LipLetGo && contacts[i].IsPlanted)
+                // also when the hands have to go on to the outer edge of what hangs over the lip
+                else if (contacts[i].IsPlanted && (share >= look.LipLetGo || (Read((Limb)i).Target - lip).sqrMagnitude > LipLeft * LipLeft))
                 {
                     Release((Limb)i, 0.06f);
                 }

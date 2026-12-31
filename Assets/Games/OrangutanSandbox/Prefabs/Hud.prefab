@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 2471812011659710958}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 85, z: 30}
+  m_LocalPosition: {x: -49, y: 85, z: 36}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -67,7 +67,7 @@ Camera:
   far clip plane: 140
   field of view: 60
   orthographic: 1
-  orthographic size: 150
+  orthographic size: 182
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
@@ -135,6 +135,7 @@ MonoBehaviour:
   speechTime: 2.2
   bannerTime: 3.6
   jobTime: 12
+  purseTime: 5
   firstSteps:
   - action: 1
     text: Move

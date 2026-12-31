@@ -2,11 +2,13 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using ConceptGames;
+using OrangutanSandbox;
 using OrangutanSandbox.Coop;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Orangutan.Playtest
@@ -35,7 +37,12 @@ namespace Orangutan.Playtest
         private CancellationTokenSource opening;
         private MenuFocus startPage, sessionPage;
         private CodePad codePad;
-        private VisualElement localControls, codeBox, backHelp;
+        private SandboxOptions options;
+        private StartSettings settings;
+        private MenuActionLabels labels;
+        private VisualElement page, safe, localControls, codeBox, backPart, erasePart, changePart, pagePart;
+        private KeyChip eraseKey;
+        private Label backHelp;
         private Button host, openJoin, copy, leave, wave, solo, start;
         private Label status, code, onlineHint, build;
         private string revision, inviteText;
@@ -54,6 +61,11 @@ namespace Orangutan.Playtest
         public int WavesReceived => waveCount;
         public string StatusText => status != null ? status.text : "";
         internal string InviteText => inviteText;
+        internal SandboxOptions Options => options;
+        internal StartSettings Settings => settings;
+
+        /// <summary>Not in a game yet, so one step back gives it up. A host who waits for a friend is in one.</summary>
+        private bool IsConnecting => opening != null || direct && !hosting && !transportReady;
 
         private bool ManagerIsBusy => manager != null && (manager.IsListening || manager.ShutdownInProgress);
         private bool Online => direct || online;
@@ -108,7 +120,14 @@ namespace Orangutan.Playtest
         {
             localControls = Find<VisualElement>(root, "localControls");
             codeBox = Find<VisualElement>(root, "codeBox");
-            backHelp = Find<VisualElement>(root, "backHelp");
+            page = root;
+            safe = Find<VisualElement>(root, "safe");
+            backPart = Find<VisualElement>(root, "backPart");
+            erasePart = Find<VisualElement>(root, "erasePart");
+            changePart = Find<VisualElement>(root, "changePart");
+            pagePart = Find<VisualElement>(root, "pagePart");
+            eraseKey = Find<KeyChip>(root, "eraseKey");
+            backHelp = Find<Label>(root, "backHelp");
             code = Find<Label>(root, "code");
             onlineHint = Find<Label>(root, "onlineHint");
             status = Find<Label>(root, "status");
@@ -123,11 +142,20 @@ namespace Orangutan.Playtest
             OnClick(root, "joinLocal", () => StartLocal(false));
             OnClick(root, "join", Join);
             OnClick(root, "joinBack", CloseJoin);
+            OnClick(root, "openSettings", OpenSettings);
+            OnClick(root, "quit", ConceptRuntime.Quit);
             build = Find<Label>(root, "build");
             startPage = new MenuFocus(Find<VisualElement>(root, "idleControls"), () => { });
-            sessionPage = new MenuFocus(Find<VisualElement>(root, "sessionControls"), () => sessionPage.Focus(leave));
+            sessionPage = new MenuFocus(Find<VisualElement>(root, "sessionControls"), BackFromSession);
             codePad = new CodePad(Find<VisualElement>(root, "joinControls"), Paste, CloseJoin);
-            ConceptServices.Input.Dress(root);
+            // saved at once by whichever of the two screens changes them, and read again by the town
+            options = new SandboxOptions();
+            settings = new StartSettings(Find<VisualElement>(root, "settings"), options, CloseSettings);
+            labels = new MenuActionLabels(ConceptServices.Input);
+            options.Changed += ApplyOptions;
+            labels.Changed += RefreshKeys;
+            ApplyOptions();
+            RefreshKeys();
         }
 
         private T Find<T>(VisualElement root, string part) where T : VisualElement
@@ -149,6 +177,39 @@ namespace Orangutan.Playtest
             Refresh();
         }
 
+        private void ApplyOptions() => options.ApplyTo(page, safe);
+
+        private void RefreshKeys()
+        {
+            page.Query<KeyChip>().ForEach(chip => chip.Refresh(labels));
+            eraseKey.Show(labels.Device, PlayerActionLabels.GlyphOf(InputSystem.actions.FindAction(InputNames.Erase, true), labels.Device));
+            ShowHelp();
+        }
+
+        private void ShowHelp()
+        {
+            bool isSettings = settings.IsOpen, isIdle = !Online && !busy;
+            Show(changePart, isSettings);
+            Show(pagePart, isSettings);
+            Show(erasePart, isIdle && isJoinOpen && labels.Device != OrangutanSandbox.PromptDevice.KeyboardMouse);     // Backspace needs no telling
+            Show(backPart, isSettings || !isIdle || isJoinOpen);        // from the first page there is nowhere to go back to
+            backHelp.text = IsConnecting ? "Cancel" : "Back";
+        }
+
+        private void OpenSettings()
+        {
+            Show(Find<VisualElement>(page, "card"), false);
+            settings.Open();
+            ShowHelp();
+        }
+
+        private void CloseSettings()
+        {
+            settings.Close();
+            Show(Find<VisualElement>(page, "card"), true);
+            ShowHelp();
+        }
+
         private void Refresh()
         {
             bool idle = !Online && !busy;
@@ -166,7 +227,7 @@ namespace Orangutan.Playtest
             leave.text = busy && !closing ? "Cancel" : "Leave";
             leave.SetEnabled(!closing && (opening == null || !opening.IsCancellationRequested));
             isJoinOpen &= idle;
-            Show(backHelp, !idle || isJoinOpen);        // from the first page there is nowhere to go back to
+            ShowHelp();
             if (!idle)
             {
                 startPage.Close();
@@ -343,8 +404,13 @@ namespace Orangutan.Playtest
                 {
                     await games.JoinAsync(friendCode, cancel.Token);
                 }
-                if (this != null && cancel.IsCancellationRequested)
+                // It may succeed in the very moment it is given up. Then there is a game, and it has to go again.
+                if (cancel.IsCancellationRequested)
                 {
+                    if (coop != null && coop.Phase != PlayerPhase.Room)
+                    {
+                        coop.End("Cancelled.");     // the town of the friend is being loaded already, and only that can turn back
+                    }
                     await games.CloseAsync();
                 }
             }
@@ -362,7 +428,7 @@ namespace Orangutan.Playtest
             {
                 return;         // in the town already, where CoopSession has taken over
             }
-            if (problem == null && cancel.IsCancellationRequested)
+            if (cancel.IsCancellationRequested)
             {
                 problem = "Cancelled.";
             }
@@ -373,6 +439,7 @@ namespace Orangutan.Playtest
                 {
                     return;
                 }
+                ForgetInvite();
             }
             opening = null;
             busy = false;
@@ -491,17 +558,34 @@ namespace Orangutan.Playtest
         }
 
         // ------------------------------------------------------------------ the way out
+        /// <summary>Gives up a try at once. A game that is open only shows the way out, because somebody may be in it.</summary>
+        private void BackFromSession()
+        {
+            if (IsConnecting)
+            {
+                Leave();
+            }
+            else
+            {
+                sessionPage.Focus(leave);
+            }
+        }
+
         private async void Leave()
         {
             if (opening != null)
             {
+                if (opening.IsCancellationRequested)
+                {
+                    return;
+                }
                 // Cancelling may end the attempt at once, and that has the last word.
                 status.text = "Cancelling…";
                 opening.Cancel();
                 Refresh();
                 return;
             }
-            await CloseAsync("You left the game.");
+            await CloseAsync(IsConnecting ? "Cancelled." : "You left the game.");
         }
 
         // The next Host or Join needs the port and the manager back, so wait until both are really free.
@@ -536,10 +620,15 @@ namespace Orangutan.Playtest
                 return;
             }
             closing = busy = direct = online = paired = false;
-            coop.InviteCode = coop.InviteText = inviteText = null;
-            code.text = "";
+            ForgetInvite();
             status.text = message;
             Refresh();
+        }
+
+        private void ForgetInvite()
+        {
+            coop.InviteCode = coop.InviteText = inviteText = null;
+            code.text = "";
         }
 
         private void OnDestroy()
@@ -552,6 +641,10 @@ namespace Orangutan.Playtest
             {
                 return;
             }
+            options.Changed -= ApplyOptions;
+            labels.Changed -= RefreshKeys;
+            labels.Dispose();
+            settings.Close();
             startPage.Close();
             sessionPage.Close();
             codePad.Close();

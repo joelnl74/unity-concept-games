@@ -5,21 +5,25 @@ namespace OrangutanSandbox.Coop
     /// <summary>Numbers of the town in few bytes. Everything is clamped, so no message can carry an endless or invalid place.</summary>
     public static class Quantize
     {
-        private const float PlaceStep = 0.005f;     // m; the town is well within 327 m
         private const float SpeedLimit = 32f;       // m/s
         private const int SpeedSteps = 1023;        // 10 bits per axis, 6 cm/s apart
 
-        public static readonly Vector3 PlaceMin = new Vector3(-150f, -40f, -160f);
+        // m. The map is 344 m from the golf course to the yard, more than 5 mm steps in 16 bits can hold, so x has larger ones
+        private static readonly Vector3 PlaceStep = new Vector3(0.008f, 0.005f, 0.005f);
+
+        /// <summary>Every place in the game has to lie between these two; a place outside is moved to the edge.</summary>
+        public static readonly Vector3 PlaceMin = new Vector3(-312f, -40f, -125f);
+        public static readonly Vector3 PlaceMax = PlaceMin + PlaceStep * ushort.MaxValue;
 
         public static void Place(Vector3 p, out ushort x, out ushort y, out ushort z)
         {
-            p = (p - PlaceMin) / PlaceStep;
-            x = Whole(p.x);
-            y = Whole(p.y);
-            z = Whole(p.z);
+            p -= PlaceMin;
+            x = Whole(p.x / PlaceStep.x);
+            y = Whole(p.y / PlaceStep.y);
+            z = Whole(p.z / PlaceStep.z);
         }
 
-        public static Vector3 Place(ushort x, ushort y, ushort z) => PlaceMin + new Vector3(x, y, z) * PlaceStep;
+        public static Vector3 Place(ushort x, ushort y, ushort z) => PlaceMin + Vector3.Scale(new Vector3(x, y, z), PlaceStep);
 
         private static ushort Whole(float v) => (ushort)Mathf.RoundToInt(Mathf.Clamp(v, 0f, ushort.MaxValue));
 

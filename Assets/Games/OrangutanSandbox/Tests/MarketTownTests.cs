@@ -128,58 +128,6 @@ namespace OrangutanSandbox.Tests
             }
         }
 
-        /// <summary>From every place of their stroll and whichever way they look, each shopper walks to their door without a long wait.</summary>
-        [UnityTest, Timeout(600000)]
-        public IEnumerator EveryShopperFindsTheDoorFromAnywhereOnTheirStroll()
-        {
-            yield return stage.Load(60, true);
-            Random.InitState(1);
-            stage.Ape.Teleport(new Vector3(-20f, 9.5f, 14f));
-            HomeDoor[] doors = stage.Game.GetComponentsInChildren<HomeDoor>();
-            Townsperson[] shoppers = Shoppers();
-            Vector3[][] places = shoppers.Select(p => Places(p, 8, 3).ToArray()).ToArray();
-            Assert.GreaterOrEqual(places.Min(p => p.Length), 20);
-            var failed = new List<string>();
-            float longest = 0f;
-            Time.timeScale = 4f;
-            for (int round = 0; round < places.Max(p => p.Length); round++)
-            {
-                for (int i = 0; i < shoppers.Length; i++)
-                {
-                    if (shoppers[i].IsAway)
-                    {
-                        shoppers[i].ComeOut(places[i][round % places[i].Length]);
-                    }
-                    PutDown(shoppers[i], places[i][round % places[i].Length]);
-                    shoppers[i].HeadFor(doors.OrderBy(d => (d.Spot - shoppers[i].Home).sqrMagnitude).First(), 12f);
-                }
-                float began = Time.time;
-                bool[] isThere = new bool[shoppers.Length];
-                while (isThere.Contains(false) && Time.time < began + 40f)
-                {
-                    yield return null;
-                    for (int i = 0; i < shoppers.Length; i++)
-                    {
-                        if (shoppers[i].IsAtDoor)
-                        {
-                            isThere[i] = true;
-                            shoppers[i].GoInside();         // out of the way of the next one, as at night
-                        }
-                    }
-                }
-                longest = Mathf.Max(longest, Time.time - began);
-                for (int i = 0; i < shoppers.Length; i++)
-                {
-                    if (!isThere[i])
-                    {
-                        failed.Add(shoppers[i].name + " from " + stage.Seen(places[i][round % places[i].Length]).ToString("0.0") + " got to " + stage.Seen(shoppers[i].transform.position).ToString("0.0") + " " + shoppers[i].Describe());
-                    }
-                }
-            }
-            Debug.Log("[Market] to the doors from " + places.Sum(p => p.Length) + " places, at most " + longest.ToString("0.0") + " s");
-            Assert.IsEmpty(failed, string.Join("\n", failed));
-        }
-
         /// <summary>Two of the shoppers leave by the doors in the evening while a player watches from the street, one stays.</summary>
         [UnityTest]
         public IEnumerator InTheEveningTheShoppersGoToTheDoors([Values(1, 2, 3)] int chance)
@@ -262,15 +210,20 @@ namespace OrangutanSandbox.Tests
             Time.timeScale = 1f;
         }
 
-        /// <summary>Where they can stand on their stroll: the area they pick their next goal from, without what is in the furniture.</summary>
-        private static IEnumerable<Vector3> Places(Townsperson who, int along, int across)
+        /// <summary>Where they can stand on their stroll: the area they pick their next goal from, without what is in the furniture or the water.</summary>
+        internal static IEnumerable<Vector3> Places(Townsperson who, int along, int across)
         {
             for (int i = 0; i < along; i++)
             {
                 for (int k = 0; k < across; k++)
                 {
                     Vector3 at = who.Home + new Vector3(Mathf.Lerp(-1f, 1f, i / (along - 1f)) * who.Config.StrollRange, 0f, Mathf.Lerp(-0.4f, 0.4f, k / (across - 1f)));
-                    if (!Physics.CheckCapsule(at + Vector3.up * 0.4f, at + Vector3.up * 1.4f, 0.25f, Layers.World | (1 << Layers.Prop), QueryTriggerInteraction.Ignore))
+                    if (!Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out RaycastHit ground, 1f, Layers.World, QueryTriggerInteraction.Ignore) || IsOnBrink(at))
+                    {
+                        continue;
+                    }
+                    at.y = ground.point.y;
+                    if (!Physics.CheckCapsule(at + Vector3.up * 0.4f, at + Vector3.up * 1.4f, 0.25f, Layers.World | (1 << Layers.Prop) | (1 << Layers.Cart), QueryTriggerInteraction.Ignore))
                     {
                         yield return at;
                     }
@@ -278,11 +231,17 @@ namespace OrangutanSandbox.Tests
             }
         }
 
-        private static void PutDown(Townsperson who, Vector3 at)
+        /// <summary>They stop a step before the edge of a pier.</summary>
+        private static bool IsOnBrink(Vector3 at)
         {
-            who.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
-            who.Body.position = at;
-            who.Body.linearVelocity = Vector3.zero;
+            for (float turn = 0f; turn < 360f; turn += 90f)
+            {
+                if (!Physics.Raycast(at + Quaternion.Euler(0f, turn, 0f) * new Vector3(0f, 0.5f, 0.35f), Vector3.down, 1f, Layers.World, QueryTriggerInteraction.Ignore))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>Which places on the floor the orangutan cannot stand on, without the people.</summary>

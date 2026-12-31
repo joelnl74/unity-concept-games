@@ -719,6 +719,9 @@ def shelf(c):
         w = (W - .24) / n
         b.rbox((-W / 2 + .12 + w * (i + .5), -.030, H / 2 + .02), (w - .010, .034, H - .10), wood, .008)
     b.rbox((0, -.008, H / 2 + .02), (W - .26, .016, H - .12), "@walnut:.8", .004)       # closes the joints between the boards
+    for i in range(n):                                                             # and the same boards behind it: one can walk round the shelf
+        w = (W - .24) / n
+        b.rbox((-W / 2 + .12 + w * (i + .5), .008, H / 2 + .02), (w - .010, .024, H - .10), wood, .008)
     for z in ROW:                                                                  # three thick boards
         b.rbox((0, -D / 2 - .012, z), (W - .20, D - .02, .062), wood, .020)
         b.rbox((0, -D - .012, z - .004), (W - .26, .034, .078), "timber_light", .012)

@@ -123,6 +123,7 @@ namespace OrangutanSandbox
 
             // the head stays level and looks ahead, whatever the back does under it
             var look = Watch(LookAt(run), dt) + actLook + new Vector3(4f + 0.12f * (body.Pitch - motion.FourPitch) * bounding + breath, 0f, -motion.IdleTurn.y * waiting * Mathf.Sin(beat - 1.3f));
+            look.y = AsideWhileDrinking(look.y);
             lookNow = Vector3.Lerp(lookNow, look, k);
             SetQ(head, Quaternion.Inverse(model.rotation) * facing * Quaternion.Euler(lookNow), Mathf.Max(k, 1f - bodyOff.magnitude * 4f));
         }

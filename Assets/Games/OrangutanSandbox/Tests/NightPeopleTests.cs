@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -49,6 +50,7 @@ namespace OrangutanSandbox.Tests
         public void Restore()
         {
             Time.timeScale = 1f;
+            Time.fixedDeltaTime = 0.02f;
             other = null;
         }
 
@@ -322,6 +324,86 @@ namespace OrangutanSandbox.Tests
             ape.PressInteract();
             Assert.AreEqual(Reaction.Protest, robbed.Reaction);
             Assert.IsNotNull(ape.Carried);
+        }
+
+        /// <summary>From every place of their stroll, whichever way they look, and with physics that steps as in the game or finer.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator EverybodyReachesTheirDoorFromAnywhereOnTheirStroll([Values(0.02f, 0.01f)] float step)
+        {
+            const float LongEnough = 75f;           // s; the longest way home is 60 m
+            yield return Load();
+            Time.fixedDeltaTime = step;
+            HomeDoor[] doors = night.GetComponentsInChildren<HomeDoor>();
+            Townsperson[] people = People.ToArray();
+            Vector3[][] places = people.Select(PlacesOf).ToArray();
+            int[] walk = new int[people.Length];
+            float[] began = new float[people.Length], longest = new float[people.Length];
+            StringBuilder[] trails = people.Select(p => new StringBuilder()).ToArray();
+            float nextStep = 0f;
+            var failed = new List<string>();
+            for (int i = 0; i < people.Length; i++)
+            {
+                Assert.Greater(places[i].Length, 4, people[i].name + " can hardly be anywhere");
+                SendHome(people[i], places[i][0], doors);
+                began[i] = Time.time;
+            }
+            Time.timeScale = 8f;
+            while (Enumerable.Range(0, people.Length).Any(i => walk[i] < places[i].Length))
+            {
+                yield return null;
+                bool isStep = Time.time > nextStep;
+                nextStep = isStep ? Time.time + 3f : nextStep;
+                for (int i = 0; i < people.Length; i++)
+                {
+                    if (people[i].State != TownState.Idle)
+                    {
+                        began[i] = Time.time;       // first they tidy up what they have bumped into
+                    }
+                    if (isStep)
+                    {
+                        trails[i].Append(' ').Append(people[i].transform.position.x.ToString("0.0")).Append(',').Append(people[i].transform.position.z.ToString("0.0"));
+                    }
+                    bool isLate = Time.time - began[i] > LongEnough;
+                    if (walk[i] >= places[i].Length || !people[i].IsAtDoor && !isLate)
+                    {
+                        continue;
+                    }
+                    if (isLate)
+                    {
+                        failed.Add(people[i].name + " from " + places[i][walk[i]] + " got to " + people[i].transform.position + " on the way to " + people[i].Door.name + ", " + people[i].Describe() + ", by way of" + trails[i]);
+                    }
+                    trails[i].Clear();
+                    longest[i] = Mathf.Max(longest[i], Time.time - began[i]);
+                    people[i].GoInside();           // out of the way of the next one
+                    if (++walk[i] < places[i].Length)
+                    {
+                        SendHome(people[i], places[i][walk[i]], doors);
+                        began[i] = Time.time;
+                    }
+                }
+            }
+            Debug.Log("[Night] home from " + places.Sum(p => p.Length) + " places, not there " + failed.Count + ", at most: " + string.Join(", ", people.Select((p, i) => p.name + " " + longest[i].ToString("0") + " s")));
+            Assert.IsEmpty(failed, string.Join("\n", failed));
+        }
+
+        /// <summary>Two metres apart, or half a metre where there is little room, as on a pier.</summary>
+        private static Vector3[] PlacesOf(Townsperson who)
+        {
+            Vector3[] places = MarketTownTests.Places(who, 7, 3).ToArray();
+            return places.Length > 8 ? places : MarketTownTests.Places(who, 25, 3).ToArray();
+        }
+
+        /// <summary>To the door the game would give them.</summary>
+        private static void SendHome(Townsperson who, Vector3 from, HomeDoor[] doors)
+        {
+            if (who.IsAway)
+            {
+                who.ComeOut(from);
+            }
+            who.transform.SetPositionAndRotation(from, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+            who.Body.position = from;
+            who.Body.linearVelocity = Vector3.zero;
+            who.HeadFor(doors.OrderBy(d => (d.Spot - who.Home).sqrMagnitude).First(), 12f);
         }
 
         [UnityTest]

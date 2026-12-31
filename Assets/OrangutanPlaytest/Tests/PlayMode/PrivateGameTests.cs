@@ -55,6 +55,8 @@ namespace Orangutan.Playtest.Tests
             panel = Object.FindAnyObjectByType<PlaytestPanel>();
             games = new FakeGames(FreePort.GiveTo(panel));
             panel.Use(games);
+            panel.Options.StopSaving();         // the player's own settings stay as they are
+            panel.Options.Reset();
             yield return null;
         }
 
@@ -263,6 +265,144 @@ namespace Orangutan.Playtest.Tests
         }
 
         [UnityTest]
+        public IEnumerator OnePressOfBackCancelsWhileConnecting([Values(true, false)] bool answersAnyway)
+        {
+            hands.PlugIn();
+            yield return OpenRoom();
+            games.TakesForever = true;
+            games.AnswersAnyway = answersAnyway;
+            yield return hands.Tap(GamepadButton.DpadDown);
+            yield return hands.Tap(GamepadButton.South);
+            Assert.AreEqual("leave", Focused.name);
+            Assert.AreEqual("Cancel", Root.Q<Label>("backHelp").text);
+            yield return hands.Tap(GamepadButton.East);
+            yield return WaitFor(() => panel.IsIdle);
+            Assert.AreEqual("Cancelled.", panel.StatusText);
+            Assert.AreEqual(answersAnyway ? 1 : 0, games.Closed, "the game that opened after all stays open");
+            Assert.IsFalse(NetworkManager.Singleton.IsListening);
+            Assert.IsNull(panel.InviteText, "the code of a game that is gone");
+            Assert.AreEqual("", Root.Q<Label>("code").text);
+            Assert.AreEqual("host", Focused.name);
+
+            // and the next one works
+            games.TakesForever = games.AnswersAnyway = false;
+            yield return hands.Tap(GamepadButton.South);
+            yield return WaitFor(() => IsShown("codeBox"));
+            Assert.IsTrue(NetworkManager.Singleton.IsHost);
+            Assert.AreEqual("Back", Root.Q<Label>("backHelp").text);
+        }
+
+        [UnityTest]
+        public IEnumerator OnePressOfBackAlsoStopsLookingOnThisComputer()
+        {
+            hands.PlugIn();
+            yield return OpenRoom();
+            Click("joinLocal");
+            yield return null;
+            Assert.IsFalse(panel.IsIdle);
+            yield return hands.Tap(GamepadButton.East);
+            yield return WaitFor(() => panel.IsIdle);
+            Assert.AreEqual("Cancelled.", panel.StatusText);
+            Assert.IsTrue(IsShown("solo"));
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsAndQuitAreOnTheFirstScreen()
+        {
+            hands.PlugIn();
+            yield return OpenRoom();
+            yield return hands.Tap(GamepadButton.DpadUp);
+            Assert.AreEqual("quit", Focused.name);
+            yield return hands.Tap(GamepadButton.DpadUp);
+            Assert.AreEqual("openSettings", Focused.name);
+            yield return hands.Tap(GamepadButton.South);
+            Assert.IsTrue(panel.Settings.IsOpen && IsShown("settings"));
+            Assert.IsFalse(IsShown("solo"));
+            Assert.AreEqual("soundTab", Focused.name);
+            Assert.IsFalse(IsShown("cameraTab") || IsShown("controlsTab"), "pages for a player who is not here");
+            Assert.IsNull(Town, "the town was loaded for it");
+
+            yield return hands.Tap(GamepadButton.DpadDown);
+            Assert.AreEqual("master", Focused.name);
+            yield return hands.Tap(GamepadButton.RightShoulder);
+            Assert.AreEqual("displayTab", Focused.name);
+            yield return hands.Tap(GamepadButton.LeftShoulder);
+            Assert.AreEqual("soundTab", Focused.name);
+            yield return hands.Tap(GamepadButton.DpadRight);
+            yield return hands.Tap(GamepadButton.DpadRight);
+            Assert.AreEqual("accessTab", Focused.name);
+            yield return hands.Tap(GamepadButton.DpadDown);
+            yield return hands.Tap(GamepadButton.DpadRight);
+            Assert.AreEqual(110, panel.Options.TextSize);
+            Assert.IsTrue(Root.ClassListContains("osb-text-110"));
+            yield return hands.Tap(GamepadButton.DpadDown);
+            yield return hands.Tap(GamepadButton.South);
+            Assert.IsTrue(panel.Options.HighContrast && Root.ClassListContains("osb-high-contrast"));
+            yield return hands.Tap(GamepadButton.East);
+            Assert.IsFalse(panel.Settings.IsOpen);
+            Assert.IsTrue(IsShown("solo"));
+            Assert.AreEqual("openSettings", Focused.name);
+            Assert.IsFalse(IsShown("backPart"), "back leads nowhere from here");
+        }
+
+        // Reads what is saved and writes nothing: these are the settings of whoever uses this computer.
+        [UnityTest]
+        public IEnumerator TheFirstScreenStartsWithWhatIsSaved()
+        {
+            yield return SceneManager.LoadSceneAsync("OrangutanPlaytest");
+            yield return null;
+            panel = Object.FindAnyObjectByType<PlaytestPanel>();
+            var saved = new SandboxOptions();
+            Assert.IsTrue(Root.ClassListContains("osb-text-" + saved.TextSize));
+            Assert.AreEqual(saved.HighContrast, Root.ClassListContains("osb-high-contrast"));
+            Assert.AreEqual(saved.ScreenEdge, Root.Q("safe").style.left.value.value);
+            panel.Options.StopSaving();
+            panel.Options.Reset();
+            panel.Options.TextSize = 130;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(39f, Control("solo").resolvedStyle.fontSize, 0.1f, "the setting changes nothing here");
+        }
+
+        [UnityTest]
+        public IEnumerator AButtonOfTheControllerDeletesTheLastCharacter([Values(true, false)] bool isXbox)
+        {
+            if (isXbox)
+            {
+                hands.PlugIn();
+            }
+            else
+            {
+                hands.PlugInPlayStation();
+            }
+            yield return OpenRoom();
+            Assert.IsFalse(IsShown("erasePart"));
+            yield return hands.Tap(GamepadButton.DpadDown);
+            yield return hands.Tap(GamepadButton.DpadDown);
+            yield return hands.Tap(GamepadButton.South);
+            Assert.IsTrue(IsShown("erasePart"));
+            var chip = Root.Q<KeyChip>("eraseKey");
+            Assert.AreEqual(isXbox ? "X" : "Square", chip.Text);
+            Assert.AreEqual(isXbox ? VectorShapeKind.None : VectorShapeKind.Square, chip.Q<VectorShape>().Kind);
+            yield return hands.Tap(GamepadButton.South);
+            yield return hands.Tap(GamepadButton.DpadRight);
+            yield return hands.Tap(GamepadButton.South);
+            Assert.AreEqual("12· ···", Root.Q<Label>("typed").text);
+            var before = Focused;
+            yield return hands.Tap(GamepadButton.West);
+            Assert.AreEqual("1·· ···", Root.Q<Label>("typed").text);
+            Assert.AreSame(before, Focused, "deleting moves the focus");
+            yield return hands.Tap(GamepadButton.West);
+            yield return hands.Tap(GamepadButton.West);
+            Assert.AreEqual("··· ···", Root.Q<Label>("typed").text);
+            // the keyboard has Backspace, and the button does nothing on another page
+            yield return hands.Tap(Key.LeftArrow);
+            Assert.IsFalse(IsShown("erasePart"));
+            yield return hands.Tap(GamepadButton.East);
+            Assert.IsFalse(IsShown("typed") || IsShown("erasePart"));
+        }
+
+        [UnityTest]
         public IEnumerator TheGameStaysOpenInTheTownAndThePauseMenuKnowsTheCode()
         {
             yield return OpenRoom();
@@ -280,6 +420,16 @@ namespace Orangutan.Playtest.Tests
             ConceptClipboard.Text = "";
             Click("invite");
             Assert.AreEqual(PlaytestInvite.Format(Build, "playtest", FakeGames.Code), ConceptClipboard.Text);
+
+            // up from Resume is Quit, and that takes the friend along
+            var menus = Town.Menus.GetComponent<UIDocument>().rootVisualElement;
+            yield return hands.Tap(Key.UpArrow);
+            Assert.AreEqual("quit", (menus.focusController.focusedElement as VisualElement).name);
+            yield return hands.Tap(Key.Enter);
+            Assert.AreEqual("askFirst", (menus.focusController.focusedElement as VisualElement).name);
+            StringAssert.Contains("ends the game for both", menus.Q("leaveAsk").Q<Label>("askText").text);
+            yield return hands.Tap(Key.Escape);
+            Assert.IsTrue(Town.Menus.IsOpen && NetworkManager.Singleton.IsHost);
         }
 
         [UnityTest]

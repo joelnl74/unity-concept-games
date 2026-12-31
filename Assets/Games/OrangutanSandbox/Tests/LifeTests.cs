@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -11,6 +12,7 @@ namespace OrangutanSandbox.Tests
     public class LifeTests
     {
         private const float AllowedSnap = 38f, AllowedSnapInterrupted = 56f;      // degrees a frame at an elbow or knee, as in GroundGaitTests
+        private const string CanPath = "Assets/Games/OrangutanSandbox/Prefabs/Props/BeerCanLook.prefab";
         private static readonly Vector3 Far = new Vector3(600f, 20f, 600f);
         private static readonly string[] Upper = { "UpperArmL", "UpperArmR", "ThighL", "ThighR" }, Middle = { "ForearmL", "ForearmR", "ShinL", "ShinR" }, End = { "HandL", "HandR", "FootL", "FootR" };
 
@@ -64,6 +66,19 @@ namespace OrangutanSandbox.Tests
             ResetWatch();
         }
 
+        /// <summary>Drinking is the one move that needs something: a full can.</summary>
+        private void HoldFor(IdleAct act)
+        {
+            if (act != IdleAct.Drink)
+            {
+                pose.HoldInHand(null);
+                return;
+            }
+            GameObject can = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(CanPath));
+            made.Add(can);
+            pose.HoldInHand(can.GetComponent<DrinkCan>());
+        }
+
         private void ResetWatch()
         {
             worst = 0f;
@@ -99,6 +114,7 @@ namespace OrangutanSandbox.Tests
             foreach (IdleAct act in Acts)
             {
                 yield return Stand(Far);
+                HoldFor(act);
                 pose.Play(act);
                 float from = Time.time, tallest = 0f, lowest = 9f;
                 string lowestAt = "";
@@ -116,6 +132,7 @@ namespace OrangutanSandbox.Tests
                     }
                 }
                 float seconds = Time.time - from;
+                pose.HoldInHand(null);
                 for (int i = 0; i < 40; i++)
                 {
                     yield return Frame();
@@ -135,6 +152,7 @@ namespace OrangutanSandbox.Tests
             foreach (IdleAct act in Acts)
             {
                 yield return Stand(Far);
+                HoldFor(act);
                 pose.Play(act);
                 yield return StyleCapture.Wait(act == IdleAct.Shake ? 0.4f : 1.4f);
                 Assert.AreEqual(act, pose.Act);

@@ -75,7 +75,7 @@ namespace OrangutanSandbox.Coop
         private bool Is(uint flag) => (bits & flag) != 0;
 
         /// <summary>A state this build knows. Places and speeds cannot be out of range.</summary>
-        public bool IsValid(int grips) => (bits & StateMask) <= (uint)ApeState.Vault && Act <= IdleAct.Swat && HoldIndex < grips && TargetIndex < grips;
+        public bool IsValid(int grips) => (bits & StateMask) <= (uint)ApeState.Vault && Act <= IdleAct.Drink && HoldIndex < grips && TargetIndex < grips;
 
         public static OrangutanSnapshot Take(OrangutanController ape, OrangutanPose pose, SandboxLevel level, ushort clock)
         {

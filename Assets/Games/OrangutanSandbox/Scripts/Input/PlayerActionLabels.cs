@@ -34,18 +34,23 @@ namespace OrangutanSandbox
             }
         }
 
-        public ActionGlyph GlyphOf(HudAction action)
+        public ActionGlyph GlyphOf(HudAction action) => GlyphOf(reader.Actions, action, Device, isDriving);
+
+        /// <summary>Text and picture key for any kind of device, for a page that lists them all.</summary>
+        public ControlName NameOf(HudAction action, PromptDevice device) => NameOf(reader.Actions, action, device, isDriving);
+
+        /// <summary>What a prompt shows with these actions, for a menu without a player as well.</summary>
+        public static ActionGlyph GlyphOf(InputActionAsset actions, HudAction action, PromptDevice device, bool isDriving = false)
         {
             if (action == HudAction.None)
             {
                 return new ActionGlyph(action, "?");      // a key that has not been told yet what it is for
             }
-            var name = NameOf(action, Device);
+            var name = NameOf(actions, action, device, isDriving);
             return new ActionGlyph(action, name.Text, ShapeOf(name.GlyphKey));
         }
 
-        /// <summary>Text and picture key for any kind of device, for a page that lists them all.</summary>
-        public ControlName NameOf(HudAction action, PromptDevice device)
+        private static ControlName NameOf(InputActionAsset actions, HudAction action, PromptDevice device, bool isDriving)
         {
             bool isKeyboard = device == PromptDevice.KeyboardMouse;
             if (action == HudAction.Change)
@@ -56,7 +61,14 @@ namespace OrangutanSandbox
             {
                 return new ControlName("Tab", "keyboard/tab");      // UI Toolkit listens to this key by itself
             }
-            return ControlNames.Of(reader.Actions.FindAction(PathOf(action), true), device);
+            return ControlNames.Of(actions.FindAction(PathOf(action, isDriving), true), device);
+        }
+
+        /// <summary>The first key or button of an action that no prompt of the HUD asks for.</summary>
+        public static ActionGlyph GlyphOf(InputAction action, PromptDevice device)
+        {
+            var name = ControlNames.Of(action, device);
+            return new ActionGlyph(HudAction.None, name.Text, ShapeOf(name.GlyphKey));
         }
 
         /// <summary>One key or button of one action, for the list where the player changes them.</summary>
@@ -90,7 +102,7 @@ namespace OrangutanSandbox
 
         private void Tell() => Changed?.Invoke();
 
-        private string PathOf(HudAction action) => action switch
+        private static string PathOf(HudAction action, bool isDriving) => action switch
         {
             HudAction.Move => InputNames.Move,
             HudAction.Look => InputNames.Look,

@@ -77,11 +77,22 @@ def tube(b, pts, r, m, k=6, flat=1.0, shut=True):
     b.add(vs, fs, m, True)
 
 
+def keep(b, first):
+    """The faces added since first stay turned the way they were drawn. B.make() turns every loose sheet outward, so of two sheets
+    back to back both would face the same way, and cloth could be looked through from the other side."""
+    for i in range(first, len(b.f)):
+        p = [b.v[k] for k in b.f[i]]
+        n = sum((p[k - 1].cross(p[k]) for k in range(len(p))), V((0, 0, 0)))
+        if n.length > 1e-12:
+            b.inside.append((i, i + 1, sum(p, V((0, 0, 0))) / len(p) + n.normalized()))
+
+
 def sheet(b, grid, m, turn=False):
-    w = len(grid[0])
+    first, w = len(b.f), len(grid[0])
     vs = [p for row in grid for p in row]
     fs = [[i * w + j, i * w + j + 1, (i + 1) * w + j + 1, (i + 1) * w + j] for i in range(len(grid) - 1) for j in range(w - 1)]
     b.add(vs, [f[::-1] for f in fs] if turn else fs, m, True)
+    keep(b, first)
 
 
 def edge_of(t):

@@ -219,6 +219,40 @@ namespace OrangutanSandbox.Tests
             Assert.IsFalse(UiScreen.IsShown(hud.Q("speechCard")));
         }
 
+        /// <summary>Also in the first frame of new words, when the balloon still has the width of the old ones.</summary>
+        [UnityTest]
+        public IEnumerator SpeechStaysOnScreenWhenTheWordsChange()
+        {
+            yield return Load();
+            var who = game.Level.People[0];
+            var card = hud.Q("speechCard");
+            var cam = game.Cam.Cam.transform;
+            var bad = new List<string>();
+            PanelShot.Stay(1280, 800);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                StyleCapture.Frame(who.transform.position + new Vector3(2.5f, 1.8f, -4f), who.transform.position + Vector3.up * 1.4f, 50f);
+                cam.LookAt(who.transform.position + Vector3.up * 1.4f);
+                cam.Rotate(0f, side * 34f, 0f, Space.World);
+                yield return StyleCapture.Wait(4.5f);
+                var safe = hud.Q("safe").worldBound;
+                foreach (var words in new[] { "Hey!", "Hey! That is my sandwich, you furry thief!", "Hm.", "Excuse me, would you please put that bin back where you found it, right now?" })
+                {
+                    game.Hud.Speech(who, words);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        yield return null;
+                        var box = card.worldBound;
+                        if (UiScreen.IsShown(card) && (box.xMin < safe.xMin - 1f || box.xMax > safe.xMax + 1f))
+                        {
+                            bad.Add("frame " + i + " of \"" + words + "\": " + box + " leaves " + safe);
+                        }
+                    }
+                }
+            }
+            Assert.IsEmpty(bad, string.Join("\n", bad));
+        }
+
         [UnityTest]
         public IEnumerator JobAndMapComeWhenTheyMatter()
         {
@@ -468,6 +502,10 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual("hub", Focused.name);
             Submit();
             yield return Frames(3);
+            Assert.AreEqual("OrangutanSandbox", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, "Nobody asked");
+            Press(Move.Down);
+            Submit();
+            yield return Frames(3);
             Assert.AreEqual("Hub", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
             Assert.IsNull(EventSystem.current, "A uGUI EventSystem switches off UI Toolkit's own input");
             Assert.IsFalse(ConceptRuntime.Paused);
@@ -499,7 +537,18 @@ namespace OrangutanSandbox.Tests
                 ("buttons", () => Controls(1)),
                 ("waiting", () => Asking("keyTraverse")),
                 ("fixed", () => Asking("keyPause")),
+                ("taken", Taken),
                 ("log", () => Menu(MenuScreen.Log, 0)),
+                ("host", HostPause),
+                ("host leaving", HostLeaving),
+                ("wardrobe", Wardrobe),
+                ("outfitter", () => Shop("Outfitter", false)),
+                ("bakery", () => Shop("Bakery", false)),
+                ("books", () => Shop("Books", false)),
+                ("cafe", () => Shop("Cafe", false)),
+                ("boathouse", () => Shop("Boathouse", false)),
+                ("checkout", () => Shop("Market", false)),
+                ("checkout sell", () => Shop("Market", true)),
             };
             foreach (var (name, make) in states)
             {
@@ -507,9 +556,11 @@ namespace OrangutanSandbox.Tests
                 yield return Real(0.4f);
                 foreach (int text in new[] { 100, 150 })
                     foreach (bool contrast in new[] { false, true })
-                        foreach (var size in Sizes)
+                        foreach (var (size, edge) in Sizes.Select(s => (s, SandboxOptions.DefaultEdge)).Append((new Vector2Int(1280, 800), SandboxOptions.WidestEdge)))
                         {
+                            if (name == "hud" && edge != SandboxOptions.DefaultEdge) continue;     // the menus are what fills the height
                             game.Options.TextSize = text;
+                            game.Options.ScreenEdge = edge;
                             if (game.Options.HighContrast != contrast)
                             {
                                 game.Options.HighContrast = contrast;
@@ -523,9 +574,10 @@ namespace OrangutanSandbox.Tests
                             }
                             PanelShot.Stay(size.x, size.y);
                             yield return Frames(4);
-                            string at = name + " " + size.x + "x" + size.y + " " + text + " %" + (contrast ? " high contrast" : "") + ": ";
+                            string at = name + " " + size.x + "x" + size.y + " " + text + " %" + (edge != SandboxOptions.DefaultEdge ? " edge " + edge : "") + (contrast ? " high contrast" : "") + ": ";
                             var keep = size.y == 1080 && size.x == 1920 ? lines : null;
-                            foreach (var root in new[] { hud, menus })
+                            if (OutOfView() is { } hidden) bad.Add(at + hidden);
+                            foreach (var root in edge == SandboxOptions.DefaultEdge ? new[] { hud, menus } : new[] { menus })
                             {
                                 var found = new List<UiScreen.Line>();
                                 bad.AddRange(UiScreen.Problems(root, root.Q("safe").worldBound, found).Select(p => at + p));
@@ -534,6 +586,7 @@ namespace OrangutanSandbox.Tests
                         }
                 game.Options.TextSize = 100;
                 game.Options.HighContrast = false;
+                game.Options.ScreenEdge = SandboxOptions.DefaultEdge;
             }
             if (StyleCapture.Active)
             {
@@ -541,6 +594,64 @@ namespace OrangutanSandbox.Tests
                 System.IO.File.WriteAllLines(System.IO.Path.Combine(StyleCapture.Folder, "text.txt"), lines.Select(l => l.Size.ToString("0") + " px  " + l.Contrast.ToString("0.0") + ":1  " + l.Name + "  \"" + l.Text + "\"").Distinct());
             }
             Assert.IsEmpty(bad, string.Join("\n", bad.Take(60)));
+        }
+
+        /// <summary>What has the focus must be there from top to bottom. The other rows of a list may be cut: they scroll.</summary>
+        string OutOfView()
+        {
+            var focused = game.Menus.IsOpen ? Focused : null;
+            var scroll = focused?.GetFirstAncestorOfType<ScrollView>();
+            if (scroll == null) return null;
+            var box = focused.worldBound;
+            var view = scroll.contentViewport.worldBound;
+            return box.yMin >= view.yMin - 6f && box.yMax <= view.yMax + 6f ? null : UiScreen.Path(focused) + " has the focus and is cut off, " + box + " in " + view;
+        }
+
+        IEnumerator Taken()
+        {
+            yield return Asking("keyTraverse");
+            yield return Real(0.3f);
+            var page = game.Menus.Settings.Controls;
+            typeof(ControlsPage).GetMethod("OnHeard", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(page, new object[] { menus.Q<BindingRow>("keyTraverse"), 0, "<Keyboard>/e" });
+            yield return Real(0.5f);        // it hears nothing for a moment
+        }
+
+        /// <summary>The longest pause card there is.</summary>
+        IEnumerator HostPause()
+        {
+            if (game.Menus.IsOpen) game.Menus.Resume();
+            game.Menus.ShowInvite("K7M 2QX", "K7M 2QX");
+            yield return Menu(MenuScreen.Pause, 0);
+            UiPress.Move(menus, Move.Up);
+            Assert.AreEqual("quit", Focused.name);
+        }
+
+        IEnumerator HostLeaving()
+        {
+            UiPlayers.Set(game, true, true);
+            yield return HostPause();
+            Submit();
+            yield return Frames(2);
+            UiPlayers.Set(game, false, true);
+            Assert.AreEqual("askFirst", Focused.name);
+        }
+
+        IEnumerator Wardrobe()
+        {
+            game.Menus.ShowInvite(null, null);
+            yield return Menu(MenuScreen.Pause, 0);
+            UiPress.Submit(menus.Q("openWardrobe"));
+            yield return Frames(3);
+        }
+
+        IEnumerator Shop(string name, bool sells)
+        {
+            if (game.Menus.IsOpen) game.Menus.Resume();
+            yield return Frames(3);
+            game.Menus.ShowShop(ShopCounter.Placed.First(c => c.Shop.name == name));
+            if (sells) game.Menus.TurnPage(1);
+            yield return Frames(3);
         }
 
         /// <summary>Every part of the HUD at the same time.</summary>

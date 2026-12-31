@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 19101, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: PlaytestPanelSettings
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.PanelSettings
-  themeUss: {fileID: -4733365628477956816, guid: ca54de83e5507994ba49a2818f0184dd, type: 3}
+  themeUss: {fileID: -4733365628477956816, guid: 6c60415f66e32d7469400b35b6386b34, type: 3}
   m_DisableNoThemeWarning: 0
   m_TargetTexture: {fileID: 0}
   m_RenderMode: 0
@@ -24,7 +24,7 @@ MonoBehaviour:
   m_Scale: 1
   m_ReferenceDpi: 96
   m_FallbackDpi: 96
-  m_ReferenceResolution: {x: 1280, y: 800}
+  m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
   m_Match: 1
   m_SortingOrder: 0
@@ -34,6 +34,8 @@ MonoBehaviour:
   m_ClearColor: 0
   m_ColorClearValue: {r: 0, g: 0, b: 0, a: 0}
   m_VertexBudget: 0
+  m_ExtraVertexChannels: 0
+  m_FilterTextureBudget: 0
   m_TextureSlotCount: 8
   m_DynamicAtlasSettings:
     m_MinAtlasSize: 64
@@ -44,6 +46,12 @@ MonoBehaviour:
   m_DefaultShader: {fileID: 9100, guid: 0000000000000000f000000000000000, type: 0}
   m_RuntimeGaussianBlurShader: {fileID: 20300, guid: 0000000000000000f000000000000000, type: 0}
   m_RuntimeColorEffectShader: {fileID: 20301, guid: 0000000000000000f000000000000000, type: 0}
+  m_RuntimeDropShadowComposite: {fileID: 20302, guid: 0000000000000000f000000000000000, type: 0}
+  m_FilterMaterials:
+  - {fileID: 20310, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 20311, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 20312, guid: 0000000000000000f000000000000000, type: 0}
+  m_CopyRegionShader: {fileID: 20303, guid: 0000000000000000f000000000000000, type: 0}
   m_SDFShader: {fileID: 19011, guid: 0000000000000000f000000000000000, type: 0}
   m_BitmapShader: {fileID: 9001, guid: 0000000000000000f000000000000000, type: 0}
   m_SpriteShader: {fileID: 19012, guid: 0000000000000000f000000000000000, type: 0}

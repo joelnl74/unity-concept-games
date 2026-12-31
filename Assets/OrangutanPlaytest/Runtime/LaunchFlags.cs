@@ -26,6 +26,8 @@ namespace Orangutan.Playtest
         public string PortProblem { get; private set; }
         /// <summary>Added to the sign-in profile, so that two windows on one computer are two players online. Empty for everybody else.</summary>
         public string Profile { get; private set; } = "";
+        /// <summary>A name for the saves of a scripted run, to use them again in the next one. Empty for saves nobody finds again.</summary>
+        public string Saves { get; private set; } = "";
         public float QuitAfterSeconds { get; private set; }
         public IReadOnlyList<string> Steps { get; private set; } = Array.Empty<string>();
 
@@ -51,6 +53,11 @@ namespace Orangutan.Playtest
             if (Regex.IsMatch(profile ?? "", @"\A[a-z0-9]{1,2}\z"))
             {
                 flags.Profile = profile;
+            }
+            string saves = Value(arguments, "-osSaves");
+            if (Regex.IsMatch(saves ?? "", @"\A[a-z0-9]{1,12}\z"))
+            {
+                flags.Saves = saves;
             }
             if (float.TryParse(Value(arguments, "-osQuitAfter"), NumberStyles.Float, CultureInfo.InvariantCulture, out float seconds))
             {

@@ -14,6 +14,7 @@ from osb_core import *
 X0, X1, Y0, Y1, RAD = -70, 86, 0, 54, 15     # loop rectangle and corner radius
 HALF = 4.0                                   # road half width
 KERB = .14
+CROSSINGS = (-50, 20, 56)                    # x of the zebra crossings on the south street
 LEAF = ["leaf_a", "leaf_a", "leaf_b", "leaf_c"]
 FLOWERS = ["flower_pink", "flower_pink", "flower_white", "flower_yellow"]
 
@@ -337,12 +338,11 @@ def build():
 
     # --- ground surfaces (open meshes, already facing up)
     W.terrain(c)
-    g = B(1)
-    g.strip([(p.x, p.y, p.z) for p in TRAIL[2:]], 2.1, 0, "dirt", .03)
-    g.make("TrailSurface", c, recalc=False)
+    import osb_ground as N
+    N.earth(c, "TrailSurface", "track")
     g = B(1)
     g.strip(closed, HALF, .02, "asphalt")
-    g.add([(X1 + 3.5, -8, .015), (X1 + 34, -8, .015), (X1 + 34, 44, .015), (X1 + 3.5, 44, .015)], [[0, 1, 2, 3]], "asphalt")
+    N.yard(g)
     import osb_town; osb_town.road(g, c, closed)
 
     # --- kerbs, pavements, paint
@@ -354,17 +354,7 @@ def build():
         b.box((m.x, m.y, .06), ((V(q) - V(p)).length + .05, .28, .2), "curb", math.atan2(q[1] - p[1], q[0] - p[0]), .03)
     b.make("Island", c)
     b = B(3)
-    out = rounded(X0 - HALF, X1 + HALF, Y0 - HALF, Y1 + HALF, RAD + HALF)
-    for p, q in zip(out, out[1:] + out[:1]):
-        m = (V(p) + V(q)) / 2
-        if (m.x > X1 and 2 < m.y < 40) or (m.x < X0 and 34 < m.y < 58) or (m.x < X0 + 4 and m.y > 40 and m.y < 60):
-            continue
-        a = math.atan2(q[1] - p[1], q[0] - p[0])
-        n = V((math.sin(a), -math.cos(a)))
-        L = (V(q) - V(p)).length + .05
-        b.box((m.x, m.y, .06), (L, .28, .2), "curb", a, .03)
-        if m.y > -3.5:
-            b.box((m.x + n.x * 1.5, m.y + n.y * 1.5, -.05), (L + .5, 2.8, .36), "paving", a, .02)
+    N.pavement(b)
     b.box((8, -7.15, -.05), (170, 6.05, .38), "deck", 0, .03)
     import osb_marina
     osb_marina.quay_face(c)
@@ -373,9 +363,11 @@ def build():
     for i in range(0, len(closed) - 1, 2):
         a, q = V(closed[i]), V(closed[i + 1])
         m = (a + q) / 2
+        if m.y < 1 and min(abs(m.x - x) for x in CROSSINGS) < 2.4:
+            continue                                                       # white stripes there
         rz = math.atan2(q.y - a.y, q.x - a.x)
         p.box((m.x, m.y, .03), (1.7, .13, .012), "paint_yellow", rz, .001)
-    for x in (-50, 20, 56):
+    for x in CROSSINGS:
         for i in range(7):
             p.box((x, -3.1 + i * 1.04, .03), (2.8, .52, .014), "paint", 0, .001)
     for i in range(6):
@@ -566,6 +558,10 @@ def build():
             rng.uniform(0, 6.28)
             placed.append((x, y))
             return
+        spot = (x, y)
+        gap = abs((x + 96) * 26 - (y - 46) * 2) / math.hypot(26, 2) if 20 < y < 46 else 9      # to the wall of the park, see osb_world.edge()
+        if gap < .035 * (11, 14, 9, 17)[k] * s + .30:                  # it stood in the wall: outside it now, and its old place stays taken
+            x = -96 - (46 - y) / 13 - 1.15
         z = ground(x, y) - .1
         if first[k]:
             o = pines[k]
@@ -576,7 +572,7 @@ def build():
         o.location, o.rotation_euler, o.scale = (x, y, z), (0, 0, rng.uniform(0, 6.28)), (s, s, s)
         h = (11, 14, 9, 17)[k] * s                                     # as thick as the trunk you see, up into the boughs
         trunks.cyl((x, y, z), (x, y, z + .6 * h), .035 * h, .016 * h, "bark", 8)
-        placed.append((x, y))
+        placed.append(spot)
     tries = 0
     while len(placed) < 150 and tries < 6000:
         tries += 1
@@ -591,7 +587,7 @@ def build():
         if -46 < x < -26 and 70 < y < 92:
             continue
         pine(x, y)
-    for x, y in ((-10.5, 32.2), (28.5, 32.4), (-60, 30), (62, 32), (64, 22), (-61, 20), (57, 16), (72, 44), (-24, 32.3), (12, 32.3)):
+    for x, y in ((-10.5, 32.2), (28.5, 32.4), (-60, 30), (61.6, 36.0), (64, 22), (-61, 20), (57, 16), (72, 44), (-24, 32.3), (12, 32.3)):
         pine(x, y, rng.choice((0, 2)))
     # tall cedars behind the shops and at the end of the street: the skyline above the roofs
     cedars = [big_cedar(170 + i, h).make("NC_Cedar_%d" % i, c) for i, h in enumerate((29, 23))]

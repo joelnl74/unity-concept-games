@@ -1,0 +1,33 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:osb="OrangutanSandbox">
+    <ui:Style src="Menus.uss" />
+    <ui:Style src="Cosmetics.uss" />
+    <ui:Style src="Home.uss" />
+    <ui:VisualElement name="homeOverlay" class="overlay overlay--clear">
+        <ui:VisualElement name="homeSafe" class="menu-safe">
+            <ui:VisualElement class="stage">
+                <ui:VisualElement class="fill wear-place" picking-mode="Ignore">
+                    <ui:VisualElement name="home" class="wear home">
+                        <ui:Label text="Your treehouse" class="wear__title" />
+                        <osb:CoinPurse name="homeCoins" class="shop__purse" />
+                        <ui:VisualElement name="homeTabs" class="wear__tabs" />
+                        <ui:ScrollView name="homeScroll" class="wear__scroll" horizontal-scroller-visibility="Hidden" focusable="false">
+                            <ui:VisualElement name="homeTiles" class="wear__tiles">
+                                <osb:CosmeticTile title="Tool rack" />
+                            </ui:VisualElement>
+                        </ui:ScrollView>
+                        <ui:Label name="homeStatus" class="wear__status home__status" />
+                        <ui:VisualElement class="wear__row">
+                            <ui:Button name="homeConfirm" text="Build for 100" class="menu-item button wear__main" />
+                            <ui:Button name="homeLeave" text="Leave" class="menu-item button wear__other" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="osb-plate help">
+                <osb:KeyChip action="Submit" /><ui:Label text="Select" class="help__text" />
+                <ui:VisualElement class="help__part"><osb:KeyChip action="NextPage" /><ui:Label text="Next page" class="help__text" /></ui:VisualElement>
+                <osb:KeyChip action="Back" /><ui:Label text="Leave" class="help__text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

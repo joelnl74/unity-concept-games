@@ -10,6 +10,8 @@ namespace OrangutanSandbox
     public sealed class ShopCounter : MonoBehaviour
     {
         private static readonly List<ShopCounter> All = new List<ShopCounter>();
+        // over the counter itself, so that the sign belongs to the shopkeeper also when seen from the side
+        private const float SignForward = 1f;
 
         [SerializeField] private ShopDefinition shop;
         [SerializeField, Tooltip("Who stands behind it.")]
@@ -28,7 +30,7 @@ namespace OrangutanSandbox
 
         public ShopDefinition Shop => shop;
         public Shopkeeper Keeper => keeper;
-        public Vector3 SignPoint => transform.position + transform.forward * 0.4f + Vector3.up * signHeight;
+        public Vector3 SignPoint => transform.position + transform.forward * SignForward + Vector3.up * signHeight;
 
         /// <summary>The counter this orangutan stands at. Null for none.</summary>
         public static ShopCounter At(OrangutanController who)

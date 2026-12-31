@@ -53,6 +53,7 @@ namespace OrangutanSandbox.EditorTools
                 }
             }
             CosmeticChecks.CheckPlaces(found);
+            HomeChecks.CheckPlaces(found);
             FindChecks.CheckPlaces(found);
             found.AddRange(ContactChecks.CheckAll());
             return found;

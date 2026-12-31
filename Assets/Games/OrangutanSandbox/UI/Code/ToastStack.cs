@@ -84,7 +84,10 @@ namespace OrangutanSandbox
             Fill();
         }
 
-        public void Show(string text, ToastKind kind, float seconds)
+        /// <summary>Only for the log: it is on screen in another place already.</summary>
+        public void Note(string text, ToastKind kind) => Log(text, kind);
+
+        private Entry Log(string text, ToastKind kind)
         {
             var entry = new Entry(clock, text, kind);
             history.Add(entry);
@@ -92,6 +95,12 @@ namespace OrangutanSandbox
             {
                 history.RemoveAt(0);
             }
+            return entry;
+        }
+
+        public void Show(string text, ToastKind kind, float seconds)
+        {
+            var entry = Log(text, kind);
             if (live.Count > 0 && live[0].Entry.Text == text)
             {
                 live[0] = new Live { Entry = entry, Age = FadeIn, Life = seconds };     // the same again: just keep it up longer

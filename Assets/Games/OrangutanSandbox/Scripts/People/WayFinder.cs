@@ -13,7 +13,7 @@ namespace OrangutanSandbox
         private const float Cell = 0.4f;                // m
         private const int ChecksPerStep = 100;          // places felt with physics, at most a few more
         private const float Forgotten = 0.5f;           // s; whoever has not asked for so long has given up
-        private const float StepHeight = 0.3f, HeadHeight = 1.5f, Room = 0.3f, AnkleHeight = 0.24f, AnkleRoom = 0.18f;
+        private const float StepHeight = 0.3f, HeadHeight = 1.7f, Room = 0.3f, AnkleHeight = 0.24f, AnkleRoom = 0.18f;
         private const float EdgeCost = 1.5f;            // m; what they would walk not to stumble over the foot of a post
 
         private static readonly int Obstacles = Layers.World | (1 << Layers.Prop) | (1 << Layers.Cart) | (1 << Layers.Ape);

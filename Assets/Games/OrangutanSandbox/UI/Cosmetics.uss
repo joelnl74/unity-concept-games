@@ -5,8 +5,8 @@
 .wear { width: 700px; max-width: 100%; max-height: 100%; padding: 26px 34px 28px 34px; border-width: 3px; border-color: rgb(42, 100, 110); border-radius: 34px; background-color: rgb(11, 46, 54); }
 .wear Label { flex-shrink: 0; margin: 0; padding: 0; color: rgb(255, 250, 236); -unity-text-align: middle-center; white-space: normal; }
 .wear .wear__title { font-size: var(--osb-text-xl); -unity-font-style: bold; }
-.wear__tabs { flex-shrink: 0; flex-direction: row; margin-top: 8px; }
-.wear .wear__tab { flex-basis: 0; margin: 0 2px 0 2px; padding: 4px 2px 6px 2px; border-width: 3px; border-radius: 14px; border-color: rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0); color: var(--osb-head-soft); }
+.wear__tabs { flex-shrink: 0; flex-direction: row; column-gap: var(--osb-gap-s); margin-top: var(--osb-gap); }
+.wear .wear__tab { flex-basis: 0; margin: 0; padding: 4px 2px 6px 2px; border-width: 3px; border-radius: 14px; border-color: rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0); color: var(--osb-head-soft); }
 .wear .wear__tab--on { background-color: rgb(34, 92, 103); color: rgb(255, 250, 236); -unity-font-style: bold; }
 .wear .wear__tab:focus { border-color: var(--osb-accent); }
 .wear .wear__count { margin-top: 8px; font-size: var(--osb-text-s); color: var(--osb-head-soft); }
@@ -14,24 +14,39 @@
 .wear .wear__status { min-height: 40px; margin: 4px 0 10px 0; font-size: var(--osb-text-s); color: var(--osb-accent); }
 .wear__picture { align-self: center; flex-shrink: 1; width: 250px; height: 220px; margin-top: 12px; -unity-background-scale-mode: scale-to-fit; }
 
-.wear__scroll { flex-shrink: 1; margin-top: 16px; }
+/* Half a gap wider than the card on both sides: that is the air around each tile, so the plates end where the tabs and buttons do. */
+.wear__scroll { flex-shrink: 1; margin: 7px -7px 0 -7px; }
+.wear__scroll .unity-scroller--vertical { right: -14px; }
 .wear__tiles { flex-direction: row; flex-wrap: wrap; }
-.tile { width: 50%; margin: 0; padding: 7px; border-width: 0; background-color: rgba(0, 0, 0, 0); transition-property: scale; transition-duration: var(--osb-time); }
-.tile__plate { align-items: center; padding: 10px 10px 12px 10px; border-width: 4px; border-color: rgb(42, 100, 110); border-radius: 26px; background-color: rgb(22, 68, 77); }
+.tile { width: 50%; margin: 0; padding: 7px; border-width: 0; background-color: rgba(0, 0, 0, 0); transition-duration: 0s; }
+.tile__plate { flex-grow: 1; align-items: center; padding: 10px 10px 12px 10px; border-width: 4px; border-color: rgb(42, 100, 110); border-radius: 26px; background-color: rgb(22, 68, 77); }
 .tile__picture { width: 230px; height: 190px; -unity-background-scale-mode: scale-to-fit; }
 .wear .tile__name { margin-top: 6px; font-size: var(--osb-text-s); -unity-font-style: bold; }
 .wear .tile__mark { min-height: 36px; font-size: var(--osb-text-s); color: var(--osb-head-soft); }
 .tile--on .tile__plate { border-color: var(--osb-accent); }
-.wear .tile:focus { scale: 1.02 1.02; border-color: rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0); }
+.wear .tile:focus { border-color: rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0); }
 .tile:focus .tile__plate { border-color: rgb(255, 250, 236); background-color: rgb(34, 92, 103); }
 .tile--on:focus .tile__plate { border-color: var(--osb-accent); }
 
-.wear__row { flex-shrink: 0; flex-direction: row; }
+/* Larger text needs the room of the picture: a tile has to be wholly in view, with its price. The card gets wider so that names stay on one line. */
+.osb-text-110 .tile__picture { height: 170px; }
+.osb-text-120 .tile__picture { height: 146px; }
+.osb-text-130 .tile__picture { height: 120px; }
+.osb-text-140 .tile__picture { height: 104px; }
+.osb-text-150 .tile__picture { height: 92px; }
+.osb-text-120 .wear { width: 760px; }
+.osb-text-130 .wear { width: 820px; }
+.osb-text-140 .wear, .osb-text-150 .wear { width: 880px; padding-top: 14px; padding-bottom: 16px; }
+.osb-text-140 #shopGreeting, .osb-text-150 #shopGreeting { display: none; }
+.osb-text-140 .wear__scroll, .osb-text-150 .wear__scroll { margin-top: 1px; }
+.osb-text-140 .wear__tabs, .osb-text-150 .wear__tabs, .osb-text-140 .shop__purse, .osb-text-150 .shop__purse { margin-top: 4px; }
+
+.wear__row { flex-shrink: 0; flex-direction: row; column-gap: var(--osb-gap); }
 .wear__column { flex-shrink: 0; }
-.wear .wear__main { min-height: 68px; border-color: rgba(0, 0, 0, 0); border-radius: 20px; background-color: var(--osb-accent); color: rgb(14, 38, 44); -unity-font-style: bold; }
-.wear .wear__other { min-height: 58px; border-color: rgb(42, 100, 110); border-radius: 18px; background-color: rgb(22, 68, 77); color: rgb(255, 250, 236); }
-.wear__row .wear__main { flex-grow: 1; flex-basis: 0; margin-right: 18px; }
-.wear__row .wear__other { align-self: center; min-width: 190px; }
+.wear .wear__main { min-height: 64px; border-color: rgba(0, 0, 0, 0); border-radius: 18px; background-color: var(--osb-accent); color: rgb(14, 38, 44); -unity-font-style: bold; }
+.wear .wear__other { min-height: 64px; border-color: rgb(42, 100, 110); border-radius: 18px; background-color: rgb(22, 68, 77); color: rgb(255, 250, 236); }
+.wear__row .wear__main { flex-grow: 1; flex-basis: 0; }
+.wear__row .wear__other { min-width: 190px; }
 .wear .wear__main:focus { border-color: rgb(255, 250, 236); }
 .wear .wear__other:focus { border-color: var(--osb-accent); background-color: rgb(34, 92, 103); }
 
@@ -45,9 +60,9 @@
 .osb-high-contrast .wear .wear__other:focus { border-color: var(--osb-accent); background-color: rgb(70, 70, 70); }
 
 /* The shop: the wardrobe card with a purse. */
-.shop__purse { flex-shrink: 0; flex-direction: row; align-self: center; align-items: center; margin-top: 8px; padding: 4px 22px 4px 12px; border-radius: 26px; background-color: rgb(22, 68, 77); }
-.wear .shop__coins { font-size: var(--osb-text-m); -unity-font-style: bold; color: var(--osb-accent); }
-.coin { flex-shrink: 0; width: 30px; height: 30px; margin-right: 10px; border-width: 5px; border-radius: 15px; border-color: rgb(196, 132, 20); background-color: rgb(255, 206, 74); }
+.shop__purse { align-self: center; margin-top: 8px; background-color: rgb(22, 68, 77); }
+.shop__purse .purse__change { background-color: rgb(22, 68, 77); }
+.wear .purse__number, .wear .purse__amount { color: var(--osb-accent); }
 .wear .shop__status { min-height: 76px; margin-top: 12px; color: rgb(255, 250, 236); }
 .wear__main:disabled { opacity: 0.45; }
-.osb-high-contrast .shop__purse { background-color: rgb(0, 0, 0); }
+.osb-high-contrast .shop__purse, .osb-high-contrast .shop__purse .purse__change { background-color: rgb(0, 0, 0); }

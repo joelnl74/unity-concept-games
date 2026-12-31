@@ -40,20 +40,20 @@ namespace OrangutanSandbox.Tests
             Assert.IsEmpty(wrong, string.Join("\n", wrong));
         }
 
-        /// <summary>The railing is open at the gangway and at the two stairs and nowhere else.</summary>
+        /// <summary>Along the whole boardwalk the railing is open at the three docks, the gangway and the two stairs, and nowhere else.</summary>
         [UnityTest]
         public IEnumerator TheRailingIsOpenOnlyWhereAWayBegins()
         {
             yield return stage.Load();
             List<float> open = new List<float>();
-            for (float x = 40f; x < 90f; x += 0.25f)
+            for (float x = -73.5f; x < 94f; x += 0.25f)
             {
                 if (!Physics.CheckBox(new Vector3(x, 0.8f, -9.7f), new Vector3(0.1f, 0.3f, 0.4f), Quaternion.identity, Layers.World, QueryTriggerInteraction.Ignore))
                 {
                     open.Add(x);
                 }
             }
-            float[] ways = { 57.2f, 60f, 74.2f };                          // the gangway, the stairs of the pier and those of the service deck
+            float[] ways = { -40f, 2f, 44f, 57.2f, 60f, 74.2f };     // the docks, the gangway, the stairs of the pier and those of the service deck
             Assert.IsEmpty(open.Where(x => ways.All(w => Mathf.Abs(w - x) > 2f)), "Gaps in the railing: " + string.Join(", ", open));
             foreach (float way in ways)
             {
@@ -66,8 +66,8 @@ namespace OrangutanSandbox.Tests
         {
             yield return stage.Load();
             stage.Ape.Teleport(new Vector3(-20f, 9.5f, 14f));
-            Townsperson[] near = stage.Game.Level.People.Where(p => Vector3.Distance(p.Home, stage.At(3f, 0f, 2f)) < 26f && p.Home.z < -4f && p.Home.y > 0f).ToArray();
-            Assert.GreaterOrEqual(near.Length, 1);
+            Townsperson[] near = stage.Game.Level.People.Where(p => p.Home.z < -4f && p.Home.y > 0f).ToArray();
+            Assert.GreaterOrEqual(near.Length, 4, "Somebody at every dock and at the pier");
             float[] lowest = near.Select(p => p.transform.position.y).ToArray(), furthest = new float[near.Length];
             Time.timeScale = 4f;
             for (float end = Time.time + 120f; Time.time < end;)

@@ -1,4 +1,4 @@
-/* The settings card: lists of keys and the question on top of them. Sizes are pixels at 1920x1080. Colours and text sizes: Theme/StyleA.uss. */
+/* The settings card: lists of keys. Sizes are pixels at 1920x1080. Colours and text sizes: Theme/StyleA.uss. */
 .card .heading { margin: 22px 0 4px 22px; font-size: var(--osb-text-s); -unity-font-style: bold; color: var(--osb-ink-soft); }
 .page > .heading:first-child { margin-top: 0; }
 
@@ -21,13 +21,3 @@
 .osb-text-130 .binding__reset { width: 138px; }
 .osb-text-140 .binding__reset { width: 146px; }
 .osb-text-150 .binding__reset { width: 158px; }
-
-.ask { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; border-radius: 20px; background-color: rgba(6, 24, 28, 0.62); }
-.ask__card { width: 720px; max-width: 94%; padding: 24px 32px 22px 32px; border-width: 3px; border-color: var(--osb-focus-line); border-radius: 22px; background-color: var(--osb-card); }
-.ask__title { font-size: var(--osb-text-l); -unity-font-style: bold; white-space: normal; }
-.card .ask__text { margin: 10px 0 16px 0; font-size: var(--osb-text-s); white-space: normal; }
-.ask__time { height: 14px; margin-bottom: 14px; border-radius: 7px; background-color: rgb(214, 226, 220); }
-.ask__time-left { height: 100%; border-radius: 7px; background-color: rgb(43, 128, 173); }
-.osb-high-contrast .ask { background-color: rgba(0, 0, 0, 0.8); }
-.osb-high-contrast .ask__time { background-color: rgb(70, 70, 70); }
-.osb-high-contrast .ask__time-left { background-color: rgb(255, 255, 255); }

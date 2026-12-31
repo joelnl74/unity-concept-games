@@ -28,7 +28,8 @@ namespace OrangutanSandbox.Tests
             ("golf.green.second", new Vector3(-151f, 8.6f, 63f), new Vector3[0]),
             ("west_park.fire_pit", new Vector3(-84f, 0.5f, 8f), new Vector3[0]),
             ("main_street.outfitter.pergola", new Vector3(-9.6f, 0.3f, 10.4f), new[] { new Vector3(-7f, 8.3f, 9.7f), new Vector3(6.6f, 8.3f, 9.6f), new Vector3(6.4f, 8.3f, 10.9f) }),
-            ("docks.east.end", new Vector3(44.6f, 0f, -26f), new Vector3[0]),
+            // past the lobster pots, as anybody would: straight on he runs into them
+            ("docks.east.end", new Vector3(44.6f, 0f, -26f), new[] { new Vector3(44.7f, -0.6f, -30.8f) }),
             ("main_street.cafe.balcony", new Vector3(-29.7f, 0.3f, 3.8f), new[] { new Vector3(-29.9f, 4.6f, 8f) }),
             ("main_street.boathouse.hoist", new Vector3(49.6f, 0.3f, 12f), new[] { new Vector3(47f, 8.1f, 12.4f), new Vector3(44.5f, 8.1f, 13f), new Vector3(44.5f, 11.1f, 10.5f) }),
             ("golf.cart_shelter.roof", new Vector3(-138.8f, 3.7f, 20f), new Vector3[0]),

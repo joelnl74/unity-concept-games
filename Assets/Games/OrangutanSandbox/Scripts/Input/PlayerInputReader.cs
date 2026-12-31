@@ -158,6 +158,21 @@ namespace OrangutanSandbox
             from.Prepare();
             Options.CopyFrom(from.Options);
             Rebinds.CopyFrom(from.Rebinds);
+            StartWith(from.LastDevice);
+        }
+
+        /// <summary>
+        /// The player was using this one before, in a menu or with another orangutan, so the first prompts are for it. Does nothing
+        /// when it is null, gone, or not one of this player's.
+        /// </summary>
+        public void StartWith(InputDevice device)
+        {
+            Prepare();
+            bool isHere = device != null && InputSystem.GetDeviceById(device.deviceId) == device;
+            if (isHere && device != LastDevice && (assigned == null || Array.IndexOf(assigned, device) >= 0))
+            {
+                SetDevice(device, PromptDevices.Of(device));
+            }
         }
 
         /// <summary>

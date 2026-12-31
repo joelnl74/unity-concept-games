@@ -52,7 +52,7 @@ namespace OrangutanSandbox.Coop
     ///   collect=n                    stand at the n-th thing to find and take it
     ///   mine                         wait until the town is one for a single player, after the host went
     ///   kill                         end this window at once, as a crash does
-    ///   and those about the night, the connection and what they do by themselves, see CoopNightSteps, CoopNetSteps and CoopActSteps
+    ///   and those about the night, the connection and what they do by themselves, see CoopNightSteps, CoopNetSteps, CoopActSteps and CoopShopSteps
     /// </summary>
     public static partial class CoopTestSteps
     {
@@ -73,13 +73,14 @@ namespace OrangutanSandbox.Coop
         [AutoStaticsCleanup]
         public static PropItem Watched { get; private set; }
 
-        public static bool Knows(string verb) => Array.IndexOf(Verbs, verb) >= 0 || CoopNightSteps.Knows(verb) || CoopNetSteps.Knows(verb) || CoopActSteps.Knows(verb);
+        public static bool Knows(string verb) => Array.IndexOf(Verbs, verb) >= 0 || CoopNightSteps.Knows(verb) || CoopNetSteps.Knows(verb) || CoopActSteps.Knows(verb) || CoopShopSteps.Knows(verb);
 
-        /// <summary>A scripted run never touches the bests, the finds and the hat of whoever plays on this computer. Before a town is loaded.</summary>
-        public static void KeepSavesApart()
+        /// <summary>A scripted run never touches the bests, the finds and the hat of whoever plays on this computer. Before a town is loaded.
+        /// With a name for them, a later run finds what this one saved.</summary>
+        public static void KeepSavesApart(string saves)
         {
             StuntBests.Prefix = TestBests;
-            ProfileStore.Folder = System.IO.Path.Combine(Application.temporaryCachePath, "WindowTest", System.Diagnostics.Process.GetCurrentProcess().Id.ToString(CultureInfo.InvariantCulture));
+            ProfileStore.Folder = System.IO.Path.Combine(Application.temporaryCachePath, "WindowTest", string.IsNullOrEmpty(saves) ? System.Diagnostics.Process.GetCurrentProcess().Id.ToString(CultureInfo.InvariantCulture) : saves);
         }
 
         /// <summary>Runs until the step is done. The caller watches the time.</summary>
@@ -95,6 +96,7 @@ namespace OrangutanSandbox.Coop
             if (CoopNightSteps.Knows(verb)) { yield return CoopNightSteps.Run(verb, value); }
             if (CoopNetSteps.Knows(verb)) { yield return CoopNetSteps.Run(value); }
             if (CoopActSteps.Knows(verb)) { yield return CoopActSteps.Run(verb, value); }
+            if (CoopShopSteps.Knows(verb)) { yield return CoopShopSteps.Run(verb, value); }
             var parts = value.Split(':');
             float Number(int i) => float.Parse(parts[i], CultureInfo.InvariantCulture);
             switch (verb)

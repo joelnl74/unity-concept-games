@@ -4,13 +4,18 @@
 /* A point in the world. It has no size: its children hang around it, and only it moves. */
 .pin { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 
-.job { position: absolute; left: 0; top: 0; max-width: 50%; flex-direction: row; padding: 10px 22px 12px 14px; }
-.job__mark { width: 36px; height: 36px; margin: 2px 12px 0 0; flex-shrink: 0; --shape-line: var(--osb-accent); --shape-line-width: 5; }
+.job { position: absolute; left: 0; top: 0; max-width: 50%; flex-direction: row; align-items: center; padding: 10px var(--osb-plate-end) 12px 14px; }
+.job__mark { width: 36px; height: 36px; margin: 0 12px 0 0; flex-shrink: 0; --shape-line: var(--osb-accent); --shape-line-width: 5; }
 .job__words { flex-shrink: 1; }
 .job__title { font-size: var(--osb-text-m); -unity-font-style: bold; white-space: normal; }
 .job__text { font-size: var(--osb-text-s); white-space: normal; }
 
-.map { position: absolute; left: 0; bottom: 0; width: 200px; height: 200px; }
+/* The coins over the middle of the map, however wide they are. The place of the map stays while the map fades, so nothing drops. */
+.corner { position: absolute; left: 0; bottom: 0; align-items: center; }
+.corner--plain { align-items: flex-start; }
+.map-place { flex-shrink: 0; width: 200px; height: 200px; margin-top: var(--osb-gap); }
+.corner--plain .map-place { display: none; }
+.map { width: 100%; height: 100%; }
 .map__window { position: absolute; left: 2px; top: 2px; right: 2px; bottom: 2px; border-radius: 98px; overflow: hidden; align-items: center; justify-content: center; background-color: rgb(43, 128, 173); }
 .map__ring { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-width: 5px; border-radius: 100px; border-color: var(--osb-plate-text); }
 .map__picture { position: absolute; flex-shrink: 0; }
@@ -22,8 +27,9 @@
 .map__partner--one { --shape-fill: rgb(255, 199, 44); }
 .map__goal { width: 26px; height: 26px; --shape-fill: rgb(255, 255, 255); --shape-line-width: 3; }
 
-.toasts { position: absolute; right: 0; top: 0; width: 46%; align-items: flex-end; }
-.toast { flex-direction: row; align-items: center; max-width: 100%; margin-bottom: 8px; padding: 8px 22px 8px 10px; }
+/* As wide as leaves room beside the widest card of the wardrobe and the shops. */
+.toasts { position: absolute; right: 0; top: 0; width: 41%; align-items: flex-end; }
+.toast { flex-direction: row; align-items: center; max-width: 100%; margin-bottom: var(--osb-gap-s); padding: 8px var(--osb-plate-end) 8px 10px; }
 .toast__text { flex-shrink: 1; font-size: var(--osb-text-s); white-space: normal; }
 
 .banner-row { position: absolute; left: 0; right: 0; top: 24%; align-items: center; }
@@ -32,7 +38,7 @@
 .banner__text { font-size: var(--osb-text-s); white-space: pre-wrap; -unity-text-align: middle-center; }
 
 .hint-row { position: absolute; left: 220px; right: 220px; bottom: 0; align-items: center; }
-.hint { flex-direction: row; align-items: center; padding: 8px 22px 8px 10px; }
+.hint { flex-direction: row; align-items: center; padding: 8px var(--osb-plate-end) 8px 10px; }
 .hint__text { flex-shrink: 1; font-size: var(--osb-text-s); white-space: normal; }
 
 .speech { position: absolute; left: 0; bottom: 22px; translate: -50% 0; max-width: 560px; padding: 10px 20px 11px 20px; border-radius: 18px; border-width: 2px; border-color: var(--osb-card-line); background-color: var(--osb-card); }
@@ -43,8 +49,3 @@
 .prompt__point { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; --shape-fill: var(--osb-plate-text); --shape-line: rgb(17, 48, 55); --shape-line-width: 2; }
 .prompt__card { position: absolute; left: 24px; bottom: 22px; flex-direction: row; align-items: center; padding: 5px 20px 5px 7px; border-radius: 30px; border-color: var(--osb-plate-text); }
 .prompt__text { font-size: var(--osb-text-m); -unity-font-style: bold; }
-
-/* Coins, over the map. Shown for a while after they change, and at a counter. */
-.purse { position: absolute; left: 0; bottom: 214px; flex-direction: row; align-items: center; padding: 6px 22px 7px 12px; }
-.purse__coin { flex-shrink: 0; width: 28px; height: 28px; margin-right: 10px; border-width: 5px; border-radius: 14px; border-color: rgb(196, 132, 20); background-color: rgb(255, 206, 74); }
-.purse__text { font-size: var(--osb-text-m); -unity-font-style: bold; }

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13cbb2173c8696c4d974763fe65b82ea, type: 3}
+  m_Name: HomeCatalog
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.HomeCatalog
+  upgrades:
+  - {fileID: 11400000, guid: 3499eb60dfb81c946996832c76a831da, type: 2}
+  - {fileID: 11400000, guid: 2ce7841a22f83664baf6ff85b318c840, type: 2}
+  - {fileID: 11400000, guid: a36cd17c86bd910489e3c821426a04e0, type: 2}
+  spots:
+  - {fileID: 11400000, guid: 0b12e3c8f5745e74da1c2993cd7248f2, type: 2}
+  - {fileID: 11400000, guid: 82345ccc93908a24c982c9a90be7da82, type: 2}
+  gear:
+  - {fileID: 11400000, guid: 56a1369a21f8ccb47a33b8188999bfe9, type: 2}
+  - {fileID: 11400000, guid: e4f16350878c41c40a3ff3a2ed385395, type: 2}
+  - {fileID: 11400000, guid: c88cb5ba0b5701e47adf5b7311117d78, type: 2}

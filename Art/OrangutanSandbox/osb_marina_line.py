@@ -102,14 +102,14 @@ def stair(c):
     for i in range(n):
         z, y = QUAY + rise * (i + 1), run - run / n * (i + .5)
         b.rbox((0, y - .01, z - .035), (1.80, run / n + .03, .07), WOOD, .016)
-        b.slab((0, y + run / n / 2 - .03, z - .07 - (rise - .07) / 2), (1.80, .03, rise - .07), PILE, "K")
+        b.slab((0, y + run / n / 2 - .03, z - .07 - (rise - .07) / 2), (1.80, .03, rise - .07), PILE, "FK")
     for s in (-1, 1):
         b.beam((s * .95, run + .02, QUAY + .01), (s * .95, .0, HIGH - .02), .12, .44, WOOD, .03)
         for y, z in ((run - .35, QUAY + .36), (run / 2, (QUAY + HIGH) / 2 + .10), (.45, HIGH - .16)):
             t.bolt((s * 1.01, y, z - .10), (s, 0, 0), .05)
         for y in (.7, 2.2):
             z = HIGH - (HIGH - QUAY) * y / run - .20
-            b.rbox((s * .80, y, (z - 3.2) / 2), (.26, .26, z + 3.2), PILE, .03, hide=(1, 1))
+            b.rbox((s * .80, y, (z - 3.2) / 2), (.26, .26, z + 3.2), PILE, .03)
     b.make("Stair", c)
     t.make("StairTrim", c)
 
@@ -306,7 +306,7 @@ def service_deck(c):
         b.rbox((0, s * (Y - .08), HIGH - .235), (DECK[0] - .33, .16, .43), WOOD, .035)
     for x in (-X + .55, -1.75, 1.75, X - .55):
         for y in (-Y + .45, 0, Y - .45):
-            b.rbox((x, y, (HIGH - .45 - 4) / 2), (.40, .40, HIGH - .45 + 4), PILE, .05, hide=(1, 1))
+            b.rbox((x, y, (HIGH - .45 - 4) / 2), (.40, .40, HIGH - .45 + 4), PILE, .05)
             for d in ((-1, 0, 0), (0, -1, 0)):
                 barnacles(t, x + d[0] * .20, y + d[1] * .20, SEA + .24, t.r.randint(3, 6), .24, (d[1], d[0], 0), d)
         b.rbox((x, 0, HIGH - .62), (.26, DECK[1] - .5, .34), WOOD, .03)
@@ -319,6 +319,10 @@ def service_deck(c):
         t.rbox((-X - .05, y, HIGH - .20), (.12, 1.45, .28), YELLOW, .045)
         for u in (-.56, .56):
             t.bolt((-X - .11, y + u, HIGH - .20), (-1, 0, 0), .045)
+    n, W, L = 31, DECK[0] - .3, DECK[1] - .3                                 # boards below it, seen from the docks and the water; the dark shows between them
+    for k in range(n):
+        x, h = -W / 2 + W * (k + .5) / n, W / n / 2 - .008
+        b.quad([(x - h, L / 2, HIGH - .365), (x + h, L / 2, HIGH - .365), (x + h, -L / 2, HIGH - .365), (x - h, -L / 2, HIGH - .365)], -UP, WOOD, b.place_uv(WOOD, (0, 1, 0), (1, 0, 0), (x, 0, 0), L, 2 * h))
     b.make("ServiceDeck", c)
     t.make("ServiceDeckTrim", c)
 
@@ -343,14 +347,14 @@ def shed(c):
         rz, n, g = math.atan2(U.y, U.x), round(L / .46), .012
         for k in range(n):
             a, e = L * k / n, L * (k + 1) / n
-            spans = [(0, H)]
-            for h in holes:
-                if h[0] < e - .02 and h[1] > a + .02:
-                    spans = [(0, h[2]), (h[3], H)]
             pr = [(a, g), (a + g, 0), (e - g, 0), (e, g)]
-            for z0, z1 in spans:
-                for (ua, da), (ub, db), lean in ((pr[0], pr[1], -.7), (pr[1], pr[2], 0), (pr[2], pr[3], .7)):
-                    b.quad([p + U * ua - N * da + UP * z0, p + U * ub - N * db + UP * z0, p + U * ub - N * db + UP * z1, p + U * ua - N * da + UP * z1], N + U * lean, "marina_plank")
+            for (ua, da), (ub, db), lean in ((pr[0], pr[1], -.7), (pr[1], pr[2], 0), (pr[2], pr[3], .7)):
+                us = [ua] + sorted(c for h in holes for c in h[:2] if ua + .001 < c < ub - .001) + [ub]
+                for u0, u1 in zip(us, us[1:]):                                # a board beside a window is only cut as far as the window goes
+                    d0, d1 = [da + (db - da) * (u - ua) / (ub - ua) for u in (u0, u1)]
+                    hole = next((h for h in holes if h[0] < (u0 + u1) / 2 < h[1]), None)
+                    for z0, z1 in ((0, hole[2]), (hole[3], H)) if hole else ((0, H),):
+                        b.quad([p + U * u0 - N * d0 + UP * z0, p + U * u1 - N * d1 + UP * z0, p + U * u1 - N * d1 + UP * z1, p + U * u0 - N * d0 + UP * z1], N + U * lean, "marina_plank")
         b.panel(p - N * P, U, -N, 0, L, 0, H, "marina_room", holes)
         b.rbox((p + q) / 2 + UP * .10 + N * .02, (L + .04, .10, .20), nv, .02, rz)
         for k in range(1, round(L / 1.1)):
@@ -387,14 +391,15 @@ def shed(c):
         b.rbox((e.x + s * .02, 0, z0 - .06), (.12, 2 * yr + .08, .20), nv, .035)
         for y in (-Y, Y):                                                    # gable
             out = 1 if y > 0 else -1
-            low, high = V((xr + s * (X - xr), y - out * .03, H - .02)), V((xr, y - out * .03, zr - .08))
-            for off, m, k in ((0, "marina_plank", 1), (.12, "marina_room", -1)):
-                b.quad([V((low.x, low.y - out * off, low.z)), V((xr, low.y - out * off, low.z)), V((xr, high.y - out * off, high.z)), V((low.x, low.y - out * off, low.z + .16))], (0, out * k, 0), m)
+            low, high = V((xr + s * (X - xr), y - out * .013, H - .12)), V((xr, y - out * .013, zr - .08))      # far enough down behind the boards to keep the sun out
+            for off, m, k in ((0, "marina_plank", 1), (.137, "marina_room", -1)):
+                b.quad([V((low.x, low.y - out * off, low.z)), V((xr, low.y - out * off, low.z)), V((xr, high.y - out * off, high.z)), V((low.x, low.y - out * off, low.z + .26))], (0, out * k, 0), m)
+    b.rbox((X - .06, 0, H + .025), (.16, 2 * Y - .02, .17), nv, .02)           # closes the back wall up to the roof
     b.tube([(xr, -yr - .04, zr + .04), (xr, yr + .04, zr + .04)], .12, nv, 10)
     b.lathe([(.24, 0, nv), (.24, .38, nv), (.36, .40, nv), (.36, .46, nv), (.08, .66, nv), (0, .67, nv)], 14, at(xr, 1.6, zr + .02), 40)
     # front: posts on stone feet, a boarded pier with the life ring, knee braces, the deep beam with yellow plates
     pw = .44
-    for y in (-Y + .22, 2.02, Y - .22):
+    for y in (-Y + .208, 2.02, Y - .208):                                     # the outer two stand proud of the side walls
         b.rbox((-.02, y, .13), (pw + .14, pw + .14, .26), "concrete", .04)
         b.rbox((-.02, y, 1.62), (pw, pw, 2.80), wd, .04)
         t.bolt((-.02 - pw / 2, y, .48), (-1, 0, 0), .042)
@@ -414,7 +419,7 @@ def shed(c):
     for y in (-Y + .52, 1.72):                                               # navy frame of the opening
         b.rbox((.16, y, 1.50), (.12, .11, 3.0), nv, .025)
     b.rbox((.16, -1.03, 2.98), (.12, 5.5, .12), nv, .025)
-    b.rbox((.10, 0, H + .02), (.22, 2 * Y, .16), nv, .025)
+    b.rbox((.10, 0, H + .02), (.22, 2 * Y + .024, .16), nv, .025)
     # timbers of the roof
     for y in (-2.7, 0, 2.7):
         b.rbox((xr, y, H - .12), (X - .2, .16, .22), wd, .025)
@@ -428,21 +433,22 @@ def shed(c):
     for u in (-1.48, 0, 1.48):
         for v in (-.27, .27):
             b.rbox((bx + u, by + v, .46), (.11, .11, .88), wd, .016)
-    ty = Y - P - .10
-    i.rbox((bx, Y - P - .045, 1.62), (2.5, .06, .92), "marina_dark", .018)
+    ty, tx = Y - P - .10, 4.25                                               # the board hangs between the two windows
+    i.rbox((tx, Y - P - .045, 1.62), (2.3, .06, .92), "marina_dark", .018)
     for k in range(6):
-        x, L = bx - 1.0 + k * .23, .54 - k * .05
+        x, L = tx - 1.0 + k * .23, .54 - k * .05
         i.rbox((x, ty, 1.64), (.048, .026, L), "marina_steel", .009)
         for s in (-1, 1):
             i.ring((x, ty, 1.64 + s * (L / 2 + .035)), (0, 1, 0), .042, .020, "marina_steel", 8, 4)
     for k, m in enumerate(("marina_red", YELLOW, "marina_blue")):
-        x = bx + .50 + k * .26
+        x = tx + .46 + k * .26
         i.rbox((x, ty, 1.56), (.04, .03, .40), wd, .01)
         i.rbox((x, ty - .02, 1.78), (.17, .05, .07), m, .013)
     for x, m, h in ((-1.35, YELLOW, .24), (-.98, YELLOW, .18), (.7, "marina_red", .20), (1.28, YELLOW, .28)):
         i.soft((bx + x, by + .02, .97 + h / 2), (.32, .26, h), .035, m, None, 1)
     i.rbox((bx - .2, by - .10, 1.03), (.17, .26, .16), "marina_metal", .025)
     i.rbox((bx - .2, by - .30, 1.10), (.19, .09, .12), "marina_metal", .02)
+    i.rbox((bx - .2, by - .24, 1.08), (.05, .08, .05), "marina_metal", .01)
     for u in (-.75, .75):
         b.soft((bx + u, by, .52), (.60, .46, .38), .045, YELLOW, None, 1)
     # red tool chest on wheels
@@ -488,7 +494,9 @@ def shed(c):
     for y in (2.5, 3.1):
         i.absorb(move(hung_rope(), at(.13, y, 2.0, math.pi / 2)))
     for x, y, z in ((1.7, 1.0, 2.52), (1.7, -1.6, 2.62), (5.3, 1.4, 2.62)):
-        lamp_dome(i, x, y, z, 3.30, .80)
+        top = z0 + math.tan(math.radians(22)) * (xr - e0 - abs(x - xr)) - th / math.cos(math.radians(22))
+        lamp_dome(i, x, y, z, top + .02, .80)                                 # up to the boards of the roof
+        i.rbox((x, y, top - .01), (.13, .13, .09), "marina_dark", .015)
     # outside: life ring on the pier
     life_ring(t, at(-.10, 2.96, 1.62, -math.pi / 2), .36, .10)
     t.tube([(-.01, 2.96, 2.13), (-.12, 2.96, 2.14)], .026, "marina_metal", 6)

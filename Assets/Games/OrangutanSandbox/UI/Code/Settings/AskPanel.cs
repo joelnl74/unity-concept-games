@@ -5,8 +5,8 @@ using UnityEngine.UIElements;
 namespace OrangutanSandbox
 {
     /// <summary>
-    /// A question on top of the settings card: waiting for a key, a key that is taken, or "are you sure". Always one column
-    /// of buttons with the focus on the first, so it works the same with every device.
+    /// A question on top of a card: waiting for a key, a key that is taken, or "are you sure". Always one column of buttons
+    /// with the focus on the first, so the first answer is the one that changes nothing. UI/Question.uxml.
     /// </summary>
     public sealed class AskPanel
     {

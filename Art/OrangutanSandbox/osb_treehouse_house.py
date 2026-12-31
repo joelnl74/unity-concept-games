@@ -243,10 +243,10 @@ def room(n):
     q([(x0, y0, 0), (x0, y1, 0), (x0, y1, h), (x0, y0, h)], (1, 0, 0), ROOM)
     q([(x1, yt, 0), (x1, y0, 0), (x1, y0, h), (x1, yt, h)], (-1, 0, 0), ROOM)
     for x in (-1.0, .1, 1.9):
-        n.rbox((x, yt + .04, h / 2), (.10, .08, h), WOOD, .012)
-    n.rbox((1.0, yt + .13, 1.02), (1.7, .26, .06), "@oak_dark", .01)          # a shelf with pots under the lamps
+        n.rbox((x, yt - .03, h / 2), (.10, .08, h), WOOD, .012)                # in front of the wall, towards the window
+    n.rbox((1.0, yt - .13, 1.02), (1.7, .26, .06), "@oak_dark", .01)          # a shelf with pots under the lamps
     for i, (x, m, z) in enumerate(((.42, "@teal", .20), (.74, "@cream", .13), (1.05, "@tomato", .24), (1.62, "@navy_light", .17))):
-        n.lathe([(.07, 1.05, m), (.10, 1.05 + z * .5, m), (.06, 1.05 + z, m), (0, 1.05 + z, m)], 10, Matrix.Translation((x, yt + .14, 0)), 60)
+        n.lathe([(.07, 1.05, m), (.10, 1.05 + z * .5, m), (.06, 1.05 + z, m), (0, 1.05 + z, m)], 10, Matrix.Translation((x, yt - .14, 0)), 60)
     q([(x0, y0, .012), (x1, y0, .012), (x1, y1, .012), (x0, y1, .012)], UP, WOOD)
     q([(x0, y0, h), (x1, y0, h), (x1, y1, h), (x0, y1, h)][::-1], -UP, ROOM)
     for z in (.95, 1.40, 1.85):                                               # books on the back wall, left of the trunk
@@ -506,7 +506,7 @@ def on_the_terrace(b, n, l, k):
     for p in ((-3.02, HY0 - .30, 2.04), (STAIR_X - STAIR_W - .16, -4.40, 1.22), (3.60, GATE.y - .68, 1.22)):
         lantern(b, p, .85)
     for x, y, z in ((2.72, -2.25, -.98), (-3.4, -2.6, -.98)):                 # and two that hang under the deck, for the climb and for the gangway
-        b.rope([(x, y, -.36), (x, y, z + .20)], .016, 5)
+        b.rope([(x, y, -.09), (x, y, z + .20)], .016, 5)                     # from the planks
         lantern(b, (x, y, z), .9)
     n.rbox((-1.65, -2.86, .025), (1.3, .62, .035), "@rug", .015)
 

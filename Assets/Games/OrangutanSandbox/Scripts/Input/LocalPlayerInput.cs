@@ -57,6 +57,7 @@ namespace OrangutanSandbox
                 reader.ControllerLost += OnControllerLost;
             }
             reader.TakeOver(player);
+            reader.StartWith(ConceptServices.Input.LastDevice);      // nobody read the old one while this window waited for the session
             player = reader;        // before the labels: who listens to them asks for the player at once
             Labels.Follow(reader);
             if (Rumble != null)
@@ -70,6 +71,7 @@ namespace OrangutanSandbox
             services = ConceptServices.Ensure();
             services.LeavesKeysToGame = true;
             player.ControllerLost += OnControllerLost;
+            player.StartWith(ConceptServices.Input.LastDevice);      // touched in the menu that led here
             ConceptRuntime.PauseChanged += OnPauseChanged;
         }
 
@@ -105,8 +107,12 @@ namespace OrangutanSandbox
         {
             if (IsSolo && !game.InputBlocked)
             {
+                PauseReason = controllerLostText;       // before the menu opens, because it says so
                 services.PressBack();
-                PauseReason = controllerLostText;
+                if (!ConceptRuntime.Paused)
+                {
+                    PauseReason = null;
+                }
             }
             game.Toast(controllerLostText, ToastKind.Warning, controllerLostTime);
             ControllerLost?.Invoke(controllerLostText);

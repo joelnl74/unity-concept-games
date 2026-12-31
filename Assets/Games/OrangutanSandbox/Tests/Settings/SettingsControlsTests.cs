@@ -76,7 +76,7 @@ namespace OrangutanSandbox.Tests
             {
                 yield return stage.Key(Key.Enter, key);
                 yield return stage.Heard();
-                if (Page.IsAsking) yield return stage.Key(Key.Enter);      // walking back uses that one: swap
+                if (Page.IsAsking) yield return stage.Key(Key.UpArrow, Key.Enter);      // walking back uses that one: swap, the last answer
                 Has("keyTraverse", "after picking " + name);
                 Assert.AreEqual(name, stage.KeyOf("keyTraverse"));
             }
@@ -97,11 +97,12 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual("E is taken", Page.Ask.Title);
             StringAssert.Contains("Drive, pick up, put down", Page.Ask.Text);
             Assert.AreEqual("Space", stage.KeyOf("keyTraverse"), "Changed before an answer");
+            Assert.AreEqual("Cancel", ((Button)stage.Focused).text, "The focus is not on the safe answer");
             yield return stage.Key(Key.DownArrow, Key.Enter);
             Assert.IsTrue(Page.IsListening, "Choose another does not wait again");
             yield return stage.Key(Key.E);
             yield return stage.Heard();
-            yield return stage.Key(Key.Enter);
+            yield return stage.Key(Key.UpArrow, Key.Enter);
             Assert.AreEqual("E", stage.KeyOf("keyTraverse"));
             Assert.AreEqual("Space", stage.KeyOf("keyInteract"));
             Assert.AreEqual("Space", Prompt(HudAction.Interact));
@@ -114,7 +115,7 @@ namespace OrangutanSandbox.Tests
             // reset this one: the other one gets its key back in return
             yield return stage.Key(Key.RightArrow, Key.Enter);
             Assert.IsTrue(Page.IsAsking, "Its standard key is used by something else");
-            yield return stage.Key(Key.Enter);
+            yield return stage.Key(Key.DownArrow, Key.Enter);
             Assert.AreEqual("Space", stage.KeyOf("keyTraverse"));
             Assert.AreEqual("E", stage.KeyOf("keyInteract"));
             Assert.AreEqual("\u2013", stage.KeyOf("keyTraverse", 1));
@@ -219,7 +220,7 @@ namespace OrangutanSandbox.Tests
             yield return stage.Heard();
             Assert.IsTrue(Page.IsAsking, "Dropping has that button");
             Assert.AreEqual(MenuScreen.Settings, Game.Menus.Screen);
-            yield return stage.Press(GamepadButton.South);
+            yield return stage.Press(GamepadButton.DpadUp, GamepadButton.South);
             Assert.AreEqual("B", stage.KeyOf("padTraverse"));
             Assert.AreEqual("A", stage.KeyOf("padDrop"));
             Assert.AreEqual("B", Prompt(HudAction.Traverse));
@@ -293,7 +294,7 @@ namespace OrangutanSandbox.Tests
             StringAssert.Contains("Jump", Page.Ask.Text);
             InputSystem.QueueStateEvent(stage.Pad, new GamepadState());
             yield return stage.Heard();
-            yield return stage.Press(GamepadButton.South);
+            yield return stage.Press(GamepadButton.DpadUp, GamepadButton.South);
             Assert.AreEqual("A", stage.KeyOf("padDrop"));
             Assert.AreEqual("B", stage.KeyOf("padTraverse"));
         }
@@ -324,7 +325,7 @@ namespace OrangutanSandbox.Tests
             Assert.IsTrue(Page.IsAsking);
             Assert.AreEqual("LMB is taken", Page.Ask.Title);
             StringAssert.Contains("Throw, blow", Page.Ask.Text);
-            yield return stage.Click(stage.Menus.Q("askFirst"));
+            yield return stage.Click(stage.Menus.Q("askThird"));
             Assert.IsFalse(Page.IsAsking);
             Assert.AreEqual("LMB", stage.KeyOf("keyTraverse"));
             Assert.AreEqual("Space", stage.KeyOf("keyUse"));
@@ -347,7 +348,7 @@ namespace OrangutanSandbox.Tests
             // reset it
             yield return stage.Click(Cell(jump, BindingRow.ResetColumn));
             Assert.IsTrue(Page.IsAsking);
-            yield return stage.Click(stage.Menus.Q("askFirst"));
+            yield return stage.Click(stage.Menus.Q("askSecond"));
             Assert.AreEqual("Space", stage.KeyOf("keyTraverse"));
             Assert.AreEqual("LMB", stage.KeyOf("keyUse"));
 

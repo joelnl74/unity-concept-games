@@ -56,6 +56,8 @@ namespace OrangutanSandbox
         [Min(0f)] public float DriftRateDriving = 2.4f;
         [Tooltip("The same on foot while hardly anything of the orangutan can be seen, for example just round a corner.")]
         [Min(0f)] public float DriftRateLost = 5f;
+        [Tooltip("Degrees per second it turns at most while doing that. Above 400 it looks like a jump.")]
+        [Range(90f, 400f)] public float DriftSpeedLost = 320f;
         [Tooltip("Downward angle it settles at, degrees.")]
         public float RestPitch = 9f;
         public float RestPitchDriving = 13f;
@@ -80,6 +82,8 @@ namespace OrangutanSandbox
         [Min(0f)] public float GoRoundTime = 0.6f;
         [Tooltip("Longest time a smooth move may cost the sight of the orangutan, seconds. After that the camera skips to its place.")]
         [Min(0f)] public float LostTime = 0.2f;
+        [Tooltip("Metres per second at which it then flies to where the orangutan can be seen, when nothing is in the way. Above 28 it looks like a jump.")]
+        [Range(5f, 28f)] public float LostSpeed = 18f;
 
         [Header("Looking past what is in the way, on foot")]
         [Tooltip("Seconds without looking around before the camera helps. The player's own angle comes back when the view is free again.")]

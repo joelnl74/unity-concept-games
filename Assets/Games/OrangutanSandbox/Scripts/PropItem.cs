@@ -65,6 +65,7 @@ namespace OrangutanSandbox
             Body.Sleep();
             colliders = GetComponentsInChildren<Collider>();
             look = GetComponentInChildren<Renderer>();
+            FindDrink();
             var size = look.bounds.extents;
             Reach = Mathf.Min(LargestReach, Mathf.Max(size.x, size.z));
         }
@@ -120,6 +121,7 @@ namespace OrangutanSandbox
             transform.SetPositionAndRotation(Vector3.Lerp(from, home, s) + Vector3.up * (0.25f * Mathf.Sin(s * Mathf.PI)), Quaternion.Slerp(fromRot, homeRot, s));
             if (t < 1f) return;
             Held = Handled = false;
+            if (Drink != null) Drink.Refill();      // only now: a can that is held is moved to the middle of the hand when it changes its look
             foreach (var c in colliders) if (c != null) c.enabled = true;
             Body.isKinematic = false;
             Body.interpolation = RigidbodyInterpolation.Interpolate;
@@ -134,6 +136,7 @@ namespace OrangutanSandbox
         {
             if (Belonging != null) { Belonging.GoHome(); return; }
             Handled = false;
+            if (Drink != null) Drink.Refill();
             GoHome();
             holdSteps = 4;      // physics wakes a moved prop once it notices the old contacts are gone
         }

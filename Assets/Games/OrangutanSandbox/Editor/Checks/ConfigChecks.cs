@@ -22,6 +22,7 @@ namespace OrangutanSandbox.EditorTools
                 Check(config, library, found);
             }
             CosmeticChecks.CheckAssets(configs, found);
+            HomeChecks.CheckAssets(configs, found);
             foreach (Type type in Kinds())
             {
                 if (configs.All(c => c.GetType() != type))

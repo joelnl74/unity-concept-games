@@ -1157,10 +1157,16 @@ def _ground_cover(c, W):
             bush(b, x, y, z, r.uniform(.5, .95), None, 22, 7 if pink else 0)
         elif k < .95:                                                        # a big stone with small ones and a fern at its foot
             s = r.uniform(.40, .90)
-            rock(stones, x, y, z + s * .25, s, r.choice(("rock", "rock_dark")), wood)
+            group = [(0, 0, s * .25, s, r.choice(("rock", "rock_dark")), wood)]
             for j in range(r.randint(1, 3)):
                 a, q = r.uniform(0, 6.28), s * r.uniform(1.2, 1.7)
-                rock(stones, x + q * math.cos(a), y + q * math.sin(a), z + .12, s * r.uniform(.3, .55), "rock", wood and j == 0)
+                group.append((q * math.cos(a), q * math.sin(a), .12, s * r.uniform(.3, .55), "rock", wood and j == 0))
+            for drive in (a + 8.4 for a, q in houses if 60 < y < 74 and abs(x - a - 8.4) < 4):      # none on a drive, where a car stands
+                side = 1 if x > drive else -1
+                x += side * max(0, max(1.7 + g[3] * 1.3 - side * (x + g[0] - drive) for g in group))
+                z = land(x, y) - .10
+            for u, v, up, *g in group:
+                rock(stones, x + u, y + v, z + up, *g)
             if wood:
                 a = r.uniform(0, 6.28)
                 fern(b, x + s * 1.3 * math.cos(a), y + s * 1.3 * math.sin(a), z, r.uniform(.5, .8))

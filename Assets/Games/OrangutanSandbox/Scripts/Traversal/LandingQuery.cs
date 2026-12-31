@@ -18,6 +18,17 @@ namespace OrangutanSandbox
         private const float Runout = 1f;
         private const float CrouchHeight = 0.7f;
         private const float LevelNormal = 0.7f;     // normal.y of ground to stand on
+        private const float WayOut = 0.4f;          // in front of the lip, where the middle of the hanging body goes up, m
+        private const float WayRadius = 0.08f;      // of what has to fit through on the way over the lip, m
+        private const float WayStep = 0.35f;        // between the heights at which the way in is looked at, m
+        private const int WaySteps = 3;
+        private const float RoundRadius = 0.25f;    // of a body that swings out round something over the lip, m
+        private const float RoundStep = 0.2f;       // m
+        private const float RoundMost = 1.5f;       // farther than this it does not swing out, m
+        private const float EaveInside = RoundRadius + RoundStep;       // from the way up to safely over the eave, m
+        private const float RoundBelow = 0.5f;      // under the hands, where the chest is while it swings out, m
+        private const float SkyAbove = 15f;         // m
+        private const float BesideLeast = 0.5f, BesideMost = 0.62f;     // to the side of the hands, past something as narrow as a beam, m
 
         /// <summary>Is there something low ahead, and what lies on and behind it? For the vault.</summary>
         /// <param name="feet">Where the orangutan stands.</param>
@@ -81,11 +92,107 @@ namespace OrangutanSandbox
                     // the bar in the hand is thin and lies in front of the roof; the roof is what can be stood on
                     found.Edge = top.point;
                     found.Height = top.point.y - lip.y;
+                    found.WayOut = Vector3.zero;
                     Measure(ref found, over, top.normal.y, body, mask);
-                    if (found.Top.IsFree || found.Behind.IsFree && found.IsPathClear)
+                    if ((found.Top.IsFree || found.Behind.IsFree && found.IsPathClear) && IsWayOpen(lip, over, ref found, mask))
                     {
                         return true;
                     }
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Up in front of the lip and in over it, as the body goes. A floor above the hands, or the wall of a closed house, is in the way
+        /// even if there is a good place to stand behind it. Eaves that are narrower than the body hangs out are not, and neither is a rail.
+        /// Round deeper eaves it swings out, and past the side of a beam that sticks out, but only on to something under the open sky.
+        /// </summary>
+        private static bool IsWayOpen(Vector3 lip, Vector3 over, ref ObstacleInfo found, int mask)
+        {
+            float rise = Mathf.Max(found.Edge.y - lip.y, 0f);
+            Vector3 front = lip - over * WayOut;
+            float inward = Vector3.Dot(found.Edge - lip, over);
+            // straight up, or round what is in the way, or straight up all the same when it only brushes past it
+            return !IsWayUp(front, rise, mask) && IsSkyOver(found, mask)
+                    && (IsWayRound(lip, over, rise, inward, ref found, mask) || IsWayBeside(front, over, rise, ref found, mask))
+                || !Physics.SphereCast(front, WayRadius, Vector3.up, out _, rise + WayStep, mask, QueryTriggerInteraction.Ignore) && IsWayIn(front, over, rise, WayOut + inward, mask);
+        }
+
+        /// <summary>For the whole body, from where the chest is.</summary>
+        private static bool IsWayUp(Vector3 front, float rise, int mask)
+        {
+            return !Physics.SphereCast(front + Vector3.down * RoundBelow, RoundRadius, Vector3.up, out _, RoundBelow + rise + WayStep, mask, QueryTriggerInteraction.Ignore);
+        }
+
+        /// <summary>Out past what hangs over the lip, and up there. Sets how far that is.</summary>
+        private static bool IsWayRound(Vector3 lip, Vector3 over, float rise, float inward, ref ObstacleInfo found, int mask)
+        {
+            Vector3 front = lip - over * WayOut;
+            for (float far = WayOut + RoundStep; far <= RoundMost; far += RoundStep)
+            {
+                Vector3 round = lip - over * far;
+                if (!IsWayTo(round, front, mask))
+                {
+                    return false;
+                }
+                if (IsWayUp(round, rise, mask))
+                {
+                    if (!IsWayIn(round, over, rise, far + inward, mask))
+                    {
+                        return false;
+                    }
+                    found.WayOut = -over * far;
+                    Vector3 above = round + over * EaveInside + Vector3.up * (rise + WayStep);
+                    bool isFound = Physics.Raycast(above, Vector3.down, out RaycastHit eave, rise + WayStep, mask, QueryTriggerInteraction.Ignore);
+                    found.Eave = isFound ? eave.point : found.Edge;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Up beside a beam or an arm that sticks out over the hands, and on to it from there.</summary>
+        private static bool IsWayBeside(Vector3 front, Vector3 over, float rise, ref ObstacleInfo found, int mask)
+        {
+            Vector3 across = Vector3.Cross(Vector3.up, over);
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 round = front + across * ((i & 1) == 0 ? 1f : -1f) * (i < 2 ? BesideLeast : BesideMost);
+                Vector3 way = Flatten(found.Edge - round);
+                if (IsWayTo(round, front, mask) && IsWayUp(round, rise, mask) && IsWayIn(round, way, rise, Vector3.Dot(found.Edge - round, way), mask))
+                {
+                    found.WayOut = Vector3.ProjectOnPlane(round - front, Vector3.up) - over * WayOut;
+                    found.Eave = found.Edge;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>From where it hangs to below the place where it goes up.</summary>
+        private static bool IsWayTo(Vector3 round, Vector3 front, int mask)
+        {
+            Vector3 down = Vector3.down * RoundBelow;
+            return !Physics.CheckSphere(round + down, RoundRadius, mask, QueryTriggerInteraction.Ignore)
+                && !Physics.Linecast(front + down, round + down, mask, QueryTriggerInteraction.Ignore);
+        }
+
+        /// <summary>Looked at from above, because many roofs have no underside.</summary>
+        private static bool IsSkyOver(in ObstacleInfo found, int mask)
+        {
+            Vector3 feet = found.Top.IsFree ? found.Top.Feet : found.Behind.Feet;
+            return !Physics.Raycast(feet + Vector3.up * SkyAbove, Vector3.down, SkyAbove - 0.3f, mask, QueryTriggerInteraction.Ignore);
+        }
+
+        /// <summary>One of these heights has to be free: a rail is no wall.</summary>
+        private static bool IsWayIn(Vector3 front, Vector3 over, float rise, float inward, int mask)
+        {
+            for (int i = 1; i <= WaySteps; i++)
+            {
+                if (!Physics.SphereCast(front + Vector3.up * (rise + WayStep * i), WayRadius, over, out _, inward + WayRadius, mask, QueryTriggerInteraction.Ignore))
+                {
+                    return true;
                 }
             }
             return false;

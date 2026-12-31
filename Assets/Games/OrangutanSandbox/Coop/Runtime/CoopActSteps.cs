@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Globalization;
+using System.Linq;
 using UnityEngine;
 
 namespace OrangutanSandbox.Coop
@@ -11,10 +12,11 @@ namespace OrangutanSandbox.Coop
     ///   act=Wave:0                   the own one does that now, with that arm: 0 left, 1 right
     ///   mateacts=Wave:0.8            wait until the other one is shown doing that for so many seconds
     ///   settled                      wait until the own one does nothing
+    ///   emptycans=1                  wait until so many cans in the town are seen to be empty
     /// </summary>
     public static class CoopActSteps
     {
-        private static readonly string[] Verbs = { "acts", "act", "mateacts", "settled" };
+        private static readonly string[] Verbs = { "acts", "act", "mateacts", "settled", "emptycans" };
 
         public static bool Knows(string verb) => Array.IndexOf(Verbs, verb) >= 0;
 
@@ -38,6 +40,12 @@ namespace OrangutanSandbox.Coop
                     break;
                 case "settled":
                     yield return new WaitUntil(() => own.Act == IdleAct.None && own.Seated <= 0f);
+                    break;
+                case "emptycans":
+                    int wanted = int.Parse(value, CultureInfo.InvariantCulture);
+                    DrinkCan[] cans = game.Level.Props.Select(p => p.Drink).Where(d => d != null).ToArray();
+                    yield return new WaitUntil(() => cans.Count(d => d.IsEmpty) >= wanted);
+                    CoopTestSteps.Mark("sees " + cans.Count(d => d.IsEmpty) + " empty of " + cans.Length + " cans");
                     break;
             }
         }

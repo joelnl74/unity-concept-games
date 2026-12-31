@@ -68,7 +68,8 @@ namespace OrangutanSandbox.Tests
             submits = cancels = 0;
             yield return null;
             // after a long run the panel of the test before can still be closing, and takes the focus along with it
-            for (int i = 0; i < 60 && first.focusController.focusedElement != first; i++)
+            float until = Time.realtimeSinceStartup + 5f;       // sixty empty frames can be over in a hundredth of a second
+            while (Time.realtimeSinceStartup < until && first.focusController.focusedElement != first)
             {
                 first.Focus();
                 yield return null;

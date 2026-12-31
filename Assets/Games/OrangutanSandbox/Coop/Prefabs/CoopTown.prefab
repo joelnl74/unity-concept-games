@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 1992363679215733405}
   - component: {fileID: 527771554236417663}
   - component: {fileID: 6724914800647984710}
+  - component: {fileID: 5500773239842237828}
   m_Layer: 0
   m_Name: CoopTown
   m_TagString: Untagged
@@ -210,3 +211,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.OrangutanSandbox.Coop::OrangutanSandbox.Coop.CoopCollect
   ShowTopMostFoldoutHeaderGroup: 1
   config: {fileID: 11400000, guid: 58850e2de2b103e4b873db526c64be25, type: 2}
+--- !u!114 &5500773239842237828
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8952940791024060454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a4c6febc3467ff45afa5c90e56e03cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox.Coop::OrangutanSandbox.Coop.CoopHome
+  ShowTopMostFoldoutHeaderGroup: 1

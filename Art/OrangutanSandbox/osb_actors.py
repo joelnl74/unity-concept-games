@@ -91,10 +91,24 @@ def opening(z):
     return 1.04 * math.sqrt(max(0, 1 - ((z - .555) / (.195 if z > .555 else .17)) ** 2))
 
 
-def pelt(b, path, s, L, W, lift, thick, phase=0, skip=None, wild=.12, first=False, short=None, bare=None, swirl=None):
+def close(b):
+    """Closes the tuft made last below as far as its root. lock() leaves that half open, which nobody sees where the next row covers
+    it; but on a tuft that stands free the open half is gone from below and beside, and its tip hangs in the air. 6 triangles, with
+    points of their own, so the upper side is lit as before."""
+    b.exact = getattr(b, "exact", {})
+    o = len(b.v)
+    for r in range(4):
+        for i in (o - 19 + r * 3, o - 17 + r * 3):                  # the two edges
+            b.exact[len(b.v)], b.paint[len(b.v)] = b.grain[i], b.paint[i]
+            b.v.append(b.v[i])
+    for q in (o, o + 2, o + 4):
+        b.f.append([q, q + 2, q + 3, q + 1]); b.m.append(b.m[-1]); b.s.append(True)
+
+
+def pelt(b, path, s, L, W, lift, thick, phase=0, skip=None, wild=.12, first=False, short=None, bare=None, swirl=None, closed=False):
     """One row of tufts round a body, s metres down from its top, each half a tuft further round than the row above. Nothing covers
     the roots of the first row, so those are not darker. short(t) can make tufts shorter on one side, bare(t, z) gives the share of
-    skin colour at root and tip, swirl(t) turns tufts sideways."""
+    skin colour at root and tip, swirl(t) turns tufts sideways. closed is for rows that can be looked under, see close()."""
     n = max(4, round(max(path.around(s), path.around(s + L * .5)) / (W * .80)))
     for i in range(n):
         t = 2 * math.pi * (i + phase + b.r.uniform(-.07, .07)) / n
@@ -109,6 +123,8 @@ def pelt(b, path, s, L, W, lift, thick, phase=0, skip=None, wild=.12, first=Fals
             a = t - (u + lean * d) / r
             return path.at(a, s + d), path.normal(a, s + d)
         b.lock(at, L * k, W * b.r.uniform(.92, 1.08), lift * b.r.uniform(.8, 1.2), thick, "fur", (.66 if first else .42, b.r.uniform(.86, 1)), b.r.random(), bare(t, z) if bare else (0, 0))
+        if closed:
+            close(b)
 
 
 def free_lock(b, p, tip, n, W, lift, thick, curl=0):
@@ -122,6 +138,7 @@ def free_lock(b, p, tip, n, W, lift, thick, curl=0):
     def at(u, s):
         return p + d * s + side * u - n * (curl * (s / L) ** 2 + u * u * 4), (n + side * (u * 8)).normalized()
     b.lock(at, L, W, lift, thick, "fur", (.55, b.r.uniform(.88, 1)), b.r.random())
+    close(b)
 
 
 def settle(b):
@@ -464,7 +481,7 @@ def head(c, root):
         f = front(t)
         return f < 1.15 or (f < 1.45 and z > hc.z + .045) or (1.15 < f < 1.76 and z < hc.z + .07)
     for r, (s, L, W) in enumerate(((.180, .200, .096), (.250, .205, .104), (.325, .185, .102))):
-        pelt(b, hair, s, L, W, .024, .008, .5 * (r % 2), hole)
+        pelt(b, hair, s, L, W, .024, .008, .5 * (r % 2), hole, closed=True)
     for s in (-1, 1):                                               # cheeks: short locks from under the glasses down and back, below the ear
         for y, z, L, w, back in ((-.088, .012, .105, .056, .030), (-.066, -.030, .125, .062, .045), (-.086, -.070, .100, .056, .030), (-.030, -.055, .130, .066, .050)):
             k = math.sqrt(max(.05, 1 - (y / .150) ** 2 - (z / .165) ** 2))
@@ -477,12 +494,12 @@ def head(c, root):
     top = [(z, rx * .965, ry * .965, cy) for z, rx, ry, cy in (full.row(s) for s in (.128, .110, .090, .068, .045, .022, .004))]
     lathe(b, top, "fur", 20)
     settle(b)
-    pelt(b, full, .125, .190, .096, .020, .007, 0, lambda t, z: front(t) < 1.78)
-    pelt(b, full, .092, .132, .062, .024, .006, 0, lambda t, z: front(t) > 1.0, short=lambda t: .76 + .30 * min(front(t) / .8, 1), swirl=lambda t: .42 * math.copysign(min(front(t) / .4, 1), -math.cos(t)))      # fringe, parted in the middle
-    pelt(b, full, .088, .175, .088, .026, .006, .5, lambda t, z: not .70 < front(t) < 1.60)
-    pelt(b, full, .060, .185, .096, .030, .007, .5, lambda t, z: front(t) < 1.40)
+    pelt(b, full, .125, .190, .096, .020, .007, 0, lambda t, z: front(t) < 1.78, closed=True)
+    pelt(b, full, .092, .132, .062, .024, .006, 0, lambda t, z: front(t) > 1.0, short=lambda t: .76 + .30 * min(front(t) / .8, 1), swirl=lambda t: .42 * math.copysign(min(front(t) / .4, 1), -math.cos(t)), closed=True)      # fringe, parted in the middle
+    pelt(b, full, .088, .175, .088, .026, .006, .5, lambda t, z: not .70 < front(t) < 1.60, closed=True)
+    pelt(b, full, .060, .185, .096, .030, .007, .5, lambda t, z: front(t) < 1.40, closed=True)
     # the whorl: tufts from one point that fall over the head, and a few short ones that stand up
-    pelt(b, full, .022, .175, .098, .034, .007, .3, first=True, short=lambda t: .70 if front(t) < .9 else 1)
+    pelt(b, full, .022, .175, .098, .034, .007, .3, first=True, short=lambda t: .70 if front(t) < .9 else 1, closed=True)
     for n, out, rise, start, w, curl in ((9, .188, .018, .010, .102, .046), (6, .125, .072, .006, .086, .026)):
         for i in range(n):
             t = 2 * math.pi * (i + .5 * (n == 5)) / n + .35

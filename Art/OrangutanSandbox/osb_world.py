@@ -19,6 +19,7 @@ ground = L.ground
 SEA = -1.55
 smooth = L.smooth
 
+YARD_WALL = [(97, 46), (97, 60), (84, 77), (-16, 77)]                       # of stone, with shrubs close behind it
 EDGE = [(-93, -46), (122.4, -46), (122.4, 46), (97, 46), (97, 60), (84, 77), (-16, 77), (-12, 90), (-14, 110), (-26, 119), (-46, 119),
         (-60, 106), (-76, 99), (-94, 87), *G.WEST, (-93, -14.5)]
 
@@ -110,6 +111,12 @@ def grow(v, end, step, k=1.17):
     return out
 
 
+def _numbers(faces, used):
+    """The faces with the numbers of the points in the whole grid again."""
+    back = {i: k for k, i in used.items()}
+    return [[back[i] for i in f] for fs in faces.values() for f in fs]
+
+
 def terrain(c):
     """One sheet of land. The near part is solid; the rest shares its corners, so there is no seam to see."""
     xs = [-225 + 3.0 * i for i in range(122)]
@@ -121,29 +128,38 @@ def terrain(c):
     near, far = B(1), B(2)
     n = len(xs)
     vs = [(x, y, zs[j][i]) for j, y in enumerate(ys) for i, x in enumerate(xs)]
+    import osb_ground as N
+    inner = lambda i, j: x0 <= xs[i] and xs[i + 1] <= x1 and -10.4 <= ys[j] and ys[j + 1] <= y1
+    beach = lambda i, j: x0 <= xs[i] and xs[i + 1] <= x1 and -20 < ys[j] < -10.4 and not -72 < xs[i] < 90
+    fine, extra = N.sheet(N.Grid(xs, ys, zs, [(i, j) for j in range(len(ys) - 1) for i in range(n - 1) if beach(i, j) or inner(i, j) and (xs[i], ys[j]) not in G.cells()], -10.4), vs)
+    points, ground_faces = {}, [f for fs in extra.values() for f in fs]
     for b, solid in ((near, True), (far, False)):
         used, faces = {}, {}
         for j in range(len(ys) - 1):
             for i in range(n - 1):
-                if (x0 <= xs[i] and xs[i + 1] <= x1 and -10.4 <= ys[j] and ys[j + 1] <= y1) != solid:
+                if inner(i, j) != solid:
                     continue
-                if solid and (xs[i], ys[j]) in G.cells():
-                    continue                                             # drawn by the mown sheet of Golf.fbx
+                if (i, j) in fine or solid and (xs[i], ys[j]) in G.cells():
+                    continue                                             # drawn by the mown sheet of Golf.fbx, or by the finer faces below
                 q = (j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i)
                 z = [vs[k][2] for k in q]
                 if max(z) < -8.6 and not solid:
                     continue
                 m = "sand" if sum(z) / 4 < (-.75 if xs[i] > -230 else -2.2) else "grass" if xs[i] > -250 and ys[j] < 190 else "hill_a"
                 faces.setdefault(m, []).append([used.setdefault(k, len(used)) for k in q])
-        order = sorted(used, key=used.get)
+        ground_faces += _numbers(faces, used)
+        for m in ("grass", "sand", "edge_sand"):
+            faces.setdefault(m, []).extend([used.setdefault(k, len(used)) for k in f] for f in extra.get(m if solid else "far_" + m, ()))
+        points[solid] = order = sorted(used, key=used.get)
         base = len(b.v)
         b.v += [V(vs[k]) for k in order]
         for m, fs in faces.items():
             i = b.mi(m)
             for f in fs:
                 b.f.append([base + k for k in f]); b.m.append(i); b.s.append(True)
-    near.make("Terrain", c, recalc=False)
-    far.make("NC_FarLand", c, recalc=False)
+    N.normals(ground_faces)
+    N.finish(near.make("Terrain", c, recalc=False), points[True], "edge_sand")
+    N.finish(far.make("NC_FarLand", c, recalc=False), points[False], "edge_sand")
     b = B(3)
     b.box((8, -60, -5.2), (420, 100, 1), "sand", 0, .1)
     b.make("COL_Seabed", c)
@@ -280,11 +296,11 @@ def rock(b, x, y, z, s, m="rock"):
     N.rock(b, x, y, z, s, m)
 
 
-def fence_line(b, pts, kind):
-    """A fence that follows the ground. kinds: log, stone, mesh, picket."""
+def fence_line(b, pts, kind, last=True):
+    """A fence that follows the ground. kinds: log, stone, mesh, picket. last: False where another fence has its post at the end."""
     step = {"log": 2.6, "stone": 1.3, "mesh": 2.5, "picket": 2.4}[kind]
     p = [(x, y, land(x, y) - .06) for x, y, a, o in along(pts, step)] + [(*pts[-1], land(*pts[-1]) - .06)]
-    for i, (x, y, z) in enumerate(p):
+    for i, (x, y, z) in enumerate(p if last else p[:-1]):
         if kind == "log":
             b.cyl((x, y, z - .4), (x, y, z + 1.25), .13, .11, "timber", 7)
         elif kind == "mesh":
@@ -332,8 +348,8 @@ def edge(c, pines, placed):
         empty("EDGE_%03d" % i, (*p, 0), c)
     b = B(700)
     fence_line(b, [(121.4, 45.4), (97.2, 45.6)], "mesh")
-    fence_line(b, [(97, 46), (97, 60), (84, 77), (-16, 77)], "stone")
-    fence_line(b, EDGE[6:14], "log")
+    fence_line(b, YARD_WALL, "stone")
+    fence_line(b, EDGE[6:13] + [(-94.5, 86.7)], "log", False)                   # to the first post of GolfFenceEdge
     fence_line(b, [(-96, 46), (-98, 20), (-97.2, 1.7)], "stone")              # the wall of the park, open where the cart path goes through
     fence_line(b, [(-97, -4.8), (-97, -12.5), (-93, -14.5)], "stone")
     b.make("EdgeFences", c)
@@ -370,7 +386,10 @@ def edge(c, pines, placed):
             px, py = x + o[0] * d + r.uniform(-.5, .5), y + o[1] * d + r.uniform(-.5, .5)
             if inside(px, py) or edge_gap(px, py) < .9:
                 continue
-            bush(shrubs.at(px, py), px, py, land(px, py) - .2, r.uniform(s0, s1), r.choice((LEAF, LEAF, ["leaf_c", "leaf_a"], ["pine_b", "leaf_c"])), 15, 4 if r.random() < .25 else 0)
+            b, s = shrubs.at(px, py), r.uniform(s0, s1)
+            out = max(0, s * 1.1 + .35 - edge_gap(px, py, YARD_WALL))        # its leaves stay on their side of the wall
+            px, py = px + o[0] * out, py + o[1] * out
+            bush(b, px, py, land(px, py) - .2, s, r.choice((LEAF, LEAF, ["leaf_c", "leaf_a"], ["pine_b", "leaf_c"])), 15, 4 if r.random() < .25 else 0)
     for x, y, a, o in along([(121, 48), (99.5, 48)], 2.0):
         bush(shrubs.at(x, y), x, y, land(x, y) - .2, r.uniform(1.1, 1.7), None, 15)
     shrubs.make(True)

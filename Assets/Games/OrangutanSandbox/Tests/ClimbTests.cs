@@ -397,6 +397,94 @@ namespace OrangutanSandbox.Tests
             Assert.AreEqual(ApeState.Air, ape.State, "so it is an ordinary jump");
         }
 
+        /// <summary>Hanging from an edge under eaves with the open roof above them: it swings out round them and climbs on top, and not through them.</summary>
+        [UnityTest]
+        public IEnumerator RoundDeepEavesOnToTheRoof([Values(0.3f, 0.7f, 1.1f)] float deep)
+        {
+            yield return HangUnderEaves(deep);
+            ape.ExternalMove = Vector3.forward;
+            int pictures = 0;
+            for (float end = Time.time + 3f; Time.time < end && ape.State != ApeState.Ground;)
+            {
+                yield return null;
+                if (ape.State != ApeState.Mantle)
+                {
+                    continue;
+                }
+                Assert.IsFalse(Physics.CheckSphere(ape.Centre, 0.17f, Layers.World), "Through the eaves: " + Where + " at " + (ape.Centre - ClimbStage.Far) + ", share " + ape.MoveShare);
+                if (ape.MoveShare > 0.1f + 0.1f * pictures)
+                {
+                    stage.Picture("eaves_" + deep + "_" + pictures++, new Vector3(3.7f, 0.1f, 0.2f), 50f);
+                }
+            }
+            Assert.AreEqual(ApeState.Ground, ape.State, Where);
+            Assert.Greater(ape.transform.position.y, ClimbStage.Far.y + 4f);
+        }
+
+        /// <summary>A beam as narrow as the jib of the crane sticks out far over the hands: it goes up beside it and on to it.</summary>
+        [UnityTest]
+        public IEnumerator PastTheSideOfABeamOnToIt()
+        {
+            yield return HangUnder("Beam", new Vector3(0f, 4.07f, 0.5f), new Vector3(0.45f, 0.3f, 9f));
+            ape.ExternalMove = Vector3.forward;
+            yield return ClimbStage.Until(() => ape.State == ApeState.Mantle, 1f);
+            Assert.AreEqual(ApeState.Mantle, ape.State, Where);
+            int pictures = 0;
+            while (ape.State == ApeState.Mantle)
+            {
+                Assert.IsFalse(Physics.CheckSphere(ape.Centre, 0.17f, Layers.World), "Through the beam: " + (ape.Centre - ClimbStage.Far) + ", share " + ape.MoveShare);
+                if (ape.MoveShare > 0.1f + 0.1f * pictures)
+                {
+                    stage.Picture("beam_" + pictures++, new Vector3(3.7f, 0.1f, 0.2f), 50f);
+                }
+                yield return null;
+            }
+            ape.ExternalMove = Vector3.zero;
+            yield return ClimbStage.Wait(0.5f);
+            Assert.AreEqual(ApeState.Ground, ape.State, Where);
+            Assert.Greater(ape.transform.position.y, ClimbStage.Far.y + 4f, "It stands on the beam");
+        }
+
+        /// <summary>The same eaves with a floor over the whole roof: that is a room, and it stays where it hangs.</summary>
+        [UnityTest]
+        public IEnumerator NotIntoARoomAboveTheEaves()
+        {
+            yield return HangUnderEaves(0.7f, hasCeiling: true);
+            ape.ExternalMove = Vector3.forward;
+            for (float end = Time.time + 1.5f; Time.time < end;)
+            {
+                yield return null;
+                Assert.AreEqual(ApeState.Climb, ape.State, Where);
+            }
+        }
+
+        private IEnumerator HangUnderEaves(float deep, bool hasCeiling = false)
+        {
+            return HangUnder("Eaves", new Vector3(0f, 4.07f, 3.5f - deep * 0.5f), new Vector3(6f, 0.16f, 4f + deep), hasCeiling);
+        }
+
+        private IEnumerator HangUnder(string what, Vector3 at, Vector3 size, bool hasCeiling = false)
+        {
+            yield return Load();
+            stage.Box("Board", new Vector3(0f, 2.9f, 3f), new Vector3(6f, 0.1f, 3f)).AddComponent<NotClimbable>();
+            stage.Box(what, at, size);
+            if (hasCeiling)
+            {
+                stage.Box("Ceiling", new Vector3(0f, 6.4f, 3f), new Vector3(6f, 0.2f, 8f));
+            }
+            yield return stage.Stand(new Vector3(0f, 0f, -0.6f), 0f);
+            ape.ExternalMove = Vector3.forward;
+            yield return ClimbStage.Wait(0.1f);
+            ape.PressTraverse();
+            yield return ClimbStage.Until(() => ape.State == ApeState.Air && ape.Offer == TraverseOffer.Climb, 1f);
+            Assert.AreEqual(TraverseOffer.Climb, ape.Offer, Where);
+            ape.PressTraverse();
+            yield return ClimbStage.Until(() => ape.State == ApeState.Climb, 0.2f);
+            ape.ExternalMove = Vector3.zero;
+            yield return ClimbStage.Wait(0.8f);
+            Assert.IsTrue(ape.IsHanging, Where);
+        }
+
         [UnityTest]
         public IEnumerator SteepRoofsHaveRoomToStand()
         {

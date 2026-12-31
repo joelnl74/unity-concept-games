@@ -54,7 +54,7 @@ def beanie(c):
     first = len(b.f)
     lathe(b, [((R - .010) * math.cos(a) ** .72, .020 + (H - .035) * math.sin(a) ** .9) for a in (math.pi / 2 * i / 7 for i in range(7))] + [(.001, H - .015)], "knit_a", 32)
     b.lining(first)
-    cuff = [(R - .012, -.012), (R + .004, -.016), (R + .013, -.004), (R + .015, .020), (R + .013, .044), (R + .003, .054), (R - .012, .050)]
+    cuff = [(R - .012, -.012), (R + .004, -.016), (R + .013, -.004), (R + .015, .020), (R + .013, .044), (R + .003, .054), (R - .012, .050), (R - .012, -.012)]      # closed on the inside, too
     turned(b, [(lambda t, r=r: r + rib(t) * .9, lambda t, z=z: z) for r, z in cuff], lambda q: "knit_b", 112)
     b.ball((0, 0, H + .038), (.052, .052, .048), "knit_b", 18, 12, .10)
     b.make("KnitBeanie", c)
@@ -122,8 +122,9 @@ def heart_glasses(c):
         C.tube(b, line + line[:1], .0078, "heart_frame", 8, 1.0, False)
         flat = [V((x, -.003, z + .002)) for x, z in heart(.96)]
         back = [p + V((0, .003, 0)) for p in flat]
-        m = len(flat)
-        b.add(flat + back + [V((0, -.010, .002)), V((0, .002, .002))], [[i, (i + 1) % m, 2 * m] for i in range(m)] + [[m + (i + 1) % m, m + i, 2 * m + 1] for i in range(m)], "heart_lens", True)
+        m, first = len(flat), len(b.f)
+        b.add(flat + back + [V((0, -.010, .002)), V((0, .002, .002))], [[(i + 1) % m, i, 2 * m] for i in range(m)] + [[m + i, m + (i + 1) % m, 2 * m + 1] for i in range(m)], "heart_lens", True)
+        C.keep(b, first)
         moved(b, o, W.lens_frame(s))
     b.box(HC - HEAD + V((0, -.194, .054)), (.032, .012, .012), "heart_frame", 0, .005)
     W.arms(b, "heart_frame")
@@ -223,8 +224,8 @@ def cape(c, coat):
     def sheet(off):
         return [[q[1] * (r[i][j] + off) + V((0, 0, q[2])) for j, q in enumerate(row)] for i, row in enumerate(grid)]
     out, inn = sheet(.0), sheet(-.009)
-    C.sheet(b, out, "cape_out", True)
-    C.sheet(b, inn, "cape_in", False)
+    C.sheet(b, out, "cape_out")
+    C.sheet(b, inn, "cape_in", True)
     rim = [row[0] for row in out] + out[-1][1:-1] + [row[-1] for row in out[::-1]]
     C.tube(b, [(p, V((0, 1, .2))) for p in rim], .0085, "cape_in", 6, 1.0)
     ring = around(coat, .872, .012, 48, .055, .155)

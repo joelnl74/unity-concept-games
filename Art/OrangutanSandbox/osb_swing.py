@@ -127,12 +127,16 @@ def books_banner(c):
     for s in (-1, 1):                                                         # the book, on both sides
         o = Q(1)
         page = [(.0, -.24), (.12, -.19), (.26, -.18), (.40, -.23), (.40, .17), (.26, .22), (.12, .21), (.0, .15)]
+        v0 = len(b.v)
         for k in (-1, 1):
             q = [(k * x, z) for x, z in page]
             o.relief(q if k > 0 else q[::-1], 0, -.05, "@cream" if k > 0 else "@paper", .012)
             for j in range(3):
                 o.stroke([(k * .09, .11 - .10 * j), (k * .21, .13 - .10 * j), (k * .33, .09 - .10 * j)], .030, -.049, -.056, "@navy")
-        b.merge(o, at(s * .055, (y0 + y1) / 2, -1.02, s * QUARTER, 0, 0, 1.12))
+        b.merge(o, at(s * .009, (y0 + y1) / 2, -1.02, s * QUARTER, 0, 0, 1.12))
+        for i in range(v0, len(b.v)):                                         # bent like the cloth, so that it lies on it
+            p = b.v[i]
+            p.x += sway((p.y - y0) / (y1 - y0), (top - p.z) / (top - low))
     b.make("Swing_BooksBanner", c)
     solid(c, "Swing_BooksBanner", ((0, 1.45, .10), (.20, 5.0, .20)), ((0, 0, .10), (.32, 1.24, .32)))
 
@@ -147,6 +151,8 @@ def books_sign(c):
     for y in (-X, X):
         b.rbox((0, y, .11), (.14, .14, 5.94), m, .025)
         b.ball((0, y, 3.15), .10, BRASS, 10, 6)
+        for z in (1.65, 2.75):                                                # lugs that hold the board
+            b.rbox((0, math.copysign(2.28, y), z), (.06, .14, .10), m, .012)
         foot(b, 0, y, -2.86, .46)
         for s in (-1, 1):
             b.rod((s * .95, y, -2.80), (0, y, -.55), .034, m, 8)
@@ -175,18 +181,20 @@ def arch(c, name, lane, west, east):
         b.tube([(x, y, rise(x)) for x in xs], .038, m, 7)
         for i in range(1, 12):                                                # bars under the arch, not behind the plate
             x = -X + 2 * X * i / 12
-            if y > 0 or abs(x) > 1.5:
+            if y > 0 or abs(x) > 1.5 or i in (4, 8):                              # these two carry the plate
                 b.rod((x, y, .02), (x, y, rise(x)), .014, m, 5, caps=False)
     for x in (-X, X):
         b.rod((x, -Y, .02), (x, Y, .02), .028, m, 7)
     b.rod((0, -Y, rise(0)), (0, Y, rise(0)), .028, m, 7)
     # the name of the lane
     w, z = 2.76, .48
-    b.rbox((0, -Y - .005, z), (w, .05, .54), "@navy", .016)
+    b.rbox((0, -Y - .005, z), (w, .05, .50), "@navy", .016)
     for s in (-1, 1):
-        b.rbox((0, -Y - .02, z + s * .245), (w + .06, .09, .05), "@oak_light", .014)
-        b.rbox((s * (w / 2 + .005), -Y - .02, z), (.05, .09, .50), "@oak_light", .014)
-    b.text(lane, .34, (0, -Y - .030, z), "shop_sign_glow", .035, .008, .006, 3, 1.06)
+        b.rbox((0, -Y - .005, z + s * .245), (w + .06, .10, .05), "@oak_light", .014)
+        b.rbox((s * (w / 2 + .005), -Y - .005, z), (.05, .10, .50), "@oak_light", .014)
+        o = Q(1)                                                              # the name on both sides: the lane can be entered from both ends
+        o.text(lane, .34, (0, -.025, 0), "shop_sign_glow", .035, .008, .006, 3, 1.06)
+        b.merge(o, at(0, -Y - .005, z, 0 if s < 0 else math.pi))
     # the bar
     b.rod((0, -Y, 0), (0, Y, 0), .070, m, 12)
     wrap(b, (0, -.60, 0), (0, .60, 0), .072)
@@ -253,7 +261,7 @@ def mast_rack(c):
             foot(b, s * .92, y, -D, .30)
         b.rbox((0, y, -1.62), (1.08, .10, .13), "@teal", .02)
         b.rbox((0, y, -.12), (.46, .16, .13), "@teal", .02)
-        b.rbox((0, y, -D + .16), (.62, .20, .20), "@teal", .02)               # block under the spar
+        b.rbox((0, y, -D + .13), (.62, .20, .26), "@teal", .02)               # block under the spar
     for s in (-1, 1):                                                         # braces between the trestles, outside the way of the body
         b.rod((s * .50, ys[0], -1.62), (s * .50, ys[1], -1.62), .036, W, 7)
     # the mast
@@ -303,9 +311,9 @@ def wires(b, y, x, z0, z1):
 
 
 def loop(b, y, m, stripe):
-    """A canvas belt that hangs in a loop from the bar, open towards the way of the route."""
+    """A canvas belt that hangs in a loop over the bar, open towards the way of the route."""
     n, h, w = 18, .52, .085
-    p = [V((.30 * math.sin(a) * (1 - .35 * math.cos(a)), y, -.06 - h + h * math.cos(a))) for a in [2 * math.pi * i / n for i in range(n + 1)]]
+    p = [V((.30 * math.sin(a) * (1 - .35 * math.cos(a)), y, .10 - h + h * math.cos(a))) for a in [2 * math.pi * i / n for i in range(n + 1)]]
     for q0, q1 in zip(p, p[1:]):
         t = (q1 - q0).normalized()
         nn = V((t.z, 0, -t.x))

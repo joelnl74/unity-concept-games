@@ -164,7 +164,8 @@ namespace OrangutanSandbox.Tests
                     yield return new WaitForSeconds(1f);
                 }
                 Put(side * away + (dock ? East * (middle[i] - who.transform.position.x) : Vector3.zero));
-                yield return Until(() => who.State == TownState.React, 5f);
+                // whoever has just reacted to it, when it stood with their neighbour, is bored with it for a while
+                yield return Until(() => who.State == TownState.React, who.Config.Bored + 5f);
                 Assert.AreEqual(TownState.React, who.State, i + " " + who.name + " " + who.transform.position + " " + who.Describe());
                 yield return new WaitForSeconds(0.4f);
                 probe.Shot("all_" + i);

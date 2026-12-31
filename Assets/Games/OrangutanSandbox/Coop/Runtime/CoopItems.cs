@@ -23,6 +23,8 @@ namespace OrangutanSandbox.Coop
         private SharedItem[] items = new SharedItem[0];
         private PropItem[] inHands = new PropItem[0], inBeaks = new PropItem[0];       // host: what each townsperson and each gull carries
         private PropItem inOwnHand;
+        private readonly PurchaseLedger purchases = new PurchaseLedger();
+        private PlayerWallet wallet;
         private SandboxGame game;
         private float sinceSent;
 
@@ -46,6 +48,7 @@ namespace OrangutanSandbox.Coop
         public override void OnNetworkSpawn()
         {
             game = SandboxGame.Instance;
+            wallet = game.Wallet;
             var props = game.Level.Props;
             items = new SharedItem[props.Count];
             inHands = new PropItem[game.Level.People.Count];
@@ -56,12 +59,18 @@ namespace OrangutanSandbox.Coop
                 byProp.Add(props[i], items[i]);
                 props[i].Struck += OnStruck;
                 props[i].Blown += OnBlown;
+                if (props[i].Drink != null)
+                {
+                    props[i].Drink.Changed += OnDrunk;
+                }
                 if (props[i].Belonging != null)
                 {
                     props[i].Belonging.Broke += OnBroke;
                 }
             }
             game.Left += OnLeft;
+            game.Bought += OnBought;
+            game.Sold += OnSold;
             IsTold = IsServer;
             if (!IsServer)
             {
@@ -71,6 +80,7 @@ namespace OrangutanSandbox.Coop
 
         public override void OnNetworkDespawn()
         {
+            GiveBack(purchases.Close());        // also when the town went first
             if (game == null)
             {
                 return;
@@ -81,6 +91,10 @@ namespace OrangutanSandbox.Coop
                 {
                     item.Prop.Struck -= OnStruck;
                     item.Prop.Blown -= OnBlown;
+                    if (item.Prop.Drink != null)
+                    {
+                        item.Prop.Drink.Changed -= OnDrunk;
+                    }
                     if (item.Prop.Belonging != null)
                     {
                         item.Prop.Belonging.Broke -= OnBroke;
@@ -88,6 +102,8 @@ namespace OrangutanSandbox.Coop
                 }
             }
             game.Left -= OnLeft;
+            game.Bought -= OnBought;
+            game.Sold -= OnSold;
             if (!IsServer)
             {
                 LetGoOfAll();
@@ -96,7 +112,7 @@ namespace OrangutanSandbox.Coop
         }
 
         /// <summary>
-        /// A player stands in the town now. They are told about every single thing, also what never moved: that is about 2.5 KB, once,
+        /// A player stands in the town now. They are told about every single thing, also what never moved: that is about 3 KB, once,
         /// and leaves no room for a difference nobody thought of. What was sent while their town loaded may be lost.
         /// </summary>
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -121,6 +137,10 @@ namespace OrangutanSandbox.Coop
                 if (item.Prop.Belonging != null && item.Prop.Belonging.Broken && !item.Prop.Belonging.Worn)
                 {
                     WasBrokenRpc((byte)item.Index);
+                }
+                if (item.Prop.Drink != null)
+                {
+                    WasDrunkRpc((byte)item.Index, item.Prop.Drink.IsEmpty);     // also the full ones: this window may have played on alone
                 }
             }
             TownItemsRpc(batch, true);
@@ -158,7 +178,10 @@ namespace OrangutanSandbox.Coop
             if (!isRight)
             {
                 Receive(report, at);
+                return;
             }
+            item.Prop.ShowHandled(report.IsHandled);
+            item.RestHandled = report.IsHandled;
         }
 
         /// <summary>It broke long ago, so without the sparks.</summary>
@@ -171,15 +194,37 @@ namespace OrangutanSandbox.Coop
             }
         }
 
+        [Rpc(SendTo.NotServer, InvokePermission = RpcInvokePermission.Server)]
+        private void WasDrunkRpc(byte index, bool isEmpty)
+        {
+            if (game != null)
+            {
+                AdoptDrunk(index, isEmpty);
+            }
+        }
+
+        /// <summary>How a can is by now, for a window that did not see it being drunk.</summary>
+        public void AdoptDrunk(int index, bool isEmpty)
+        {
+            if (index < items.Length && items[index].Prop.Drink != null)
+            {
+                items[index].HasPendingDrink = false;
+                items[index].Prop.Drink.Show(isEmpty);
+            }
+        }
+
         private static bool HasStrayed(Transform thing, Vector3 from, Quaternion rotation)
         {
             return (thing.position - from).sqrMagnitude >= StrayDistance * StrayDistance || Quaternion.Angle(thing.rotation, rotation) >= StrayAngle;
         }
 
-        private static ItemEvent Report(SharedItem item)
+        /// <summary>What the other window is told about it now.</summary>
+        public static ItemEvent Report(SharedItem item, bool isBought = false) => Report(item, item.Holder, isBought);
+
+        private static ItemEvent Report(SharedItem item, byte holder, bool isBought = false)
         {
             var at = item.Prop.transform;
-            return new ItemEvent(item.Index, item.Turn, item.Holder, at.position, at.rotation, CoopTime.Clock);
+            return new ItemEvent(item.Index, item.Turn, holder, at.position, at.rotation, CoopTime.Clock, item.Prop.Handled, isBought);
         }
 
         // ------------------------------------------------------------------ this window touches something
@@ -291,6 +336,68 @@ namespace OrangutanSandbox.Coop
             }
         }
 
+        /// <summary>
+        /// This player paid for something and has it in hand. The host knows at once whether it was too late. The guest goes ahead and is
+        /// answered: the thing is told about together with the purchase, so the host decides about both in one step.
+        /// </summary>
+        private void OnBought(PropItem prop, int price)
+        {
+            var item = byProp[prop];
+            Follow(ref inOwnHand, null, ItemEvent.Orangutan);       // what it held before, when that was in this same frame
+            if (!IsTold)
+            {
+                game.Ape.Forget(prop);
+                GiveBack(price);
+                return;
+            }
+            if (!Claim(item, ItemEvent.Orangutan))
+            {
+                LetGo(item);
+                GiveBack(price);
+                return;
+            }
+            inOwnHand = prop;
+            if (!IsServer)
+            {
+                purchases.Add(item.Index, item.Turn, price);
+            }
+            ItemEventRpc(Report(item, true));
+        }
+
+        private void OnSold(PropItem prop, int price) => purchases.Sold(byProp[prop].Index, price);
+
+        private void GiveBack(int coins)
+        {
+            if (coins > 0)
+            {
+                wallet.Refund(coins);
+            }
+        }
+
+        [Rpc(SendTo.NotServer, InvokePermission = RpcInvokePermission.Server)]
+        private void AnswerRpc(byte index, byte turn, bool isSold)
+        {
+            if (game != null)
+            {
+                Answer(index, turn, isSold);
+            }
+        }
+
+        /// <summary>Guest: what the host says about a purchase.</summary>
+        public void Answer(int index, byte turn, bool isSold)
+        {
+            if (!purchases.IsOpen(index, turn))
+            {
+                return;
+            }
+            var item = items[index];
+            if (!isSold && item.IsMine && item.Turn == turn)
+            {
+                GiveUp(item);       // where it is now is told as well, but may take longer
+            }
+            GiveBack(purchases.Settle(index, turn, isSold));
+        }
+
         /// <summary>Notices that a belonging is with its owner again, somewhere else on them, or knocked out of their hands.</summary>
         private void FollowOwner(SharedItem item)
         {
@@ -310,9 +417,8 @@ namespace OrangutanSandbox.Coop
                 return;
             }
             // what its owner does with it is the host's to say
-            var at = item.Prop.transform;
             item.IsMine = false;
-            ItemEventRpc(new ItemEvent(item.Index, item.Turn, ItemEvent.GivenBack, at.position, at.rotation, CoopTime.Clock));
+            ItemEventRpc(Report(item, ItemEvent.GivenBack));
         }
 
         /// <summary>
@@ -321,6 +427,11 @@ namespace OrangutanSandbox.Coop
         /// </summary>
         private void LookAfter(SharedItem item, float dt)
         {
+            if (item.IsMine && item.Prop.Handled != item.RestHandled)
+            {
+                Claim(item);        // back on the shelf or tidied away: it is for sale again, even when it hardly moved
+                return;
+            }
             var at = item.Prop.transform;
             if (!HasStrayed(at, item.RestPosition, item.RestRotation))
             {
@@ -410,6 +521,8 @@ namespace OrangutanSandbox.Coop
 
         private void OnBroke(Belonging belonging) => BrokeRpc((byte)byProp[belonging.Item].Index);
 
+        private void OnDrunk(DrinkCan can) => DrunkRpc((byte)byProp[can.GetComponentInParent<PropItem>(true)].Index, can.IsEmpty, CoopTime.Clock);
+
         // ------------------------------------------------------------------ the other window touches something
         [Rpc(SendTo.NotMe, InvokePermission = RpcInvokePermission.Everyone)]
         private void BrokeRpc(byte index)
@@ -418,6 +531,28 @@ namespace OrangutanSandbox.Coop
             {
                 items[index].Prop.Belonging.Break(items[index].Prop.Centre);
             }
+        }
+
+        [Rpc(SendTo.NotMe, InvokePermission = RpcInvokePermission.Everyone)]
+        private void DrunkRpc(byte index, bool isEmpty, ushort clock)
+        {
+            if (game != null)
+            {
+                ReceiveDrunk(index, isEmpty, CoopTime.Partner.Hear(clock, CoopTime.Heard));
+            }
+        }
+
+        /// <summary>It is shown when the other orangutan is shown crushing it, not before.</summary>
+        public void ReceiveDrunk(int index, bool isEmpty, double at)
+        {
+            if (index >= items.Length || items[index].Prop.Drink == null)
+            {
+                return;
+            }
+            var item = items[index];
+            item.HasPendingDrink = true;
+            item.IsDrunk = isEmpty;
+            item.DrunkAt = at;
         }
 
         [Rpc(SendTo.NotMe, Delivery = RpcDelivery.Unreliable, InvokePermission = RpcInvokePermission.Everyone)]
@@ -445,18 +580,34 @@ namespace OrangutanSandbox.Coop
 
         public void Receive(in ItemSnapshot report, double at)
         {
-            if (report.Index < items.Length && at > items[report.Index].Since && Accept(items[report.Index], report.Turn))
+            if (report.Index < items.Length && at > items[report.Index].Since && Accept(items[report.Index], report.Turn, false))
             {
                 items[report.Index].Track.AddAt(report, at);
             }
         }
 
-        public void Receive(in ItemEvent report, double at)
+        /// <summary>Whether it counts here. For a purchase that is what the guest is answered.</summary>
+        public bool Receive(in ItemEvent report, double at)
         {
-            if (report.Index >= items.Length || at <= items[report.Index].Since || !Accept(items[report.Index], report.Turn))
+            if (report.Index >= items.Length)
             {
-                return;
+                return false;
             }
+            bool isNews = at > items[report.Index].Since || (report.IsBought && at == items[report.Index].Since);
+            bool isAccepted = isNews && Accept(items[report.Index], report.Turn, report.IsBought);
+            if (IsServer && report.IsBought)
+            {
+                AnswerRpc((byte)report.Index, report.Turn, isAccepted);
+            }
+            if (isAccepted)
+            {
+                Take(report, at);
+            }
+            return isAccepted;
+        }
+
+        private void Take(in ItemEvent report, double at)
+        {
             var item = items[report.Index];
             if (item.HasPending)
             {
@@ -477,15 +628,15 @@ namespace OrangutanSandbox.Coop
         }
 
         /// <summary>Whether the other window moves it now. This window then lets go of it, in the other sense as well.</summary>
-        private bool Accept(SharedItem item, byte turn)
+        private bool Accept(SharedItem item, byte turn, bool isBought)
         {
             if (!Turn.IsAccepted(IsServer, item.IsMine, turn, item.Turn))
             {
                 return false;
             }
-            if (IsServer && item.IsMine && SharedItem.IsInHand(item.Holder))
+            if (IsServer && item.IsMine && (SharedItem.IsInHand(item.Holder) || (isBought && item.Prop.Handled)))
             {
-                // somebody here has it in hand and the guest has not heard yet
+                // somebody here has it in hand, or bought it before the guest did, and the guest has not heard yet
                 item.Turn = turn;
                 ItemEventRpc(Report(item));
                 return false;
@@ -493,13 +644,20 @@ namespace OrangutanSandbox.Coop
             item.Turn = turn;
             if (item.IsMine || !item.IsActive)
             {
-                item.IsMine = false;
-                item.IsActive = true;
-                item.Holder = ItemEvent.Nobody;
-                item.Track.Clear();
-                LetGo(item);
+                GiveUp(item);
             }
             return true;
+        }
+
+        /// <summary>From now on the other window says where it is.</summary>
+        private void GiveUp(SharedItem item)
+        {
+            item.IsMine = false;
+            item.IsActive = true;
+            item.Holder = ItemEvent.Nobody;
+            item.Track.Clear();
+            purchases.Lose(item.Index);
+            LetGo(item);
         }
 
         private void LetGo(SharedItem item)
@@ -522,6 +680,11 @@ namespace OrangutanSandbox.Coop
             double now = CoopTime.NextStep, shown = CoopTime.Partner.HasAny ? CoopTime.Partner.PlayTime(now, config.InterpolationDelay) : double.MinValue;
             foreach (var item in items)
             {
+                if (item.HasPendingDrink && item.DrunkAt <= shown)
+                {
+                    item.HasPendingDrink = false;
+                    item.Prop.Drink.Show(item.IsDrunk);
+                }
                 if (item.IsMine || !item.IsActive)
                 {
                     continue;
@@ -566,6 +729,7 @@ namespace OrangutanSandbox.Coop
             item.HasPending = false;
             item.WasInHand = SharedItem.IsInHand(item.Holder);
             var report = item.Pending;
+            item.Prop.ShowHandled(report.IsHandled);
             if (item.Holder != ItemEvent.Nobody)
             {
                 PutDown(item, false);
@@ -680,6 +844,11 @@ namespace OrangutanSandbox.Coop
                     Show(item);
                 }
                 item.HasPending = false;
+                if (item.HasPendingDrink)
+                {
+                    item.HasPendingDrink = false;
+                    item.Prop.Drink.Show(item.IsDrunk);
+                }
                 item.Track.Clear();
                 item.Since = double.MinValue;
                 if (item.IsMine)

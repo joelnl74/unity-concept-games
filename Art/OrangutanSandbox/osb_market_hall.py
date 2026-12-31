@@ -47,13 +47,15 @@ def hall(c):
     b, g = M(1), M(2)
     # floor, with a stone step at the doors
     sheet(b, lambda x, y: V((x, y, .02)), [-HX + .2 + (2 * HX - .4) * i / 6 for i in range(7)], [.18, 4, 8, 12, D - .2], UP, "market_floor")
-    b.rbox((0, .16, .01), (2 * HX, .34, .06), "@kerb", .015)
+    b.rbox((0, .16, .01), (2 * HX, .36, .06), "@kerb", .015)
     front(b, g)
     gable(b, g, -1)
     gable(b, g, 1)
     back(b)
     roof(b, g)
     canopies(b, c)
+    for s in (-1, 1):                                                         # block over the joint of the barge boards
+        b.rbox((s * (HX + .58), D / 2, RIDGE + .14), (.09, .36, .42), WOOD, .02)
     b.make("MarketHall", c)
     g.make("MarketHall_Glass", c)
     k = M(6)                                                                  # collision of what is no box: one gable, x is its thickness
@@ -85,10 +87,12 @@ def lattice(b, g, x0, x1, z0, z1, y, nx, nz, frame="@iron", w=.075, t=.11, edge=
 
 def front(b, g):
     """Six bays of glass between timber posts. The outer two have the doors."""
+    px = lambda i: -HX + .19 + (2 * HX - .38) * i / 6                         # middle of a post
     for i in range(7):
-        x = -HX + .19 + (2 * HX - .38) * i / 6
-        b.rbox((x, .17, EAVE / 2 - .1), (.38, .40, EAVE - .2), WOOD, .03)
-        b.rbox((x, .17, .22), (.46, .48, .44), "@teal", .03)
+        x = px(i)
+        out = .012 if i in (0, 6) else 0                                      # the corner posts stand proud of the stone of the end walls
+        b.rbox((x + math.copysign(out / 2, x), .17, EAVE / 2 - .1), (.38 + out, .40, EAVE - .2), WOOD, .03)
+        b.rbox((x, .17, .225), (.46, .48, .45), "@teal", .03)
         for s in (-1, 1):
             for z in (.14, .32):
                 bolt(b, (x + s * .12, -.072, z), (0, -1, 0), .028)
@@ -96,18 +100,19 @@ def front(b, g):
         for s in (-1, 1):                                                     # braces up to the wall plate
             if -HX < x + s < HX:
                 b.rbox((x + s * .52, .17, 5.28), (.15, .17, 1.15), WOOD, .02, 0, 0, s * math.radians(45))
-    b.rbox((0, .17, EAVE - .24), (2 * HX, .36, .44), WOOD, .03)                # wall plate
+    b.rbox((0, .17, EAVE - .24), (2 * HX + .024, .36, .44), WOOD, .03)                # wall plate
     for i in range(6):
-        x0, x1 = -HX + BAY * i + (.38 if i == 0 else .19), -HX + BAY * (i + 1) - (.38 if i == 5 else .19)
+        x0, x1 = px(i) + .19, px(i + 1) - .19                                 # from post to post, without a slit
         m = (x0 + x1) / 2
         if i in (0, 5):
             z0 = DOOR_H + .12
             lattice(b, g, x0, x1, z0, 5.64, .17, 4, 2)
+            b.rbox((m, .17, DOOR_H + .14), (x1 - x0, .34, .16), "@teal", .02)
+            m = math.copysign(9.905, m)                                       # the doorway, where the prefab has its collision
             for s in (-1, 1):                                                 # the sliding leaves stand open beside the doorway
                 a, e = sorted((m + s * DOOR_W / 2, x1 if s > 0 else x0))
                 lattice(b, g, a, e, .04, DOOR_H + .12, .17, 1, 1, "@teal", .06, .10, .10)
                 b.rbox((m + s * (DOOR_W / 2 + .05), .12, 1.15), (.045, .10, .60), "@bolt", .012)
-            b.rbox((m, .17, DOOR_H + .14), (x1 - x0, .34, .16), "@teal", .02)
         else:
             b.rbox((m, .17, .23), (x1 - x0, .36, .46), "@stone", .025)
             b.rbox((m, .17, .49), (x1 - x0, .50, .07), "@cream", .02)
@@ -139,7 +144,7 @@ def gable(b, g, side):
     b.rbox((xo + side * .03, D / 2, 3.38), (.12, D + .1, .16), "@cream", .02)
     b.rbox((xo + side * .02, D / 2, .22), (.10, D + .06, .44), "@kerb", .02)
     for y in (.19, D - .19):
-        b.rbox((xo + side * .03, y, 4.7), (.12, .42, 2.7), WOOD, .02)
+        b.rbox((xo + side * .03, y, 4.745), (.12, .42, 2.61), WOOD, .02)
     x = (xo + xi) / 2
     R = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.pi / 2, 4, 'Z')
     f, gl = M(3), M(4)
@@ -176,10 +181,13 @@ def back(b):
         x = -HX + BAY * i
         b.rbox((x, y - .36, EAVE / 2 - .1), (.30, .24, EAVE - .2), WOOD, .025)
         b.rbox((x, y - .36, .22), (.38, .30, .44), "@teal", .025)
-    b.rbox((0, y - .17, EAVE - .20), (2 * HX - .6, .34, .44), WOOD, .03)
+    b.rbox((0, y - .18, EAVE - .20), (2 * HX - .6, .34, .44), WOOD, .03)
     for x in (-3.5, 3.5):                                                     # coolers outside
         b.rbox((x, y + .45, .60), (1.3, .7, 1.0), "@tin", .04)
         b.dome((x, y + .80, .62), (0, 1, 0), .34, .03, "@iron", 14)
+        for s in (-1, 1):                                                     # feet, and the pipes into the wall
+            b.rbox((x + s * .48, y + .45, .05), (.12, .62, .12), "@iron", .01)
+            b.tube([(x + s * .06 - .4, y + .14, .92), (x + s * .06 - .4, y - .02, .92)], .028, "@iron", 6, (False, False))
 
 
 def roof(b, g):

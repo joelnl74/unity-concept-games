@@ -38,6 +38,7 @@ PALETTE = {
     "asphalt": ("5B5866", .95, 0, 0, "asphalt", 6), "paving": ("D8C8AE", .9, 0, 0, "paving", 4),
     "curb": ("E6DCC8", .9), "paint": ("F7F2E2", .85), "paint_yellow": ("F7B92C", .85),
     "roof": ("A7A3A6", .95, 0, 0, "gravel", 4), "grass": ("689C3A", .95, 0, 0, "grass", 9), "dirt": ("B58A56", .95, 0, 0, "dirt", 5),
+    "edge_dirt": ("A0964F", .95, 0, 0, "edge_dirt", 1), "edge_sand": ("B0B870", .95, 0, 0, "edge_sand", 1),                 # see osb_ground.py
     "sand": ("E9D3A0", .95), "rock": ("8D8A92", .95), "rock_dark": ("6E6C78", .95),
     "leaf_lime": ("A9CC30", .8), "hydrangea": ("F795BD", .75), "hydrangea_deep": ("DE5E96", .8),
     "leaf_a": ("5FA32A", .8), "leaf_b": ("7DBB34", .8), "leaf_c": ("47861F", .85), "leaf_dark": ("3E7A26", .9),

@@ -24,6 +24,14 @@ namespace Orangutan.Playtest.Tests
             Assert.AreEqual(2.5f, flags.QuitAfterSeconds);
         }
 
+        [TestCase("home1", "home1")]
+        [TestCase("../player", "")]
+        [TestCase("a/b", "")]
+        public void SavesAreOnlyFoundAgainByAPlainName(string given, string expected)
+        {
+            Assert.AreEqual(expected, LaunchFlags.Read(new[] { "game", "-osLocal", "-osSaves", given }).Saves);
+        }
+
         [TestCase("80")]
         [TestCase("70000")]
         [TestCase("abc")]

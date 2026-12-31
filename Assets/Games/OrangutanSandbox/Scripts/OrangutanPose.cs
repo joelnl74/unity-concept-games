@@ -241,7 +241,9 @@ namespace OrangutanSandbox
             var state = ape.State;
             if (state != lastState) { OnState(lastState, state); lastState = state; }
             BeginEnds();
+            UpdateDrink(dt);
             if (DrawExternalPose(dt)) { isOnGround = false; return; }
+            if (DrawLounge(dt)) return;       // in OrangutanPose.Lounge.cs
             float k = 1f - Mathf.Exp(-14f * dt), kFast = 1f - Mathf.Exp(-26f * dt);
             smoothVel = Vector3.Lerp(smoothVel, ape.Velocity, k);
             var facing = Quaternion.Euler(0f, ape.Facing, 0f);
@@ -559,6 +561,7 @@ namespace OrangutanSandbox
         {
             var p = ape.Carried;
             float th = (Time.time - throwAt) / ThrowTime;
+            if (inHand != null) { CarryInHand(k); return; }
             if (p == null && th > 1f) return;
             // the free hand carries; when hanging that is whichever hand is not holding on
             int h = ape.State == ApeState.Swing || ape.State == ApeState.Reach ? (ape.HandSide > 0 ? 0 : 1) : 1;
@@ -592,7 +595,8 @@ namespace OrangutanSandbox
             }
             else at = Local(s * 0.36f, 0.86f, 0.36f);
             if (ape.State == ApeState.Climb) at = CarryOnWall(h);
-            ArmTo(h, heavy ? at + model.rotation * new Vector3(s * 0.2f, -0.12f, 0f) : at, k * 1.5f, new Vector3(s, -0.6f, -0.3f));
+            if (p.Drink != null) BringToLips(ref at, ref rot);
+            ArmTo(h, p.Drink != null ? PalmAt(p.Drink, h, at, rot) : heavy ? at + model.rotation * new Vector3(s * 0.2f, -0.12f, 0f) : at, Mathf.Max(k * 1.5f, GripAtLips), new Vector3(s, -0.6f, -0.3f));
             CarryHand.SetPositionAndRotation(at, rot);
         }
     }

@@ -246,6 +246,27 @@ namespace OrangutanSandbox.Tests
             Assert.IsFalse(LandingQuery.Above(lip, Vector3.forward, Adult, out top) && top.Top.IsFree, "No room to stand");
         }
 
+        /// <summary>There is a good floor above the hands, but the way up to it goes through a terrace, or through the wall of a closed house.</summary>
+        [Test]
+        public void NobodyClimbsUpThroughAFloorOrAWall()
+        {
+            Vector3 lip = Far + new Vector3(0f, 3f, 0f);
+            Box("Board", lip + new Vector3(0f, -0.1f, 0.2f), new Vector3(3f, 0.2f, 0.4f));
+            Box("Terrace over it", lip + new Vector3(0f, 1f, 0f), new Vector3(6f, 0.2f, 6f));
+            Physics.SyncTransforms();
+            Assert.IsFalse(LandingQuery.Above(lip, Vector3.forward, Adult, out _), "Through the terrace");
+
+            lip += new Vector3(20f, 0f, 0f);
+            Box("Board", lip + new Vector3(0f, -0.1f, 0.2f), new Vector3(3f, 0.2f, 0.4f));
+            Box("Floor of the house", lip + new Vector3(0f, 0.9f, 3.4f), new Vector3(6f, 0.2f, 6f));
+            Physics.SyncTransforms();
+            Assert.IsTrue(LandingQuery.Above(lip, Vector3.forward, Adult, out ObstacleInfo open) && open.Top.IsFree, "Without a wall it is a way in");
+            Assert.AreEqual(1f, open.Height, 0.01f);
+            Box("Wall of the house", lip + new Vector3(0f, 2.2f, 0.45f), new Vector3(6f, 2.4f, 0.1f));
+            Physics.SyncTransforms();
+            Assert.IsFalse(LandingQuery.Above(lip, Vector3.forward, Adult, out _), "Through the wall");
+        }
+
         // ------------------------------------------------------------------ choosing, as pure rules
         private static GripSnapshot Snap(ulong id, Vector3 from, Vector3 to)
         {

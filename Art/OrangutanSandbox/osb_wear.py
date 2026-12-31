@@ -98,6 +98,7 @@ def lathe(b, profile, m, n=40, wave=None, xf=None):
 def moved(b, start, xf):
     for i in range(start, len(b.v)):
         b.v[i] = xf @ b.v[i]
+    b.inside = [(f, e, xf @ c if b.f[f][0] >= start else c) for f, e, c in b.inside]      # which way sheets face, see osb_cap.keep()
 
 
 class Coat:
@@ -271,7 +272,7 @@ def hard_hat(c):
     dome = [(R * math.cos(a) ** .80, H * math.sin(a) ** .88 + .004) for a in (math.pi / 2 * i / 11 for i in range(11))] + [(.001, H + .004)]
     lathe(b, dome, "hard_yellow", 44)
     first = len(b.f)
-    lathe(b, [((R - .009) * math.cos(a) ** .80, (H - .009) * math.sin(a) ** .88 + .004) for a in (math.pi / 2 * i / 7 for i in range(7))] + [(.001, H - .005)], "wear_buckle", 32)
+    lathe(b, [(R - .004, -.004)] + [((R - .009) * math.cos(a) ** .80, (H - .009) * math.sin(a) ** .88 + .004) for a in (math.pi / 2 * i / 7 for i in range(7))] + [(.001, H - .005)], "wear_buckle", 32)
     b.lining(first)
 
     def peak(t, r):                                 # the brim reaches further in front
@@ -326,6 +327,10 @@ def goggles(c):
         for k, y in ((1.12, .030), (1.10, .004), (1.0, -.010), (.90, -.013), (.84, -.010)):
             rings.append([V((.058 * k * math.copysign(abs(math.cos(t)) ** .8, math.cos(t)), y, .040 * k * math.copysign(abs(math.sin(t)) ** .8, math.sin(t)))) for t in (2 * math.pi * j / n for j in range(n + 1))])
         C.sheet(b, rings, "goggle_rubber", False)
+        cup = []                                    # the inside of the cup, seen when they lie on the box
+        for k, y in ((1.12, .030), (1.05, .030), (1.03, .004), (.90, -.006)):
+            cup.append([V((.058 * k * math.copysign(abs(math.cos(t)) ** .8, math.cos(t)), y, .040 * k * math.copysign(abs(math.sin(t)) ** .8, math.sin(t)))) for t in (2 * math.pi * j / n for j in range(n + 1))])
+        C.sheet(b, cup, "goggle_rubber", True)
         b.ball((0, -.006, 0), (.0495, .0105, .0345), "goggle_lens", 24, 10)
         moved(b, o, lens_frame(s))
     b.box(HC - HEAD + V((0, -.192, .048)), (.030, .016, .016), "goggle_rubber", 0, .006)
@@ -565,12 +570,12 @@ def starter_post(c):
         b.box((-.20, -.038, .95 - .055 * i), (.20, .004, .010), "wear_buckle", 0, .001)
     b.ring((.18, -.032, .83), (0, 1, 0), .085, .012, "wear_yellow", 26, 6)       # one lap
     b.add([(.245, -.038, .83), (.285, -.038, .83), (.265, -.038, .79)], [[0, 1, 2]], "wear_yellow")
-    b.cyl((0, 0, 1.10), (0, 0, 1.24), .020, .020, "timber", 10)                       # the visor hangs on this
-    b.ball((0, 0, 1.25), (.11, .11, .075), "timber_light", 18, 10)
+    b.cyl((0, 0, 1.10), (0, 0, 1.24), .020, .020, "timber", 10)                       # the visor sits on this, as wide as a head
+    b.ball((0, 0, 1.238), (.186, .188, .120), "timber_light", 24, 12)
     b.cyl((.68, .02, 0), (.68, .02, 2.05), .014, .012, "white", 10)
     n = 8
     for turn in (False, True):
-        C.sheet(b, [[V((.69 + .46 * i / n, .02 + .028 * math.sin(i * .9) * i / n + (.004 if turn else 0), 2.02 - k * .30 * (1 - i / n) - .15 * i / n)) for i in range(n + 1)] for k in (0, .5, 1)], "wear_red", turn)
+        C.sheet(b, [[V((.69 + .46 * i / n, .02 + .028 * math.sin(i * .9) * i / n + (.004 if turn else 0), 2.02 - k * .30 * (1 - i / n) - .15 * i / n)) for i in range(n + 1)] for k in (0, .5, 1)], "wear_red", not turn)
     b.ball((.68, .02, 2.06), .022, "wear_yellow", 10, 6)
     b.make("StarterPost", c)
     k = B(1)
@@ -693,7 +698,7 @@ def towel_box(c):
     strip = curve([V((0, -D / 2 - .030, .10)), V((0, -D / 2 - .032, .22)), V((0, -D / 2 - .022, H + .010)), V((0, -D / 2 + .05, H + .026)), V((0, 0, H + .024)), V((0, D / 2 - .05, H + .026)), V((0, D / 2 + .022, H + .010)), V((0, D / 2 + .032, .24))], 4)
     for i, m in enumerate(("towel", "white", "towel", "wear_yellow", "towel", "white", "towel")):
         x0 = -.21 + .06 * i
-        for off, turn in ((.006, True), (-.004, False)):
+        for off, turn in ((.006, False), (-.004, True)):
             C.sheet(b, [[p + V((x, 0, 0)) + V((0, 0 if abs(p.y) < D / 2 else math.copysign(off, p.y), off if abs(p.y) < D / 2 else 0)) for x in (x0, x0 + .06)] for p in strip], m, turn)
     b.make("TowelBox", c)
     k = B(1)

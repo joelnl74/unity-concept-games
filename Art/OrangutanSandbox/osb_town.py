@@ -157,6 +157,7 @@ def paint_ground():
         rgb = rgb * (1 - m) + hexv(("C8B79C", "D8C6A8", "A8957E")[_ % 3]) * (1.04 - .12 * np.clip(e, 0, 1) ** 3)[..., None] * m
     save_tex("dirt", rgb)
     make_grass()
+    make_edges()
     make_chart()
 
 
@@ -176,6 +177,32 @@ def make_grass(n=1024):
         k = m * (.25 + .75 * t) * (1 if i % 3 else -.8)
         h[yy % n, xx % n] = np.where(m > .1, k, h[yy % n, xx % n])
     save_tex("grass", rgb * (1 + .10 * h[..., None] * np.array([1.2, 1, .7])))
+
+
+def make_edges(w=1024, h=256):
+    """Where the lawn ends: earth or sand below, lawn above, and between them tongues of grass and single blades. 4 m along the picture."""
+    lawn, dark, light_c = hexv("6FA23F"), hexv("5F9437"), hexv("7FAF46")
+    for name, ground, shade, seed in (("edge_dirt", hexv("BF9563"), .10, 51), ("edge_sand", hexv("E9D3A0"), .07, 52)):
+        r = np.random.default_rng(seed)
+        x, v = np.arange(w), (np.arange(h)[:, None] + .5) / h
+        wave = np.interp(np.arange(w), np.linspace(0, w, 25), (lambda q: np.append(q, q[0]))(r.uniform(-1, 1, 24)))
+        rim = .40 + .13 * wave                                               # where the lawn begins, share of the height
+        far = v - rim[None, :]
+        rgb = np.broadcast_to(ground, (h, w, 3)).copy()
+        fade = np.clip(v / .12, 0, 1)                                        # nothing changes at the lower edge, which meets the plain ground
+        rgb *= 1 - (shade * np.exp(-np.clip(-far, 0, 1) / .13) * fade)[..., None]       # a soft shadow in front of the grass
+        m = np.clip(far * h / 1.5 + .5, 0, 1)[..., None]
+        rgb = rgb * (1 - m) + lawn * m
+        for i in range(620):
+            a, L, s = r.uniform(0, w), r.uniform(.08, .26) * h, r.uniform(-.35, .35)
+            root = rim[int(a) % w] * h + r.uniform(-.02, .45) * h
+            t = np.clip((root - np.arange(h) - .5) / L, 0, 1)[:, None]       # blades hang over the edge, tip downwards
+            on = ((np.arange(h) < root) & (np.arange(h) > root - L))[:, None]
+            dx = (x[None, :] - a - s * L * t * t + w / 2) % w - w / 2
+            k = (np.clip(1.2 - np.abs(dx) / (3.4 * (1 - t) + .3), 0, 1) * on)[..., None]
+            rgb = rgb * (1 - k) + (dark + (light_c - dark) * r.random()) * k
+        top = np.clip((v - .86) / .14, 0, 1)[..., None]
+        save_tex(name, rgb * (1 - top) + lawn * top)
 
 
 def make_road(w=1024, h=2048):
@@ -420,11 +447,12 @@ def road(g, c, closed):
 KERB_LINE = ((-.152, -.02, -1, 0), (-.152, .122, -1, .2), (-.118, .170, -.30, .95), (.118, .170, .30, .95), (.152, .122, 1, .2), (.152, -.02, 1, 0))
 
 
-def kerb_stone(b, p, q, m):
-    """One rounded kerb stone from p to q; it wraps the plain kerb of the level, which stays in charge of collision."""
-    p, q = V((*p, 0)), V((*q, 0))
+def kerb_stone(b, p, q, m, low=(0, 0)):
+    """One rounded kerb stone from p to q; it wraps the plain kerb of the level, which stays in charge of collision.
+    low: how far either end has come down, 1 for flat in the road."""
+    p, q = V((*p, -.138 * low[0])), V((*q, -.138 * low[1]))
     d = (q - p).normalized()
-    s = V((d.y, -d.x, 0))
+    s = V((d.y, -d.x, 0)).normalized()
     o = len(b.v)
     rings, nor = [], []
     for t, k, e in ((p + d * .006, .026, -1), (p + d * .032, 0, 0), (q - d * .032, 0, 0), (q - d * .006, .026, 1)):
@@ -440,16 +468,12 @@ def kerbs(c):
     import osb_level as L
     b = T(5)
     isl = L.rounded(L.X0 + L.HALF, L.X1 - L.HALF, L.Y0 + L.HALF, L.Y1 - L.HALF, L.RAD - L.HALF)
-    out = L.rounded(L.X0 - L.HALF, L.X1 + L.HALF, L.Y0 - L.HALF, L.Y1 + L.HALF, L.RAD + L.HALF)
-    for ring, all_ in ((isl, True), (out, False)):
-        for p, q in zip(ring, ring[1:] + ring[:1]):
-            mx, my = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
-            if not all_ and ((mx > L.X1 and 2 < my < 40) or (mx < L.X0 and 34 < my < 58) or (mx < L.X0 + 4 and 40 < my < 60)):
-                continue
-            n = max(1, round(math.hypot(q[0] - p[0], q[1] - p[1]) / 1.45))
+    import osb_ground as N
+    for line in [[(V(p), 0) for p in isl + isl[:1]]] + N.kerb_lines():
+        for (p, lp), (q, lq) in zip(line, line[1:]):
+            n = max(1, round((q - p).length / 1.45))
             for i in range(n):
-                a, e = [(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n) for k in (i, i + 1)]
-                kerb_stone(b, a, e, "@kerb:%.2f" % b.r.uniform(.92, 1.05))
+                kerb_stone(b, p.lerp(q, i / n), p.lerp(q, (i + 1) / n), "@kerb:%.2f" % b.r.uniform(.92, 1.05), (lp + (lq - lp) * i / n, lp + (lq - lp) * (i + 1) / n))
     for x, y in ((-44, -1.9), (-3, 2.2), (37, -1.8), (69, 2.0), (-28, 55.7), (24, 52.4), (87.9, 20)):
         z, M = .034, at(x, y, 0)
         b.lathe([(.44, z - .02, "@iron_light:.8"), (.44, z, "@iron_light"), (.36, z, "@iron:.8"), (.36, z - .006, "@iron_light:.92"), (0, z - .006, "@iron_light:.92")], 20, M)
@@ -483,7 +507,7 @@ def frame(b, x, y, zr, zbar, span=4.0, stays=True):
         for u in (-.13, .13):
             for w in (-.13, .13):
                 bolt(b, (x + u, Y + w, zr + .20), UP, .022)
-        b.tube([(x, Y, zr + .18), (x, Y, zr + .30), (x, Y, zr + .34), (x, Y, zbar - .30)], [.145, .135, .108, .108], METAL, 12, (False, False))
+        b.tube([(x, Y, zr + .18), (x, Y, zr + .30), (x, Y, zr + .34), (x, Y, zbar - .18)], [.145, .135, .108, .108], METAL, 12, (False, False))
         b.soft((x, Y, zbar - .02), (.27, .25, .36), .055, "@iron_light", n=2)      # head clamp
         for u in (-1, 1):
             for w in (-.10, .06):
@@ -732,6 +756,10 @@ def shingles(b, O, A, D, la, ld, m, step=.54, width=.88, thick=.065):
             b.quad([p(a, low - .05, thick), p(e, low - .05, thick), p(e, low, .012), p(a, low, .012)], [N, N, D * .9 + N * .4, D * .9 + N * .4], t)
             b.dim[o] = b.dim[o + 1] = .80
             b.dim[o + 6] = b.dim[o + 7] = .74
+            for u, end in ((a, a == .010), (e, e == la - .010)):               # at a gable you would look in under them
+                if end:
+                    side = [p(u, s0, -.012), p(u, s0, .012), p(u, low - .05, thick), p(u, low, .012), p(u, low, -.012)]
+                    b.quad(side, A if u == e else -A, t + ":.8")
 
 
 def siding(b, O, U, N, z0, z1, half, m, step=.27):
@@ -758,13 +786,14 @@ def gable(b, half, rise, y0, y1, z, m, trim="@white", ends=(1, 1), board=.30, st
     """Shingled saddle roof with its ridge along y over the plain prism of the same size, with thick edge boards."""
     o = T(b.r.randrange(1 << 20))
     ang, L = math.atan2(rise, half), math.hypot(rise, half)
+    low = .01 + rise / half * (over * .3 + .065)                               # the boards end below the shingles, or they come up between them
     for s in (-1, 1):
         D = V((s * half, 0, -rise)) / L
         shingles(o, (0, y0 - .06, z + rise), (0, 1, 0), D, y1 - y0 + .12, L + over, m, step)
-        o.rbox((s * (half + over * .3), (y0 + y1) / 2, z - .10), (.13, y1 - y0 + .06, .22), trim, .035)      # board along the eaves
+        o.rbox((s * (half + over * .3), (y0 + y1) / 2, z - .10 - low / 2), (.13, y1 - y0 + .06, .22 - low), trim, .035)      # board along the eaves
         for on, y in ((ends[0], y0), (ends[1], y1)):
             if on:
-                c = V((s * half / 2, y, z + rise / 2 - board * .42))
+                c = V((s * half / 2, y, z + rise / 2 - (board / 2 + .007) * L / half))      # clear of the shingles, or it shines through from afar
                 o.rbox(c, (L + .16, .13, board), trim, .035, 0, 0, s * ang)
     n = max(3, round((y1 - y0) / .85))
     for i in range(n):                                                       # ridge tiles
@@ -793,7 +822,7 @@ def home(b, x, y, z, w, d, h, wall, roof):
     """A gabled home. The solid parts in b have the place and size they always had; the boards, shingles, trim and flowers
     that make it look like a home go into two objects without collision, see homes_done(). Returns the top of the chimney."""
     if not hasattr(b, "trim"):
-        b.trim, b.green = T(51), T(52)
+        b.trim, b.green, b.tops = T(51), T(52), T(53)
         b.trim.light = .115
     t, g = b.trim, b.green
     seed = int(abs(x) * 7 + abs(y))
@@ -809,8 +838,9 @@ def home(b, x, y, z, w, d, h, wall, roof):
     for sx in (-1, 1):
         for sy in (-1, 1):
             b.box((x + sx * w / 2, y + sy * d / 2, z + h / 2), (.22, .22, h - .1), "@white", 0, .05)
-            b.box((x + sx * (w / 4 + .2), y + sy * (d / 2 + .42), z + h + w * .18 - .06), ((w / 2 + .4) / math.cos(math.atan2(rise, half)), .10, .24), "@white", 0, .02, 0, sx * math.atan2(rise, half))
-        b.slab((x + sx * (w / 2 + .36), y, z + h - .10), (.14, d + .9, .14), "@white:.9", "FKLRTB")     # gutter
+            b.box((x + sx * (w / 4 + .2), y + sy * (d / 2 + .42), z + h + w * .18 - .05 - .125 / math.cos(math.atan2(rise, half))), ((w / 2 + .4) / math.cos(math.atan2(rise, half)), .10, .24), "@white", 0, .02, 0, sx * math.atan2(rise, half))
+        for m, faces in (("@white:.9", "FKB" + "RL"[sx > 0]), (rm + ":.62", "T" + "LR"[sx > 0])):            # gutter; its top is seen between the shingles
+            b.slab((x + sx * (w / 2 + .36), y, z + h - .13), (.14, d + .84, .14), m, faces)
     for sy in (-1, 1):
         yf = y + sy * d / 2
         for i in (-1, 1):
@@ -876,7 +906,7 @@ def home(b, x, y, z, w, d, h, wall, roof):
         for a, e in (((.05, 2 * r), 0), ((2 * r, .05), 1)):
             t.rbox((x, yo + sy * .095, zg), (a[0], .05, a[1]), "@white", .014)
         ph = rise * .30
-        t.rbox((x, yo + sy * .03, top - ph - .05), ((ph + .1) / slope * 2, .12, .15), "@white", .035)
+        t.rbox((x, yo + sy * .03, top - ph - .05), ((ph - .05) / slope * 2, .12, .15), "@white", .035)
         t.rbox((x, yo + sy * .03, top - ph * .5 - .08), (.15, .11, ph), "@white", .035)
         # porch
         gable(t, 1.45, .65, *sorted((yf, yf + sy * 1.35)), z + 2.55, rm, ends=(sy < 0, sy > 0), board=.24, step=.40, over=.08, xf=at(x, 0, 0))
@@ -898,8 +928,8 @@ def home(b, x, y, z, w, d, h, wall, roof):
         t.quad([(x + u, yf + sy * .183, z + 1.68 + v) for u, v in ((-.29, -.33), (.29, -.33), (.29, .33), (-.29, .33))], (0, sy, 0), _pane(x, yf, z + 1.68))
         t.rbox((x, yf + sy * .188, z + 1.68), (.045, .03, .66), "@white", .010)
         t.ball((x + .40, yf + sy * .20, z + 1.18), .055, "@brass", 8, 6)
-        t.rbox((x, yf + sy * .72, z + 2.44), (.20, .20, .05), METAL, .015)
-        t.lathe([(0, 0, "lamp_glow"), (.075, .02, "lamp_glow"), (.085, .12, "lamp_glow"), (.05, .17, "lamp_glow")], 10, at(x, yf + sy * .72, z + 2.26))
+        t.rbox((x, yf + sy * .72, z + 2.53), (.20, .20, .05), METAL, .015)
+        t.lathe([(0, 0, "lamp_glow"), (.075, .02, "lamp_glow"), (.085, .12, "lamp_glow"), (.05, .17, "lamp_glow")], 10, at(x, yf + sy * .72, z + 2.35))
         t.rbox((x, yf + sy * .80, z + .265), (.86, .46, .03), "@rope:.9", .012)        # door mat
         for s in (-1, 1):                                                    # shrubs at the foot of the wall
             if (seed + s) % 3 or sy < 0:
@@ -917,11 +947,11 @@ def home(b, x, y, z, w, d, h, wall, roof):
     style = seed % 3
     if style == 0:                                                           # a dormer on each slope
         for sx in (-1, 1):
-            dormer(t, x, y - d * (.18 if sx > 0 else -.02), z, w, h, sx, slope, wm, rm)
+            dormer(t, b.tops, x, y - d * (.18 if sx > 0 else -.02), z, w, h, sx, slope, wm, rm)
     elif style == 1:                                                         # a little lantern with a weather vane
-        lantern(t, x, y - d * .22, top, rm)
+        lantern(t, b.tops, x, y - d * .22, top, rm)
     else:                                                                    # one wide dormer, on the side away from the chimney
-        dormer(t, x, y, z, w, h, -1, slope, wm, rm, 2.5)
+        dormer(t, b.tops, x, y, z, w, h, -1, slope, wm, rm, 2.5)
     return cx, cy, ct + .35
 
 
@@ -934,8 +964,27 @@ def _bed(seed, i):
     return (("hydrangea",), ("flower_white", "hydrangea"), ("flower_yellow", "flower_white"), ("hydrangea", "hydrangea", "flower_white"))[(seed + i) % 4]
 
 
-def dormer(b, x, y, z, w, h, sx, slope, wm, rm, W=1.55):
-    """Gabled window in the slope that faces sx."""
+def closed(k, ring, y0, y1, xf=None):
+    """A block for collision: an outline (x, z), anticlockwise seen from the front, pulled from y0 to y1."""
+    n = len(ring)
+    vs = [(x, y, z) for y in (y0, y1) for x, z in ring]
+    k.add(vs, [list(range(n)), list(range(n, 2 * n))[::-1]] + [[i, n + i, n + (i + 1) % n, (i + 1) % n] for i in range(n)], "@white", False, xf)
+
+
+def dormer_solid(k, W, H, z0, deep, sill, xf):
+    """What stops the player at a dormer: walls, roof with its edge boards, and the sill. The eaves stand out less than the
+    body is wide, so nobody gets stuck under them."""
+    half, wall, zb = W / 2 + .28, W / 2 + .05, z0 + H - .10
+    top = zb + (W / 2 + .20) * .66 + .06
+    closed(k, [(-wall, z0 - .25), (wall, z0 - .25), (wall, zb), (-wall, zb)], -.07, deep, xf)
+    closed(k, [(-half, zb - .20), (half, zb - .20), (half, zb), (0, top), (-half, zb)], -.01, deep + W * .5, xf)
+    closed(k, [(0, top - .32), (half, zb - .31), (half, zb), (0, top)], -.325, 0, xf)
+    closed(k, [(-half, zb - .31), (0, top - .32), (0, top), (-half, zb)], -.325, 0, xf)
+    closed(k, [(-sill / 2, z0 + .17), (sill / 2, z0 + .17), (sill / 2, z0 + .27), (-sill / 2, z0 + .27)], -.25, 0, xf)
+
+
+def dormer(b, k, x, y, z, w, h, sx, slope, wm, rm, W=1.55):
+    """Gabled window in the slope that faces sx. k takes its collision."""
     o = T(b.r.randrange(1 << 20))
     o.light = .115
     out, H = w * .34, 1.42                                                   # how far from the ridge the front stands, its height
@@ -953,9 +1002,13 @@ def dormer(b, x, y, z, w, h, sx, slope, wm, rm, W=1.55):
         u = (i - (n - 1) / 2) * 1.05
         shade_window(o, u, 0, z0 + .74, .84, .84, _pane(x + sx * 3 + i, y, z + 5), -1)
     b.merge(o, at(x + sx * out, y, z, sx * math.pi / 2))
+    dormer_solid(k, W, H, z0, deep, 1.20 + (n - 1) * 1.05, at(x + sx * out, y, z, sx * math.pi / 2))
 
 
-def lantern(b, x, y, top, rm):
+def lantern(b, k, x, y, top, rm):
+    k.hull((x, y, top + .07), (.92, .92, .72))                               # collision, without the thin weather vane
+    k.hull((x, y, top + .44), (1.06, 1.06, .09))
+    k.lathe([(0, .47, "@white"), (.70, .47, "@white"), (.66, .54, "@white"), (.30, .80, "@white"), (.05, 1.08, "@white"), (0, 1.08, "@white")], 8, at(x, y, top, math.pi / 8), 30)
     b.rbox((x, y, top + .16), (.86, .86, .50), "@white", .05)
     for s in (-1, 1):
         for i in range(3):
@@ -980,10 +1033,11 @@ def hedges(b, g):
 
 
 def homes_done(b, c):
-    """The end of the homes in osb_level.build(): one solid object and two that only have to look good."""
+    """The end of the homes in osb_level.build(): one solid object, two that only have to look good, and the collision of dormers and lanterns."""
     hedges(b, b.green)
     b.make("Houses", c)
     b.trim.make("NC_HouseTrim", c)
+    b.tops.make("COL_HouseTops", c)
     b.green.make("NC_HousePlants", c)
 
 
@@ -1083,6 +1137,8 @@ def stall(b, x, y, z, rz, m, goods):
         o.tube([(.55, -.95, 2.20), (.55, -.95, 1.86)], .012, METAL, 5)
         o.lathe([(0, 0, "@steel"), (.10, .02, "@steel"), (.17, .09, "@steel"), (.155, .09, "@steel:.8"), (0, .03, "@steel:.8")], 12, at(.55, -.95, 1.62))
         o.lathe([(0, 0, "@white"), (.08, 0, "@white"), (.085, .035, "@white"), (0, .035, "@white")], 12, at(.55, -.915, 1.86, 0, math.pi / 2))
+        for a in (.5, 2.6, 4.7):                                             # three chains carry the pan
+            o.tube([(.55 + .02 * math.cos(a), -.93 + .01 * math.sin(a), 1.80), (.55 + .160 * math.cos(a), -.95 + .160 * math.sin(a), 1.705)], .008, METAL, 4)
     turned(b, x, y, z, rz, build)
 
 
@@ -1290,6 +1346,7 @@ def bandstand(c, bx, by, z):
     # roof: rows of shingles on eight slopes, ribs on the edges
     r0, h0, r1, h1, rows = 3.44, 3.34, .32, 5.02, 6
     f = lambda t: (r0 + (r1 - r0) * t, h0 + (h1 - h0) * (t + .10 * math.sin(math.pi * t)))
+    b.lathe([(q, h - .03, "@roof_red:.7") for q, h in (f(r / rows) for r in range(rows + 1))], 8, at(bx, by, z), 20)      # behind the gaps between them
     for r in range(rows):
         (ra, za), (rb, zb) = f(r / rows), f((r + 1.12) / rows if r < rows - 1 else 1)
         t = "@roof_red:%.2f"
@@ -1511,9 +1568,10 @@ def home_gardens(c, ground):
             flower_bed(b, x - 3.2 - k * 2.0, 62.6, .0, 1.3, .7, 0, 12)
         if i in (0, 2, 4):                                                   # wood pile
             for j in range(12):
-                z = .55 + ground(x - 7, 70) + (j // 4) * .3
+                low, high = [min(ground(x - 7 + u, y) for u in (0, .5, 1.1)) - .06 for y in (70.4, 71.4)]      # it lies on the lawn, which rises to the north
+                z = low + .14 + (j // 4) * .3
                 X = x - 7.0 + (j % 4) * .34 + .10 * (j // 4 % 2)
-                b.lathe([(0, 0, "@oak_light"), (.125, 0, "@oak_light"), (.16, .02, "@oak_dark"), (.16, .98, "@oak_dark"), (.125, 1.0, "@oak_light"), (0, 1.0, "@oak_light")], 9, at(X, 70.4, z, b.r.random() * .1, -math.pi / 2))
+                b.lathe([(0, 0, "@oak_light"), (.125, 0, "@oak_light"), (.16, .02, "@oak_dark"), (.16, .98, "@oak_dark"), (.125, 1.0, "@oak_light"), (0, 1.0, "@oak_light")], 9, at(X, 70.4, z, b.r.random() * .1, math.atan(high - low) - math.pi / 2))
         else:                                                                # trampoline
             z = ground(x - 8, 69)
             b.ring((x - 8, 69, z + .8), UP, 1.5, .09, "@blue_deep", 28, 8)
@@ -1584,10 +1642,8 @@ def west_park(c):
     import osb_world as W
     from osb_core import B
     land = W.land
-    b = B(880)
-    path = [(-77.6, 8), (-83, 10.5), (-87.5, 16), (-88.5, 23), (-85.5, 30), (-80, 33.5)]
-    b.strip([(x, y, land(x, y) - .06) for x, y in path], 1.0, 0, "dirt", .05)
-    b.make("ParkPath", c, recalc=False)
+    import osb_ground as N
+    N.earth(c, "ParkPath", "path")
     b, p = T(882), T(881)
     px, py = -82.4, 21.5
     g = land(px, py) - .06
@@ -1667,8 +1723,8 @@ def mural(c):
     W, H = 9.6, 3.0
     b.rbox((0, -.04, H / 2), (W, .08, H), "@butter", .02)
     for s in (-1, 1):
-        b.rbox((s * (W / 2 + .03), -.07, H / 2), (.16, .18, H + .22), "@oak", .045)
-        b.rbox((0, -.07, H / 2 + s * (H / 2 + .03)), (W + .22, .18, .16), "@oak", .045)
+        b.rbox((s * (W / 2 + .03), -.0475, H / 2), (.16, .225, H + .22), "@oak", .045)      # reaches back to the wall, 6 cm behind the pivot
+        b.rbox((0, -.0475, H / 2 + s * (H / 2 + .03)), (W + .22, .225, .16), "@oak", .045)
     x0, x1, z0 = -W / 2 + .03, W / 2 - .03, .04
     y = [-.08]
 
@@ -1837,11 +1893,13 @@ def photo_board(c):
 def giant_chair(c):
     """A garden chair three times too big: seat at 1.35 m."""
     b = T(64)
+    rail = [(-1.0, 1.25), (-1.0, .98), (.72, .545), (.98, .776)]             # from the front leg back under the seat
+    foot = [(.72, .545), (1.42, 0), (1.80, 0), (1.84, .12), (.98, .776)]     # and on down to the ground behind
     for s in (-1, 1):
         b.rbox((s * 1.05, -.95, .95), (.26, .24, 1.90), "@red", .07)          # front leg
-        b.rbox((s * 1.05, .75, .60), (.24, 2.2, .30), "@red:.95", .07, 0, .26)  # runner that carries the seat
+        b.block(rail[:3] + foot[1:], s * 1.05 - .12, s * 1.05 + .12, "@red:.95", .05, 2)
         b.rbox((s * 1.18, -.15, 1.96), (.56, 2.35, .15), "@red:1.05", .065)   # broad arm
-        b.rbox((s * 1.05, .95, 1.42), (.20, .22, 1.05), "@red:.95", .06)
+        b.rbox((s * 1.05, .95, 1.32), (.20, .22, 1.25), "@red:.95", .06)
         for q in (1.15, 1.45):
             bolt(b, (s * 1.185, -.95, q), (s, 0, 0), .05)
     for i in range(6):                                                       # seat boards, tilted back
@@ -1856,10 +1914,13 @@ def giant_chair(c):
     b.rbox((0, 1.02, 1.30), (1.98, .13, .22), "@red:.92", .05, 0, -.36)
     b.make("Town_GiantChair", c)
     k = T()
-    k.hull((0, -.14, 1.10), (2.0, 2.0, .22), rz=0)
     for s in (-1, 1):
+        k.hull((s * 1.05, .95, 1.32), (.20, .22, 1.25))
+        for part in (rail, foot):
+            k.prism(part, s * 1.05 - .12, s * 1.05 + .12, "@red")
         k.hull((s * 1.05, -.95, .95), (.26, .24, 1.90))
         k.hull((s * 1.18, -.15, 1.96), (.56, 2.35, .15))
+    k.prism([(-1.13, 1.42), (-1.13, 1.20), (.86, .70), (.86, .92)], -1.0, 1.0, "@red")      # the seat, tilted like its boards
     k.block([(.72, .85), (.90, .80), (1.95, 3.45), (1.80, 3.52)], -.98, .98, "@red", .01, 1)
     k.make("COL_Town_GiantChair", c)
 

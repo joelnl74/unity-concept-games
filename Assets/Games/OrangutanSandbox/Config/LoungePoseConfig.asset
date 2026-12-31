@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd06f7d8c9500ca47a051b389b9af639, type: 3}
+  m_Name: LoungePoseConfig
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.LoungePoseConfig
+  backDegrees: 46
+  hips: {x: 0.166, y: 0.111}
+  bend: 6
+  breath: 1.1
+  breathSeconds: 3.8
+  headForward: 22
+  mostTurn: 45
+  headTilt: 5
+  behindHead: {x: -0.07, y: 0.12, z: -0.14}
+  freeElbow: {x: -1, y: 0.55, z: 0.15}
+  waveAt: {x: -0.5, y: 0.78, z: 0.02}
+  onBelly: {x: -0.07, y: 0.52, z: 0.235}
+  canRests: {x: 0.355, y: 0.24, z: 0.4}
+  canLean: {x: 8, y: 18, z: 8}
+  elbow: {x: 1, y: -0.35, z: -0.2}
+  lips: {x: 0.018, y: 0.316}
+  lidAtMouth: {x: -0.045, y: 0.318}
+  lidRadius: 0.069
+  gripToLid: 0.1675
+  handBehind: 0.042
+  canTilt: {x: -12, y: 40}
+  canRaised: {x: 0.42, y: 0.66, z: 0.3}
+  leftAnkle: {x: -0.135, y: 0.115, z: 0.46}
+  rightFoot: {x: 0.14, y: 0, z: 0.43}
+  leftToes: {x: 18, y: 24}
+  footSway: 9
+  liftSeconds: 1
+  gulps: 3
+  gulpSeconds: 0.62
+  lowerSeconds: 1.1
+  sighSeconds: 1.6
+  headBack: 15
+  headAside: 50
+  sigh: 4
+  scratchSeconds: 2.6
+  toastSeconds: 2.4
+  waveSeconds: 2.2

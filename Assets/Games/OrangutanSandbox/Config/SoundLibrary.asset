@@ -131,5 +131,15 @@ MonoBehaviour:
     Volume: 1
   - Clip: {fileID: 8300000, guid: a263e267451303f42aa8b6c4dfc3ca59, type: 3}
     Volume: 1
+  - Clip: {fileID: 8300000, guid: 4ab71f92a1457654da2c25239c985a66, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 54274b1e29bb7384c8b2baa6c07d8277, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 9b2958269cf4e57428f1d7e31ec40573, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 3b3a3ecadc8f6a04993ab076dc0f2575, type: 3}
+    Volume: 1
+  - Clip: {fileID: 8300000, guid: 0b3106fab3f87f44cb99fc5f1d19bd71, type: 3}
+    Volume: 1
   MusicVolume: 0.26
   BayVolume: 0.3

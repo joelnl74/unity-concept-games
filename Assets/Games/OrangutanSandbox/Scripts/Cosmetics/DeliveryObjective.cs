@@ -29,12 +29,30 @@ namespace OrangutanSandbox
         [SerializeField, Tooltip("Said after each one but the last. {0} is how many there are, {1} how many are needed.")]
         private string countText = "{0} of {1}";
 
+        /// <summary>Metres from which something can be put down in the place it has to go to.</summary>
+        private const float PutDownRange = 3f;
+
         private readonly HashSet<PropItem> delivered = new HashSet<PropItem>();
         private readonly Dictionary<PropItem, float> resting = new Dictionary<PropItem, float>();
 
         public int Delivered => delivered.Count;
         public int Needed => needed;
         public Vector3 Zone => zone.position;
+
+        /// <summary>True when somebody with these feet stands at a place that still waits for what he carries. The Interact key puts it down there.</summary>
+        public static bool IsAwaited(PropItem prop, Vector3 feet)
+        {
+            foreach (CosmeticObjective objective in Placed)
+            {
+                if (objective is DeliveryObjective delivery && delivery.isActiveAndEnabled && delivery.delivered.Count < delivery.needed
+                    && delivery.IsWanted(prop) && !delivery.delivered.Contains(prop)
+                    && (feet - delivery.zone.position).sqrMagnitude < PutDownRange * PutDownRange)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
 
         protected override bool Advance(SandboxGame game)
         {

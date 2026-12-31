@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46c85ff163c3a07419546ac9a818b69d, type: 3}
+  m_Name: SittingCorner
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.HomeSpot
+  id: home.corner
+  displayName: Corner
+  text: Where you sit down after a long day.
+  variants:
+  - id: corner.table
+    displayName: Table for two
+    icon: {fileID: 2800000, guid: 384fce2b8d050b746bb0eacff8c1d924, type: 3}
+  - id: corner.hammock
+    displayName: Hammock
+    icon: {fileID: 2800000, guid: 54c7e97ef157f0149858495c8d0148cc, type: 3}
+  - id: corner.sail
+    displayName: Sun sail
+    icon: {fileID: 2800000, guid: 988871fecbbfb654c89d0e6ca4aa4fe1, type: 3}

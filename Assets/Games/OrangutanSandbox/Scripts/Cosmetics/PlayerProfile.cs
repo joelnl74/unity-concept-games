@@ -10,7 +10,7 @@ namespace OrangutanSandbox
     [Serializable]
     public sealed class PlayerProfile
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
         public const int MostCoins = 999999;
         /// <summary>Saved for a place where the player took off what everybody wears from the start.</summary>
         public const string Nothing = "none";
@@ -22,6 +22,16 @@ namespace OrangutanSandbox
 
         /// <summary>Since version 2. 0 in an older file.</summary>
         public int coins;
+
+        /// <summary>Since version 3, like everything below. Empty in an older file.</summary>
+        public HomeSave home = new HomeSave();
+
+        /// <summary>Room for missions and achievements. Nothing counts or spends yet; IDs nobody knows are kept.</summary>
+        public List<ProfileCounter> counters = new List<ProfileCounter>();
+        /// <summary>Room for the unlock tree.</summary>
+        public int unlockPoints;
+        /// <summary>Room for a backpack. 0 is none.</summary>
+        public int backpackSlots;
 
         public static PlayerProfile CreateNew() => new PlayerProfile { version = CurrentVersion };
 
@@ -75,7 +85,16 @@ namespace OrangutanSandbox
 
         public PlayerProfile Copy()
         {
-            PlayerProfile copy = new PlayerProfile { version = version, coins = coins, owned = new List<string>(owned) };
+            PlayerProfile copy = new PlayerProfile
+            {
+                version = version,
+                coins = coins,
+                owned = new List<string>(owned),
+                home = home.Copy(),
+                counters = counters.ConvertAll(line => new ProfileCounter { id = line.id, count = line.count }),
+                unlockPoints = unlockPoints,
+                backpackSlots = backpackSlots
+            };
             foreach (EquippedItem entry in equipped)
             {
                 copy.equipped.Add(new EquippedItem { slot = entry.slot, item = entry.item });
@@ -93,6 +112,13 @@ namespace OrangutanSandbox
             seen.Clear();
             equipped.RemoveAll(entry => entry == null || string.IsNullOrEmpty(entry.slot) || string.IsNullOrEmpty(entry.item) || !seen.Add(entry.slot));
             coins = Math.Min(MostCoins, Math.Max(0, coins));
+            home = home ?? new HomeSave();
+            home.Tidy();
+            counters = counters ?? new List<ProfileCounter>();
+            seen.Clear();
+            counters.RemoveAll(line => line == null || string.IsNullOrEmpty(line.id) || !seen.Add(line.id));
+            unlockPoints = Math.Max(0, unlockPoints);
+            backpackSlots = Math.Max(0, backpackSlots);
             version = CurrentVersion;
         }
     }

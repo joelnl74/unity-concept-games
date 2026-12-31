@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ConceptGames;
+using OrangutanSandbox;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
@@ -20,6 +21,7 @@ namespace Orangutan.Playtest
         private readonly Label shown;
         private readonly Button join, erase;
         private readonly Action paste;
+        private readonly InputAction eraseAction;      // a controller has no Backspace
         private readonly MenuFocus focus;
         private string code = "";
 
@@ -35,6 +37,7 @@ namespace Orangutan.Playtest
             page.Query<Button>(className: KeyClass).ForEach(key => key.clicked += () => Add(key.text[0], false));
             erase.clicked += Erase;
             page.Q<Button>("paste").clicked += paste;
+            eraseAction = InputSystem.actions.FindAction(InputNames.Erase, true);
             page.RegisterCallback<KeyDownEvent>(OnKey, TrickleDown.TrickleDown);
             focus = new MenuFocus(page, back, Next);
             Refresh();
@@ -55,9 +58,22 @@ namespace Orangutan.Playtest
         }
 
         /// <summary>Starts at the first key, or at Join when the code of the last time is still there.</summary>
-        public void Open() => focus.Open(join.enabledSelf ? join : rows[0][0]);
+        public void Open()
+        {
+            if (!focus.IsOpen)
+            {
+                eraseAction.performed += OnErase;
+                focus.Open(join.enabledSelf ? join : rows[0][0]);
+            }
+        }
 
-        public void Close() => focus.Close();
+        public void Close()
+        {
+            eraseAction.performed -= OnErase;
+            focus.Close();
+        }
+
+        private void OnErase(InputAction.CallbackContext context) => Erase();
 
         private void Add(char c, bool isTyped)
         {

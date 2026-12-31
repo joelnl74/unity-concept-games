@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46c85ff163c3a07419546ac9a818b69d, type: 3}
+  m_Name: YardStrings
+  m_EditorClassIdentifier: ConceptGames.OrangutanSandbox::OrangutanSandbox.HomeSpot
+  id: home.strings
+  displayName: Yard
+  text: What hangs over the yard.
+  variants:
+  - id: strings.flags
+    displayName: Bunting
+    icon: {fileID: 2800000, guid: 15ce02eaff50d994aa598ec72411e53c, type: 3}
+  - id: strings.lanterns
+    displayName: Paper lanterns
+    icon: {fileID: 2800000, guid: 76de3e5de787dea4da61cddc2fd27728, type: 3}
+  - id: strings.wind_socks
+    displayName: Wind socks
+    icon: {fileID: 2800000, guid: dfe1a78f735d13443a837bb517c84fe4, type: 3}

@@ -14,12 +14,25 @@ namespace OrangutanSandbox
         private int givingBack = 4;
         [SerializeField, Min(0f), Tooltip("The same person thanks with coins only once in this time, seconds. Otherwise taking and giving back would be a mint.")]
         private float givingBackPause = 120f;
-        [SerializeField, Tooltip("{0} is the number of coins.")]
+        [SerializeField, Tooltip("In the event log. {0} is the number of coins.")]
         private string stuntText = "+{0} coins for the stunt";
-        [SerializeField, Tooltip("{0} is the number of coins.")]
+        [SerializeField, Tooltip("In the event log. {0} is the number of coins.")]
         private string jobText = "+{0} coins for the job";
-        [SerializeField, Tooltip("{0} is the number of coins.")]
+        [SerializeField, Tooltip("In the event log. {0} is the number of coins.")]
         private string givingBackText = "+{0} coins as a thank you";
+
+        [SerializeField, Tooltip("In the event log, when the other player was faster at the counter. {0} is the number of coins.")]
+        private string refundText = "You get your {0} coins back.";
+
+        [Header("Beside the coins")]
+        [SerializeField, Tooltip("Follows +30.")]
+        private string stuntReason = "for the stunt";
+        [SerializeField, Tooltip("Follows +40.")]
+        private string jobReason = "for the job";
+        [SerializeField, Tooltip("Follows +4.")]
+        private string givingBackReason = "as a thank you";
+        [SerializeField, Tooltip("Follows the coins that come back when the other player was faster.")]
+        private string refundReason = "given back";
 
         public int Stunt => stunt;
         public int Job => job;
@@ -28,5 +41,10 @@ namespace OrangutanSandbox
         public string StuntText => stuntText;
         public string JobText => jobText;
         public string GivingBackText => givingBackText;
+        public string RefundText => refundText;
+        public string StuntReason => stuntReason;
+        public string JobReason => jobReason;
+        public string GivingBackReason => givingBackReason;
+        public string RefundReason => refundReason;
     }
 }

@@ -294,7 +294,7 @@ namespace OrangutanSandbox.Tests
                 ("bench along", new Vector3(-8.5f, 0.3f, -8.3f), Vector3.right, false),
                 ("bollard", new Vector3(-22f, 0.3f, 0.5f), Vector3.back, true),
                 ("fence to the bay", new Vector3(-26f, 0.3f, -5.4f), Vector3.back, false),
-                ("fence over the dock", new Vector3(-40f, 0.3f, -5.4f), Vector3.back, true),
+                ("open railing at the dock", new Vector3(-40f, 0.3f, -5.4f), Vector3.back, false),
             })
             {
                 yield return Stand(from, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);

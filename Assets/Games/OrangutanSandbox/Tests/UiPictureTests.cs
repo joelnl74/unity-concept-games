@@ -3,6 +3,7 @@ using System.Linq;
 using ConceptGames;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
@@ -88,6 +89,85 @@ namespace OrangutanSandbox.Tests
             game.Hud.Speech(who, "Hey! That is my sandwich, you furry thief!");
             yield return StyleCapture.Wait(0.5f);
             StyleCapture.Shot("ui_speech");
+        }
+
+        /// <summary>What only shows up with a controller in the hands, in the windows of the playtest and with the largest text.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator MenusWithAController()
+        {
+            if (!StyleCapture.Active) Assert.Ignore("OSB_SHOTS is not set");
+            var stage = new SettingsStage();
+            yield return stage.Open(true, false, true);
+            game = stage.Game;
+            menus = stage.Menus;
+            game.Cam.Yaw = 90f;
+            yield return StyleCapture.Wait(1f);
+
+            yield return stage.Press(GamepadButton.Start);
+            yield return Everywhere("pad_pause", 5);
+            yield return stage.Press(GamepadButton.DpadUp, GamepadButton.South);
+            yield return Everywhere("pad_quit", 5);
+            yield return stage.Press(GamepadButton.East, GamepadButton.East);
+
+            UiPlayers.Set(game, true, true);
+            game.Menus.ShowInvite("K7M 2QX", "K7M 2QX");
+            yield return stage.Press(GamepadButton.Start, GamepadButton.DpadUp);
+            yield return Everywhere("pad_host", 10);
+            yield return stage.Press(GamepadButton.South);
+            yield return Everywhere("pad_host_quit", 10);
+            yield return stage.Press(GamepadButton.East, GamepadButton.East);
+            UiPlayers.Set(game, false, true);
+            game.Menus.ShowInvite(null, null);
+
+            yield return stage.Press(GamepadButton.Start, GamepadButton.DpadDown, GamepadButton.South, GamepadButton.LeftShoulder);
+            stage.Row("padUse").Focus();
+            game.Options.TextSize = 150;
+            yield return stage.Press(GamepadButton.South);
+            yield return At("pad_listening_150_1280x800", 1280, 800);
+            game.Options.TextSize = 100;
+            yield return At("pad_listening_1920x1080", 1920, 1080);
+            yield return stage.Press(GamepadButton.West);
+            yield return stage.Heard();
+            yield return Everywhere("pad_refused", 5);
+            yield return stage.Press(GamepadButton.East);
+            stage.Row("padDrop").Focus();
+            yield return stage.Press(GamepadButton.South, GamepadButton.South);
+            yield return stage.Heard();
+            yield return Everywhere("pad_taken", 5);
+            yield return stage.Press(GamepadButton.East, GamepadButton.East, GamepadButton.East);
+
+            foreach (string name in new[] { "Outfitter", "Market" })
+            {
+                game.Menus.ShowShop(ShopCounter.Placed.First(c => c.Shop.name == name));
+                yield return Everywhere("pad_shop_" + name, 5);
+                game.Options.ScreenEdge = 10;
+                yield return Everywhere("pad_shop_" + name + "_edge", 10);
+                game.Menus.Resume();
+            }
+            yield return stage.Press(GamepadButton.Start);
+            UiPress.Submit(menus.Q("openWardrobe"));
+            yield return Everywhere("pad_wardrobe", 5);
+            game.Menus.Resume();
+
+            yield return stage.Press(GamepadButton.DpadLeft);
+            UnityEngine.InputSystem.InputSystem.RemoveDevice(stage.Pad);
+            yield return SettingsStage.Frames(3);
+            yield return Everywhere("pad_unplugged", 5);
+            yield return stage.Close();
+        }
+
+        IEnumerator Everywhere(string name, int edge)
+        {
+            game.Options.ScreenEdge = edge;
+            foreach (int text in new[] { 100, 150 })
+            {
+                game.Options.TextSize = text;
+                yield return At(name + "_" + text + "_1280x800", 1280, 800);
+                yield return At(name + "_" + text + "_1920x1080", 1920, 1080);
+            }
+            game.Options.TextSize = 100;
+            game.Options.ScreenEdge = SandboxOptions.DefaultEdge;
+            yield return Settle();
         }
 
         [UnityTest]

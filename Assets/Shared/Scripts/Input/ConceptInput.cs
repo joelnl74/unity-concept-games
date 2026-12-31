@@ -30,6 +30,9 @@ namespace ConceptGames
         public bool IsGamepad => Device != PromptDevice.KeyboardMouse;
         public ConceptInputConfig Config => config;
 
+        /// <summary>The device the player touched last, in whatever scene. Null before the first touch and after it was unplugged.</summary>
+        public InputDevice LastDevice => lastDevice;
+
         /// <summary>The actions of the game that runs, for the names of its keys. Set by the game's own reader.</summary>
         public InputActionAsset GameActions { get; set; }
 

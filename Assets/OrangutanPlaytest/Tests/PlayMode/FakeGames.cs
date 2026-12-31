@@ -22,6 +22,8 @@ namespace Orangutan.Playtest.Tests
         public Exception Failure { get; set; }
         /// <summary>The next try takes until somebody cancels it.</summary>
         public bool TakesForever { get; set; }
+        /// <summary>The next try succeeds although it was cancelled: the answer was on its way already.</summary>
+        public bool AnswersAnyway { get; set; }
         public string JoinedWith { get; private set; }
         public int Hosted { get; private set; }
         public int Closed { get; private set; }
@@ -55,6 +57,14 @@ namespace Orangutan.Playtest.Tests
             await Task.Yield();
             if (TakesForever)
             {
+                if (AnswersAnyway)
+                {
+                    while (!cancel.IsCancellationRequested)
+                    {
+                        await Task.Yield();
+                    }
+                    return;
+                }
                 await Task.Delay(Timeout.Infinite, cancel);
             }
             if (Failure != null)

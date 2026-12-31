@@ -1,0 +1,8 @@
+/* The page of the treehouse: the wardrobe card, with smaller pictures so that both rows are seen at once. Everything else: Cosmetics.uss and Menus.uss. */
+.wear .home__status { min-height: 76px; margin-top: 10px; color: rgb(255, 250, 236); }
+.home .tile__picture { height: 90px; }
+
+/* Larger text needs the room of the picture, as in the wardrobe: the tile in use has to be wholly in view, with its price. */
+.osb-text-130 .home .tile__picture { height: 76px; }
+.osb-text-140 .home .tile__picture { height: 62px; }
+.osb-text-150 .home .tile__picture { height: 54px; }

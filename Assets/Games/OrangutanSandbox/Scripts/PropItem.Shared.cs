@@ -88,6 +88,9 @@ namespace OrangutanSandbox
             Body.interpolation = RigidbodyInterpolation.Interpolate;
         }
 
+        /// <summary>Whether it was handled, and so whether goods of a shop are paid for, as the window knows that moved it.</summary>
+        public void ShowHandled(bool isHandled) => Handled = isHandled;
+
         /// <summary>It came to rest here.</summary>
         public void SettleAt(Vector3 position, Quaternion rotation)
         {

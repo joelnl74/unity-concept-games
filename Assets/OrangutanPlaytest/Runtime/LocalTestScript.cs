@@ -49,7 +49,7 @@ namespace Orangutan.Playtest
                 yield break;
             }
             hasRun = true;
-            CoopTestSteps.KeepSavesApart();
+            CoopTestSteps.KeepSavesApart(flags.Saves);
             // The steps go on after solo has replaced this scene.
             DontDestroyOnLoad(gameObject);
             if (flags.QuitAfterSeconds > 0f)
