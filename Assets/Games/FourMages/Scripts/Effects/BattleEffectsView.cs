@@ -101,7 +101,7 @@ namespace ConceptGames.FourMages
         private void PlayCast(in BattleEvent cast)
         {
             Mage mage = battle.Mages[cast.Slot];
-            Vector2 tip = WandHand.CastingTipOf(mage);
+            Vector2 tip = WandTip.CastingTipOf(mage);
             foreach (Element element in RecipeRules.ElementsOf(cast.Spell))
             {
                 particles.Emit(effects.Of(element).Casting, tip, 0.15f, ShareOf(cast.Slot));

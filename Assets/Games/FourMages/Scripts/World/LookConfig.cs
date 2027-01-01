@@ -24,7 +24,7 @@ namespace ConceptGames.FourMages
 
         [Header("Pictures")]
         [SerializeField, Tooltip("In the order of the slots, in the colour of the player.")]
-        private WalkSheet[] mages;
+        private MageSheet[] mages;
         [SerializeField, Tooltip("Under the feet of your own mage.")]
         private Sprite ownRing;
         [SerializeField, Tooltip("Under the feet of a friend.")]
@@ -108,7 +108,7 @@ namespace ConceptGames.FourMages
 
         public Sprite PortraitOf(int slot) => portraits[slot];
 
-        public WalkSheet MageSheet(int slot) => mages[slot];
+        public MageSheet MageSheet(int slot) => mages[slot];
 
         public SpriteStrip FlightOf(Element element) => flights[(int)element];
 

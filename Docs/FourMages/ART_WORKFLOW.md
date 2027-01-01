@@ -33,8 +33,9 @@ Everything is in `Art/FourMages`. Run from the repo root and copy the result to 
 
 | Folder or file | Makes | Command |
 |---|---|---|
-| `characters` | Mages, skeletons, portraits, marks, dummy | `py Art/FourMages/characters/scripts/build.py <output>` |
-| `figures` | Casts, skeleton swing, archer, bomber, boss | `py Art/FourMages/figures/build.py <output> <folder with the current pictures>` |
+| `mages` | The four mages in Style A and their faces in the HUD | `py Art/FourMages/mages/build.py Assets/Games/FourMages/Art` |
+| `characters` | Skeletons, marks, dummy; the mages and portraits it also makes are the old ones | `py Art/FourMages/characters/scripts/build.py <output>` |
+| `figures` | Skeleton swing, the old casts, archer, bomber, boss | `py Art/FourMages/figures/build.py <output> <folder with the current pictures>` |
 | `rooms` | Graveyard, chapel, boss hall, doors, signs, pillars, gravestones, falling bones (`bonedrop.py`) | `py Art/FourMages/rooms/build.py <output> <folder with the current pictures>` |
 | `places` | Courtyard and everything around it, lanterns, ravens, ghost lights, flags, water, rune circles, warnings, interface, particles | `py Art/FourMages/places/make_places.py Art/FourMages/Sources <output>` |
 | `effects` | All 42 effect strips | `node Art/FourMages/effects/build.mjs`, see the top of the file |

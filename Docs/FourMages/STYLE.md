@@ -7,7 +7,8 @@ Palette (40). Use these; a step between two of them is fine inside an effect, no
 - Floor 0d0b14 (void) 1c1a2b 2b2a40 3d3c55; stone 4f4a63 6f6678; brick 5a3b3a; moss 2f4a3c
 - Outline and eyes 1a1226 (never pure black)
 - Bone a79fae d9d0c4, highlight f3ead6 (at most 5% of the pixels), shadow 6f6678
-- You 6b5a5e b89f7c fff1b8; Ember 6b2f63 c25a9a ff9ac8; Brook 1d4a5c 2f9a9c 5ff0d8; Flint (rust) 5a2a2e a8583a e8955a
+- Robes: You (violet) 5c2782 8c38bc b05ce4; Ember (orange) 8c3412 c85414 ea7416; Brook (blue) 22357f 2f52c4 3f6ae6; Flint (green) 2f5a26 4c8a2c 70ac34; outline of the mages 1a0c22
+- The same four on screen (rings, bars, names), lighter, so they stand apart from the elements: d08cff ff9a4a 7c9cff 9cdc58
 - Archer hood 7a3a44 (a dull maroon, so that it does not look like a warning)
 - Fire 7a1c1c de4a20 ff9420 ffe08a; Water 1f3a8a 2f8cf0 9fdcff; Storm 4a1f7a b884ff f4e6ff; Earth 3d5a2a 6f9c3a c8e67a
 - Gold d6a848; danger e0203a (ONLY for an attack that is about to land); ffffff only a flash of one or two frames, and UI
@@ -22,5 +23,5 @@ Brightness on screen (0-255): floor median 30-45, skeletons 90-140, heroes 120-1
 Light: a spell that matters has its own light. It throws the shadow of every figure beside it, and the moon steps back for a moment (at most once per 1.6 seconds). Idea: [Octopath Traveler](https://www.unrealengine.com/en-US/spotlights/octopath-traveler-s-hd-2d-art-style-and-story-make-for-a-jrpg-dream-come-true). Warnings stay unlit, so they are as bright in the dark.
 Each room has one mood: courtyard moonlit purple, graveyard cold green, chapel coloured glass, boss hall bronze and lilac. Its doors, signs and light carry that mood; its floor keeps the brightness above.
 Things on the floor stand still and dark, no higher than 72 pixels, and turn faint while a mage is behind them.
-Casting: the body leans, one short arm points where the mage aims, the other stays down. Arms never longer than half the body. The wand is a separate picture of 1 metre, behind the body when the mage looks away.
+Casting: the body leans, one short arm points where the mage aims, the other stays down. Arms never longer than half the body. The wand is part of the picture and always in the left hand; a small light sits at its tip (`WandTip.cs`). Each mage has its own hat shape: bent crown, high curl, swept brim, upturned tip.
 Everything is drawn at the size it is used. Nothing gets scaled in the game.
