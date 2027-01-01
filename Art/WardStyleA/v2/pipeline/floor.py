@@ -114,7 +114,7 @@ for x0, y0, x1, y1 in dict(L['surfaces']).get('rug', []):
             else:  # woven lozenges with a small flower, cloth worn paler along the middle
                 mu, mv = (u-a-(c-a)//2) % 16-8, (v-(b+e)//2) % 24-12; z = abs(mu)*3+abs(mv)*2; worn = abs(u-(a+c)/2) < (c-a)*.17+math.sin(v*.11+a)*3
                 col = wine[2] if z in (23, 24, 25) else wine[3] if abs(abs(mu)-8)+abs(abs(mv)-12) in (1, 2) else wine[1] if abs(abs(mu)-8)+abs(abs(mv)-12) == 0 else None
-                if col is None: col = '#3e1e35' if not worn or (u+v) % 2 else '#4a2540'
+                if col is None: col = '#442239' if worn else '#3e1e35'
             d.point((u, v), fill=col)
     for u in range(a+1, c, 2): d.line((u, b+1, u, b+2), fill='#7d5a3c'); d.line((u, e-2, u, e-1), fill='#7d5a3c')
 dress(ground, body, L)

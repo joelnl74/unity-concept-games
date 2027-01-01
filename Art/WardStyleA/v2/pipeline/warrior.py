@@ -227,7 +227,7 @@ class Draw:
         put(-3.2, 0, 'g')
         for w in range(-7, 8): put(2.4, w/2, 'g' if w > -3 else 'G')
         s.dots(d)
-def specks(im, ink, only=None, keep=(0, 0, 0, 0)):
+def specks(im, ink, only=None, keep=(0, 0, 0, 0), least=5):
     """lone coloured pixels that overlapping parts leave behind become outline"""
     p = im.load(); seen = set(); ok = lambda x, y: p[x, y][3] and p[x, y][:3] != ink[:3] and (only is None or p[x, y][:3] in only and not (keep[0] <= x < keep[2] and keep[1] <= y < keep[3]))
     for y in range(CAN):
@@ -238,8 +238,8 @@ def specks(im, ink, only=None, keep=(0, 0, 0, 0)):
                 for a in (-1, 0, 1):
                     for b in (-1, 0, 1):
                         q = (u+a, v+b)
-                        if q not in seen and 0 <= q[0] < CAN and 0 <= q[1] < CAN and ok(*q): seen.add(q); group.append(q)
-            if len(group) < (3 if only is None else 5):
+                        if not (only and a and b) and q not in seen and 0 <= q[0] < CAN and 0 <= q[1] < CAN and ok(*q): seen.add(q); group.append(q)
+            if len(group) < (3 if only is None else least):
                 for q in group: p[q] = ink
     return im
 def figure(face, col, p):
@@ -249,7 +249,7 @@ def figure(face, col, p):
     b = p.get('bob', 0); l = p.get('lean', 0); y0 = 29+b; sw = p.get('sway', 0); hand = p['hand']; sh = p.get('shield'); legs = p.get('legs', ((0, 0), (0, 0)))
     helm = lambda: (D.grid(G(PLUME) if f != 'N' else flip(PLUME), at(20+l-max(0, sw), PLUME) if f != 'N' else 30+l, y0-7), D.grid(G(HELM[f]), at(25+l, HELM[f]), y0))
     def leg():
-        for i, x in (((1, 31), (0, 27)) if f == 'E' else ((0, 26), (1, 32))): g = [r.translate(str.maketrans('321', '211')) for r in LEG[f]] if f == 'E' and i == 1 else LEG[f]; D.grid(G(g), at(x+legs[i][0], g), 50+legs[i][1])
+        for i, x in (((1, 31), (0, 27)) if f == 'E' else ((0, 26), (1, 32))): g = [r.translate(str.maketrans('321', '211')) for r in LEG[f]] if f == 'E' and i == 1 or f != 'E' and legs[i][1] < 0 else LEG[f]; D.grid(G(g), at(x+legs[i][0], g), 50+legs[i][1])
     def hold(front): 
         sx = p['shoulder']; D.arm((sx[0]+l, sx[1]+b), hand, far=not front); getattr(D, p.get('tool', 'sword'))(hand, p['deg'], *([p['length']] if 'length' in p else [])); D.arm(hand, hand, far=not front)
         if front and f != 'N': g = PAULDRON[f]; D.grid(g, sx[0]+l-3, sx[1]+b-3)
@@ -271,7 +271,7 @@ def figure(face, col, p):
     elif f == 'N': hold(True) if not p.get('over') else None; shield(); leg(); torso(); D.grid(CAPE['N'], 24+l+(sw > 1), 40+b); helm(); hold(True) if p.get('over') else None
     elif w: hold(False); D.grid(G(CAPE['E']), at(21+l-sw, CAPE['E']), 40+b); leg(); torso(); helm(); shield()
     else: shield(); D.grid(CAPE['E'], 21+l-sw, 40+b); leg(); torso(); helm(); hold(True)
-    im = specks(specks(close_pinholes(D.im, col['o']), col['o']), col['o'], [col[k][:3] for k in 'lmd'], D.keep)
+    im = specks(specks(close_pinholes(D.im, col['o']), col['o']), col['o'], [col[k][:3] for k in 'lmd'], D.keep, 12 if w else 5)
     return (im, D.edge) if p.get('want_edge') else im
 BASE = {'S': dict(shoulder=(25, 42), hand=(21, 48), deg=232, shield=(36, 41)), 'E': dict(shoulder=(31, 43), hand=(36, 48), deg=325, shield=(37, 40)),
         'N': dict(shoulder=(39, 43), hand=(43, 48), deg=308, shield=(18, 41)), 'W': dict(shoulder=(30, 43), hand=(23, 48), deg=215, shield=(25, 41))}
@@ -285,7 +285,7 @@ def walk(face):
     for i in range(6):
         u = [1, 0, -1, -1, 0, 1][i]; b = -1 if i in (1, 4) else 0; a = u*3 if face in 'EW' else 0
         up = (0, (0, 0, 0, -1, -3, -1)[i]), (0, (-1, -3, -1, 0, 0, 0)[i])
-        legs = ((a, up[0][1]), (-a, up[1][1])) if face in 'EW' else ((0, [0, 0, 0, -1, -3, -1][i]), (0, [-1, -3, -1, 0, 0, 0][i]))
+        legs = ((a, up[0][1]), (-a, up[1][1])) if face in 'EW' else ((0, [1, 1, 0, -1, -3, -1][i]), (0, [-1, -3, -1, 1, 1, 0][i]))
         q = pose(face, bob=b, legs=legs, sway=[1, 2, 1, 1, 2, 1][i]); h = q['hand']; q['hand'] = (h[0]-(u if face in 'EW' else 0), h[1]+b); o.append(q)
     return o
 ANGLE = {'E': 0, 'N': 90, 'W': 180, 'S': 270}
@@ -303,6 +303,7 @@ def sweep(face):  # back, three cuts through 150 degrees, follow through
     a = ANGLE[face]; d = STEP[face][0]; legs = ((-d, 0), (d, 0)) if face in 'EW' else ((0, 0), (0, 0))
     first = {**act(face, a+95, 8, lean=-d//2), **(dict(hand=(20, 39), deg=155) if face == 'E' else {})}
     o = [first, act(face, a+45, lean=d//2, legs=legs, sway=1), act(face, a, 11, lean=d, legs=legs, sway=2), act(face, a-50, lean=d, legs=legs, sway=2), act(face, a-80, 9, lean=d//2, sway=1)]
+    if face == 'N': o[2].update(hand=(47, 37), deg=96, front=True); o[3].update(hand=(47, 40), front=True)
     if face == 'E': o[1].update(hand=(44, 37))
     if face == 'W': o[3].update(hand=(20, 37)); o[4].update(hand=(20, 38), deg=112)
     return o
@@ -327,7 +328,7 @@ def throw(face):  # the chain itself is drawn by the game between hand and enemy
 def spin():
     o = []
     for i in range(8):
-        g = 290-i*45; f = 'SSWWNNEE'[i] if i else 'S'; o.append((f, act(f, g, 11, sway=2, bob=i % 2)))
+        g = 290-i*45; f = 'SSWWNNEE'[i] if i else 'S'; o.append((f, act(f, g, 11, sway=2, bob=i % 2, **(dict(hand=(47, 38), front=True) if i == 5 else {}))))
     return o
 CLIPS = {'idle': (idle, [140]*4), 'walk': (walk, [90]*6), 'sweep': (sweep, [90, 45, 45, 60, 210]), 'guard': (guard, [50, 200, 200, 200]), 'slam': (slam, [150, 130, 60, 180, 280]), 'throw': (throw, [90, 70, 120, 120, 100])}
 def fall(col):
@@ -337,7 +338,10 @@ def fall(col):
         for x in range(body.width):
             if b[x, y][:3] == col['i'][:3]: b[x, y] = col['k']
             elif x in (17, 18, 19) and b[x, y][:3] == col['k'][:3]: b[x, y] = col['2']
-    D.grid(SHIELD['S'], 40, 40); D.im.alpha_composite(body, (14+OFF, 26+OFF)); D.grid(['333', '333', '322', '222', '221'], 33, 39); D.sword((17, 57), 12, 15); D.im = close_pinholes(D.im, col['o'])
+    for y in range(body.height):  # the plume lies under him; beside him it read as an arm
+        for x in range(10):
+            if x < 9: b[x, y] = (0, 0, 0, 0)
+    D.im.alpha_composite(body, (14+OFF, 26+OFF)); D.grid(['333', '333', '322', '222', '221'], 33, 39); D.grid(SHIELD['S'], 38, 45); D.sword((17, 57), 12, 15); D.im = close_pinholes(D.im, col['o'])
     mid = figure('E', col, pose('E', bob=6, lean=-2, deg=335, hand=(34, 53))); return [a, mid, D.im]
 def glow(edge):
     """grey mask around the weapon, the game gives it the colour of the element"""

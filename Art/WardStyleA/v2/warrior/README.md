@@ -15,4 +15,4 @@ Cell 96 with the pivot at (48, 72). This is the mages' cell of 64 with pivot (32
 
 To change a pose, edit its numbers in `warrior.py` and run `python warrior.py ../warrior`.
 
-Reviews by independent reviewers: 75, then 82 of 100. The defects of the second review are repaired; not scored again yet.
+Independent reviews: 75, 82, 84 of 100. The defects named in the third review are repaired; not scored again yet.
