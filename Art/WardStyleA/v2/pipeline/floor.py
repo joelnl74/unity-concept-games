@@ -21,6 +21,10 @@ for g in L['gates'].values():
 L['weight'] = dict(prop=sh2(L['weight']['prop']), danger=sh4(L['weight']['danger']))
 meta = {s['id']: s for f in ('sprites.json', 'maps/art.json') for s in json.load(open(f'{V}/{f}', encoding='utf-8'))}
 tex = {n: Image.open(f'{V}/textures/{n}.png').convert('RGBA') for n in ('slate', 'ashlar', 'water', 'oak')}
+q = tex['oak'].load()  # oak was nearly as red as an attack warning
+for y in range(tex['oak'].height):
+    for x in range(tex['oak'].width):
+        r, g, b, a = q[x, y]; l = .3*r+.59*g+.11*b; q[x, y] = (int(r*.62+l*.38), int(g*.75+l*.3), int(b*.75+l*.28), a)
 body = {}
 for z, rs in L['surfaces']:
     for x, y, u, v in rs:
@@ -174,7 +178,25 @@ for r, q in zip(js['rooms'], L['rooms']):
         if len(four) == 4: break
     r['places'] = [[a+1, H-b-1] for a, b in four]
 js['openings'] = [dict(o, rect=rc(o['rect'])) for o in L['openings']]; js['stairs'] = [dict(s, at=pt(s['at'])) for s in L['stairs']]
-js['encounters'] = [dict(e, zone=rc(e['zone'])) for e in L['encounters']]
+def walkdist(c0):
+    d = {c0: 0}; q = [c0]
+    for c in q:
+        for a, b in N:
+            n = (c[0]+a, c[1]+b)
+            if n not in d and not block.get(n, True) and body.get(n) != 'dark': d[n] = d[c]+1; q.append(n)
+    return d
+def sleepers(e, n=14):
+    """places for the first group, asleep: room for a brute, at least 9 m of walking from the entry, 5 m from the other openings, 3 m from where later groups come in"""
+    x0, y0, x1, y1 = e['zone']; room = next(r for r in L['rooms'] if r['id'] == e['id']); w = walkdist(tuple(room['entry']))
+    far = [((o['rect'][0]+o['rect'][2])/2, (o['rect'][1]+o['rect'][3])/2) for o in L['openings'] if e['id'] in (o['a'], o['b'])]
+    gate = [c for g in e['gates'] for c in L['gates'][g]['cells']]; near = lambda c, ps, m: any(math.hypot(c[0]-p[0], c[1]-p[1]) < m for p in ps)
+    c = [(x, y) for x in range(x0, x1+1) for y in range(y0, y1+1) if all(not block.get((x+a, y+b), True) for a in (-1, 0, 1) for b in (-1, 0, 1)) and w.get((x, y), 0) >= 9 and not near((x, y), far, 5) and not near((x, y), gate, 3)]
+    mx, my = sum(a for a, b in c)/len(c), sum(b for a, b in c)/len(c); out = []
+    for a in sorted(c, key=lambda a: (a[0]-mx)**2+(a[1]-my)**2):
+        if not near(a, out, 2.2): out.append(a)
+        if len(out) == n: break
+    return out
+js['encounters'] = [dict(e, zone=rc(e['zone']), sleepers=[pt(c) for c in sleepers(e)]) for e in L['encounters']]
 js['gates'] = [dict(id=k, kind=g['kind'], facing=g['facing'], points=[pt(c) for c in g['cells']], **({'door': pt(g['door'])} if 'door' in g else {})) for k, g in L['gates'].items()]
 js['weight'] = dict(chain=pt(L['weight']['prop']), landing=rc(L['weight']['danger']))
 js['props'] = [dict(name=e['name'], layer=e['layer'], foot=px(e['x']+e['w']/2, e['foot']), size=[e['w'], e['h']], blocks=[dict(x=a, y=H-b-1, w=1, h=1) for a, b in e['solid']], blocks_shots=bool(e['solid']) and e['name'] not in LOW) for e in props]

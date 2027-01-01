@@ -34,6 +34,7 @@ for r in j['rooms']:
 ent = {r['id']: r['entry'] for r in j['rooms']}; gs = {x['id']: x for x in j['gates']}; cam = lambda a, b: abs(a[0]-b[0]) < 20 and abs(a[1]-b[1]) < 11.25
 for e in j['encounters']:
     z = e['zone']; free = D[z['y']*S:(z['y']+z['h'])*S, z['x']*S:(z['x']+z['w'])*S]; print(e['id'], 'zone', z['w'], 'x', z['h'], 'free m2 %.0f' % ((free >= .4).sum()/16), 'groups', len(e['gates']))
+    sl = e['sleepers']; m = [round(float(D[ix(p)]), 2) for p in sl]; dd = [float(np.hypot(p[0]-ent[e['id']][0], p[1]-ent[e['id']][1])) for p in sl]; print('   asleep', len(sl), 'clear from %.2f' % min(m), 'from entry %.1f' % min(dd)); bad += len(sl) < 12 or min(m) < .7 or min(dd) < 8
     for k in e['gates']:
         for p in gs[k]['points']:
             d = np.hypot(p[0]-ent[e['id']][0], p[1]-ent[e['id']][1]); c = A[ix(p)]; w = dist(A >= .38, p); ok = near(w, ent[e['id']]) >= 0
