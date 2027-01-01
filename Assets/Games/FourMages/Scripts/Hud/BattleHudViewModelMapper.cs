@@ -10,13 +10,13 @@ namespace ConceptGames.FourMages
             var party = new PartyViewModel(
                 MapRow(battle.Mages[0]), MapRow(battle.Mages[1]), MapRow(battle.Mages[2]), MapRow(battle.Mages[3]));
             return new BattleHudViewModel(
-                battle.Phase, battle.WaveNumber, battle.EnemiesLeft, party, MapRunes(battle.Mages[ownSlot]),
+                battle.Phase, battle.WaveNumber, battle.EnemiesLeft, party, MapRunes(battle, battle.Mages[ownSlot]),
                 battle.PartyComboCount);
         }
 
         public static ComboViewModel MapCombo(in BattleEvent combo)
         {
-            return new ComboViewModel(combo.Spell, combo.SetterSlot, combo.Slot);
+            return new ComboViewModel(combo.Spell, combo.SetterSlot, combo.Slot, combo.Marks);
         }
 
         public static ResultsViewModel MapResults(BattleScore score)
@@ -27,15 +27,19 @@ namespace ConceptGames.FourMages
         // Rounded up: a mage that still stands never shows an empty bar
         private static MageRowViewModel MapRow(Mage mage)
         {
-            float share = mage.IsDown ? mage.RevivedShare : mage.HealthShare;
-            return new MageRowViewModel(Mathf.CeilToInt(share * 100f), mage.IsDown);
+            int health = mage.IsDown ? 0 : Mathf.CeilToInt(mage.HealthShare * 100f);
+            return new MageRowViewModel(health, mage.IsDown, Mathf.CeilToInt(mage.RevivedShare * 100f), mage.Attuned);
         }
 
-        private static RunesViewModel MapRunes(Mage mage)
+        private static RunesViewModel MapRunes(Battle battle, Mage mage)
         {
-            return mage.TryGetSpell(out SpellKind spell)
-                ? new RunesViewModel(mage.RuneCount, mage.FirstRune, mage.SecondRune, spell)
-                : default;
+            if (!mage.TryGetSpell(out SpellRecipe spell))
+            {
+                return default;
+            }
+            bool isShared = battle.TryForesee(mage, out int enemyIndex, out SpellRecipe foreseen);
+            int friend = isShared ? battle.Crowd.Enemies[enemyIndex].Mark.OwnerSlot : -1;
+            return new RunesViewModel(mage, spell, foreseen, friend);
         }
     }
 }

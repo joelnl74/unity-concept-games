@@ -8,7 +8,7 @@ namespace ConceptGames.FourMages
     {
         [SerializeField, Tooltip("Fire, Water, Storm, Earth.")]
         private ElementEffects[] elements;
-        [SerializeField, Tooltip("Steam, Magma, Mud.")]
+        [SerializeField, Tooltip("Steam, Magma, Mud, Storm, Boil.")]
         private ZoneEffects[] zones;
 
         [Header("Party combo, in the colours of both mages")]

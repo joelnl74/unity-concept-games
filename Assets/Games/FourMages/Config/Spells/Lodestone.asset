@@ -15,16 +15,19 @@ MonoBehaviour:
   id: spell.lodestone
   displayName: Lodestone
   kind: 13
-  damage: 6
+  damage: 16
   radius: 4.5
   aroundRadius: 5
   push: -0.85
   range: 12
   flightSpeed: 24
   fliesOver: 1
+  fuseSeconds: 0
   chainJumps: 0
   chainRange: 3.5
   zone: 0
   zoneSeconds: 4
   zoneDamagePerSecond: 0
   zoneSpeedShare: 1
+  zoneStrikesPerSecond: 0
+  zoneStrikeDamage: 0

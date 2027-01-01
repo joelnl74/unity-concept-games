@@ -17,6 +17,18 @@ namespace ConceptGames.FourMages
         [SerializeField, Range(0f, 0.5f), Tooltip("How much faster or slower one skeleton can be than another, as a share.")]
         private float speedSpread = 0.2f;
 
+        [Header("Other skeletons")]
+        [SerializeField, Tooltip("Fast and weak. They reach you first.")]
+        private EnemyKindSettings runner = new EnemyKindSettings
+        {
+            health = 20f, radius = 0.34f, speed = 6.2f, damage = 6f, warningSeconds = 0.5f, pushShare = 1f
+        };
+        [SerializeField, Tooltip("Slow and strong. It takes spells that two mages make together.")]
+        private EnemyKindSettings brute = new EnemyKindSettings
+        {
+            health = 320f, radius = 0.7f, speed = 2.2f, damage = 26f, warningSeconds = 0.9f, pushShare = 0.25f
+        };
+
         [Header("Attack")]
         [SerializeField, Min(0f), Tooltip("Damage of a hit, points.")]
         private float damage = 8f;
@@ -26,6 +38,8 @@ namespace ConceptGames.FourMages
         private float warningSeconds = 0.55f;
         [SerializeField, Min(0f), Tooltip("Time from a hit to the next warning, seconds.")]
         private float attackWaitSeconds = 1.1f;
+        [SerializeField, Min(1), Tooltip("How many may attack the same mage at once. The others wait their turn, so a hit can always be seen coming.")]
+        private int attackersPerMage = 3;
 
         [Header("Being pushed")]
         [SerializeField, Min(0.1f), Tooltip("How quickly a push fades. Higher is shorter.")]
@@ -38,17 +52,24 @@ namespace ConceptGames.FourMages
         {
             return new EnemySettings
             {
-                SkeletonHealth = skeletonHealth,
+                Skeleton = new EnemyKindSettings
+                {
+                    health = skeletonHealth,
+                    radius = radius,
+                    speed = speed,
+                    damage = damage,
+                    warningSeconds = warningSeconds,
+                    pushShare = 1f
+                },
+                Runner = runner,
+                Brute = brute,
                 DummyHealth = dummyHealth,
-                Radius = radius,
-                Speed = speed,
                 SpeedSpread = speedSpread,
-                Damage = damage,
                 Reach = reach,
-                WarningSeconds = warningSeconds,
                 AttackWaitSeconds = attackWaitSeconds,
                 PushFadePerSecond = pushFadePerSecond,
-                StaggerSpeed = staggerSpeed
+                StaggerSpeed = staggerSpeed,
+                AttackersPerMage = attackersPerMage
             };
         }
     }

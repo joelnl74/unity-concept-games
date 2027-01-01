@@ -9,7 +9,9 @@ namespace ConceptGames.FourMages
     /// </summary>
     public sealed class SpellEffectsView : MonoBehaviour
     {
-        private const int ShapeCount = 96;
+        // One at a time: two circles of runes together become a web of lines
+        private const int SealCount = 1;
+        private const int RingCount = 12;
         private const int LineCount = 256;
         private const int ImpactCount = 48;
         private const float ChainWidth = 0.1875f;
@@ -18,17 +20,20 @@ namespace ConceptGames.FourMages
         private const float BoltStep = 0.9f;
         private const float BoltBend = 0.35f;
         private const int LongestBolt = 9;
-        private const float EdgeStrength = 0.5f;
+        private const int FallCount = 96;
         private const float SmallestFriendStrength = 0.75f;
 
         [SerializeField] private FlightView flightPrefab;
         [SerializeField] private ImpactView impactPrefab;
-        [SerializeField] private FadingShape ringPrefab;
+        [SerializeField, Tooltip("A skeleton that falls apart. Lies under everybody's feet.")]
+        private ImpactView fallPrefab;
         [SerializeField] private FadingShape linePrefab;
         [SerializeField, Tooltip("The white heart of a lightning bolt.")]
         private FadingShape corePrefab;
         [SerializeField, Tooltip("The circle of runes under a party combo.")]
-        private FadingShape sealPrefab;
+        private ImpactView sealPrefab;
+        [SerializeField, Tooltip("Shows exactly how large a party combo was.")]
+        private FadingRing ringPrefab;
         [SerializeField] private ZoneView zonePrefab;
         [SerializeField] private EffectsConfig effects;
 
@@ -37,12 +42,13 @@ namespace ConceptGames.FourMages
         private int ownSlot;
         private FlightView[] flights;
         private ZoneView[] zones;
-        private ImpactView[] impacts;
-        private int nextImpact;
-        private ShapePool rings;
+        private StripPlayer impacts;
+        private StripPlayer falls;
+        private StripPlayer seals;
+        private FadingRing[] rings;
+        private int nextRing;
         private ShapePool lines;
         private ShapePool cores;
-        private ShapePool seals;
 
         public void Init(Battle shownBattle, LookConfig lookConfig, int slot)
         {
@@ -51,15 +57,16 @@ namespace ConceptGames.FourMages
             ownSlot = slot;
             flights = Fill(flightPrefab, battle.Flights.Length);
             zones = Fill(zonePrefab, battle.Zones.Length);
-            impacts = Fill(impactPrefab, ImpactCount);
-            foreach (ImpactView impact in impacts)
+            rings = Fill(ringPrefab, RingCount);
+            foreach (FadingRing ring in rings)
             {
-                impact.gameObject.SetActive(false);
+                ring.gameObject.SetActive(false);
             }
-            rings = new ShapePool(ringPrefab, transform, ShapeCount);
+            impacts = new StripPlayer(impactPrefab, transform, ImpactCount);
+            falls = new StripPlayer(fallPrefab, transform, FallCount);
+            seals = new StripPlayer(sealPrefab, transform, SealCount);
             lines = new ShapePool(linePrefab, transform, LineCount);
             cores = new ShapePool(corePrefab, transform, LineCount);
-            seals = new ShapePool(sealPrefab, transform, ShapeCount);
         }
 
         /// <summary>Called after every step of the fight, because the events of a step are gone after the next one.</summary>
@@ -84,19 +91,17 @@ namespace ConceptGames.FourMages
             }
             for (int i = 0; i < zones.Length; i++)
             {
-                zones[i].Show(battle.Zones[i], look, effects, deltaSeconds);
+                zones[i].Show(battle.Zones[i], look, effects);
             }
-            foreach (ImpactView impact in impacts)
-            {
-                if (impact.IsShown)
-                {
-                    impact.Tick(deltaSeconds);
-                }
-            }
-            rings.Tick(deltaSeconds);
+            impacts.Tick(deltaSeconds);
+            falls.Tick(deltaSeconds);
             lines.Tick(deltaSeconds);
             cores.Tick(deltaSeconds);
             seals.Tick(deltaSeconds);
+            foreach (FadingRing ring in rings)
+            {
+                ring.Tick(deltaSeconds);
+            }
         }
 
         private void Play(in BattleEvent happened)
@@ -109,6 +114,9 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.ChainJump:
                     PlayBolt(happened.From, happened.To, StrengthOf(happened.Slot));
                     break;
+                case BattleEventKind.EnemyDied when happened.Enemy != EnemyKind.Dummy:
+                    falls.Play(look.OfEnemy(happened.Enemy).Fall, happened.To, look.Skeleton, look.FallSeconds);
+                    break;
                 case BattleEventKind.Combo when happened.IsPartyCombo:
                     PlayPartyCombo(happened);
                     break;
@@ -117,12 +125,9 @@ namespace ConceptGames.FourMages
 
         private void PlayBurst(in BattleEvent burst)
         {
-            float strength = StrengthOf(burst.Slot);
-            Color edge = Faded(look.OfElement(RecipeRules.Parts(burst.Spell).Item1), strength * EdgeStrength);
-            float visible = Mathf.Max(strength, SmallestFriendStrength);
-            impacts[nextImpact].Play(look.ImpactOf(burst.Spell), burst.To, burst.Radius, visible, look.BurstSeconds * 1.5f);
-            nextImpact = (nextImpact + 1) % impacts.Length;
-            rings.Take().ShowDisc(burst.To, burst.Radius, edge, look.BurstSeconds);
+            float strength = Mathf.Max(StrengthOf(burst.Slot), SmallestFriendStrength);
+            SpriteStrip picture = look.ImpactOf(burst.Spell, burst.Radius);
+            impacts.Play(picture, burst.To, Faded(Color.white, strength), look.ImpactSeconds);
         }
 
         private void PlayPartyCombo(in BattleEvent combo)
@@ -132,8 +137,12 @@ namespace ConceptGames.FourMages
             Vector2 setterPlace = battle.Mages[combo.SetterSlot].Position;
             lines.Take().ShowLine(setterPlace, combo.To, ComboWidth, setter, look.ComboSeconds);
             lines.Take().ShowLine(combo.From, combo.To, ComboWidth, finisher, look.ComboSeconds);
-            seals.Take().ShowDisc(combo.To, combo.Radius, finisher, look.ComboSeconds);
-            rings.Take().ShowDisc(combo.To, combo.Radius * 1.12f, setter, look.ComboSeconds);
+            rings[nextRing].Play(combo.To, combo.Radius, setter, look.ComboSeconds);
+            nextRing = (nextRing + 1) % rings.Length;
+            if (combo.Slot == ownSlot || combo.SetterSlot == ownSlot)
+            {
+                seals.Play(look.SealOf(combo.Radius), combo.To, finisher, look.SealSeconds);
+            }
         }
 
         /// <summary>A bolt is a row of short lines that bend left and right, with a white heart.</summary>

@@ -15,6 +15,7 @@ namespace ConceptGames.FourMages
         private readonly BattleScore score;
         private readonly System.Random random;
         private readonly Enemy[] enemies = new Enemy[Capacity];
+        private readonly int[] attackers = new int[Battle.PartySize];
 
         public EnemyCrowd(in EnemySettings settings, Vector2 arenaHalfSize, BattleScore score, System.Random random)
         {
@@ -30,12 +31,13 @@ namespace ConceptGames.FourMages
         /// <summary>Read it, never write to it. Places with IsAlive off are empty.</summary>
         public Enemy[] Enemies => enemies;
         public int SkeletonCount { get; private set; }
-        public float Radius => settings.Radius;
 
         public EnemyId IdOf(int index) => new EnemyId(index, enemies[index].Generation);
 
-        public bool TrySpawn(Vector2 position, bool isDummy)
+        public bool TrySpawn(Vector2 position, EnemyKind kind)
         {
+            EnemyKindSettings body = settings.Of(kind);
+            bool isDummy = kind == EnemyKind.Dummy;
             for (int i = 0; i < Capacity; i++)
             {
                 if (enemies[i].IsAlive)
@@ -46,11 +48,12 @@ namespace ConceptGames.FourMages
                 enemies[i] = new Enemy
                 {
                     IsAlive = true,
-                    IsDummy = isDummy,
+                    Kind = kind,
+                    Radius = body.radius,
                     Position = position,
                     PreviousPosition = position,
-                    Health = isDummy ? settings.DummyHealth : settings.SkeletonHealth,
-                    Speed = settings.Speed * (1f + spread),
+                    Health = isDummy ? settings.DummyHealth : body.health,
+                    Speed = body.speed * (1f + spread),
                     SpeedShare = 1f,
                     TargetSlot = -1,
                     Generation = enemies[i].Generation + 1
@@ -74,21 +77,29 @@ namespace ConceptGames.FourMages
         public int FindNearest(Vector2 point, float reach)
         {
             int nearest = -1;
-            float best = (reach + settings.Radius) * (reach + settings.Radius);
+            float best = float.MaxValue;
             for (int i = 0; i < Capacity; i++)
             {
                 if (!enemies[i].IsAlive)
                 {
                     continue;
                 }
-                float distance = (enemies[i].Position - point).sqrMagnitude;
-                if (distance <= best)
+                float distance = (enemies[i].Position - point).magnitude - enemies[i].Radius;
+                if (distance <= reach && distance < best)
                 {
                     best = distance;
                     nearest = i;
                 }
             }
             return nearest;
+        }
+
+        public void StandStill()
+        {
+            for (int i = 0; i < Capacity; i++)
+            {
+                enemies[i].PreviousPosition = enemies[i].Position;
+            }
         }
 
         /// <summary>True when this killed it.</summary>
@@ -139,7 +150,11 @@ namespace ConceptGames.FourMages
             };
         }
 
-        public void ClearMark(int index) => enemies[index].Mark = default;
+        public void UseUpMark(int index)
+        {
+            enemies[index].Mark = default;
+            enemies[index].HasJustUsedMark = true;
+        }
 
         public void SetChain(int index, int chainId) => enemies[index].ChainId = chainId;
 
@@ -151,6 +166,7 @@ namespace ConceptGames.FourMages
 
         public void Tick(Mage[] mages, float deltaSeconds)
         {
+            CountAttackers();
             for (int i = 0; i < Capacity; i++)
             {
                 ref Enemy enemy = ref enemies[i];
@@ -166,6 +182,7 @@ namespace ConceptGames.FourMages
                     TickSkeleton(ref enemy, mages, deltaSeconds);
                 }
                 enemy.SpeedShare = 1f;
+                enemy.HasJustUsedMark = false;
             }
             KeepApart(mages);
         }
@@ -176,10 +193,23 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
+            velocity *= settings.Of(enemies[index].Kind).pushShare;
             enemies[index].PushVelocity = velocity;
             if (velocity.sqrMagnitude > settings.StaggerSpeed * settings.StaggerSpeed)
             {
                 enemies[index].WarningSeconds = 0f;
+            }
+        }
+
+        private void CountAttackers()
+        {
+            System.Array.Clear(attackers, 0, attackers.Length);
+            foreach (Enemy enemy in enemies)
+            {
+                if (enemy.IsAlive && enemy.WarningSeconds > 0f)
+                {
+                    attackers[enemy.TargetSlot]++;
+                }
             }
         }
 
@@ -221,13 +251,14 @@ namespace ConceptGames.FourMages
                 return Vector2.zero;
             }
             Vector2 toTarget = mages[enemy.TargetSlot].Position - enemy.Position;
-            if (toTarget.magnitude > AttackDistance())
+            if (toTarget.magnitude > AttackDistance(enemy))
             {
                 return toTarget.normalized * (enemy.Speed * enemy.SpeedShare);
             }
-            if (enemy.AttackWaitSeconds <= 0f)
+            if (enemy.AttackWaitSeconds <= 0f && attackers[enemy.TargetSlot] < settings.AttackersPerMage)
             {
-                enemy.WarningSeconds = settings.WarningSeconds;
+                enemy.WarningSeconds = settings.Of(enemy.Kind).warningSeconds;
+                attackers[enemy.TargetSlot]++;
             }
             return Vector2.zero;
         }
@@ -241,8 +272,8 @@ namespace ConceptGames.FourMages
             }
             enemy.AttackWaitSeconds = settings.AttackWaitSeconds;
             Mage target = mages[enemy.TargetSlot];
-            bool isInReach = (target.Position - enemy.Position).magnitude <= AttackDistance() + settings.Reach * 0.5f;
-            if (isInReach && target.TryHurt(settings.Damage))
+            bool isInReach = (target.Position - enemy.Position).magnitude <= AttackDistance(enemy) + settings.Reach * 0.5f;
+            if (isInReach && target.TryHurt(settings.Of(enemy.Kind).damage))
             {
                 MageHit?.Invoke(target);
             }
@@ -265,11 +296,10 @@ namespace ConceptGames.FourMages
         }
 
         // Both bodies and the reach. A mage is about as wide as a skeleton.
-        private float AttackDistance() => settings.Radius * 2f + settings.Reach;
+        private float AttackDistance(in Enemy enemy) => enemy.Radius + settings.Skeleton.radius + settings.Reach;
 
         private void KeepApart(Mage[] mages)
         {
-            float apart = settings.Radius * 2f;
             for (int i = 0; i < Capacity; i++)
             {
                 if (!enemies[i].IsAlive)
@@ -278,21 +308,22 @@ namespace ConceptGames.FourMages
                 }
                 for (int j = i + 1; j < Capacity; j++)
                 {
-                    Separate(ref enemies[i], ref enemies[j], apart);
+                    Separate(ref enemies[i], ref enemies[j]);
                 }
                 foreach (Mage mage in mages)
                 {
-                    StayOutOf(ref enemies[i], mage, apart);
+                    StayOutOf(ref enemies[i], mage);
                 }
             }
         }
 
-        private void Separate(ref Enemy first, ref Enemy second, float apart)
+        private void Separate(ref Enemy first, ref Enemy second)
         {
             if (!second.IsAlive)
             {
                 return;
             }
+            float apart = first.Radius + second.Radius;
             Vector2 between = second.Position - first.Position;
             float squared = between.sqrMagnitude;
             if (squared >= apart * apart)
@@ -301,19 +332,22 @@ namespace ConceptGames.FourMages
             }
             float distance = Mathf.Sqrt(squared);
             Vector2 direction = distance > 0.001f ? between / distance : Vector2.right;
-            Vector2 correction = direction * ((apart - distance) * 0.5f);
+            // The bigger one hardly moves aside
+            float share = second.Radius / apart;
+            Vector2 correction = direction * (apart - distance);
             if (!first.IsDummy)
             {
-                first.Position = KeepInside(first.Position - correction);
+                first.Position = KeepInside(first.Position - correction * share);
             }
             if (!second.IsDummy)
             {
-                second.Position = KeepInside(second.Position + correction);
+                second.Position = KeepInside(second.Position + correction * (1f - share));
             }
         }
 
-        private void StayOutOf(ref Enemy enemy, Mage mage, float apart)
+        private void StayOutOf(ref Enemy enemy, Mage mage)
         {
+            float apart = enemy.Radius + settings.Skeleton.radius;
             Vector2 away = enemy.Position - mage.Position;
             if (mage.IsDown || enemy.IsDummy || away.sqrMagnitude >= apart * apart)
             {

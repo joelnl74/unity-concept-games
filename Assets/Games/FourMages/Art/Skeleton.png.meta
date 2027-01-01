@@ -5,6 +5,18 @@ TextureImporter:
   - first:
       213: 4354231566380549168
     second: Skeleton_0
+  - first:
+      213: -7000201611338815235
+    second: Skeleton_12
+  - first:
+      213: -4022789504429121826
+    second: Skeleton_13
+  - first:
+      213: 8650110944895953673
+    second: Skeleton_14
+  - first:
+      213: 4520074865302796247
+    second: Skeleton_15
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -171,8 +183,8 @@ TextureImporter:
       name: Skeleton_03
       rect:
         serializedVersion: 2
-        x: 0
-        y: 64
+        x: 72
+        y: 96
         width: 24
         height: 32
       alignment: 9
@@ -193,7 +205,7 @@ TextureImporter:
       name: Skeleton_04
       rect:
         serializedVersion: 2
-        x: 24
+        x: 0
         y: 64
         width: 24
         height: 32
@@ -215,7 +227,7 @@ TextureImporter:
       name: Skeleton_05
       rect:
         serializedVersion: 2
-        x: 48
+        x: 24
         y: 64
         width: 24
         height: 32
@@ -237,8 +249,8 @@ TextureImporter:
       name: Skeleton_06
       rect:
         serializedVersion: 2
-        x: 0
-        y: 32
+        x: 48
+        y: 64
         width: 24
         height: 32
       alignment: 9
@@ -259,8 +271,8 @@ TextureImporter:
       name: Skeleton_07
       rect:
         serializedVersion: 2
-        x: 24
-        y: 32
+        x: 72
+        y: 64
         width: 24
         height: 32
       alignment: 9
@@ -281,7 +293,7 @@ TextureImporter:
       name: Skeleton_08
       rect:
         serializedVersion: 2
-        x: 48
+        x: 0
         y: 32
         width: 24
         height: 32
@@ -303,8 +315,8 @@ TextureImporter:
       name: Skeleton_09
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 24
+        y: 32
         width: 24
         height: 32
       alignment: 9
@@ -325,8 +337,8 @@ TextureImporter:
       name: Skeleton_10
       rect:
         serializedVersion: 2
-        x: 24
-        y: 0
+        x: 48
+        y: 32
         width: 24
         height: 32
       alignment: 9
@@ -347,8 +359,8 @@ TextureImporter:
       name: Skeleton_11
       rect:
         serializedVersion: 2
-        x: 48
-        y: 0
+        x: 72
+        y: 32
         width: 24
         height: 32
       alignment: 9
@@ -361,6 +373,94 @@ TextureImporter:
       bones: []
       spriteID: 32fb7327afb16f1e0800000000000000
       internalID: -2164511808432914653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skeleton_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df8680029b94ade90800000000000000
+      internalID: -7000201611338815235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skeleton_13
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 0
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ede1556624e2c28c0800000000000000
+      internalID: -4022789504429121826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skeleton_14
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 0
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90bed3af21e5b0870800000000000000
+      internalID: 8650110944895953673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skeleton_15
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 0
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d77b8044288abe30800000000000000
+      internalID: 4520074865302796247
       vertices: []
       indices: 
       edges: []
@@ -391,6 +491,10 @@ TextureImporter:
       Skeleton_09: 7559754579681062580
       Skeleton_10: -3968840907078709152
       Skeleton_11: -2164511808432914653
+      Skeleton_12: -7000201611338815235
+      Skeleton_13: -4022789504429121826
+      Skeleton_14: 8650110944895953673
+      Skeleton_15: 4520074865302796247
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

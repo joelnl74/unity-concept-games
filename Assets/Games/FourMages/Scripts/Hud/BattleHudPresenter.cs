@@ -40,9 +40,11 @@ namespace ConceptGames.FourMages
             bool isNowOver = battle.IsOver && next.Phase != shown.Phase;
             shown = next;
             view.Render(next);
-            if (hasNewCombo)
+            // What the other mages do between them is not for you to read in the middle of a fight
+            BattleEvent combo = battle.LatestPartyCombo;
+            if (hasNewCombo && (combo.Slot == ownSlot || combo.SetterSlot == ownSlot))
             {
-                view.Announce(BattleHudViewModelMapper.MapCombo(battle.LatestPartyCombo));
+                view.Announce(BattleHudViewModelMapper.MapCombo(combo));
             }
             if (isNowOver)
             {

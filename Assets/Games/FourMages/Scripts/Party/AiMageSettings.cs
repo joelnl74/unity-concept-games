@@ -7,12 +7,31 @@ namespace ConceptGames.FourMages
         public float TypeSecondsMax;
         public float RestSecondsMin;
         public float RestSecondsMax;
-        public float StepInSeconds;
         public float AimError;
+        public float AnswerSeconds;
+        public float StepInSeconds;
+        public float FocusMetres;
+        public float FocusWeight;
         public int BigSpellCrowd;
+        public int HugeSpellCrowd;
         public float CastRange;
         public float FormationDistance;
+        public float FriendRoom;
+        public float PlayerRoom;
+        public float AimLineRoom;
+        public float WallRoom;
         public float FleeDistance;
         public int DodgeCrowd;
+        public float DodgeReach;
+        public float LookAheadMetres;
+        public float DecideSeconds;
+        public float DangerWeight;
+        public float WallWeight;
+        public float RoomWeight;
+        public float AimLineWeight;
+        public float PlaceWeight;
+        public float FreshMarkSeconds;
+        public float SameTargetMetres;
+        public float SameTargetShare;
     }
 }

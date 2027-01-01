@@ -27,7 +27,7 @@ namespace ConceptGames.FourMages.Tests
 
         public MageCommand Think(Battle battle, float deltaSeconds)
         {
-            var command = new MageCommand { AimPoint = self.AimPoint, Move = steering.Steer(battle) };
+            var command = new MageCommand { AimPoint = self.AimPoint, Move = steering.Steer(battle, deltaSeconds) };
             command.Dodge = steering.WantsToDodge;
             waitSeconds -= deltaSeconds;
             int target = FindTarget(battle);

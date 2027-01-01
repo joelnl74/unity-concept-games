@@ -4,13 +4,17 @@ namespace ConceptGames.FourMages
 {
     /// <summary>
     /// How the three AI mages play. They use the same controls as a player, so these are human limits:
-    /// how fast they type, how well they aim and how long they leave a mark to you.
+    /// how fast they type, how well they aim, how quickly they answer you and how much room they leave you.
     /// </summary>
     [CreateAssetMenu(menuName = "Concept Games/Four Mages/AI Mage", fileName = "AiMageConfig")]
     public sealed class AiMageConfig : ScriptableObject
     {
-        [SerializeField, Tooltip("The element each AI mage likes best, in the order of their places. Storm is left for the player.")]
+        private const int ElementCount = 4;
+
+        [SerializeField, Tooltip("The element each AI mage opens with in the first wave, in the order of their places.")]
         private Element[] favourites = { Element.Fire, Element.Water, Element.Earth };
+        [SerializeField, Tooltip("On: every wave they move on to the next element, so the one that is left for you changes too.")]
+        private bool changesEveryWave = true;
 
         [Header("Typing at human speed")]
         [SerializeField, Min(0.05f), Tooltip("Shortest time for one key press, seconds.")]
@@ -24,23 +28,66 @@ namespace ConceptGames.FourMages
         [SerializeField, Min(0f), Tooltip("How far an aimed spell can land from its target, metres.")]
         private float aimError = 0.35f;
 
-        [Header("Setting up for you")]
-        [SerializeField, Min(0f), Tooltip("They finish a friend's mark only when it has less than this left, seconds. Before that it is yours.")]
+        [Header("Playing together with you")]
+        [SerializeField, Min(0f), Tooltip("How long your mark stands before the nearest friend starts to finish it, seconds.")]
+        private float answerSeconds = 0.5f;
+        [SerializeField, Min(0f), Tooltip("They finish a mark of another AI mage only when it has less than this left, seconds. Before that it is yours.")]
         private float stepInSeconds = 1.4f;
+        [SerializeField, Min(0.1f), Tooltip("They prefer targets this close to where you aim, metres.")]
+        private float focusMetres = 6f;
+        [SerializeField, Min(0f), Tooltip("How much they prefer them. 4 counts as four extra enemies. 0: they do not look at your aim.")]
+        private float focusWeight = 5f;
         [SerializeField, Min(1), Tooltip("From this many enemies together they type their element twice.")]
         private int bigSpellCrowd = 5;
+        [SerializeField, Min(1), Tooltip("From this many enemies together they type their element three times.")]
+        private int hugeSpellCrowd = 11;
         [SerializeField, Min(1f), Tooltip("Farthest target they pick, metres.")]
         private float castRange = 10f;
+        [SerializeField, Min(0f), Tooltip("A mark of their own with more time left than this does not need renewing, seconds.")]
+        private float freshMarkSeconds = 2f;
+        [SerializeField, Min(0f), Tooltip("Two friends aim at the same crowd when their aims are this close, metres.")]
+        private float sameTargetMetres = 2.5f;
+        [SerializeField, Range(0f, 1f), Tooltip("How much a crowd is still worth when another friend already aims at it.")]
+        private float sameTargetShare = 0.25f;
 
         [Header("Moving")]
         [SerializeField, Min(0f), Tooltip("How far from you they like to stand, metres.")]
-        private float formationDistance = 3.5f;
-        [SerializeField, Min(0f), Tooltip("They walk away from enemies closer than this, metres.")]
-        private float fleeDistance = 3f;
+        private float formationDistance = 5f;
+        [SerializeField, Min(0.1f), Tooltip("They keep at least this far from each other, metres.")]
+        private float friendRoom = 3.5f;
+        [SerializeField, Min(0.1f), Tooltip("They keep at least this far from you, metres.")]
+        private float playerRoom = 3f;
+        [SerializeField, Min(0f), Tooltip("They step out of the line between you and where you aim. Half the width of that line, metres.")]
+        private float aimLineRoom = 1.3f;
+        [SerializeField, Min(0.1f), Tooltip("They keep at least this far from a wall, metres.")]
+        private float wallRoom = 4f;
+        [SerializeField, Min(0.1f), Tooltip("They walk away from enemies closer than this, metres.")]
+        private float fleeDistance = 3.5f;
         [SerializeField, Min(1), Tooltip("They dodge when this many enemies stand right beside them.")]
         private int dodgeCrowd = 3;
+        [SerializeField, Min(0f), Tooltip("An enemy counts as right beside them when its body is this close, metres.")]
+        private float dodgeReach = 1.02f;
+        [SerializeField, Min(0.1f), Tooltip("They judge the place this far ahead in every direction, metres.")]
+        private float lookAheadMetres = 1.6f;
+        [SerializeField, Min(0.02f), Tooltip("How often they choose a new direction, seconds.")]
+        private float decideSeconds = 0.12f;
+        [SerializeField, Min(0f), Tooltip("How much they mind enemies close by, compared with the other weights.")]
+        private float dangerWeight = 3f;
+        [SerializeField, Min(0f), Tooltip("How much they mind a wall close by.")]
+        private float wallWeight = 4f;
+        [SerializeField, Min(0f), Tooltip("How much they mind standing close to you or another friend.")]
+        private float roomWeight = 3f;
+        [SerializeField, Min(0f), Tooltip("How much they mind standing in your line of fire.")]
+        private float aimLineWeight = 1.5f;
+        [SerializeField, Min(0f), Tooltip("How much they want to be at their own side of you, for every metre away from it.")]
+        private float placeWeight = 0.12f;
 
-        public Element FavouriteOf(int aiIndex) => favourites[aiIndex % favourites.Length];
+        /// <param name="waveNumber">From 1. 0 is the practice.</param>
+        public Element FavouriteOf(int aiIndex, int waveNumber)
+        {
+            int moved = changesEveryWave ? Mathf.Max(0, waveNumber - 1) : 0;
+            return (Element)(((int)favourites[aiIndex % favourites.Length] + moved) % ElementCount);
+        }
 
         /// <summary>A plain copy for the brain, so that a fight never touches the asset.</summary>
         public AiMageSettings ToSettings()
@@ -51,13 +98,32 @@ namespace ConceptGames.FourMages
                 TypeSecondsMax = typeSecondsMax,
                 RestSecondsMin = restSecondsMin,
                 RestSecondsMax = restSecondsMax,
-                StepInSeconds = stepInSeconds,
                 AimError = aimError,
+                AnswerSeconds = answerSeconds,
+                StepInSeconds = stepInSeconds,
+                FocusMetres = focusMetres,
+                FocusWeight = focusWeight,
                 BigSpellCrowd = bigSpellCrowd,
+                HugeSpellCrowd = hugeSpellCrowd,
                 CastRange = castRange,
                 FormationDistance = formationDistance,
+                FriendRoom = friendRoom,
+                PlayerRoom = playerRoom,
+                AimLineRoom = aimLineRoom,
+                WallRoom = wallRoom,
                 FleeDistance = fleeDistance,
-                DodgeCrowd = dodgeCrowd
+                DodgeCrowd = dodgeCrowd,
+                DodgeReach = dodgeReach,
+                LookAheadMetres = lookAheadMetres,
+                DecideSeconds = decideSeconds,
+                DangerWeight = dangerWeight,
+                WallWeight = wallWeight,
+                RoomWeight = roomWeight,
+                AimLineWeight = aimLineWeight,
+                PlaceWeight = placeWeight,
+                FreshMarkSeconds = freshMarkSeconds,
+                SameTargetMetres = sameTargetMetres,
+                SameTargetShare = sameTargetShare
             };
         }
     }

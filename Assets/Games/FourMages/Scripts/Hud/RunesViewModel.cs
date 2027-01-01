@@ -2,31 +2,64 @@ using System;
 
 namespace ConceptGames.FourMages
 {
-    /// <summary>The elements you have typed and the spell they make.</summary>
+    /// <summary>The elements you have typed, the spell they make, and the friend's mark it would finish.</summary>
     public readonly struct RunesViewModel : IEquatable<RunesViewModel>
     {
-        public RunesViewModel(int count, Element first, Element second, SpellKind spell)
+        private readonly Element first;
+        private readonly Element second;
+        private readonly Element third;
+
+        public RunesViewModel(Mage mage, in SpellRecipe spell, in SpellRecipe foreseen, int friendSlot)
         {
-            Count = count;
-            First = first;
-            Second = second;
+            Count = mage.RuneCount;
+            first = mage.RuneAt(0);
+            second = mage.RuneAt(1);
+            third = mage.RuneAt(2);
             Spell = spell;
+            Foreseen = foreseen;
+            FriendSlot = friendSlot;
         }
 
+        /// <summary>0 to 3.</summary>
         public int Count { get; }
-        public Element First { get; }
-        public Element Second { get; }
 
         /// <summary>Means nothing while Count is 0.</summary>
-        public SpellKind Spell { get; }
+        public SpellRecipe Spell { get; }
+
+        /// <summary>What you and a friend make together by casting now. Means nothing without a friend.</summary>
+        public SpellRecipe Foreseen { get; }
+
+        /// <summary>The friend whose mark you would finish.</summary>
+        public int FriendSlot { get; }
+
+        public bool HasFriend => Count > 0 && FriendSlot >= 0;
+
+        public Element this[int index] => index switch
+        {
+            0 => first,
+            1 => second,
+            2 => third,
+            _ => throw new ArgumentOutOfRangeException(nameof(index))
+        };
+
+        /// <summary>The spell after one more key. With three typed, the first one falls out.</summary>
+        public SpellRecipe After(Element next) => Count switch
+        {
+            0 => new SpellRecipe(RecipeRules.Single(next), false),
+            1 => new SpellRecipe(RecipeRules.Combine(first, next), false),
+            2 => RecipeRules.Combine(first, second, next),
+            _ => RecipeRules.Combine(second, third, next)
+        };
 
         public bool Equals(RunesViewModel other)
         {
-            return Count == other.Count && First == other.First && Second == other.Second && Spell == other.Spell;
+            return Count == other.Count && first == other.first && second == other.second && third == other.third &&
+                FriendSlot == other.FriendSlot && Foreseen.Spell == other.Foreseen.Spell &&
+                Foreseen.IsCharged == other.Foreseen.IsCharged;
         }
 
         public override bool Equals(object obj) => obj is RunesViewModel other && Equals(other);
 
-        public override int GetHashCode() => HashCode.Combine(Count, First, Second, Spell);
+        public override int GetHashCode() => HashCode.Combine(Count, first, second, third, FriendSlot, Foreseen.Spell);
     }
 }

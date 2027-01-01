@@ -30,6 +30,9 @@ namespace ConceptGames.FourMages
         [SerializeField, Tooltip("On: lands where you aim. Off: bursts on the first enemy it touches.")]
         private bool fliesOver;
 
+        [SerializeField, Min(0f), Tooltip("Time between the cast and the hit, seconds. Everybody sees the place meanwhile. 0: it flies there from the staff.")]
+        private float fuseSeconds;
+
         [Header("Chain")]
         [SerializeField, Min(0), Tooltip("Enemies the lightning visits. 0: this spell is not a chain.")]
         private int chainJumps;
@@ -44,6 +47,10 @@ namespace ConceptGames.FourMages
         private float zoneDamagePerSecond;
         [SerializeField, Range(0.05f, 1f), Tooltip("Share of their speed that enemies keep in it.")]
         private float zoneSpeedShare = 1f;
+        [SerializeField, Min(0f), Tooltip("Lightning strikes per second on enemies standing in it.")]
+        private float zoneStrikesPerSecond;
+        [SerializeField, Min(0f), Tooltip("Damage of such a strike, points.")]
+        private float zoneStrikeDamage;
 
         public string Id => id;
         public string DisplayName => displayName;
@@ -67,7 +74,10 @@ namespace ConceptGames.FourMages
                 Zone = zone,
                 ZoneSeconds = zoneSeconds,
                 ZoneDamagePerSecond = zoneDamagePerSecond,
-                ZoneSpeedShare = zoneSpeedShare
+                ZoneSpeedShare = zoneSpeedShare,
+                ZoneStrikesPerSecond = zoneStrikesPerSecond,
+                ZoneStrikeDamage = zoneStrikeDamage,
+                FuseSeconds = fuseSeconds
             };
         }
     }

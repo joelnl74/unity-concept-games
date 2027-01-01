@@ -13,14 +13,34 @@ MonoBehaviour:
   m_Name: AiMageConfig
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.AiMageConfig
   favourites: 000000000100000003000000i
+  changesEveryWave: 1
   typeSecondsMin: 0.25
   typeSecondsMax: 0.45
-  restSecondsMin: 0.7
-  restSecondsMax: 1.3
+  restSecondsMin: 2
+  restSecondsMax: 3.3
   aimError: 0.35
-  stepInSeconds: 1.4
-  bigSpellCrowd: 5
+  answerSeconds: 0.5
+  stepInSeconds: 0.7
+  focusMetres: 6
+  focusWeight: 5
+  bigSpellCrowd: 6
+  hugeSpellCrowd: 14
   castRange: 10
-  formationDistance: 3.5
-  fleeDistance: 3
+  freshMarkSeconds: 2
+  sameTargetMetres: 2.5
+  sameTargetShare: 0.25
+  formationDistance: 4.5
+  friendRoom: 3.5
+  playerRoom: 3
+  aimLineRoom: 1.3
+  wallRoom: 4
+  fleeDistance: 3.5
   dodgeCrowd: 3
+  dodgeReach: 1.02
+  lookAheadMetres: 1.6
+  decideSeconds: 0.12
+  dangerWeight: 3
+  wallWeight: 4
+  roomWeight: 3
+  aimLineWeight: 1.5
+  placeWeight: 0.12

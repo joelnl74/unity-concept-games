@@ -2,21 +2,27 @@ using UnityEngine;
 
 namespace ConceptGames.FourMages
 {
-    /// <summary>The picture of one skeleton or dummy, with the mark above it.</summary>
+    /// <summary>The picture of one skeleton or dummy, with the mark and the warning.</summary>
     public sealed class EnemyView : MonoBehaviour
     {
         private const float SmallestStep = 0.005f;
+        private const float MarkBesideSign = -0.75f;
 
         [SerializeField] private SpriteRenderer body;
-        [SerializeField, Tooltip("Red, and only on while an attack is about to land.")]
-        private GameObject warning;
-        [SerializeField] private GameObject mark;
+        [SerializeField, Tooltip("Red on the floor, and only on while an attack is about to land.")]
+        private SpriteRenderer warning;
+        [SerializeField, Tooltip("The red sign above it, at the same time.")]
+        private SpriteRenderer warningSign;
+        [SerializeField, Tooltip("The edge of the warning once more, over the figures that stand in front of it.")]
+        private SpriteRenderer warningLine;
         [SerializeField, Tooltip("The shape and colour of the element.")]
-        private SpriteRenderer markShape;
-        [SerializeField, Tooltip("A ring in the colour of the mage who placed the mark. It runs out with the mark.")]
-        private SpriteRenderer markOwner;
+        private SpriteRenderer mark;
+        [SerializeField, Tooltip("In the colour of the mage who placed the mark. It runs out with the mark.")]
+        private SpriteRenderer markBar;
 
         private LookConfig look;
+        private float markHeight;
+        private EnemyKind kind;
         private Vector2 facing = Vector2.down;
         private float walkOffset;
 
@@ -26,25 +32,67 @@ namespace ConceptGames.FourMages
             walkOffset = clockOffset;
         }
 
-        /// <param name="markShare">How much of its time the mark has left, 0 to 1.</param>
-        public void Show(in Enemy enemy, float blend, float markShare)
+        /// <summary>Called when a new enemy takes this place.</summary>
+        public void Begin(EnemyKind newKind)
         {
-            transform.localPosition = Vector2.Lerp(enemy.PreviousPosition, enemy.Position, blend);
-            ShowBody(enemy);
-            body.color = enemy.HurtSeconds > 0f ? look.Hurt : enemy.IsDummy ? look.Dummy : look.Skeleton;
-            SetActive(warning, enemy.WarningSeconds > 0f);
-            bool isMarked = enemy.Mark.IsActive;
-            SetActive(mark, isMarked);
-            if (!isMarked)
+            kind = newKind;
+            if (kind == EnemyKind.Dummy)
             {
+                PlaceSigns(look.DummyMarkHeight);
                 return;
             }
-            markShape.sprite = look.MarkOf(enemy.Mark.Element);
-            markOwner.sprite = look.MarkRing.At(1f - markShare);
-            markOwner.color = look.OfPlayer(enemy.Mark.OwnerSlot);
+            EnemyLook own = look.OfEnemy(kind);
+            warning.sprite = own.Warning;
+            warningLine.sprite = own.WarningLine;
+            PlaceSigns(own.MarkHeight);
         }
 
-        private void ShowBody(in Enemy enemy)
+        /// <param name="markShare">How much of its time the mark has left, 0 to 1.</param>
+        /// <param name="showsMark">Off for an enemy whose neighbour already shows the same mark.</param>
+        public void Show(in Enemy enemy, float blend, float markShare, bool showsMark)
+        {
+            transform.localPosition = Vector2.Lerp(enemy.PreviousPosition, enemy.Position, blend);
+            bool isWarning = enemy.WarningSeconds > 0f;
+            ShowBody(enemy, isWarning);
+            body.color = ColourOf(enemy);
+            warning.enabled = isWarning;
+            // The mark steps aside, so that neither covers the other
+            MoveMark(isWarning ? MarkBesideSign : 0f);
+            warningSign.enabled = isWarning;
+            warningLine.enabled = isWarning;
+            mark.enabled = showsMark;
+            markBar.enabled = showsMark;
+            if (showsMark)
+            {
+                mark.sprite = look.MarkOf(enemy.Mark.Element);
+                markBar.sprite = look.MarkBar.At(1f - markShare);
+                markBar.color = look.OfPlayer(enemy.Mark.OwnerSlot);
+            }
+        }
+
+        private void PlaceSigns(float height)
+        {
+            markHeight = height;
+            warningSign.transform.localPosition = new Vector3(0f, height - 0.3f);
+        }
+
+        private void MoveMark(float aside)
+        {
+            mark.transform.localPosition = new Vector3(aside, markHeight);
+            markBar.transform.localPosition = new Vector3(aside, markHeight - 0.5f);
+        }
+
+        private Color ColourOf(in Enemy enemy)
+        {
+            if (enemy.HurtSeconds > 0f)
+            {
+                return look.Hurt;
+            }
+            Color own = enemy.IsDummy ? look.Dummy : look.Skeleton;
+            return enemy.Mark.IsActive ? Color.Lerp(own, look.OfElement(enemy.Mark.Element), look.MarkTint) : own;
+        }
+
+        private void ShowBody(in Enemy enemy, bool isWarning)
         {
             if (enemy.IsDummy)
             {
@@ -58,15 +106,8 @@ namespace ConceptGames.FourMages
             {
                 facing = step;
             }
-            body.sprite = look.SkeletonSheet.Pick(facing, isWalking, Time.time + walkOffset);
-        }
-
-        private static void SetActive(GameObject part, bool isOn)
-        {
-            if (part.activeSelf != isOn)
-            {
-                part.SetActive(isOn);
-            }
+            WalkSheet sheet = look.OfEnemy(kind).Sheet;
+            body.sprite = isWarning ? sheet.PickActing(facing) : sheet.Pick(facing, isWalking, Time.time + walkOffset);
         }
     }
 }

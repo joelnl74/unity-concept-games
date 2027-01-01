@@ -2,15 +2,22 @@ using UnityEngine;
 
 namespace ConceptGames.FourMages
 {
-    /// <summary>Where an AI mage walks: to a fallen friend, else near the player and away from skeletons.</summary>
+    /// <summary>
+    /// Where an AI mage walks. It looks at sixteen directions and at standing still, and takes the best place:
+    /// away from skeletons and walls, not on top of a friend, not in the way of the player's aim, and not too
+    /// far from the player. A fallen friend goes before all of that.
+    /// </summary>
     public sealed class AiMageSteering
     {
+        private const int DirectionCount = 16;
         private const float CloseEnough = 1f;
-        private const float DodgeReach = 1.4f;
-        private const float FleeWeight = 2.5f;
+        private const float TurnCost = 0.08f;
+        private const float SmallestGain = 0.05f;
 
         private readonly AiMageSettings settings;
         private readonly Mage self;
+        private Vector2 direction;
+        private float waitSeconds;
 
         public AiMageSteering(in AiMageSettings settings, Mage self)
         {
@@ -20,10 +27,9 @@ namespace ConceptGames.FourMages
 
         public bool WantsToDodge { get; private set; }
 
-        public Vector2 Steer(Battle battle)
+        public Vector2 Steer(Battle battle, float deltaSeconds)
         {
-            Vector2 away = Flee(battle, out int crowd);
-            WantsToDodge = crowd >= settings.DodgeCrowd && self.CanDodge;
+            WantsToDodge = self.CanDodge && CountBeside(battle) >= settings.DodgeCrowd;
             Mage fallen = FindFallenToHelp(battle);
             if (fallen != null)
             {
@@ -31,7 +37,120 @@ namespace ConceptGames.FourMages
                 WantsToDodge &= toFallen.magnitude > CloseEnough;
                 return toFallen.magnitude > CloseEnough ? toFallen.normalized : Vector2.zero;
             }
-            return Vector2.ClampMagnitude(away * FleeWeight + FollowParty(battle), 1f);
+            waitSeconds -= deltaSeconds;
+            if (waitSeconds <= 0f)
+            {
+                waitSeconds = settings.DecideSeconds;
+                direction = PickDirection(battle);
+            }
+            return direction;
+        }
+
+        private Vector2 PickDirection(Battle battle)
+        {
+            Mage leader = FindLeader(battle);
+            Vector2 best = Vector2.zero;
+            float bestCost = CostOf(battle, leader, self.Position) - SmallestGain;
+            for (int i = 0; i < DirectionCount; i++)
+            {
+                float angle = i * Mathf.PI * 2f / DirectionCount;
+                var tried = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                // Turning back costs a little, or a mage between two equal places trembles
+                float cost = CostOf(battle, leader, self.Position + tried * settings.LookAheadMetres) -
+                    TurnCost * Vector2.Dot(tried, direction);
+                if (cost < bestCost)
+                {
+                    bestCost = cost;
+                    best = tried;
+                }
+            }
+            return best;
+        }
+
+        private float CostOf(Battle battle, Mage leader, Vector2 place)
+        {
+            float cost = settings.DangerWeight * DangerAt(battle, place) + settings.WallWeight * WallAt(battle.ArenaHalfSize, place);
+            foreach (Mage other in battle.Mages)
+            {
+                if (other == self || other.IsDown)
+                {
+                    continue;
+                }
+                float room = other.IsHuman ? settings.PlayerRoom : settings.FriendRoom;
+                cost += settings.RoomWeight * Closeness((other.Position - place).magnitude, room);
+            }
+            if (leader == null)
+            {
+                return cost + settings.PlaceWeight * place.magnitude;
+            }
+            cost += settings.AimLineWeight * InAimLine(leader, place);
+            return cost + settings.PlaceWeight * Mathf.Max(0f, (PlaceBeside(leader) - place).magnitude - CloseEnough);
+        }
+
+        /// <summary>1 when it is right there, 0 from the given distance on.</summary>
+        private static float Closeness(float distance, float room)
+        {
+            float near = Mathf.Clamp01(1f - distance / room);
+            return near * near;
+        }
+
+        private float DangerAt(Battle battle, Vector2 place)
+        {
+            float danger = 0f;
+            Enemy[] enemies = battle.Crowd.Enemies;
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                ref readonly Enemy enemy = ref enemies[i];
+                if (enemy.IsAlive && !enemy.IsDummy)
+                {
+                    danger += Closeness((enemy.Position - place).magnitude - enemy.Radius, settings.FleeDistance);
+                }
+            }
+            return danger;
+        }
+
+        private float WallAt(Vector2 arenaHalfSize, Vector2 place)
+        {
+            float side = Closeness(Mathf.Max(0f, arenaHalfSize.x - Mathf.Abs(place.x)), settings.WallRoom);
+            float end = Closeness(Mathf.Max(0f, arenaHalfSize.y - Mathf.Abs(place.y)), settings.WallRoom);
+            return side + end;
+        }
+
+        private float InAimLine(Mage leader, Vector2 place)
+        {
+            Vector2 toAim = leader.AimPoint - leader.Position;
+            float length = toAim.magnitude;
+            if (length < 0.1f)
+            {
+                return 0f;
+            }
+            Vector2 along = toAim / length;
+            Vector2 toPlace = place - leader.Position;
+            float ahead = Vector2.Dot(toPlace, along);
+            if (ahead < 0f || ahead > length)
+            {
+                return 0f;
+            }
+            return Closeness((toPlace - along * ahead).magnitude, settings.AimLineRoom * 2f);
+        }
+
+        /// <summary>Every mage has its own side of the player, so they surround you at a distance instead of crowding you.</summary>
+        private Vector2 PlaceBeside(Mage leader)
+        {
+            float angle = (self.Slot - leader.Slot) * Mathf.PI * 2f / (Battle.PartySize - 1);
+            return leader.Position + new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * settings.FormationDistance;
+        }
+
+        private int CountBeside(Battle battle)
+        {
+            int count = 0;
+            foreach (Enemy enemy in battle.Crowd.Enemies)
+            {
+                bool isBeside = enemy.IsAlive && !enemy.IsDummy &&
+                    (enemy.Position - self.Position).magnitude - enemy.Radius < settings.DodgeReach;
+                count += isBeside ? 1 : 0;
+            }
+            return count;
         }
 
         /// <summary>Only the closest standing AI mage goes, so the others keep fighting.</summary>
@@ -62,51 +181,16 @@ namespace ConceptGames.FourMages
             return true;
         }
 
-        private Vector2 FollowParty(Battle battle)
-        {
-            Mage leader = FindLeader(battle);
-            if (leader == null)
-            {
-                return -self.Position * 0.1f;
-            }
-            float angle = (self.Slot - leader.Slot) * Mathf.PI * 0.5f;
-            var place = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * settings.FormationDistance;
-            Vector2 toPlace = leader.Position + place - self.Position;
-            return toPlace.magnitude > CloseEnough ? toPlace * 0.5f : Vector2.zero;
-        }
-
-        private static Mage FindLeader(Battle battle)
+        private Mage FindLeader(Battle battle)
         {
             foreach (Mage mage in battle.Mages)
             {
-                if (mage.IsHuman && !mage.IsDown)
+                if (mage.IsHuman && !mage.IsDown && mage != self)
                 {
                     return mage;
                 }
             }
             return null;
-        }
-
-        private Vector2 Flee(Battle battle, out int crowd)
-        {
-            Vector2 away = Vector2.zero;
-            crowd = 0;
-            foreach (Enemy enemy in battle.Crowd.Enemies)
-            {
-                if (!enemy.IsAlive || enemy.IsDummy)
-                {
-                    continue;
-                }
-                Vector2 fromEnemy = self.Position - enemy.Position;
-                float distance = fromEnemy.magnitude;
-                if (distance >= settings.FleeDistance)
-                {
-                    continue;
-                }
-                crowd += distance < DodgeReach ? 1 : 0;
-                away += fromEnemy / Mathf.Max(distance, 0.1f) * (1f - distance / settings.FleeDistance);
-            }
-            return away;
         }
     }
 }

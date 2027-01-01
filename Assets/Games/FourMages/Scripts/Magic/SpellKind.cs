@@ -1,6 +1,9 @@
 namespace ConceptGames.FourMages
 {
-    /// <summary>Every spell in the slice: one element, the same element twice, or a mixed pair.</summary>
+    /// <summary>
+    /// Every spell in the slice: one element, the same element two or three times, a mixed pair, or three
+    /// different elements. New ones go at the end, because the assets store the number.
+    /// </summary>
     public enum SpellKind
     {
         FireSmall,
@@ -16,6 +19,14 @@ namespace ConceptGames.FourMages
         Magma,
         ChainLightning,
         Mud,
-        Lodestone
+        Lodestone,
+        Firestorm,
+        TidalWave,
+        Tempest,
+        Earthquake,
+        Thunderstorm,
+        Geyser,
+        Meteor,
+        Maelstrom
     }
 }

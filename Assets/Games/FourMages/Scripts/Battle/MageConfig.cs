@@ -27,6 +27,10 @@ namespace ConceptGames.FourMages
         [SerializeField, Min(0f), Tooltip("Time from one dodge to the next, seconds.")]
         private float dodgeWaitSeconds = 0.8f;
 
+        [Header("Being hit")]
+        [SerializeField, Min(0f), Tooltip("Time after a hit in which nothing else hits this mage, seconds. Gives the player time to react.")]
+        private float hurtSafeSeconds = 0.4f;
+
         [Header("Falling and getting up")]
         [SerializeField, Min(0.1f), Tooltip("How long a friend stands beside a fallen mage, seconds.")]
         private float reviveSeconds = 3f;
@@ -50,6 +54,7 @@ namespace ConceptGames.FourMages
                 DodgeSpeed = dodgeSpeed,
                 DodgeSeconds = dodgeSeconds,
                 DodgeWaitSeconds = dodgeWaitSeconds,
+                HurtSafeSeconds = hurtSafeSeconds,
                 ReviveSeconds = reviveSeconds,
                 ReviveRange = reviveRange,
                 RevivedHealthShare = revivedHealthShare,

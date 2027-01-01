@@ -15,16 +15,19 @@ MonoBehaviour:
   id: spell.steam
   displayName: Steam
   kind: 8
-  damage: 6
+  damage: 10
   radius: 3.2
   aroundRadius: 3.6
   push: 2
   range: 12
   flightSpeed: 22
   fliesOver: 1
+  fuseSeconds: 0
   chainJumps: 0
   chainRange: 0
   zone: 1
   zoneSeconds: 4
   zoneDamagePerSecond: 4
   zoneSpeedShare: 0.8
+  zoneStrikesPerSecond: 0
+  zoneStrikeDamage: 0

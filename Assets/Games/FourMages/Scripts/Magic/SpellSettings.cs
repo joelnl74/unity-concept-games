@@ -17,5 +17,8 @@ namespace ConceptGames.FourMages
         public float ZoneSeconds;
         public float ZoneDamagePerSecond;
         public float ZoneSpeedShare;
+        public float ZoneStrikesPerSecond;
+        public float ZoneStrikeDamage;
+        public float FuseSeconds;
     }
 }

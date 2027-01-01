@@ -15,16 +15,19 @@ MonoBehaviour:
   id: spell.magma
   displayName: Magma
   kind: 10
-  damage: 8
+  damage: 12
   radius: 2.4
   aroundRadius: 3
   push: 2
   range: 12
   flightSpeed: 20
   fliesOver: 1
+  fuseSeconds: 0
   chainJumps: 0
   chainRange: 0
   zone: 2
   zoneSeconds: 5
   zoneDamagePerSecond: 12
   zoneSpeedShare: 0.6
+  zoneStrikesPerSecond: 0
+  zoneStrikeDamage: 0

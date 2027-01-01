@@ -24,21 +24,36 @@ MonoBehaviour:
   - {x: 3.4, y: 1.2}
   - {x: 4.6, y: 0.4}
   - {x: 4.9, y: 2}
-  - {x: 0, y: 3}
+  - {x: 0, y: 1.9}
   restSeconds: 4
   waves:
   - total: 12
+    runners: 0
+    brutes: 0
+    doors: 1
     atOnce: 12
     perSecond: 6
   - total: 40
-    atOnce: 30
+    runners: 8
+    brutes: 0
+    doors: 2
+    atOnce: 32
     perSecond: 8
-  - total: 70
-    atOnce: 50
+  - total: 75
+    runners: 14
+    brutes: 2
+    doors: 0
+    atOnce: 55
     perSecond: 12
-  - total: 110
-    atOnce: 75
+  - total: 125
+    runners: 24
+    brutes: 4
+    doors: 0
+    atOnce: 85
     perSecond: 16
-  - total: 170
-    atOnce: 100
+  - total: 190
+    runners: 40
+    brutes: 9
+    doors: 0
+    atOnce: 110
     perSecond: 25

@@ -21,7 +21,7 @@ namespace ConceptGames.FourMages
         [SerializeField] private BattleHudViewController hud;
 
         private readonly MageCommand[] commands = new MageCommand[Battle.PartySize];
-        private readonly AiMage[] brains = new AiMage[Battle.PartySize];
+        private AiParty friends;
         private DebugCommand[] debugCommands;
         private int ownSlot;
 
@@ -57,19 +57,14 @@ namespace ConceptGames.FourMages
         private void FixedUpdate()
         {
             commands[ownSlot] = input.NextCommand(Battle.Mages[ownSlot]);
-            for (int i = 0; i < brains.Length; i++)
-            {
-                if (brains[i] != null)
-                {
-                    commands[i] = brains[i].Think(Battle, Time.fixedDeltaTime);
-                }
-            }
+            friends.Think(Battle, commands, Time.fixedDeltaTime);
             Battle.Tick(commands, Time.fixedDeltaTime);
             view.PlayEvents();
         }
 
         private void Update()
         {
+            follow.LookAt(Battle.Mages[ownSlot].AimPoint);
             view.Show(Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime), Time.deltaTime);
         }
 
@@ -106,16 +101,7 @@ namespace ConceptGames.FourMages
                 swarmConfig.ToSettings(), spellBook.ToSettings());
             int seed = System.Environment.TickCount;
             Battle = new Battle(settings, slots.TakenSlots(), seed);
-            int aiIndex = 0;
-            foreach (Mage mage in Battle.Mages)
-            {
-                if (!mage.IsHuman)
-                {
-                    brains[mage.Slot] = new AiMage(
-                        aiConfig.ToSettings(), mage, aiConfig.FavouriteOf(aiIndex), seed + mage.Slot);
-                    aiIndex++;
-                }
-            }
+            friends = new AiParty(aiConfig, Battle, seed);
         }
 
         private void OnStartRequested()

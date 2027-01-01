@@ -6,10 +6,12 @@ namespace ConceptGames.FourMages
     public sealed class Mage
     {
         private readonly MageSettings settings;
+        private readonly Element[] runes = new Element[RecipeRules.LongestRecipe];
         private Vector2 dodgeDirection;
         private float castingSeconds;
         private float dodgingSeconds;
         private float dodgeWaitSeconds;
+        private float safeSeconds;
 
         public Mage(int slot, bool isHuman, in MageSettings settings, Vector2 position)
         {
@@ -40,38 +42,68 @@ namespace ConceptGames.FourMages
         /// <summary>Stands in steam, so enemies cannot find this mage.</summary>
         public bool IsHidden { get; set; }
 
-        /// <summary>How many elements are typed: 0, 1 or 2.</summary>
-        public int RuneCount { get; private set; }
-        public Element FirstRune { get; private set; }
-        public Element SecondRune { get; private set; }
+        /// <summary>The element this mage says it will use, so that its friends can plan. Empty for a player.</summary>
+        public Element? Attuned { get; private set; }
 
-        /// <summary>A third element pushes the first one out, so there is always a way to correct yourself.</summary>
+        /// <summary>How many elements are typed, 0 to 3.</summary>
+        public int RuneCount { get; private set; }
+
+        public Element RuneAt(int index) => runes[index];
+
+        /// <summary>True when every typed element is this one. Also true when nothing is typed.</summary>
+        public bool HasTypedOnly(Element element)
+        {
+            for (int i = 0; i < RuneCount; i++)
+            {
+                if (runes[i] != element)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        public bool HasTyped(Element element)
+        {
+            for (int i = 0; i < RuneCount; i++)
+            {
+                if (runes[i] == element)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>A fourth element pushes the first one out, so there is always a way to correct yourself.</summary>
         public void Type(Element element)
         {
             if (IsDown)
             {
                 return;
             }
-            if (RuneCount == 2)
+            if (RuneCount == runes.Length)
             {
-                FirstRune = SecondRune;
-                RuneCount = 1;
+                for (int i = 1; i < runes.Length; i++)
+                {
+                    runes[i - 1] = runes[i];
+                }
+                RuneCount--;
             }
-            if (RuneCount == 0)
-            {
-                FirstRune = element;
-            }
-            else
-            {
-                SecondRune = element;
-            }
+            runes[RuneCount] = element;
             RuneCount++;
         }
 
         /// <summary>The spell that the typed elements make. False when nothing is typed.</summary>
-        public bool TryGetSpell(out SpellKind spell)
+        public bool TryGetSpell(out SpellRecipe recipe)
         {
-            spell = RuneCount == 2 ? RecipeRules.Combine(FirstRune, SecondRune) : RecipeRules.Single(FirstRune);
+            recipe = RuneCount switch
+            {
+                3 => RecipeRules.Combine(runes[0], runes[1], runes[2]),
+                2 => new SpellRecipe(RecipeRules.Combine(runes[0], runes[1]), false),
+                1 => new SpellRecipe(RecipeRules.Single(runes[0]), false),
+                _ => default
+            };
             return RuneCount > 0;
         }
 
@@ -87,11 +119,13 @@ namespace ConceptGames.FourMages
             castingSeconds -= deltaSeconds;
             dodgingSeconds -= deltaSeconds;
             dodgeWaitSeconds -= deltaSeconds;
+            safeSeconds -= deltaSeconds;
             if (IsDown)
             {
                 return;
             }
             AimPoint = command.AimPoint;
+            Attuned = command.Attuned;
             Vector2 direction = Vector2.ClampMagnitude(command.Move, 1f);
             if (command.Dodge && CanDodge)
             {
@@ -103,14 +137,17 @@ namespace ConceptGames.FourMages
             Position = new Vector2(Mathf.Clamp(next.x, -limit.x, limit.x), Mathf.Clamp(next.y, -limit.y, limit.y));
         }
 
-        /// <summary>True when the hit landed. A dodging mage is never hit.</summary>
+        public void StandStill() => PreviousPosition = Position;
+
+        /// <summary>True when the hit landed. A dodging mage is never hit, and right after a hit there is a moment to get away.</summary>
         public bool TryHurt(float damage)
         {
-            if (IsDown || IsDodging)
+            if (IsDown || IsDodging || safeSeconds > 0f)
             {
                 return false;
             }
             Health = Mathf.Max(0f, Health - damage);
+            safeSeconds = settings.HurtSafeSeconds;
             if (Health <= 0f)
             {
                 IsDown = true;

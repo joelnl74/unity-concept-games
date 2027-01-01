@@ -17,14 +17,15 @@ MonoBehaviour:
   - Ember
   - Brook
   - Flint
-  downText: 'down: stand beside them'
+  friendDownText: 'down: stand beside them'
+  ownDownText: 'down: a friend is coming'
   practiceTitle: Practice yard
   practiceHint: 'Your friends mark the dummies. Hit a mark with a different element to finish it together.
 
     Press Enter when you are ready for the swarm.'
   controls: 'Move: W A S D
 
-    Type up to two elements: Q E R F
+    Type up to three elements: Q E R F
 
     Cast where you aim: left click
 
@@ -36,8 +37,11 @@ MonoBehaviour:
   restTitle: Get ready
   waveTitle: Wave {0} of {1}
   enemiesLeft: 'Skeletons left: {0}'
-  comboTitle: '{0} x2'
-  comboCredits: '{0} set it up, {1} finished it'
+  chargedSpell: Strong {0}
+  foreseen: '{0} with {1}'
+  comboTitle: '{0}!'
+  comboCredits: '{0} + {1}'
+  comboCreditsWithMarks: '{0} + {1}, {2} marks'
   wonTitle: The swarm is beaten
   lostTitle: All four mages are down
   results: 'Friends'' marks you finished: {0}
@@ -47,6 +51,8 @@ MonoBehaviour:
     Combos between the other mages: {2}
 
     Combos made alone: {3}
+
+    Most marks in one combo: {8}
 
     Marks nobody used: {4}
 

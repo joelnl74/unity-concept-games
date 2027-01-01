@@ -26,10 +26,14 @@ namespace ConceptGames.FourMages
         public int Kills { get; private set; }
         public float FightSeconds { get; private set; }
 
+        /// <summary>The most marks of friends that went into one combo.</summary>
+        public int MostMarks { get; private set; }
+
         public int PartyCombos => FinishedByPlayer + SetUpByPlayer + BetweenAiMages;
 
-        public void CountCombo(Mage setter, Mage finisher)
+        public void CountCombo(Mage setter, Mage finisher, int marks)
         {
+            MostMarks = System.Math.Max(MostMarks, marks);
             if (setter == finisher)
             {
                 Alone++;

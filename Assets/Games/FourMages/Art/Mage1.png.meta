@@ -1,7 +1,19 @@
 fileFormatVersion: 2
 guid: 14fe590445c9a374ab630338420a3a3a
 TextureImporter:
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      213: -5600309911379144111
+    second: Mage1_12
+  - first:
+      213: -1856695811288147429
+    second: Mage1_13
+  - first:
+      213: -1092618022447459196
+    second: Mage1_14
+  - first:
+      213: 7655930975136873979
+    second: Mage1_15
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -168,8 +180,8 @@ TextureImporter:
       name: Mage1_03
       rect:
         serializedVersion: 2
-        x: 0
-        y: 64
+        x: 72
+        y: 96
         width: 24
         height: 32
       alignment: 9
@@ -190,7 +202,7 @@ TextureImporter:
       name: Mage1_04
       rect:
         serializedVersion: 2
-        x: 24
+        x: 0
         y: 64
         width: 24
         height: 32
@@ -212,7 +224,7 @@ TextureImporter:
       name: Mage1_05
       rect:
         serializedVersion: 2
-        x: 48
+        x: 24
         y: 64
         width: 24
         height: 32
@@ -234,8 +246,8 @@ TextureImporter:
       name: Mage1_06
       rect:
         serializedVersion: 2
-        x: 0
-        y: 32
+        x: 48
+        y: 64
         width: 24
         height: 32
       alignment: 9
@@ -256,8 +268,8 @@ TextureImporter:
       name: Mage1_07
       rect:
         serializedVersion: 2
-        x: 24
-        y: 32
+        x: 72
+        y: 64
         width: 24
         height: 32
       alignment: 9
@@ -278,7 +290,7 @@ TextureImporter:
       name: Mage1_08
       rect:
         serializedVersion: 2
-        x: 48
+        x: 0
         y: 32
         width: 24
         height: 32
@@ -300,8 +312,8 @@ TextureImporter:
       name: Mage1_09
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 24
+        y: 32
         width: 24
         height: 32
       alignment: 9
@@ -322,8 +334,8 @@ TextureImporter:
       name: Mage1_10
       rect:
         serializedVersion: 2
-        x: 24
-        y: 0
+        x: 48
+        y: 32
         width: 24
         height: 32
       alignment: 9
@@ -344,8 +356,8 @@ TextureImporter:
       name: Mage1_11
       rect:
         serializedVersion: 2
-        x: 48
-        y: 0
+        x: 72
+        y: 32
         width: 24
         height: 32
       alignment: 9
@@ -358,6 +370,94 @@ TextureImporter:
       bones: []
       spriteID: 2048b6b154e4f7320800000000000000
       internalID: 2557849172089472002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage1_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 152952caec3b742b0800000000000000
+      internalID: -5600309911379144111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage1_13
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 0
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1ad6303ff0bb36e0800000000000000
+      internalID: -1856695811288147429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage1_14
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 0
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48454d092bd36d0f0800000000000000
+      internalID: -1092618022447459196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage1_15
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 0
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfd71f5b8a45f3a60800000000000000
+      internalID: 7655930975136873979
       vertices: []
       indices: 
       edges: []
@@ -388,6 +488,10 @@ TextureImporter:
       Mage1_09: -5711145072239697257
       Mage1_10: 1775245369249857789
       Mage1_11: 2557849172089472002
+      Mage1_12: -5600309911379144111
+      Mage1_13: -1856695811288147429
+      Mage1_14: -1092618022447459196
+      Mage1_15: 7655930975136873979
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

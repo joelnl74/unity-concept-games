@@ -46,6 +46,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.ImpactView
   picture: {fileID: 258665248735139196}
+  strength: 1
+  fadesOut: 0
 --- !u!212 &258665248735139196
 SpriteRenderer:
   serializedVersion: 3

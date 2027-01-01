@@ -35,11 +35,11 @@ namespace ConceptGames.FourMages
             }
             Crowd = new EnemyCrowd(settings.Enemy, settings.Swarm.ArenaHalfSize, Score, random);
             Crowd.MageHit += OnMageHit;
-            spells = new SpellField(settings, Crowd, Mages, Score, events);
+            spells = new SpellField(settings, Crowd, Mages, Score, events, random);
             waves = new WaveDirector(settings.Swarm, Crowd, random);
             foreach (Vector2 dummy in settings.Swarm.Dummies)
             {
-                Crowd.TrySpawn(dummy, true);
+                Crowd.TrySpawn(dummy, EnemyKind.Dummy);
             }
         }
 
@@ -68,6 +68,9 @@ namespace ConceptGames.FourMages
         /// <summary>The enemy a player pointed out. The AI mages go for it first.</summary>
         public EnemyId PointedOut { get; private set; }
 
+        /// <summary>How long a new mark stays, seconds.</summary>
+        public float MarkSeconds => settings.Combo.MarkSeconds;
+
         public SpellSettings SettingsOf(SpellKind spell) => settings.Spells[(int)spell];
 
         /// <summary>Ends the practice: the dummies go and the first wave gets ready.</summary>
@@ -87,6 +90,7 @@ namespace ConceptGames.FourMages
             events.Clear();
             if (IsOver)
             {
+                StandStill();
                 return;
             }
             for (int i = 0; i < PartySize; i++)
@@ -99,6 +103,28 @@ namespace ConceptGames.FourMages
             TickPhase(deltaSeconds);
             RememberPartyCombo();
             Changed?.Invoke();
+        }
+
+        /// <summary>How large the hit of this spell is when one mage casts it, metres.</summary>
+        public float RadiusOf(in SpellRecipe recipe) => spells.RadiusOf(recipe);
+
+        /// <summary>The friend's mark that this mage would finish by casting now, and what comes of it.</summary>
+        public bool TryForesee(Mage mage, out int enemyIndex, out SpellRecipe made)
+        {
+            return spells.TryForesee(mage, out enemyIndex, out made);
+        }
+
+        /// <summary>Where this spell would land if the mage cast it now.</summary>
+        public Vector2 FindLanding(Mage mage, in SpellRecipe recipe) => spells.FindLanding(mage, recipe);
+
+        /// <summary>After the fight nobody is between two steps any more, or the view would keep moving them.</summary>
+        private void StandStill()
+        {
+            foreach (Mage mage in Mages)
+            {
+                mage.StandStill();
+            }
+            Crowd.StandStill();
         }
 
         private static bool Contains(IReadOnlyList<int> slots, int slot)
@@ -137,12 +163,12 @@ namespace ConceptGames.FourMages
 
         private void Cast(Mage mage, bool isAround)
         {
-            bool hasSpell = mage.TryGetSpell(out SpellKind spell);
+            bool hasSpell = mage.TryGetSpell(out SpellRecipe recipe);
             if (mage.IsHuman)
             {
                 Score.CountCast(!hasSpell);
             }
-            AddMageEvent(hasSpell ? BattleEventKind.Cast : BattleEventKind.Miscast, mage, spell);
+            AddMageEvent(hasSpell ? BattleEventKind.Cast : BattleEventKind.Miscast, mage, recipe.Spell);
             if (!hasSpell)
             {
                 return;
@@ -150,11 +176,11 @@ namespace ConceptGames.FourMages
             mage.BeginCast();
             if (isAround)
             {
-                spells.CastAround(mage, spell);
+                spells.CastAround(mage, recipe);
             }
             else
             {
-                spells.CastForward(mage, spell);
+                spells.CastForward(mage, recipe);
             }
         }
 

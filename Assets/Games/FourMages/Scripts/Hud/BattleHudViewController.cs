@@ -44,7 +44,7 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
-            view = new BattleHudView(document.rootVisualElement, texts, spells, look, battle.WaveCount);
+            view = new BattleHudView(document.rootVisualElement, texts, spells, look, battle.WaveCount, ownSlot);
             presenter = new BattleHudPresenter(battle, view, ownSlot);
             presenter.RestartRequested += OnRestartRequested;
         }

@@ -1,0 +1,39 @@
+using UnityEngine;
+
+namespace ConceptGames.FourMages
+{
+    /// <summary>Plays short animations that run once, like a spell that lands or a skeleton that falls apart.</summary>
+    public sealed class StripPlayer
+    {
+        private readonly ImpactView[] views;
+        private int next;
+
+        public StripPlayer(ImpactView prefab, Transform parent, int count)
+        {
+            views = new ImpactView[count];
+            for (int i = 0; i < count; i++)
+            {
+                views[i] = Object.Instantiate(prefab, parent);
+                views[i].gameObject.SetActive(false);
+            }
+        }
+
+        /// <summary>When all are busy, the oldest one stops.</summary>
+        public void Play(SpriteStrip strip, Vector2 place, Color tint, float seconds)
+        {
+            views[next].Play(strip, place, tint, seconds);
+            next = (next + 1) % views.Length;
+        }
+
+        public void Tick(float deltaSeconds)
+        {
+            foreach (ImpactView view in views)
+            {
+                if (view.IsShown)
+                {
+                    view.Tick(deltaSeconds);
+                }
+            }
+        }
+    }
+}

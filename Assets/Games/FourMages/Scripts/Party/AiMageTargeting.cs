@@ -2,48 +2,83 @@ using UnityEngine;
 
 namespace ConceptGames.FourMages
 {
-    /// <summary>What an AI mage casts at: it sets enemies up for the player, and finishes a mark only when time runs out.</summary>
+    /// <summary>
+    /// What an AI mage casts at. It answers the player's marks, and sets up new ones close to where the player
+    /// aims, in an element that fits what the player is typing.
+    /// </summary>
     public sealed class AiMageTargeting
     {
-        private const float FreshMarkSeconds = 2f;
+        private const int ElementCount = 4;
+        // More than any crowd can be worth, so it always goes first
+        private const float PointedOutValue = 1000f;
 
         private readonly AiMageSettings settings;
         private readonly Mage self;
-        private readonly Element favourite;
 
-        public AiMageTargeting(in AiMageSettings settings, Mage self, Element favourite)
+        public AiMageTargeting(in AiMageSettings settings, Mage self)
         {
             this.settings = settings;
             this.self = self;
-            this.favourite = favourite;
         }
 
-        /// <summary>A friend's mark that is about to run out. It takes another element to finish it.</summary>
-        public bool TryFindMarkToFinish(Battle battle, out EnemyId target, out Element element)
+        /// <summary>The favourite, unless the player has already typed it: then a mark of it would be no use to them.</summary>
+        public Element PickOpener(Battle battle, Element favourite)
+        {
+            Mage player = FindPlayer(battle);
+            if (player == null || !player.HasTyped(favourite))
+            {
+                return favourite;
+            }
+            for (int i = 1; i < ElementCount; i++)
+            {
+                var other = (Element)(((int)favourite + i) % ElementCount);
+                if (!player.HasTyped(other))
+                {
+                    return other;
+                }
+            }
+            return favourite;
+        }
+
+        /// <summary>
+        /// A mark of the player that has stood for a moment, or a friend's that is about to run out.
+        /// It takes another element to finish it.
+        /// </summary>
+        public bool TryFindMarkToFinish(Battle battle, Element favourite, out EnemyId target, out Element element)
         {
             Enemy[] enemies = battle.Crowd.Enemies;
-            float best = settings.StepInSeconds;
+            float best = float.MaxValue;
             int found = -1;
             for (int i = 0; i < enemies.Length; i++)
             {
                 ref readonly Enemy enemy = ref enemies[i];
                 bool isFriends = enemy.IsAlive && enemy.Mark.IsActive && enemy.Mark.OwnerSlot != self.Slot;
-                if (isFriends && enemy.Mark.RemainingSeconds < best && IsInRange(enemy.Position))
+                if (!isFriends || !IsInRange(enemy.Position))
                 {
-                    best = enemy.Mark.RemainingSeconds;
+                    continue;
+                }
+                bool isPlayers = battle.Mages[enemy.Mark.OwnerSlot].IsHuman;
+                bool isOld = battle.MarkSeconds - enemy.Mark.RemainingSeconds >= settings.AnswerSeconds;
+                bool isMine = isPlayers && isOld && IsNearestHelper(battle, enemy.Position);
+                // The player's marks first, and of those the one that runs out first
+                float order = enemy.Mark.RemainingSeconds + (isMine ? 0f : battle.MarkSeconds);
+                if ((isMine || enemy.Mark.RemainingSeconds < settings.StepInSeconds) && order < best)
+                {
+                    best = order;
                     found = i;
                 }
             }
             target = found >= 0 ? battle.Crowd.IdOf(found) : default;
-            element = found >= 0 && enemies[found].Mark.Element == favourite ? Other(favourite) : favourite;
+            element = found >= 0 && enemies[found].Mark.Element == favourite ? Next(favourite) : favourite;
             return found >= 0;
         }
 
-        /// <summary>The thickest crowd that nobody else has marked, or the enemy the player pointed out.</summary>
-        public bool TryFindCrowd(Battle battle, out EnemyId target, out int crowdSize)
+        /// <summary>The thickest crowd that nobody else has marked or aims at, most of all where the player looks.</summary>
+        public bool TryFindCrowd(Battle battle, Element opener, int fewestRunes, out EnemyId target, out int crowdSize)
         {
             Enemy[] enemies = battle.Crowd.Enemies;
-            float radius = battle.SettingsOf(RecipeRules.Combine(favourite, favourite)).Radius;
+            Mage player = FindPlayer(battle);
+            float radius = RadiusOf(battle, opener, Mathf.Max(2, fewestRunes));
             float best = 0f;
             target = default;
             crowdSize = 0;
@@ -53,10 +88,21 @@ namespace ConceptGames.FourMages
                 {
                     continue;
                 }
-                int count = CountFresh(enemies, enemies[i].Position, radius);
-                float distance = (enemies[i].Position - self.Position).magnitude;
+                Vector2 place = enemies[i].Position;
+                int count = CountFresh(enemies, place, radius, opener);
                 bool isPointedOut = battle.PointedOut.Index == i && battle.PointedOut.IsAlive(enemies);
-                float value = count <= 0 ? 0f : count + (isPointedOut ? 100f : 0f) + 1f - distance / settings.CastRange;
+                if (count <= 0 && !isPointedOut)
+                {
+                    continue;
+                }
+                float value = count + 1f - (place - self.Position).magnitude / settings.CastRange;
+                if (player != null)
+                {
+                    float toAim = (player.AimPoint - place).magnitude;
+                    value += settings.FocusWeight * Mathf.Clamp01(1f - toAim / settings.FocusMetres);
+                }
+                value *= IsTakenByAFriend(battle, place) ? settings.SameTargetShare : 1f;
+                value += isPointedOut ? PointedOutValue : 0f;
                 if (value > best)
                 {
                     best = value;
@@ -67,31 +113,83 @@ namespace ConceptGames.FourMages
             return best > 0f;
         }
 
-        /// <summary>True when a hit here would use up a mark that the player can still finish.</summary>
-        public bool WouldStealCombo(Battle battle, Vector2 centre, float radius)
+        /// <summary>
+        /// True when a hit here would use up a mark that the player can still finish. Never for the enemy that a
+        /// player pointed out: that one they asked for.
+        /// </summary>
+        public bool WouldStealCombo(Battle battle, EnemyId target, Vector2 centre, float radius, Element opener)
         {
-            return CountFresh(battle.Crowd.Enemies, centre, radius) < 0;
+            bool isPointedOut = battle.PointedOut.IsAlive(battle.Crowd.Enemies) && battle.PointedOut.Index == target.Index;
+            return !isPointedOut && CountFresh(battle.Crowd.Enemies, centre, radius, opener) < 0;
+        }
+
+        /// <summary>How large the spell of this many runes of one element is, metres.</summary>
+        public float RadiusOf(Battle battle, Element element, int runes)
+        {
+            SpellRecipe recipe = runes >= RecipeRules.LongestRecipe
+                ? RecipeRules.Combine(element, element, element)
+                : new SpellRecipe(runes == 2 ? RecipeRules.Combine(element, element) : RecipeRules.Single(element), false);
+            return battle.RadiusOf(recipe);
         }
 
         /// <summary>Enemies here without a fresh mark. -1 when a mark of another element is among them.</summary>
-        private int CountFresh(Enemy[] enemies, Vector2 centre, float radius)
+        private int CountFresh(Enemy[] enemies, Vector2 centre, float radius, Element opener)
         {
             int count = 0;
-            float reach = (radius + 0.5f) * (radius + 0.5f);
             for (int i = 0; i < enemies.Length; i++)
             {
                 ref readonly Enemy enemy = ref enemies[i];
-                if (!enemy.IsAlive || (enemy.Position - centre).sqrMagnitude > reach)
+                float reach = radius + enemy.Radius;
+                if (!enemy.IsAlive || (enemy.Position - centre).sqrMagnitude > reach * reach)
                 {
                     continue;
                 }
-                if (enemy.Mark.IsActive && enemy.Mark.Element != favourite)
+                if (enemy.Mark.IsActive && enemy.Mark.Element != opener)
                 {
                     return -1;
                 }
-                count += enemy.Mark.RemainingSeconds < FreshMarkSeconds ? 1 : 0;
+                count += enemy.Mark.RemainingSeconds < settings.FreshMarkSeconds ? 1 : 0;
             }
             return count;
+        }
+
+        private bool IsTakenByAFriend(Battle battle, Vector2 place)
+        {
+            foreach (Mage mage in battle.Mages)
+            {
+                bool isBusy = mage != self && !mage.IsHuman && !mage.IsDown && mage.RuneCount > 0;
+                if (isBusy && (mage.AimPoint - place).magnitude < settings.SameTargetMetres)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private bool IsNearestHelper(Battle battle, Vector2 place)
+        {
+            float own = (self.Position - place).sqrMagnitude;
+            foreach (Mage mage in battle.Mages)
+            {
+                bool canHelp = mage != self && !mage.IsHuman && !mage.IsDown;
+                if (canHelp && (mage.Position - place).sqrMagnitude < own)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static Mage FindPlayer(Battle battle)
+        {
+            foreach (Mage mage in battle.Mages)
+            {
+                if (mage.IsHuman && !mage.IsDown)
+                {
+                    return mage;
+                }
+            }
+            return null;
         }
 
         private bool IsInRange(Vector2 position)
@@ -99,6 +197,6 @@ namespace ConceptGames.FourMages
             return (position - self.Position).sqrMagnitude <= settings.CastRange * settings.CastRange;
         }
 
-        private static Element Other(Element element) => (Element)(((int)element + 1) % 4);
+        private static Element Next(Element element) => (Element)(((int)element + 1) % ElementCount);
     }
 }

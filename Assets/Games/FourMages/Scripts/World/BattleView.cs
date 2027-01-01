@@ -12,10 +12,13 @@ namespace ConceptGames.FourMages
         [SerializeField] private Transform enemyParent;
         [SerializeField] private SpellEffectsView spells;
         [SerializeField] private BattleEffectsView effects;
+        [SerializeField] private AimView aim;
 
         private Battle battle;
         private float markSeconds;
         private EnemyView[] enemies;
+        private readonly int[] generations = new int[EnemyCrowd.Capacity];
+        private readonly bool[] showsMark = new bool[EnemyCrowd.Capacity];
 
         public LookConfig Look => look;
 
@@ -33,9 +36,11 @@ namespace ConceptGames.FourMages
                 enemies[i] = Instantiate(enemyPrefab, enemyParent);
                 enemies[i].Init(look, i * 0.37f);
                 enemies[i].gameObject.SetActive(false);
+                generations[i] = -1;
             }
             spells.Init(battle, look, ownSlot);
             effects.Init(battle, look, ownSlot);
+            aim.Init(battle, look, ownSlot);
         }
 
         public void PlayEvents()
@@ -51,6 +56,7 @@ namespace ConceptGames.FourMages
             {
                 mages[i].Show(battle.Mages[i], blend);
             }
+            PickMarks(aim.Show());
             for (int i = 0; i < enemies.Length; i++)
             {
                 ref readonly Enemy enemy = ref battle.Crowd.Enemies[i];
@@ -60,11 +66,33 @@ namespace ConceptGames.FourMages
                 }
                 if (enemy.IsAlive)
                 {
-                    enemies[i].Show(enemy, blend, enemy.Mark.RemainingSeconds / markSeconds);
+                    if (generations[i] != enemy.Generation)
+                    {
+                        generations[i] = enemy.Generation;
+                        enemies[i].Begin(enemy.Kind);
+                    }
+                    enemies[i].Show(enemy, blend, enemy.Mark.RemainingSeconds / markSeconds, showsMark[i]);
                 }
             }
             spells.Show(blend, deltaSeconds);
             effects.Show(deltaSeconds);
+        }
+
+        /// <summary>A group with the same mark shows it once, so that the marks do not cover the fight.</summary>
+        private void PickMarks(int foreseenIndex)
+        {
+            Enemy[] crowd = battle.Crowd.Enemies;
+            float spacing = look.MarkSpacing * look.MarkSpacing;
+            for (int i = 0; i < crowd.Length; i++)
+            {
+                showsMark[i] = crowd[i].IsAlive && crowd[i].Mark.IsActive;
+                for (int j = 0; j < i && showsMark[i] && i != foreseenIndex; j++)
+                {
+                    bool isSame = showsMark[j] && crowd[j].Mark.Element == crowd[i].Mark.Element &&
+                        crowd[j].Mark.OwnerSlot == crowd[i].Mark.OwnerSlot;
+                    showsMark[i] = !isSame || (crowd[j].Position - crowd[i].Position).sqrMagnitude > spacing;
+                }
+            }
         }
     }
 }

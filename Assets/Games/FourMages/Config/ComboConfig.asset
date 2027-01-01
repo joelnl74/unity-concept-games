@@ -13,5 +13,10 @@ MonoBehaviour:
   m_Name: ComboConfig
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.ComboConfig
   markSeconds: 5
-  partyPower: 2
+  partyPower: 2.4
   partySizeShare: 1.3
+  alonePower: 0.42
+  chargedPower: 1.5
+  chargedSizeShare: 1.2
+  powerPerExtraMark: 0.1
+  largestMarkBonus: 0.5

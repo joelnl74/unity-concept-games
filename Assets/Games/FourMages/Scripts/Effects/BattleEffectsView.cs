@@ -100,21 +100,17 @@ namespace ConceptGames.FourMages
             Mage mage = battle.Mages[cast.Slot];
             Vector2 tip = mage.Position + Vector2.up * StaffHeight +
                 (mage.AimPoint - mage.Position).normalized * StaffMetres;
-            (Element first, Element second) = RecipeRules.Parts(cast.Spell);
-            particles.Emit(effects.Of(first).Casting, tip, 0.15f, ShareOf(cast.Slot));
-            if (second != first)
+            foreach (Element element in RecipeRules.ElementsOf(cast.Spell))
             {
-                particles.Emit(effects.Of(second).Casting, tip, 0.15f, ShareOf(cast.Slot));
+                particles.Emit(effects.Of(element).Casting, tip, 0.15f, ShareOf(cast.Slot));
             }
         }
 
         private void PlayBurst(in BattleEvent burst)
         {
-            (Element first, Element second) = RecipeRules.Parts(burst.Spell);
-            PlayLanding(effects.Of(first), burst);
-            if (second != first)
+            foreach (Element element in RecipeRules.ElementsOf(burst.Spell))
             {
-                PlayLanding(effects.Of(second), burst);
+                PlayLanding(effects.Of(element), burst);
             }
             if (burst.Slot == ownSlot)
             {
@@ -167,15 +163,13 @@ namespace ConceptGames.FourMages
         {
             foreach (SpellFlight flight in battle.Flights)
             {
-                if (!flight.IsActive)
+                if (!flight.IsActive || flight.IsFalling)
                 {
                     continue;
                 }
-                (Element first, Element second) = RecipeRules.Parts(flight.Spell);
-                DropTrail(effects.Of(first), flight, deltaSeconds);
-                if (second != first)
+                foreach (Element element in RecipeRules.ElementsOf(flight.Spell))
                 {
-                    DropTrail(effects.Of(second), flight, deltaSeconds);
+                    DropTrail(effects.Of(element), flight, deltaSeconds);
                 }
             }
         }

@@ -2,33 +2,52 @@ using UnityEngine;
 
 namespace ConceptGames.FourMages
 {
-    /// <summary>The picture of one mage in the robe of the player, with the typed elements and, for your own mage, the white arrow.</summary>
+    /// <summary>The picture of one mage in the robe of the player, with the typed elements and the ring under your own feet.</summary>
     public sealed class MageView : MonoBehaviour
     {
-        private const float HiddenStrength = 0.45f;
+        private const float HiddenStrength = 0.6f;
+        private const float BeaconFramesPerSecond = 6f;
+        private const float PlateBorder = 0.25f;
 
         [SerializeField, Tooltip("Turns on its side when the mage falls.")]
         private Transform figure;
         [SerializeField] private SpriteRenderer body;
         [SerializeField, Tooltip("Points to where the mage aims.")]
         private Transform staff;
+        [SerializeField, Tooltip("Under the feet, in the colour of the player.")]
+        private SpriteRenderer ring;
         [SerializeField, Tooltip("Only above your own mage.")]
         private GameObject ownArrow;
-        [SerializeField] private SpriteRenderer firstRune;
-        [SerializeField] private SpriteRenderer secondRune;
-        [SerializeField, Tooltip("Grows while a friend helps this mage up.")]
-        private Transform reviveDisc;
+        [SerializeField, Tooltip("The typed elements, from left to right.")]
+        private SpriteRenderer[] runes;
+        [SerializeField, Tooltip("Behind the typed elements, so that nobody takes them for marks on an enemy.")]
+        private SpriteRenderer runePlate;
+        [SerializeField, Min(0f), Tooltip("Metres between two typed elements of your own mage.")]
+        private float runeSpacing = 1f;
+        [SerializeField, Min(0f), Tooltip("The same for your friends, who get smaller ones.")]
+        private float friendRuneSpacing = 0.75f;
+        [SerializeField, Tooltip("Stands above a fallen mage, so that everybody finds it.")]
+        private SpriteRenderer beacon;
+        [SerializeField, Tooltip("Fills while a friend helps this mage up.")]
+        private SpriteRenderer reviveRing;
 
         private LookConfig look;
         private WalkSheet sheet;
         private float walkOffset;
+        private bool isOwn;
 
-        public void Init(LookConfig lookConfig, int slot, bool isOwn)
+        public void Init(LookConfig lookConfig, int slot, bool isOwnMage)
         {
+            isOwn = isOwnMage;
             look = lookConfig;
             sheet = look.MageSheet(slot);
             walkOffset = slot * 0.13f;
             ownArrow.SetActive(isOwn);
+            ring.sprite = isOwn ? look.OwnRing : look.FriendRing;
+            ring.color = look.OfPlayer(slot);
+            beacon.color = look.OfPlayer(slot);
+            reviveRing.color = look.OfPlayer(slot);
+            runePlate.color = look.OfPlayer(slot);
         }
 
         /// <param name="blend">How far between the last two steps of the fight, 0 to 1.</param>
@@ -36,24 +55,47 @@ namespace ConceptGames.FourMages
         {
             transform.localPosition = Vector2.Lerp(mage.PreviousPosition, mage.Position, blend);
             figure.localRotation = Quaternion.Euler(0f, 0f, mage.IsDown ? 90f : 0f);
-            bool isFaint = mage.IsDown || mage.IsHidden || mage.IsDodging;
+            bool isFaint = !mage.IsDown && (mage.IsHidden || mage.IsDodging);
             body.color = new Color(1f, 1f, 1f, isFaint ? HiddenStrength : 1f);
             Vector2 toAim = mage.AimPoint - mage.Position;
             bool isWalking = mage.Position != mage.PreviousPosition;
-            body.sprite = sheet.Pick(mage.IsDown ? Vector2.down : toAim, isWalking, Time.time + walkOffset);
+            body.sprite = mage.IsCasting && !mage.IsDown
+                ? sheet.PickActing(toAim)
+                : sheet.Pick(mage.IsDown ? Vector2.down : toAim, isWalking, Time.time + walkOffset);
             staff.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(toAim.y, toAim.x) * Mathf.Rad2Deg);
             staff.gameObject.SetActive(!mage.IsDown);
-            ShowRune(firstRune, mage.RuneCount > 0, mage.FirstRune);
-            ShowRune(secondRune, mage.RuneCount > 1, mage.SecondRune);
-            reviveDisc.localScale = Vector3.one * (mage.IsDown ? mage.RevivedShare * 2f : 0f);
+            ring.enabled = !mage.IsDown;
+            ShowRunes(mage);
+            ShowFallen(mage);
         }
 
-        private void ShowRune(SpriteRenderer rune, bool isTyped, Element element)
+        private void ShowRunes(Mage mage)
         {
-            rune.enabled = isTyped;
-            if (isTyped)
+            float spacing = isOwn ? runeSpacing : friendRuneSpacing;
+            runePlate.enabled = mage.RuneCount > 0;
+            runePlate.size = new Vector2(mage.RuneCount * spacing + PlateBorder, spacing + PlateBorder);
+            for (int i = 0; i < runes.Length; i++)
             {
-                rune.sprite = look.ShapeOf(element);
+                bool isTyped = i < mage.RuneCount;
+                runes[i].enabled = isTyped;
+                if (isTyped)
+                {
+                    runes[i].sprite = isOwn ? look.ShapeOf(mage.RuneAt(i)) : look.MarkOf(mage.RuneAt(i));
+                    Vector3 place = runes[i].transform.localPosition;
+                    place.x = (i - (mage.RuneCount - 1) * 0.5f) * spacing;
+                    runes[i].transform.localPosition = place;
+                }
+            }
+        }
+
+        private void ShowFallen(Mage mage)
+        {
+            beacon.enabled = mage.IsDown;
+            reviveRing.enabled = mage.IsDown;
+            if (mage.IsDown)
+            {
+                beacon.sprite = look.Beacon.Loop(Time.time, BeaconFramesPerSecond);
+                reviveRing.sprite = look.ReviveRing.At(mage.RevivedShare);
             }
         }
     }

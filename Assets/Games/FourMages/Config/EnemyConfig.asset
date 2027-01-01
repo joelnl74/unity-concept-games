@@ -12,14 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae46e5b909270474bb602720924e2219, type: 3}
   m_Name: EnemyConfig
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.EnemyConfig
-  skeletonHealth: 45
+  skeletonHealth: 60
   dummyHealth: 200
   radius: 0.38
-  speed: 4
+  speed: 4.4
   speedSpread: 0.25
-  damage: 9
+  runner:
+    health: 26
+    radius: 0.34
+    speed: 6.4
+    damage: 6
+    warningSeconds: 0.5
+    pushShare: 1
+  brute:
+    health: 400
+    radius: 0.7
+    speed: 2.5
+    damage: 26
+    warningSeconds: 0.9
+    pushShare: 0.25
+  damage: 12
   reach: 0.5
-  warningSeconds: 0.45
+  warningSeconds: 0.6
   attackWaitSeconds: 1.1
+  attackersPerMage: 3
   pushFadePerSecond: 6
   staggerSpeed: 3

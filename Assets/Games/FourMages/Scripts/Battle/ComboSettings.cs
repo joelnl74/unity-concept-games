@@ -6,5 +6,10 @@ namespace ConceptGames.FourMages
         public float MarkSeconds;
         public float PartyPower;
         public float PartySizeShare;
+        public float AlonePower;
+        public float ChargedPower;
+        public float ChargedSizeShare;
+        public float PowerPerExtraMark;
+        public float LargestMarkBonus;
     }
 }

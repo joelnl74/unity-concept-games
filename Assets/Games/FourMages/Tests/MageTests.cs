@@ -8,15 +8,16 @@ namespace ConceptGames.FourMages.Tests
         private static readonly SwarmWave[] OneSkeleton = { new SwarmWave { total = 1, atOnce = 1, perSecond = 10f } };
 
         [Test]
-        public void Type_ThirdElement_PushesTheFirstOneOut()
+        public void Type_FourthElement_PushesTheFirstOneOut()
         {
             Battle battle = TestFight.Create();
             TestFight.Tick(battle, 0, new MageCommand { Rune = Element.Fire });
             TestFight.Tick(battle, 0, new MageCommand { Rune = Element.Water });
             TestFight.Tick(battle, 0, new MageCommand { Rune = Element.Storm });
+            TestFight.Tick(battle, 0, new MageCommand { Rune = Element.Earth });
 
-            Assert.IsTrue(battle.Mages[0].TryGetSpell(out SpellKind spell));
-            Assert.AreEqual(SpellKind.ChainLightning, spell);
+            Assert.IsTrue(battle.Mages[0].TryGetSpell(out SpellRecipe recipe));
+            Assert.AreEqual(SpellKind.Maelstrom, recipe.Spell);
         }
 
         [Test]

@@ -15,5 +15,8 @@ namespace ConceptGames.FourMages
         public bool CastAround;
         public bool Dodge;
         public bool PointOut;
+
+        /// <summary>Only from AI mages: the element they will open with, shown in the list of the party.</summary>
+        public Element? Attuned;
     }
 }

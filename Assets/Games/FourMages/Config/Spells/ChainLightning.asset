@@ -15,16 +15,19 @@ MonoBehaviour:
   id: spell.chainlightning
   displayName: Chain lightning
   kind: 11
-  damage: 12
+  damage: 18
   radius: 2
   aroundRadius: 4
   push: 1
   range: 12
   flightSpeed: 34
   fliesOver: 0
+  fuseSeconds: 0
   chainJumps: 6
   chainRange: 3.5
   zone: 0
   zoneSeconds: 4
   zoneDamagePerSecond: 0
   zoneSpeedShare: 1
+  zoneStrikesPerSecond: 0
+  zoneStrikeDamage: 0

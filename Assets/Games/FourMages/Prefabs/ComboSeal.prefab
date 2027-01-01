@@ -9,8 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 437185841074610176}
+  - component: {fileID: 6599152973299604932}
   - component: {fileID: 5298433131038593427}
-  - component: {fileID: 5636337410469165028}
   m_Layer: 0
   m_Name: ComboSeal
   m_TagString: Untagged
@@ -33,6 +33,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6599152973299604932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4536863613792213087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41f3eb2d18fb5f5469ce3bdd43111f8d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.ImpactView
+  picture: {fileID: 5298433131038593427}
+  strength: 0.55
+  fadesOut: 1
 --- !u!212 &5298433131038593427
 SpriteRenderer:
   serializedVersion: 3
@@ -82,7 +97,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -20
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 5bdeaf4761cb4a64cb8626437f039d47, type: 3}
+  m_Sprite: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -90,20 +105,6 @@ SpriteRenderer:
   m_Size: {x: 1, y: 1}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!114 &5636337410469165028
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4536863613792213087}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0a1d46f533e13249a1c0a1d781529e9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.FadingShape
-  shape: {fileID: 5298433131038593427}
-  turning: 40

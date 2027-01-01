@@ -12,8 +12,14 @@ namespace ConceptGames.FourMages
         public Vector2 To;
         public float Radius;
 
+        /// <summary>Only for an enemy that died: what it was.</summary>
+        public EnemyKind Enemy;
+
         /// <summary>Only for a combo: the mage whose mark was finished.</summary>
         public int SetterSlot;
+
+        /// <summary>Only for a combo: how many marks of friends went into it.</summary>
+        public int Marks;
 
         public bool IsPartyCombo => Kind == BattleEventKind.Combo && SetterSlot != Slot;
     }

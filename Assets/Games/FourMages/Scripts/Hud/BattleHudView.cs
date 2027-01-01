@@ -8,22 +8,30 @@ namespace ConceptGames.FourMages
     public sealed class BattleHudView : IBattleHudView, IDisposable
     {
         private const string HiddenClass = "is-hidden";
+        private const string AsideClass = "top--side";
         private const string DownClass = "mage--down";
         private const string FadedClass = "combo--faded";
-        private const long ComboMilliseconds = 1600;
+        private const string SharedClass = "casting--shared";
+        private const long ComboMilliseconds = 1100;
+        private const int ElementCount = 4;
 
         private readonly HudTexts texts;
         private readonly SpellBook spells;
         private readonly LookConfig look;
         private readonly int waveCount;
+        private readonly int ownSlot;
         private readonly VisualElement[] rows = new VisualElement[Battle.PartySize];
         private readonly VisualElement[] fills = new VisualElement[Battle.PartySize];
         private readonly Label[] states = new Label[Battle.PartySize];
         private readonly Label title;
         private readonly Label subtitle;
         private readonly Label controls;
-        private readonly VisualElement firstRune;
-        private readonly VisualElement secondRune;
+        private readonly VisualElement recipes;
+        private readonly VisualElement top;
+        private readonly VisualElement casting;
+        private readonly VisualElement[] runes = new VisualElement[RecipeRules.LongestRecipe];
+        private readonly VisualElement[] attuned = new VisualElement[Battle.PartySize];
+        private readonly Label[] nextSpells = new Label[ElementCount];
         private readonly Label spellName;
         private readonly VisualElement combo;
         private readonly Label comboTitle;
@@ -34,18 +42,24 @@ namespace ConceptGames.FourMages
         private readonly Button restart;
         private readonly IVisualElementScheduledItem comboFade;
 
-        public BattleHudView(VisualElement root, HudTexts texts, SpellBook spells, LookConfig look, int waveCount)
+        public BattleHudView(VisualElement root, HudTexts texts, SpellBook spells, LookConfig look, int waveCount, int ownSlot)
         {
             this.texts = texts;
             this.spells = spells;
             this.look = look;
             this.waveCount = waveCount;
+            this.ownSlot = ownSlot;
             title = root.Q<Label>("title");
             subtitle = root.Q<Label>("subtitle");
             controls = root.Q<Label>("controls");
             controls.text = texts.Controls;
-            firstRune = root.Q("firstRune");
-            secondRune = root.Q("secondRune");
+            recipes = root.Q("recipes");
+            top = root.Q("top");
+            casting = root.Q("casting");
+            for (int i = 0; i < runes.Length; i++)
+            {
+                runes[i] = root.Q($"rune{i}");
+            }
             spellName = root.Q<Label>("spellName");
             combo = root.Q("combo");
             comboTitle = root.Q<Label>("comboTitle");
@@ -68,21 +82,17 @@ namespace ConceptGames.FourMages
             RenderTitle(viewModel);
             for (int i = 0; i < rows.Length; i++)
             {
-                MageRowViewModel mage = viewModel.Party[i];
-                fills[i].style.width = Length.Percent(mage.HealthPercent);
-                rows[i].EnableInClassList(DownClass, mage.IsDown);
-                states[i].text = mage.IsDown ? texts.DownText : string.Empty;
+                RenderRow(i, viewModel.Party[i]);
             }
-            RenderRune(firstRune, viewModel.Runes.Count > 0, viewModel.Runes.First);
-            RenderRune(secondRune, viewModel.Runes.Count > 1, viewModel.Runes.Second);
-            spellName.text = viewModel.Runes.Count > 0 ? spells.NameOf(viewModel.Runes.Spell) : string.Empty;
+            RenderCasting(viewModel.Runes);
         }
 
         public void Announce(in ComboViewModel announced)
         {
             comboTitle.text = string.Format(texts.ComboTitle, spells.NameOf(announced.Spell));
             comboCredits.text = string.Format(
-                texts.ComboCredits, ColouredName(announced.SetterSlot), ColouredName(announced.FinisherSlot));
+                announced.Marks > 1 ? texts.ComboCreditsWithMarks : texts.ComboCredits,
+                ColouredName(announced.SetterSlot), ColouredName(announced.FinisherSlot), announced.Marks);
             combo.RemoveFromClassList(FadedClass);
             comboFade.ExecuteLater(ComboMilliseconds);
         }
@@ -92,7 +102,7 @@ namespace ConceptGames.FourMages
             resultsTitle.text = isWon ? texts.WonTitle : texts.LostTitle;
             resultsText.text = string.Format(
                 texts.Results, shown.FinishedByPlayer, shown.SetUpByPlayer, shown.BetweenAiMages, shown.Alone,
-                shown.MissedMarks, shown.Casts, shown.Miscasts, shown.Seconds);
+                shown.MissedMarks, shown.Casts, shown.Miscasts, shown.Seconds, shown.MostMarks);
             results.RemoveFromClassList(HiddenClass);
         }
 
@@ -105,6 +115,7 @@ namespace ConceptGames.FourMages
                 rows[i] = root.Q($"mage{i}");
                 fills[i] = rows[i].Q("fill");
                 states[i] = rows[i].Q<Label>("state");
+                attuned[i] = rows[i].Q("attuned");
                 fills[i].style.unityBackgroundImageTintColor = look.OfPlayer(i);
                 rows[i].Q("portrait").style.backgroundImage = new StyleBackground(look.PortraitOf(i));
                 Label mageName = rows[i].Q<Label>("name");
@@ -115,25 +126,63 @@ namespace ConceptGames.FourMages
 
         private void PrepareElements(VisualElement root)
         {
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < ElementCount; i++)
             {
-                VisualElement key = root.Q($"key{i}").Q("shape");
-                RenderRune(key, true, (Element)i);
+                VisualElement key = root.Q($"key{i}");
+                RenderRune(key.Q("shape"), (Element)i);
+                nextSpells[i] = key.Q<Label>("next");
             }
-            foreach (VisualElement recipe in root.Query(className: "recipe").ToList())
+            foreach (VisualElement recipe in recipes.Query(className: "recipe").ToList())
             {
                 // The name of a recipe in the UXML is the name of its spell
                 var spell = (SpellKind)Enum.Parse(typeof(SpellKind), recipe.name);
-                (Element first, Element second) = RecipeRules.Parts(spell);
-                RenderRune(recipe.Q("first"), true, first);
-                RenderRune(recipe.Q("second"), true, second);
+                Element[] elements = RecipeRules.ElementsOf(spell);
+                for (int i = 0; i < runes.Length; i++)
+                {
+                    RenderRune(recipe.Q($"part{i}"), i < elements.Length ? elements[i] : (Element?)null);
+                }
                 recipe.Q<Label>("label").text = spells.NameOf(spell);
             }
+        }
+
+        private void RenderRow(int slot, in MageRowViewModel mage)
+        {
+            fills[slot].style.width = Length.Percent(mage.IsDown ? mage.RevivedPercent : mage.HealthPercent);
+            rows[slot].EnableInClassList(DownClass, mage.IsDown);
+            states[slot].text = !mage.IsDown ? string.Empty : slot == ownSlot ? texts.OwnDownText : texts.FriendDownText;
+            RenderRune(attuned[slot], mage.IsDown ? null : mage.Attuned);
+        }
+
+        private void RenderCasting(in RunesViewModel typed)
+        {
+            for (int i = 0; i < runes.Length; i++)
+            {
+                RenderRune(runes[i], i < typed.Count ? typed[i] : (Element?)null);
+            }
+            for (int i = 0; i < nextSpells.Length; i++)
+            {
+                nextSpells[i].text = NameOf(typed.After((Element)i));
+            }
+            casting.EnableInClassList(SharedClass, typed.HasFriend);
+            if (typed.HasFriend)
+            {
+                spellName.text = string.Format(texts.Foreseen, NameOf(typed.Foreseen), ColouredName(typed.FriendSlot));
+                return;
+            }
+            spellName.text = typed.Count > 0 ? NameOf(typed.Spell) : string.Empty;
+        }
+
+        private string NameOf(in SpellRecipe recipe)
+        {
+            string plain = spells.NameOf(recipe.Spell);
+            return recipe.IsCharged ? string.Format(texts.ChargedSpell, plain) : plain;
         }
 
         private void RenderTitle(in BattleHudViewModel viewModel)
         {
             controls.EnableInClassList(HiddenClass, viewModel.Phase != BattlePhase.Practice);
+            recipes.EnableInClassList(HiddenClass, viewModel.Phase != BattlePhase.Practice);
+            top.EnableInClassList(AsideClass, viewModel.Phase != BattlePhase.Practice);
             switch (viewModel.Phase)
             {
                 case BattlePhase.Practice:
@@ -151,9 +200,11 @@ namespace ConceptGames.FourMages
             }
         }
 
-        private void RenderRune(VisualElement rune, bool isTyped, Element element)
+        private void RenderRune(VisualElement rune, Element? element)
         {
-            rune.style.backgroundImage = isTyped ? new StyleBackground(look.ShapeOf(element)) : new StyleBackground(StyleKeyword.None);
+            rune.style.backgroundImage = element.HasValue
+                ? new StyleBackground(look.ShapeOf(element.Value))
+                : new StyleBackground(StyleKeyword.None);
         }
 
         private string ColouredName(int slot)

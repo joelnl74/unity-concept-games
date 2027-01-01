@@ -6,6 +6,8 @@ namespace ConceptGames.FourMages
         None,
         Steam,
         Magma,
-        Mud
+        Mud,
+        Storm,
+        Boil
     }
 }

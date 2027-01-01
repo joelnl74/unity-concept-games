@@ -13,6 +13,7 @@ namespace ConceptGames.FourMages
             Casts = score.PlayerCasts;
             Miscasts = score.PlayerMiscasts;
             Seconds = seconds;
+            MostMarks = score.MostMarks;
         }
 
         public int FinishedByPlayer { get; }
@@ -23,5 +24,6 @@ namespace ConceptGames.FourMages
         public int Casts { get; }
         public int Miscasts { get; }
         public int Seconds { get; }
+        public int MostMarks { get; }
     }
 }

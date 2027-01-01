@@ -19,29 +19,48 @@ namespace ConceptGames.FourMages
         [SerializeField] private Sprite[] elementShapes;
         [SerializeField, Tooltip("Small ones for above an enemy.")]
         private Sprite[] markShapes;
-        [SerializeField, Tooltip("The ring around a mark, from full to empty.")]
-        private SpriteStrip markRing;
+        [SerializeField, Tooltip("The time a mark has left, from full to empty.")]
+        private SpriteStrip markBar;
 
         [Header("Pictures")]
         [SerializeField, Tooltip("In the order of the slots, in the colour of the player.")]
         private WalkSheet[] mages;
-        [SerializeField] private WalkSheet skeletonSheet;
+        [SerializeField, Tooltip("Under the feet of your own mage.")]
+        private Sprite ownRing;
+        [SerializeField, Tooltip("Under the feet of a friend.")]
+        private Sprite friendRing;
+        [SerializeField, Tooltip("The light above a fallen mage.")]
+        private SpriteStrip beacon;
+        [SerializeField, Tooltip("How far a friend has helped a fallen mage up, from empty to full.")]
+        private SpriteStrip reviveRing;
+        [SerializeField, Tooltip("Skeleton, Runner, Brute.")]
+        private EnemyLook[] enemies;
         [SerializeField] private Sprite dummySprite;
+        [SerializeField, Min(0f), Tooltip("Height of a mark above the feet of a dummy, metres.")]
+        private float dummyMarkHeight = 2f;
         [SerializeField, Tooltip("Spells in the air: Fire, Water, Storm, Earth.")]
         private SpriteStrip[] flights;
-        [SerializeField, Tooltip("Spells that land: Fire, Water, Storm, Earth.")]
-        private SpriteStrip[] impacts;
-        [SerializeField, Tooltip("The big explosion of Fire and Storm together.")]
-        private SpriteStrip blast;
-        [SerializeField, Tooltip("Steam, Magma, Mud.")]
-        private Sprite[] zoneSprites;
+        [SerializeField, Tooltip("Spells that land, in the order of SpellKind.")]
+        private SizedStrips[] impacts;
+        [SerializeField, Tooltip("The burning rock on its way down.")]
+        private SpriteStrip meteorFall;
+        [SerializeField, Tooltip("Where it will land.")]
+        private SpriteStrip meteorTarget;
+        [SerializeField, Tooltip("The circle of runes under a party combo.")]
+        private SizedStrips seals;
+        [SerializeField, Tooltip("Steam, Magma, Mud, Storm, Boil.")]
+        private SizedStrips[] zonePictures;
 
         [Header("Enemies")]
         [SerializeField] private Color skeleton = Color.gray;
         [SerializeField] private Color dummy = Color.gray;
         [SerializeField] private Color hurt = Color.white;
+        [SerializeField, Range(0f, 1f), Tooltip("How much a marked enemy takes the colour of the element.")]
+        private float markTint = 0.3f;
+        [SerializeField, Min(0f), Tooltip("Enemies closer together than this show one mark between them, metres.")]
+        private float markSpacing = 1.6f;
 
-        [Header("Floor: Steam, Magma, Mud")]
+        [Header("Floor: Steam, Magma, Mud, Storm, Boil")]
         [SerializeField] private Color[] zones;
 
         [Header("Calm")]
@@ -49,11 +68,27 @@ namespace ConceptGames.FourMages
         private float friendsStrength = 0.55f;
         [SerializeField, Min(0.05f), Tooltip("How long a burst stays on screen, seconds.")]
         private float burstSeconds = 0.3f;
+        [SerializeField, Min(0.05f), Tooltip("How long a spell that lands is animated, seconds.")]
+        private float impactSeconds = 0.42f;
+        [SerializeField, Min(0.05f), Tooltip("How long a skeleton takes to fall apart, seconds.")]
+        private float fallSeconds = 0.6f;
         [SerializeField, Min(0.05f), Tooltip("How long the lines of a party combo stay on screen, seconds.")]
         private float comboSeconds = 0.9f;
+        [SerializeField, Min(0.05f), Tooltip("How long the circle of runes stays. Short, so that it does not outshine the hit.")]
+        private float sealSeconds = 0.3f;
 
-        public SpriteStrip MarkRing => markRing;
-        public WalkSheet SkeletonSheet => skeletonSheet;
+        public SpriteStrip MarkBar => markBar;
+        public Sprite OwnRing => ownRing;
+        public Sprite FriendRing => friendRing;
+        public SpriteStrip Beacon => beacon;
+        public SpriteStrip ReviveRing => reviveRing;
+        public SpriteStrip MeteorFall => meteorFall;
+        public SpriteStrip MeteorTarget => meteorTarget;
+        public float DummyMarkHeight => dummyMarkHeight;
+        public float MarkTint => markTint;
+        public float MarkSpacing => markSpacing;
+        public float ImpactSeconds => impactSeconds;
+        public float FallSeconds => fallSeconds;
         public Sprite DummySprite => dummySprite;
         public Color Skeleton => skeleton;
         public Color Dummy => dummy;
@@ -61,6 +96,7 @@ namespace ConceptGames.FourMages
         public float FriendsStrength => friendsStrength;
         public float BurstSeconds => burstSeconds;
         public float ComboSeconds => comboSeconds;
+        public float SealSeconds => sealSeconds;
 
         public Color OfPlayer(int slot) => players[slot];
 
@@ -76,12 +112,14 @@ namespace ConceptGames.FourMages
 
         public SpriteStrip FlightOf(Element element) => flights[(int)element];
 
-        public SpriteStrip ImpactOf(SpellKind spell)
-        {
-            return spell == SpellKind.Blast ? blast : impacts[(int)RecipeRules.Parts(spell).Item1];
-        }
+        /// <param name="kind">Not for a dummy, which has one picture.</param>
+        public EnemyLook OfEnemy(EnemyKind kind) => enemies[(int)kind];
 
-        public Sprite PictureOf(ZoneKind zone) => zoneSprites[(int)zone - 1];
+        public SpriteStrip ImpactOf(SpellKind spell, float radius) => impacts[(int)spell].Pick(radius * 2f);
+
+        public SpriteStrip SealOf(float radius) => seals.Pick(radius * 2f);
+
+        public SizedStrips PictureOf(ZoneKind zone) => zonePictures[(int)zone - 1];
 
         public Color OfZone(ZoneKind zone) => zones[(int)zone - 1];
     }

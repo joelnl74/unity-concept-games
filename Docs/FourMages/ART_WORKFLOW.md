@@ -1,0 +1,42 @@
+# How the pixel art is made
+
+How we make a sprite or an effect, and why in this order. The rules every picture has to follow are in [STYLE.md](STYLE.md).
+
+## The steps
+
+1. **Freeze the rules first.** Size, palette, light, outline and brightness are numbers in `STYLE.md`. A picture that breaks one is wrong, however nice it looks by itself.
+2. **Look at references, never trace them.** Compare screenshots of good games for one question at a time: how bright is the floor, how large is a hero. References never go into this public repository.
+3. **Silhouette.** Draw the figure in one colour at real size. If you cannot tell who it is, colour will not help.
+4. **Colour and light.** Three to five tones per material from the palette. No soft shading, no lone pixels.
+5. **Movement.** Few clear poses. Check them side by side as a strip, then moving.
+6. **Effects as code.** Write the effect with [pixelfx](https://github.com/patch-gg/pixelfx), render all frames, look, correct, render again.
+7. **Test it in the game.** With a hundred skeletons, real light and the on-screen info. Most problems of this pass could only be seen there.
+8. **Somebody else looks.** A reviewer who did not make it gets a neutral set of pictures and answers questions ("where is your mage?", "what is about to hit you?"). No points: they say nothing. A word from a player counts for more than a reviewer.
+
+## Tools
+
+| Tool | Used for | Licence |
+|---|---|---|
+| [Aseprite](https://www.aseprite.org) with the `aseprite-ai-artist` plugin | Editing and checking figures | Own licence each |
+| [pixelfx](https://github.com/patch-gg/pixelfx), commit `5294518` | All spell effects | MIT |
+| Python with Pillow | Figures, courtyard, interface | Open source |
+
+Looked at and not installed: [pixel-plugin](https://github.com/willibrandon/pixel-plugin) and [OpenScale](https://github.com/OpenScaleOrg/Aseprite-Plugin) (do what we already have), [aseprite-mcp by HaktanSaglam](https://github.com/HaktanSaglam/aseprite-mcp) (licence forbids selling).
+
+Where the method comes from: [How to make good pixel art effects with Claude](https://www.spritefusion.com/blog/how-to-make-good-pixel-art-effects-with-claude), [a test of pixel art skills](https://sokolinski.com/skille/en/claude-skills/pixel-art) and [codixel](https://github.com/mankidev/codixel).
+
+## Making the pictures again
+
+Everything is in `Art/FourMages`. Run from the repo root and copy the result to `Assets/Games/FourMages/Art`.
+
+| Folder or file | Makes | Command |
+|---|---|---|
+| `characters` | Mages, skeletons, portraits, marks, dummy | `py Art/FourMages/characters/scripts/build.py <output>` |
+| `places` | Courtyard and everything around it, lanterns, ravens, ghost lights, flags, water, rune circles, warnings, interface, particles | `py Art/FourMages/places/make_places.py Art/FourMages/Sources <output>` |
+| `effects` | All 42 effect strips | `node Art/FourMages/effects/build.mjs`, see the top of the file |
+| `extras.py` | Light beam, mist, warning lines and sign | `py Art/FourMages/extras.py <folder with WarningFloor.png> <output>` |
+| `make_art.py` | Element icons, shadow, torch | `py Art/FourMages/make_art.py` |
+
+`places/places.json` says where each lantern, raven, ghost light, flag and piece of water stands in the scene, in metres from the middle.
+
+The `.aseprite` files are for drawing by hand. The scripts do not read them: after a change by hand, export the picture yourself and say so here. The brute is darker in its `.aseprite` file than in the game, because `build.py` lightens it at the end.

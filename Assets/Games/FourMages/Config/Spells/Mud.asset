@@ -15,16 +15,19 @@ MonoBehaviour:
   id: spell.mud
   displayName: Mud
   kind: 12
-  damage: 4
+  damage: 8
   radius: 3.2
   aroundRadius: 3.8
   push: 0
   range: 12
   flightSpeed: 20
   fliesOver: 1
+  fuseSeconds: 0
   chainJumps: 0
   chainRange: 0
   zone: 3
   zoneSeconds: 6
   zoneDamagePerSecond: 0
   zoneSpeedShare: 0.35
+  zoneStrikesPerSecond: 0
+  zoneStrikeDamage: 0

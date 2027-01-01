@@ -9,6 +9,9 @@ namespace ConceptGames.FourMages
         private readonly EnemyCrowd crowd;
         private readonly System.Random random;
         private int toSpawn;
+        private int runners;
+        private int brutes;
+        private int firstDoor;
         private float spawnCredit;
 
         public WaveDirector(in SwarmSettings settings, EnemyCrowd crowd, System.Random random)
@@ -28,6 +31,9 @@ namespace ConceptGames.FourMages
         {
             Current++;
             toSpawn = settings.Waves[Current].total;
+            runners = settings.Waves[Current].runners;
+            brutes = settings.Waves[Current].brutes;
+            firstDoor = random.Next(settings.Doors.Length);
             spawnCredit = 1f;
         }
 
@@ -37,7 +43,7 @@ namespace ConceptGames.FourMages
             spawnCredit = Mathf.Min(spawnCredit + wave.perSecond * deltaSeconds, 3f);
             while (spawnCredit >= 1f && toSpawn > 0 && crowd.SkeletonCount < wave.atOnce)
             {
-                if (!crowd.TrySpawn(PickPlace(), false))
+                if (!crowd.TrySpawn(PickPlace(wave), PickKind()))
                 {
                     return;
                 }
@@ -46,9 +52,27 @@ namespace ConceptGames.FourMages
             }
         }
 
-        private Vector2 PickPlace()
+        /// <summary>Spreads the special ones evenly over what is still to come.</summary>
+        private EnemyKind PickKind()
         {
-            Vector2 door = settings.Doors[random.Next(settings.Doors.Length)];
+            int pick = random.Next(toSpawn);
+            if (pick < brutes)
+            {
+                brutes--;
+                return EnemyKind.Brute;
+            }
+            if (pick < brutes + runners)
+            {
+                runners--;
+                return EnemyKind.Runner;
+            }
+            return EnemyKind.Skeleton;
+        }
+
+        private Vector2 PickPlace(in SwarmWave wave)
+        {
+            int doors = wave.doors > 0 ? Mathf.Min(wave.doors, settings.Doors.Length) : settings.Doors.Length;
+            Vector2 door = settings.Doors[(firstDoor + random.Next(doors)) % settings.Doors.Length];
             var offset = new Vector2((float)random.NextDouble() * 2f - 1f, (float)random.NextDouble() * 2f - 1f);
             return door + offset * settings.DoorSpread;
         }

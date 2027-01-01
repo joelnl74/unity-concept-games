@@ -104,7 +104,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 16
+        width: 24
         height: 16
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
@@ -124,9 +124,9 @@ TextureImporter:
       name: FlightWater_01
       rect:
         serializedVersion: 2
-        x: 16
+        x: 24
         y: 0
-        width: 16
+        width: 24
         height: 16
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
@@ -146,9 +146,9 @@ TextureImporter:
       name: FlightWater_02
       rect:
         serializedVersion: 2
-        x: 32
+        x: 48
         y: 0
-        width: 16
+        width: 24
         height: 16
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
@@ -168,9 +168,9 @@ TextureImporter:
       name: FlightWater_03
       rect:
         serializedVersion: 2
-        x: 48
+        x: 72
         y: 0
-        width: 16
+        width: 24
         height: 16
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
@@ -182,50 +182,6 @@ TextureImporter:
       bones: []
       spriteID: 4a0cd289d2c6c0ee0800000000000000
       internalID: -1293540049879711580
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FlightWater_04
-      rect:
-        serializedVersion: 2
-        x: 64
-        y: 0
-        width: 16
-        height: 16
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 4b83bfe4ce5084c10800000000000000
-      internalID: 2037885343880657076
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FlightWater_05
-      rect:
-        serializedVersion: 2
-        x: 80
-        y: 0
-        width: 16
-        height: 16
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 1fe95f869fad9aaa0800000000000000
-      internalID: -6149143051455062287
       vertices: []
       indices: 
       edges: []

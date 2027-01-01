@@ -11,6 +11,7 @@ namespace ConceptGames.FourMages
         public float DodgeSpeed;
         public float DodgeSeconds;
         public float DodgeWaitSeconds;
+        public float HurtSafeSeconds;
         public float ReviveSeconds;
         public float ReviveRange;
         public float RevivedHealthShare;

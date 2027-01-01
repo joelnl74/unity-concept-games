@@ -15,7 +15,7 @@ MonoBehaviour:
   elements:
   - landing:
     - kind: 0
-      count: 16
+      count: 8
       speed: 7
     - kind: 5
       count: 2
@@ -36,7 +36,7 @@ MonoBehaviour:
       seconds: 0.35
   - landing:
     - kind: 1
-      count: 18
+      count: 8
       speed: 6
     casting:
       kind: 1
@@ -54,7 +54,7 @@ MonoBehaviour:
       seconds: 0.3
   - landing:
     - kind: 2
-      count: 14
+      count: 7
       speed: 9
     casting:
       kind: 2
@@ -72,10 +72,10 @@ MonoBehaviour:
       seconds: 0.22
   - landing:
     - kind: 3
-      count: 14
+      count: 7
       speed: 5.5
     - kind: 5
-      count: 4
+      count: 3
       speed: 2.2
     casting:
       kind: 3
@@ -110,23 +110,37 @@ MonoBehaviour:
       kind: 5
       count: 1
       speed: 0.15
-    perSecond: 0.35
+    perSecond: 0.2
     lightColour: {r: 0.5411765, g: 0.4392157, b: 0.3137255, a: 1}
     lightStrength: 0
+  - rising:
+      kind: 1
+      count: 1
+      speed: 0.3
+    perSecond: 1.2
+    lightColour: {r: 0.627451, g: 0.4392157, b: 1, a: 1}
+    lightStrength: 0.7
+  - rising:
+      kind: 6
+      count: 1
+      speed: 0.5
+    perSecond: 0.5
+    lightColour: {r: 0.78431374, g: 0.6901961, b: 0.4392157, a: 1}
+    lightStrength: 0.25
   comboBurst:
     kind: 7
-    count: 22
+    count: 3
     speed: 8
-  comboSparklesPerMetre: 3
+  comboSparklesPerMetre: 1.5
   comboFlash:
     colour: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
     reach: 2.2
-    strength: 0.55
+    strength: 0.4
     seconds: 0.5
   death:
   - kind: 4
-    count: 6
-    speed: 5
+    count: 3
+    speed: 4
   - kind: 5
     count: 1
     speed: 1.2

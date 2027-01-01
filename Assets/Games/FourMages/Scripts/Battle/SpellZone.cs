@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ConceptGames.FourMages
 {
-    /// <summary>Steam, magma or mud on the floor.</summary>
+    /// <summary>Steam, magma, mud, a thundercloud or boiling mud on the floor.</summary>
     public struct SpellZone
     {
         public ZoneKind Kind;
@@ -12,6 +12,9 @@ namespace ConceptGames.FourMages
         public float RemainingSeconds;
         public float DamagePerSecond;
         public float SpeedShare;
+        public float StrikesPerSecond;
+        public float StrikeDamage;
+        public float StrikeWaitSeconds;
 
         public bool IsActive => RemainingSeconds > 0f;
     }

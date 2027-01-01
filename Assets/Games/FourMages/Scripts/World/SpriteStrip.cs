@@ -9,6 +9,9 @@ namespace ConceptGames.FourMages
     {
         [SerializeField] private Sprite[] frames;
 
+        /// <summary>Metres.</summary>
+        public float Width => frames[0].bounds.size.x;
+
         /// <summary>For something that keeps moving, like a spell in the air.</summary>
         public Sprite Loop(float seconds, float framesPerSecond) => frames[(int)(seconds * framesPerSecond) % frames.Length];
 

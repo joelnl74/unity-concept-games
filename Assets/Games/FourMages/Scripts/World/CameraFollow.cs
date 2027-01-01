@@ -12,6 +12,11 @@ namespace ConceptGames.FourMages
         [SerializeField, Tooltip("How far past the floor you can see, metres. Keeps a mage by the wall clear of the on-screen info.")]
         private Vector2 edge = new Vector2(9f, 7f);
 
+        [SerializeField, Min(0f), Tooltip("How far the picture moves toward where you aim, as a share of the distance.")]
+        private float aimShare = 0.16f;
+        [SerializeField, Min(0f), Tooltip("The farthest it moves that way, metres.")]
+        private float largestAimShift = 2f;
+
         [SerializeField, Min(0f), Tooltip("The strongest shake, metres.")]
         private float largestShake = 0.35f;
         [SerializeField, Min(0.01f), Tooltip("Seconds until a shake is over.")]
@@ -22,6 +27,7 @@ namespace ConceptGames.FourMages
         private Vector2 velocity;
         private Vector2 centre;
         private float shake;
+        private Vector2 aimPoint;
 
         private void Awake()
         {
@@ -38,9 +44,13 @@ namespace ConceptGames.FourMages
         /// <summary>A stronger shake replaces a weaker one. They never add up, so a big fight stays calm.</summary>
         public void Shake(float metres) => shake = Mathf.Max(shake, Mathf.Min(metres, largestShake));
 
+        /// <summary>You see a little more of the side you aim at.</summary>
+        public void LookAt(Vector2 point) => aimPoint = point;
+
         private void LateUpdate()
         {
             Vector2 wanted = target.position;
+            wanted += Vector2.ClampMagnitude((aimPoint - wanted) * aimShare, largestAimShift);
             wanted = new Vector2(Mathf.Clamp(wanted.x, -limit.x, limit.x), Mathf.Clamp(wanted.y, -limit.y, limit.y));
             centre = Vector2.SmoothDamp(centre, wanted, ref velocity, catchUpSeconds);
             shake = Mathf.MoveTowards(shake, 0f, largestShake / shakeSeconds * Time.deltaTime);

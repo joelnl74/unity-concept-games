@@ -3,31 +3,25 @@ using UnityEngine.Rendering.Universal;
 
 namespace ConceptGames.FourMages
 {
-    /// <summary>Steam, magma or mud on the floor, with the light it gives.</summary>
+    /// <summary>What a spell left on the floor, with the light it gives.</summary>
     public sealed class ZoneView : MonoBehaviour
     {
-        private const float GrowSeconds = 0.15f;
         private const float FadeSeconds = 0.5f;
+        private const float FramesPerSecond = 6f;
 
         [SerializeField] private SpriteRenderer picture;
         [SerializeField] private Light2D glow;
 
-        private float shownSeconds;
-
-        public void Show(in SpellZone zone, LookConfig look, EffectsConfig effects, float deltaSeconds)
+        public void Show(in SpellZone zone, LookConfig look, EffectsConfig effects)
         {
             picture.enabled = zone.IsActive;
             if (!zone.IsActive)
             {
                 glow.enabled = false;
-                shownSeconds = 0f;
                 return;
             }
-            shownSeconds += deltaSeconds;
-            picture.sprite = look.PictureOf(zone.Kind);
+            picture.sprite = look.PictureOf(zone.Kind).Pick(zone.Radius * 2f).Loop(Time.time, FramesPerSecond);
             transform.localPosition = zone.Position;
-            float grown = Mathf.Clamp01(0.4f + 0.6f * shownSeconds / GrowSeconds);
-            picture.transform.localScale = Vector3.one * (zone.Radius * 2f * grown / picture.sprite.bounds.size.x);
             float left = Mathf.Clamp01(zone.RemainingSeconds / FadeSeconds);
             Color shown = look.OfZone(zone.Kind);
             shown.a *= left;

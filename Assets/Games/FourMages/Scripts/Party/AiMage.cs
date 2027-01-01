@@ -10,7 +10,6 @@ namespace ConceptGames.FourMages
     {
         private readonly AiMageSettings settings;
         private readonly Mage self;
-        private readonly Element favourite;
         private readonly AiMageSteering steering;
         private readonly AiMageTargeting targeting;
         private readonly System.Random random;
@@ -26,22 +25,25 @@ namespace ConceptGames.FourMages
         {
             this.settings = settings;
             this.self = self;
-            this.favourite = favourite;
+            Favourite = favourite;
             steering = new AiMageSteering(settings, self);
-            targeting = new AiMageTargeting(settings, self, favourite);
+            targeting = new AiMageTargeting(settings, self);
             random = new System.Random(seed);
             waitSeconds = Between(0.3f, 1.5f);
         }
 
+        /// <summary>The element it opens with. It can change from wave to wave.</summary>
+        public Element Favourite { get; set; }
+
         public MageCommand Think(Battle battle, float deltaSeconds)
         {
-            var command = new MageCommand { AimPoint = self.AimPoint };
+            var command = new MageCommand { AimPoint = self.AimPoint, Attuned = Favourite };
             if (self.IsDown)
             {
                 isPlanning = true;
                 return command;
             }
-            command.Move = steering.Steer(battle);
+            command.Move = steering.Steer(battle, deltaSeconds);
             command.Dodge = steering.WantsToDodge;
             Enemy[] enemies = battle.Crowd.Enemies;
             if (!isPlanning && target.IsAlive(enemies))
@@ -72,45 +74,64 @@ namespace ConceptGames.FourMages
 
         private void Plan(Battle battle)
         {
-            nextRune = favourite;
-            isFinishing = targeting.TryFindMarkToFinish(battle, out target, out Element finisher);
+            isFinishing = targeting.TryFindMarkToFinish(battle, Favourite, out target, out nextRune);
             int crowd = 1;
-            if (isFinishing)
+            if (!isFinishing)
             {
-                nextRune = finisher;
+                nextRune = targeting.PickOpener(battle, Favourite);
+                if (!targeting.TryFindCrowd(battle, nextRune, FewestRunes(nextRune), out target, out crowd))
+                {
+                    waitSeconds = 0.25f;
+                    return;
+                }
             }
-            else if (!targeting.TryFindCrowd(battle, out target, out crowd))
+            bool isClean = self.HasTypedOnly(nextRune);
+            // Something else is still typed: three of the same push all of it out
+            int fewest = FewestRunes(nextRune);
+            int wanted = isFinishing || crowd < settings.BigSpellCrowd ? 1 : crowd < settings.HugeSpellCrowd ? 2 : 3;
+            wanted = Mathf.Max(wanted, fewest);
+            while (!isFinishing && wanted > fewest && WouldSteal(battle, wanted))
             {
-                waitSeconds = 0.25f;
-                return;
+                wanted--;
             }
-            int wanted = !isFinishing && crowd >= settings.BigSpellCrowd ? 2 : 1;
-            runesToType = Mathf.Max(0, wanted - self.RuneCount);
-            if (isFinishing && self.RuneCount > 0 && self.FirstRune != finisher)
-            {
-                // Typing it twice pushes the old element out
-                runesToType = 2;
-            }
+            runesToType = isClean ? wanted - self.RuneCount : RecipeRules.LongestRecipe;
             aimError = new Vector2(Between(-1f, 1f), Between(-1f, 1f)) * settings.AimError;
             isPlanning = false;
             waitSeconds = TypingTime();
         }
 
+        /// <summary>A larger spell of the same element can reach a mark that the smaller one leaves alone.</summary>
+        private bool WouldSteal(Battle battle, int runes)
+        {
+            Vector2 place = battle.Crowd.Enemies[target.Index].Position;
+            return targeting.WouldStealCombo(battle, target, place, targeting.RadiusOf(battle, nextRune, runes), nextRune);
+        }
+
         private void Cast(Battle battle, ref MageCommand command)
         {
-            isPlanning = true;
-            if (!target.IsAlive(battle.Crowd.Enemies) || !self.TryGetSpell(out SpellKind spell))
+            if (command.Dodge || !self.CanCast)
             {
                 return;
             }
-            float radius = battle.SettingsOf(spell).Radius;
-            if (!isFinishing && targeting.WouldStealCombo(battle, command.AimPoint, radius))
+            isPlanning = true;
+            if (!target.IsAlive(battle.Crowd.Enemies) || !self.TryGetSpell(out SpellRecipe recipe))
+            {
+                return;
+            }
+            float radius = battle.RadiusOf(recipe);
+            if (!isFinishing && targeting.WouldStealCombo(battle, target, command.AimPoint, radius, nextRune))
             {
                 waitSeconds = 0.25f;
                 return;
             }
             command.CastForward = true;
             waitSeconds = Between(settings.RestSecondsMin, settings.RestSecondsMax);
+        }
+
+        /// <summary>What is typed cannot be taken back, so the next spell has at least this many runes.</summary>
+        private int FewestRunes(Element element)
+        {
+            return self.HasTypedOnly(element) ? Mathf.Max(1, self.RuneCount) : RecipeRules.LongestRecipe;
         }
 
         private float TypingTime() => Between(settings.TypeSecondsMin, settings.TypeSecondsMax);

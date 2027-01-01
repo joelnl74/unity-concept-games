@@ -8,10 +8,14 @@ namespace ConceptGames.FourMages.Tests
         public const float Step = 0.02f;
         public const float MarkSeconds = 2f;
         public const float SpellDamage = 10f;
+        public const float AlonePower = 0.5f;
+        public const int AttackersPerMage = 2;
 
         public static Battle Create(params Vector2[] dummies) => Create(new SwarmWave[0], dummies);
 
-        public static Battle Create(SwarmWave[] waves, params Vector2[] dummies)
+        public static Battle Create(SwarmWave[] waves, params Vector2[] dummies) => Create(Spells(), waves, dummies);
+
+        public static Battle Create(SpellSettings[] spells, SwarmWave[] waves, params Vector2[] dummies)
         {
             var mage = new MageSettings
             {
@@ -19,18 +23,26 @@ namespace ConceptGames.FourMages.Tests
                 DodgeSpeed = 15f, DodgeSeconds = 0.2f, DodgeWaitSeconds = 1f,
                 ReviveSeconds = 3f, ReviveRange = 1.5f, RevivedHealthShare = 0.5f
             };
+            var skeleton = new EnemyKindSettings
+            {
+                health = 1000f, radius = 0.4f, speed = 2f, damage = 1000f, warningSeconds = 0.2f, pushShare = 1f
+            };
             var enemy = new EnemySettings
             {
-                SkeletonHealth = 1000f, DummyHealth = 1000f, Radius = 0.4f, Speed = 2f, Damage = 1000f, Reach = 0.5f,
-                WarningSeconds = 0.2f, AttackWaitSeconds = 1f, PushFadePerSecond = 6f, StaggerSpeed = 3f
+                Skeleton = skeleton, Runner = skeleton, Brute = skeleton, DummyHealth = 1000f, Reach = 0.5f,
+                AttackersPerMage = AttackersPerMage, AttackWaitSeconds = 1f, PushFadePerSecond = 6f, StaggerSpeed = 3f
             };
-            var combo = new ComboSettings { MarkSeconds = MarkSeconds, PartyPower = 2f, PartySizeShare = 1f };
+            var combo = new ComboSettings
+            {
+                MarkSeconds = MarkSeconds, PartyPower = 2f, PartySizeShare = 1f, AlonePower = AlonePower,
+                ChargedPower = 1.5f, ChargedSizeShare = 1f, PowerPerExtraMark = 0.1f, LargestMarkBonus = 0.5f
+            };
             var swarm = new SwarmSettings
             {
                 ArenaHalfSize = new Vector2(20f, 20f), Doors = new[] { new Vector2(0f, 8f) },
                 Dummies = dummies, RestSeconds = 0.1f, Waves = waves
             };
-            return new Battle(new BattleSettings(mage, enemy, combo, swarm, Spells()), new[] { 0 }, 1);
+            return new Battle(new BattleSettings(mage, enemy, combo, swarm, spells), new[] { 0 }, 1);
         }
 
         /// <summary>One mage types the elements and casts them forward at a point. Then the spell gets time to land.</summary>
@@ -60,7 +72,7 @@ namespace ConceptGames.FourMages.Tests
             battle.Tick(commands, Step);
         }
 
-        private static SpellSettings[] Spells()
+        public static SpellSettings[] Spells()
         {
             var spells = new SpellSettings[RecipeRules.SpellCount];
             for (int i = 0; i < spells.Length; i++)
@@ -73,6 +85,7 @@ namespace ConceptGames.FourMages.Tests
             }
             spells[(int)SpellKind.ChainLightning].ChainJumps = 3;
             spells[(int)SpellKind.ChainLightning].ChainRange = 2f;
+            spells[(int)SpellKind.Meteor].FuseSeconds = 1f;
             spells[(int)SpellKind.Steam].Zone = ZoneKind.Steam;
             spells[(int)SpellKind.Steam].ZoneSeconds = 30f;
             return spells;
