@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace ConceptGames.FourMages
 {
@@ -9,6 +10,7 @@ namespace ConceptGames.FourMages
 
         [SerializeField] private SpriteRenderer front;
         [SerializeField] private SpriteRenderer behind;
+        [SerializeField] private Light2D glow;
 
         public void Show(in SpellFlight flight, LookConfig look, float strength, float blend)
         {
@@ -22,6 +24,7 @@ namespace ConceptGames.FourMages
             behind.enabled = first != second;
             behind.sprite = look.FlightOf(second).Loop(Time.time, FramesPerSecond);
             behind.color = shown;
+            glow.color = look.OfElement(first);
         }
     }
 }

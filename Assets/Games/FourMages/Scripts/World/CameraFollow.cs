@@ -10,13 +10,24 @@ namespace ConceptGames.FourMages
         [SerializeField, Min(0f), Tooltip("Time to catch up with the mage, seconds.")]
         private float catchUpSeconds = 0.12f;
         [SerializeField, Tooltip("How far past the floor you can see, metres. Keeps a mage by the wall clear of the on-screen info.")]
-        private Vector2 edge = new Vector2(9f, 5f);
+        private Vector2 edge = new Vector2(9f, 7f);
+
+        [SerializeField, Min(0f), Tooltip("The strongest shake, metres.")]
+        private float largestShake = 0.35f;
+        [SerializeField, Min(0.01f), Tooltip("Seconds until a shake is over.")]
+        private float shakeSeconds = 0.25f;
 
         private Camera view;
         private Vector2 limit;
         private Vector2 velocity;
+        private Vector2 centre;
+        private float shake;
 
-        private void Awake() => view = GetComponent<Camera>();
+        private void Awake()
+        {
+            view = GetComponent<Camera>();
+            centre = transform.position;
+        }
 
         public void Init(Vector2 arenaHalfSize)
         {
@@ -24,12 +35,17 @@ namespace ConceptGames.FourMages
             limit = Vector2.Max(Vector2.zero, arenaHalfSize + edge - visible);
         }
 
+        /// <summary>A stronger shake replaces a weaker one. They never add up, so a big fight stays calm.</summary>
+        public void Shake(float metres) => shake = Mathf.Max(shake, Mathf.Min(metres, largestShake));
+
         private void LateUpdate()
         {
             Vector2 wanted = target.position;
             wanted = new Vector2(Mathf.Clamp(wanted.x, -limit.x, limit.x), Mathf.Clamp(wanted.y, -limit.y, limit.y));
-            Vector2 next = Vector2.SmoothDamp(transform.position, wanted, ref velocity, catchUpSeconds);
-            transform.position = new Vector3(next.x, next.y, transform.position.z);
+            centre = Vector2.SmoothDamp(centre, wanted, ref velocity, catchUpSeconds);
+            shake = Mathf.MoveTowards(shake, 0f, largestShake / shakeSeconds * Time.deltaTime);
+            Vector2 shown = Time.deltaTime > 0f ? centre + Random.insideUnitCircle * shake : centre;
+            transform.position = new Vector3(shown.x, shown.y, transform.position.z);
         }
     }
 }

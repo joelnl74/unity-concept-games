@@ -11,10 +11,16 @@ namespace ConceptGames.FourMages
     {
         [Header("Players, in the order of their slots")]
         [SerializeField] private Color[] players;
+        [SerializeField, Tooltip("The face beside the health bar.")]
+        private Sprite[] portraits;
 
         [Header("Elements: Fire, Water, Storm, Earth")]
         [SerializeField] private Color[] elements;
         [SerializeField] private Sprite[] elementShapes;
+        [SerializeField, Tooltip("Small ones for above an enemy.")]
+        private Sprite[] markShapes;
+        [SerializeField, Tooltip("The ring around a mark, from full to empty.")]
+        private SpriteStrip markRing;
 
         [Header("Pictures")]
         [SerializeField, Tooltip("In the order of the slots, in the colour of the player.")]
@@ -46,6 +52,7 @@ namespace ConceptGames.FourMages
         [SerializeField, Min(0.05f), Tooltip("How long the lines of a party combo stay on screen, seconds.")]
         private float comboSeconds = 0.9f;
 
+        public SpriteStrip MarkRing => markRing;
         public WalkSheet SkeletonSheet => skeletonSheet;
         public Sprite DummySprite => dummySprite;
         public Color Skeleton => skeleton;
@@ -60,6 +67,10 @@ namespace ConceptGames.FourMages
         public Color OfElement(Element element) => elements[(int)element];
 
         public Sprite ShapeOf(Element element) => elementShapes[(int)element];
+
+        public Sprite MarkOf(Element element) => markShapes[(int)element];
+
+        public Sprite PortraitOf(int slot) => portraits[slot];
 
         public WalkSheet MageSheet(int slot) => mages[slot];
 

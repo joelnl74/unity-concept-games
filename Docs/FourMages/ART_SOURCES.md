@@ -14,10 +14,11 @@ Every picture and font that did not start in this project is listed here. Add a 
 | Fire, water and storm in the air, splash | [Pixel Art Spells](https://opengameart.org/content/pixel-art-spells) | DevWizard | CC0 | Keep |
 | Fire, storm and earth impacts | [Gothicvania Magic Pack 9](https://opengameart.org/content/gothicvania-magic-pack-9) | ansimuz | CC0 | Keep |
 | The Blast explosion | [Gothicvania Church Pack](https://opengameart.org/content/gothicvania-church-pack) | ansimuz | CC0 | Keep |
-| Floor, walls, torches, statues, flying rock, magma, mud, steam | [Dungeon Crawl 32x32 tiles supplemental](https://opengameart.org/content/dungeon-crawl-32x32-tiles-supplemental) | Dungeon Crawl Stone Soup artists | CC0 | Keep |
+| Floor, moss, walls, torches, statues, flying rock, magma, mud, steam | [Dungeon Crawl 32x32 tiles supplemental](https://opengameart.org/content/dungeon-crawl-32x32-tiles-supplemental) | Dungeon Crawl Stone Soup artists | CC0 | Keep |
+| Candles, cage and skulls by the wall | [Misc dark fantasy scenery](https://opengameart.org/content/misc-dark-fantasy-scenery-sprites) | ETTiNGRiNDER | CC0 | Keep |
 | Titles | [Jacquard 24](https://fonts.google.com/specimen/Jacquard+24) | The Soft Type Project Authors | OFL 1.1 | Keep |
 | All other text | [Jersey 10](https://fonts.google.com/specimen/Jersey+10) | The Soft Type Project Authors | OFL 1.1 | Keep |
-| Element icons, staff, shadows, rings | Made for this project | | | Keep |
+| Particles, rune circle, marks, health bars, frames, mist, element icons, staff, shadows | Made for this project | | | Keep |
 
 CC0 asks for no credit, but we name the artists in the credits anyway. The font licences are beside the fonts in `Assets/Games/FourMages/UI/Fonts`.
 

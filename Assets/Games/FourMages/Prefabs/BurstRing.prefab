@@ -106,3 +106,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.FadingShape
   shape: {fileID: 7568553308825897480}
+  turning: 0

@@ -17,6 +17,11 @@ MonoBehaviour:
   - {r: 1, g: 0.6039216, b: 0.78431374, a: 1}
   - {r: 0.24705882, g: 0.8784314, b: 0.8117647, a: 1}
   - {r: 0.7254902, g: 0.654902, b: 0.56078434, a: 1}
+  portraits:
+  - {fileID: 21300000, guid: 1c6846e08e541ba43b17720abb8d97f0, type: 3}
+  - {fileID: 21300000, guid: 1c962d33051cc374b9b7ad2619c058e8, type: 3}
+  - {fileID: 21300000, guid: ffb9e3dc30274d246bcb73eb96bebdc4, type: 3}
+  - {fileID: 21300000, guid: 03bdd398974765e4993659997eadce51, type: 3}
   elements:
   - {r: 1, g: 0.47843137, b: 0.18431373, a: 1}
   - {r: 0.24705882, g: 0.6627451, b: 0.9607843, a: 1}
@@ -27,6 +32,25 @@ MonoBehaviour:
   - {fileID: 21300000, guid: d90b2b8906e13244f9c2a5d128c2834e, type: 3}
   - {fileID: 21300000, guid: ff79260bd4f84b747bd04099d004a831, type: 3}
   - {fileID: 21300000, guid: 7023782bf52597e469dd52170e56a53c, type: 3}
+  markShapes:
+  - {fileID: 21300000, guid: 6381386607a26cc498446b932c5295b5, type: 3}
+  - {fileID: 21300000, guid: da3259848ba18184ab7820cd945d59e8, type: 3}
+  - {fileID: 21300000, guid: 9ebaf5c28125365418501a1eefb73d8a, type: 3}
+  - {fileID: 21300000, guid: 71f5e50981c83fc4cb589dc42bee53e4, type: 3}
+  markRing:
+    frames:
+    - {fileID: 5558786579319904992, guid: a59ac52484922054fb89faa32e5d5485, type: 3}
+    - {fileID: -8382398986618596776, guid: a59ac52484922054fb89faa32e5d5485, type: 3}
+    - {fileID: 6174700428043394184, guid: a59ac52484922054fb89faa32e5d5485, type: 3}
+    - {fileID: -6927789498892533193, guid: a59ac52484922054fb89faa32e5d5485, type: 3}
+    - {fileID: -2845235007862112267, guid: a59ac52484922054fb89faa32e5d5485, type: 3}
+    - {fileID: 8223977488332370852, guid: a59ac52484922054fb89faa32e5d5485, type: 3}
+    - {fileID: 198718355050292782, guid: a59ac52484922054fb89faa32e5d5485, type: 3}
+    - {fileID: 6197267344693814075, guid: a59ac52484922054fb89faa32e5d5485, type: 3}
+    - {fileID: 8220254893645544585, guid: a59ac52484922054fb89faa32e5d5485, type: 3}
+    - {fileID: -7061809767629462936, guid: a59ac52484922054fb89faa32e5d5485, type: 3}
+    - {fileID: 5768810377324611891, guid: a59ac52484922054fb89faa32e5d5485, type: 3}
+    - {fileID: 2845881231334795929, guid: a59ac52484922054fb89faa32e5d5485, type: 3}
   mages:
   - steps:
     - {fileID: 5365705353595013676, guid: 14fe590445c9a374ab630338420a3a3a, type: 3}
@@ -170,8 +194,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 360ef450226dc40468d95742efc628c0, type: 3}
   - {fileID: 21300000, guid: e69e3940815fef4419290a95d0537742, type: 3}
   - {fileID: 21300000, guid: ec28806a36a64ce4881211d8403eaa88, type: 3}
-  skeleton: {r: 0.6627451, g: 0.6509804, b: 0.7372549, a: 1}
-  dummy: {r: 0.654902, g: 0.62352943, b: 0.72156864, a: 1}
+  skeleton: {r: 0.73333335, g: 0.7137255, b: 0.8, a: 1}
+  dummy: {r: 0.7058824, g: 0.6745098, b: 0.78431374, a: 1}
   hurt: {r: 1, g: 1, b: 1, a: 1}
   zones:
   - {r: 1, g: 1, b: 1, a: 0.75}

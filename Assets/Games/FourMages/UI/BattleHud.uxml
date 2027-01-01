@@ -3,39 +3,51 @@
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
         <ui:VisualElement class="party" picking-mode="Ignore">
             <ui:VisualElement name="mage0" class="mage">
-                <ui:VisualElement class="mage__head">
-                    <ui:Label name="name" class="mage__name" />
-                    <ui:Label name="state" class="mage__state" />
-                </ui:VisualElement>
-                <ui:VisualElement class="mage__bar">
-                    <ui:VisualElement name="fill" class="mage__fill" />
+                <ui:VisualElement name="portrait" class="mage__portrait" />
+                <ui:VisualElement class="mage__info">
+                    <ui:VisualElement class="mage__head">
+                        <ui:Label name="name" class="mage__name" />
+                        <ui:Label name="state" class="mage__state" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="mage__bar">
+                        <ui:VisualElement name="fill" class="mage__fill" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="mage1" class="mage">
-                <ui:VisualElement class="mage__head">
-                    <ui:Label name="name" class="mage__name" />
-                    <ui:Label name="state" class="mage__state" />
-                </ui:VisualElement>
-                <ui:VisualElement class="mage__bar">
-                    <ui:VisualElement name="fill" class="mage__fill" />
+                <ui:VisualElement name="portrait" class="mage__portrait" />
+                <ui:VisualElement class="mage__info">
+                    <ui:VisualElement class="mage__head">
+                        <ui:Label name="name" class="mage__name" />
+                        <ui:Label name="state" class="mage__state" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="mage__bar">
+                        <ui:VisualElement name="fill" class="mage__fill" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="mage2" class="mage">
-                <ui:VisualElement class="mage__head">
-                    <ui:Label name="name" class="mage__name" />
-                    <ui:Label name="state" class="mage__state" />
-                </ui:VisualElement>
-                <ui:VisualElement class="mage__bar">
-                    <ui:VisualElement name="fill" class="mage__fill" />
+                <ui:VisualElement name="portrait" class="mage__portrait" />
+                <ui:VisualElement class="mage__info">
+                    <ui:VisualElement class="mage__head">
+                        <ui:Label name="name" class="mage__name" />
+                        <ui:Label name="state" class="mage__state" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="mage__bar">
+                        <ui:VisualElement name="fill" class="mage__fill" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="mage3" class="mage">
-                <ui:VisualElement class="mage__head">
-                    <ui:Label name="name" class="mage__name" />
-                    <ui:Label name="state" class="mage__state" />
-                </ui:VisualElement>
-                <ui:VisualElement class="mage__bar">
-                    <ui:VisualElement name="fill" class="mage__fill" />
+                <ui:VisualElement name="portrait" class="mage__portrait" />
+                <ui:VisualElement class="mage__info">
+                    <ui:VisualElement class="mage__head">
+                        <ui:Label name="name" class="mage__name" />
+                        <ui:Label name="state" class="mage__state" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="mage__bar">
+                        <ui:VisualElement name="fill" class="mage__fill" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

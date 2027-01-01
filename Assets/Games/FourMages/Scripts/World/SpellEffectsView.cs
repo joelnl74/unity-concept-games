@@ -10,8 +10,14 @@ namespace ConceptGames.FourMages
     public sealed class SpellEffectsView : MonoBehaviour
     {
         private const int ShapeCount = 96;
-        private const float ChainWidth = 0.18f;
-        private const float ComboWidth = 0.14f;
+        private const int LineCount = 256;
+        private const int ImpactCount = 48;
+        private const float ChainWidth = 0.1875f;
+        private const float CoreWidth = 0.0625f;
+        private const float ComboWidth = 0.0625f;
+        private const float BoltStep = 0.9f;
+        private const float BoltBend = 0.35f;
+        private const int LongestBolt = 9;
         private const float EdgeStrength = 0.5f;
         private const float SmallestFriendStrength = 0.75f;
 
@@ -19,17 +25,24 @@ namespace ConceptGames.FourMages
         [SerializeField] private ImpactView impactPrefab;
         [SerializeField] private FadingShape ringPrefab;
         [SerializeField] private FadingShape linePrefab;
-        [SerializeField] private SpriteRenderer zonePrefab;
+        [SerializeField, Tooltip("The white heart of a lightning bolt.")]
+        private FadingShape corePrefab;
+        [SerializeField, Tooltip("The circle of runes under a party combo.")]
+        private FadingShape sealPrefab;
+        [SerializeField] private ZoneView zonePrefab;
+        [SerializeField] private EffectsConfig effects;
 
         private LookConfig look;
         private Battle battle;
         private int ownSlot;
         private FlightView[] flights;
-        private SpriteRenderer[] zones;
+        private ZoneView[] zones;
         private ImpactView[] impacts;
         private int nextImpact;
         private ShapePool rings;
         private ShapePool lines;
+        private ShapePool cores;
+        private ShapePool seals;
 
         public void Init(Battle shownBattle, LookConfig lookConfig, int slot)
         {
@@ -38,13 +51,15 @@ namespace ConceptGames.FourMages
             ownSlot = slot;
             flights = Fill(flightPrefab, battle.Flights.Length);
             zones = Fill(zonePrefab, battle.Zones.Length);
-            impacts = Fill(impactPrefab, ShapeCount);
+            impacts = Fill(impactPrefab, ImpactCount);
             foreach (ImpactView impact in impacts)
             {
                 impact.gameObject.SetActive(false);
             }
             rings = new ShapePool(ringPrefab, transform, ShapeCount);
-            lines = new ShapePool(linePrefab, transform, ShapeCount);
+            lines = new ShapePool(linePrefab, transform, LineCount);
+            cores = new ShapePool(corePrefab, transform, LineCount);
+            seals = new ShapePool(sealPrefab, transform, ShapeCount);
         }
 
         /// <summary>Called after every step of the fight, because the events of a step are gone after the next one.</summary>
@@ -69,7 +84,7 @@ namespace ConceptGames.FourMages
             }
             for (int i = 0; i < zones.Length; i++)
             {
-                ShowZone(zones[i], battle.Zones[i]);
+                zones[i].Show(battle.Zones[i], look, effects, deltaSeconds);
             }
             foreach (ImpactView impact in impacts)
             {
@@ -80,6 +95,8 @@ namespace ConceptGames.FourMages
             }
             rings.Tick(deltaSeconds);
             lines.Tick(deltaSeconds);
+            cores.Tick(deltaSeconds);
+            seals.Tick(deltaSeconds);
         }
 
         private void Play(in BattleEvent happened)
@@ -90,14 +107,10 @@ namespace ConceptGames.FourMages
                     PlayBurst(happened);
                     break;
                 case BattleEventKind.ChainJump:
-                    Color storm = Faded(look.OfElement(Element.Storm), StrengthOf(happened.Slot));
-                    lines.Take().ShowLine(happened.From, happened.To, ChainWidth, storm, look.BurstSeconds);
+                    PlayBolt(happened.From, happened.To, StrengthOf(happened.Slot));
                     break;
                 case BattleEventKind.Combo when happened.IsPartyCombo:
                     PlayPartyCombo(happened);
-                    break;
-                case BattleEventKind.EnemyDied:
-                    rings.Take().ShowDisc(happened.To, 0.5f, look.Skeleton, look.BurstSeconds);
                     break;
             }
         }
@@ -119,21 +132,26 @@ namespace ConceptGames.FourMages
             Vector2 setterPlace = battle.Mages[combo.SetterSlot].Position;
             lines.Take().ShowLine(setterPlace, combo.To, ComboWidth, setter, look.ComboSeconds);
             lines.Take().ShowLine(combo.From, combo.To, ComboWidth, finisher, look.ComboSeconds);
-            rings.Take().ShowDisc(combo.To, combo.Radius, setter, look.ComboSeconds);
-            rings.Take().ShowDisc(combo.To, combo.Radius * 0.85f, finisher, look.ComboSeconds);
+            seals.Take().ShowDisc(combo.To, combo.Radius, finisher, look.ComboSeconds);
+            rings.Take().ShowDisc(combo.To, combo.Radius * 1.12f, setter, look.ComboSeconds);
         }
 
-        private void ShowZone(SpriteRenderer picture, in SpellZone zone)
+        /// <summary>A bolt is a row of short lines that bend left and right, with a white heart.</summary>
+        private void PlayBolt(Vector2 from, Vector2 to, float strength)
         {
-            picture.enabled = zone.IsActive;
-            if (!zone.IsActive)
+            Color storm = Faded(look.OfElement(Element.Storm), strength);
+            Color heart = Faded(Color.white, strength);
+            Vector2 side = Vector2.Perpendicular(to - from).normalized;
+            int steps = Mathf.Clamp(Mathf.CeilToInt(Vector2.Distance(from, to) / BoltStep), 1, LongestBolt);
+            Vector2 start = from;
+            for (int i = 1; i <= steps; i++)
             {
-                return;
+                float bend = i < steps ? Random.Range(-BoltBend, BoltBend) : 0f;
+                Vector2 end = Vector2.Lerp(from, to, (float)i / steps) + side * bend;
+                lines.Take().ShowLine(start, end, ChainWidth, storm, look.BurstSeconds);
+                cores.Take().ShowLine(start, end, CoreWidth, heart, look.BurstSeconds);
+                start = end;
             }
-            picture.sprite = look.PictureOf(zone.Kind);
-            picture.transform.localPosition = zone.Position;
-            picture.transform.localScale = Vector3.one * (zone.Radius * 2f / picture.sprite.bounds.size.x);
-            picture.color = Faded(look.OfZone(zone.Kind), Mathf.Clamp01(zone.RemainingSeconds * 2f));
         }
 
         private float StrengthOf(int slot) => slot == ownSlot ? 1f : look.FriendsStrength;

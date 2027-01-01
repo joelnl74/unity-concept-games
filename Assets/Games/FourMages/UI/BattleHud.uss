@@ -5,6 +5,19 @@
     font-size: 30px;
 }
 
+.party,
+.top__panel,
+.recipes,
+.controls,
+.results__panel {
+    background-image: url("../Art/HudFrame.png");
+    -unity-slice-left: 8;
+    -unity-slice-right: 8;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
+    -unity-slice-scale: 3px;
+}
+
 .is-hidden {
     display: none;
 }
@@ -13,13 +26,28 @@
     position: absolute;
     left: 20px;
     top: 20px;
-    width: 358px;
-    padding: 10px 14px 0 14px;
-    background-color: rgba(20, 18, 31, 0.75);
+    width: 390px;
+    padding: 24px 26px 10px 24px;
 }
 
 .mage {
+    flex-direction: row;
+    align-items: center;
     margin-bottom: 14px;
+}
+
+.mage__portrait {
+    width: 48px;
+    height: 48px;
+    margin-right: 12px;
+}
+
+.mage__info {
+    flex-grow: 1;
+}
+
+.mage--down .mage__portrait {
+    opacity: 0.35;
 }
 
 .mage__head {
@@ -38,22 +66,27 @@
 }
 
 .mage__bar {
-    height: 14px;
-    margin-top: 4px;
-    background-color: rgb(42, 40, 56);
+    height: 24px;
+    margin-top: 2px;
+    padding: 6px;
+    background-image: url("../Art/HudBar.png");
+    -unity-slice-left: 3;
+    -unity-slice-right: 3;
+    -unity-slice-top: 3;
+    -unity-slice-bottom: 3;
+    -unity-slice-scale: 3px;
 }
 
 .mage__fill {
     height: 100%;
-}
-
-.mage--down .mage__bar {
-    height: 6px;
+    background-image: url("../Art/HudFill.png");
+    transition-property: width;
+    transition-duration: 0.15s;
 }
 
 .top {
     position: absolute;
-    top: 24px;
+    top: 20px;
     left: 400px;
     right: 400px;
     align-items: center;
@@ -61,9 +94,8 @@
 }
 
 .top__panel {
-    padding: 6px 28px 10px 28px;
+    padding: 16px 44px 24px 44px;
     align-items: center;
-    background-color: rgba(20, 18, 31, 0.75);
 }
 
 .top__title,
@@ -73,6 +105,7 @@
 }
 
 .top__title {
+    color: rgb(255, 226, 150);
     font-size: 60px;
 }
 
@@ -105,9 +138,8 @@
     position: absolute;
     right: 20px;
     top: 20px;
-    width: 270px;
-    padding: 12px 14px 4px 14px;
-    background-color: rgba(20, 18, 31, 0.75);
+    width: 300px;
+    padding: 26px 26px 18px 28px;
 }
 
 .recipe {
@@ -121,8 +153,8 @@
 }
 
 .shape {
-    width: 40px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
     -unity-background-scale-mode: scale-to-fit;
 }
 
@@ -134,10 +166,9 @@
 
 .controls {
     position: absolute;
-    left: 32px;
-    bottom: 28px;
-    padding: 14px 20px;
-    background-color: rgba(20, 18, 31, 0.75);
+    left: 20px;
+    bottom: 20px;
+    padding: 26px 32px;
 }
 
 .casting {
@@ -159,14 +190,17 @@
 }
 
 .slot {
-    width: 60px;
-    height: 60px;
+    width: 72px;
+    height: 72px;
     margin: 4px;
     align-items: center;
     justify-content: center;
-    background-color: rgba(20, 18, 31, 0.8);
-    border-width: 2px;
-    border-color: rgb(124, 123, 138);
+    background-image: url("../Art/HudSlot.png");
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2px;
 }
 
 .casting__keys {
@@ -180,8 +214,8 @@
 }
 
 .key .shape {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
 }
 
 .key__label {
@@ -199,11 +233,8 @@
 }
 
 .results__panel {
-    padding: 36px 48px;
+    padding: 48px 64px;
     align-items: center;
-    background-color: rgb(30, 28, 42);
-    border-width: 2px;
-    border-color: rgb(124, 123, 138);
 }
 
 .results__title {

@@ -105,7 +105,8 @@ namespace ConceptGames.FourMages
                 rows[i] = root.Q($"mage{i}");
                 fills[i] = rows[i].Q("fill");
                 states[i] = rows[i].Q<Label>("state");
-                fills[i].style.backgroundColor = look.OfPlayer(i);
+                fills[i].style.unityBackgroundImageTintColor = look.OfPlayer(i);
+                rows[i].Q("portrait").style.backgroundImage = new StyleBackground(look.PortraitOf(i));
                 Label mageName = rows[i].Q<Label>("name");
                 mageName.text = texts.NameOf(i);
                 mageName.style.color = look.OfPlayer(i);

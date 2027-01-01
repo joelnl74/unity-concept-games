@@ -1,0 +1,224 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ConceptGames.FourMages
+{
+    /// <summary>
+    /// Everything that flies, glows and shakes around the fight. It only adds atmosphere: what a player has to know
+    /// is in the pictures of SpellEffectsView and the marks.
+    /// </summary>
+    public sealed class BattleEffectsView : MonoBehaviour
+    {
+        private const float StaffMetres = 1.3f;
+        private const float StaffHeight = 0.3f;
+        private const float FeetHeight = -0.35f;
+        private const float LargestCountSize = 3f;
+
+        [SerializeField] private EffectsConfig effects;
+        [SerializeField] private ParticleStage particles;
+        [SerializeField] private CameraFollow follow;
+        [SerializeField, Tooltip("The oldest flash stops when a new one needs its light.")]
+        private FlashView[] flashes;
+
+        private Battle battle;
+        private LookConfig look;
+        private int ownSlot;
+        private int nextFlash;
+
+        public void Init(Battle shownBattle, LookConfig lookConfig, int slot)
+        {
+            battle = shownBattle;
+            look = lookConfig;
+            ownSlot = slot;
+        }
+
+        /// <summary>Called after every step of the fight.</summary>
+        public void Play(IReadOnlyList<BattleEvent> events)
+        {
+            for (int i = 0; i < events.Count; i++)
+            {
+                Play(events[i]);
+            }
+        }
+
+        public void Show(float deltaSeconds)
+        {
+            foreach (FlashView flash in flashes)
+            {
+                flash.Tick(deltaSeconds);
+            }
+            ShowTrails(deltaSeconds);
+            ShowZones(deltaSeconds);
+            ShowSteps(deltaSeconds);
+        }
+
+        private void Play(in BattleEvent happened)
+        {
+            switch (happened.Kind)
+            {
+                case BattleEventKind.Cast:
+                    PlayCast(happened);
+                    break;
+                case BattleEventKind.Burst:
+                    PlayBurst(happened);
+                    break;
+                case BattleEventKind.ChainJump:
+                    particles.Emit(effects.Of(Element.Storm).Casting, happened.To, 0.3f, ShareOf(happened.Slot));
+                    break;
+                case BattleEventKind.Combo when happened.IsPartyCombo:
+                    PlayPartyCombo(happened);
+                    break;
+                case BattleEventKind.EnemyDied:
+                    foreach (ParticlePuff puff in effects.Death)
+                    {
+                        particles.Emit(puff, happened.To, 0.3f);
+                    }
+                    break;
+                case BattleEventKind.MageHurt:
+                    PlayHurt(happened.Slot, effects.Hurt);
+                    break;
+                case BattleEventKind.MageFell:
+                    PlayHurt(happened.Slot, effects.Fallen);
+                    break;
+                case BattleEventKind.MageRevived:
+                    Vector2 standing = battle.Mages[happened.Slot].Position;
+                    particles.Emit(effects.Revived, standing, 0.6f, effects.Gold);
+                    Flash(effects.RevivedFlash, standing, 1f, 1f);
+                    break;
+                case BattleEventKind.Won:
+                    foreach (Mage mage in battle.Mages)
+                    {
+                        particles.Emit(effects.Won, mage.Position, 1.5f, effects.Gold);
+                        Flash(effects.RevivedFlash, mage.Position, 1f, 1f);
+                    }
+                    break;
+            }
+        }
+
+        private void PlayCast(in BattleEvent cast)
+        {
+            Mage mage = battle.Mages[cast.Slot];
+            Vector2 tip = mage.Position + Vector2.up * StaffHeight +
+                (mage.AimPoint - mage.Position).normalized * StaffMetres;
+            (Element first, Element second) = RecipeRules.Parts(cast.Spell);
+            particles.Emit(effects.Of(first).Casting, tip, 0.15f, ShareOf(cast.Slot));
+            if (second != first)
+            {
+                particles.Emit(effects.Of(second).Casting, tip, 0.15f, ShareOf(cast.Slot));
+            }
+        }
+
+        private void PlayBurst(in BattleEvent burst)
+        {
+            (Element first, Element second) = RecipeRules.Parts(burst.Spell);
+            PlayLanding(effects.Of(first), burst);
+            if (second != first)
+            {
+                PlayLanding(effects.Of(second), burst);
+            }
+            if (burst.Slot == ownSlot)
+            {
+                follow.Shake(burst.Radius * effects.ShakePerMetre);
+            }
+        }
+
+        private void PlayLanding(ElementEffects element, in BattleEvent burst)
+        {
+            float share = ShareOf(burst.Slot);
+            float countShare = share * Mathf.Clamp(burst.Radius, 1f, LargestCountSize);
+            foreach (ParticlePuff puff in element.Landing)
+            {
+                particles.Emit(puff, burst.To, burst.Radius * 0.5f, countShare);
+            }
+            Flash(element.Flash, burst.To, burst.Radius, share);
+        }
+
+        private void PlayPartyCombo(in BattleEvent combo)
+        {
+            Color setter = look.OfPlayer(combo.SetterSlot);
+            Color finisher = look.OfPlayer(combo.Slot);
+            particles.Emit(effects.ComboBurst, combo.To, combo.Radius * 0.6f, setter);
+            particles.Emit(effects.ComboBurst, combo.To, combo.Radius * 0.6f, finisher);
+            SprinkleLine(battle.Mages[combo.SetterSlot].Position, combo.To, setter);
+            SprinkleLine(combo.From, combo.To, finisher);
+            Flash(effects.ComboFlash, combo.To, combo.Radius, 1f);
+        }
+
+        private void SprinkleLine(Vector2 from, Vector2 to, Color tint)
+        {
+            int count = Mathf.CeilToInt(Vector2.Distance(from, to) * effects.ComboSparklesPerMetre);
+            float share = 1f / Mathf.Max(1, effects.ComboBurst.Count);
+            for (int i = 0; i < count; i++)
+            {
+                particles.Emit(effects.ComboBurst, Vector2.Lerp(from, to, (i + 0.5f) / count), 0.05f, tint, share);
+            }
+        }
+
+        private void PlayHurt(int slot, in ParticlePuff puff)
+        {
+            particles.Emit(puff, battle.Mages[slot].Position, 0.3f, look.OfPlayer(slot));
+            if (slot == ownSlot)
+            {
+                follow.Shake(effects.HurtShake);
+            }
+        }
+
+        private void ShowTrails(float deltaSeconds)
+        {
+            foreach (SpellFlight flight in battle.Flights)
+            {
+                if (!flight.IsActive)
+                {
+                    continue;
+                }
+                (Element first, Element second) = RecipeRules.Parts(flight.Spell);
+                DropTrail(effects.Of(first), flight, deltaSeconds);
+                if (second != first)
+                {
+                    DropTrail(effects.Of(second), flight, deltaSeconds);
+                }
+            }
+        }
+
+        private void DropTrail(ElementEffects element, in SpellFlight flight, float deltaSeconds)
+        {
+            float count = element.TrailsPerSecond * deltaSeconds * ShareOf(flight.OwnerSlot);
+            particles.Emit(element.Trail, flight.Position, 0.15f, count);
+        }
+
+        private void ShowZones(float deltaSeconds)
+        {
+            foreach (SpellZone zone in battle.Zones)
+            {
+                if (zone.IsActive)
+                {
+                    ZoneEffects rising = effects.Of(zone.Kind);
+                    float squareMetres = Mathf.PI * zone.Radius * zone.Radius;
+                    particles.Emit(
+                        rising.Rising, zone.Position, zone.Radius * 0.9f, rising.PerSecond * squareMetres * deltaSeconds);
+                }
+            }
+        }
+
+        private void ShowSteps(float deltaSeconds)
+        {
+            foreach (Mage mage in battle.Mages)
+            {
+                if (mage.IsDown || mage.Position == mage.PreviousPosition)
+                {
+                    continue;
+                }
+                float perSecond = mage.IsDodging ? effects.DodgePuffsPerSecond : effects.StepsPerSecond;
+                particles.Emit(effects.Step, mage.Position + Vector2.up * FeetHeight, 0.15f, perSecond * deltaSeconds);
+            }
+        }
+
+        private void Flash(in LightFlash flash, Vector2 place, float size, float share)
+        {
+            flashes[nextFlash].Play(flash, place, size, share);
+            nextFlash = (nextFlash + 1) % flashes.Length;
+        }
+
+        private float ShareOf(int slot) => slot == ownSlot ? 1f : effects.FriendsShare;
+    }
+}

@@ -10,11 +10,10 @@ namespace ConceptGames.FourMages
         [SerializeField] private SpriteRenderer body;
         [SerializeField, Tooltip("Red, and only on while an attack is about to land.")]
         private GameObject warning;
-        [SerializeField, Tooltip("Shrinks as the mark runs out.")]
-        private Transform mark;
+        [SerializeField] private GameObject mark;
         [SerializeField, Tooltip("The shape and colour of the element.")]
         private SpriteRenderer markShape;
-        [SerializeField, Tooltip("The colour of the mage who placed the mark.")]
+        [SerializeField, Tooltip("A ring in the colour of the mage who placed the mark. It runs out with the mark.")]
         private SpriteRenderer markOwner;
 
         private LookConfig look;
@@ -35,13 +34,13 @@ namespace ConceptGames.FourMages
             body.color = enemy.HurtSeconds > 0f ? look.Hurt : enemy.IsDummy ? look.Dummy : look.Skeleton;
             SetActive(warning, enemy.WarningSeconds > 0f);
             bool isMarked = enemy.Mark.IsActive;
-            SetActive(mark.gameObject, isMarked);
+            SetActive(mark, isMarked);
             if (!isMarked)
             {
                 return;
             }
-            mark.localScale = Vector3.one * Mathf.Lerp(0.55f, 1f, markShare);
-            markShape.sprite = look.ShapeOf(enemy.Mark.Element);
+            markShape.sprite = look.MarkOf(enemy.Mark.Element);
+            markOwner.sprite = look.MarkRing.At(1f - markShare);
             markOwner.color = look.OfPlayer(enemy.Mark.OwnerSlot);
         }
 

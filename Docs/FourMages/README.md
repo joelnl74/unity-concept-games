@@ -51,11 +51,13 @@ Every number and text is in `Assets/Games/FourMages/Config`:
 | `SwarmConfig` | The waves, doors and dummies |
 | `EnemyConfig`, `MageConfig` | Health, speed, damage, dodge, getting up |
 | `AiMageConfig` | Typing speed, aim, how long they leave a mark to you |
+| `EffectsConfig` | How many particles, how much light and how much camera shake each event gives. `Shake Per Metre` 0 turns shaking off |
+| `FourMagesMood` | Glow, contrast and dark edges of the picture |
 | `LookConfig`, `HudTexts` | Pictures, colours and everything the player reads |
 
 ## Code
 
-`Scripts/Battle`, `Scripts/Magic` and `Scripts/Party` are the rules in plain C#: no scene, no time of their own, one `MageCommand` per mage per step. That is what makes it possible to test whole fights, and it is the shape online play needs later. `Scripts/World` draws the fight, `Scripts/Hud` is the on-screen info (presenter with a passive view).
+`Scripts/Battle`, `Scripts/Magic` and `Scripts/Party` are the rules in plain C#: no scene, no time of their own, one `MageCommand` per mage per step. That is what makes it possible to test whole fights, and it is the shape online play needs later. `Scripts/World` draws the fight, `Scripts/Effects` adds particles, light and shake and never carries information of its own, `Scripts/Hud` is the on-screen info (presenter with a passive view).
 
 The colour of a mage follows from the slot its peer ID gets (`PlayerSlots`), so every player sees the same colours.
 

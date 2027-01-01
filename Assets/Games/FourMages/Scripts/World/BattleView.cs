@@ -10,7 +10,8 @@ namespace ConceptGames.FourMages
         private MageView[] mages;
         [SerializeField] private EnemyView enemyPrefab;
         [SerializeField] private Transform enemyParent;
-        [SerializeField] private SpellEffectsView effects;
+        [SerializeField] private SpellEffectsView spells;
+        [SerializeField] private BattleEffectsView effects;
 
         private Battle battle;
         private float markSeconds;
@@ -33,10 +34,15 @@ namespace ConceptGames.FourMages
                 enemies[i].Init(look, i * 0.37f);
                 enemies[i].gameObject.SetActive(false);
             }
+            spells.Init(battle, look, ownSlot);
             effects.Init(battle, look, ownSlot);
         }
 
-        public void PlayEvents() => effects.Play(battle.Events);
+        public void PlayEvents()
+        {
+            spells.Play(battle.Events);
+            effects.Play(battle.Events);
+        }
 
         /// <param name="blend">How far between the last two steps of the fight, 0 to 1.</param>
         public void Show(float blend, float deltaSeconds)
@@ -57,7 +63,8 @@ namespace ConceptGames.FourMages
                     enemies[i].Show(enemy, blend, enemy.Mark.RemainingSeconds / markSeconds);
                 }
             }
-            effects.Show(blend, deltaSeconds);
+            spells.Show(blend, deltaSeconds);
+            effects.Show(deltaSeconds);
         }
     }
 }

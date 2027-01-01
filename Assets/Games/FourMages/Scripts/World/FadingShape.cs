@@ -6,6 +6,8 @@ namespace ConceptGames.FourMages
     public sealed class FadingShape : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer shape;
+        [SerializeField, Tooltip("Degrees per second.")]
+        private float turning;
 
         private Color colour;
         private float totalSeconds;
@@ -33,6 +35,10 @@ namespace ConceptGames.FourMages
         public void Tick(float deltaSeconds)
         {
             remainingSeconds -= deltaSeconds;
+            if (turning != 0f)
+            {
+                transform.Rotate(0f, 0f, turning * deltaSeconds);
+            }
             if (remainingSeconds <= 0f)
             {
                 gameObject.SetActive(false);
