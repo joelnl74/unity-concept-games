@@ -13,6 +13,7 @@ namespace ConceptGames.FourMages
         [SerializeField] private SpellEffectsView spells;
         [SerializeField] private BattleEffectsView effects;
         [SerializeField] private LightingView lighting;
+        [SerializeField] private RoomLifeView roomLife;
         [SerializeField] private AimView aim;
         [SerializeField] private ThreatsView threats;
         [SerializeField] private LevelView level;
@@ -46,6 +47,7 @@ namespace ConceptGames.FourMages
             spells.Init(battle, look, ownSlot);
             effects.Init(battle, look, ownSlot);
             lighting.Init(battle, look, ownSlot, effects.Flashes, level);
+            roomLife.Init(level);
             aim.Init(battle, look, ownSlot);
         }
 
@@ -54,6 +56,7 @@ namespace ConceptGames.FourMages
             spells.Play(battle.Events);
             effects.Play(battle.Events);
             lighting.Play(battle.Events);
+            roomLife.Play(battle.Events);
         }
 
         /// <param name="blend">How far between the last two steps of the fight, 0 to 1.</param>
@@ -61,6 +64,7 @@ namespace ConceptGames.FourMages
         {
             level.Show(deltaSeconds);
             threats.Show(blend);
+            roomLife.Show(deltaSeconds);
             lighting.Show(deltaSeconds);
             for (int i = 0; i < mages.Length; i++)
             {

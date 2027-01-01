@@ -12,8 +12,14 @@ namespace ConceptGames.FourMages
         private ExitView[] exits;
         [SerializeField, Tooltip("Everything a mage can stand behind.")]
         private SeeThrough[] things;
+        [SerializeField, Tooltip("Everything that burns.")]
+        private FlameView[] flames;
+        [SerializeField, Tooltip("Dust, mist and drops.")]
+        private DriftSpot[] drifts;
 
         public IReadOnlyList<GateLight> Gates => gates;
+        public IReadOnlyList<FlameView> Flames => flames;
+        public IReadOnlyList<DriftSpot> Drifts => drifts;
 
         public void Show(bool canLeave, Mage[] mages, float deltaSeconds)
         {

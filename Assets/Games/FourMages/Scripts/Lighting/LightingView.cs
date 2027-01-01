@@ -141,6 +141,10 @@ namespace ConceptGames.FourMages
             {
                 shadows.AddLight(new ShadowLight(gate.Place, config.GateReach * 2f, gate.Share));
             }
+            foreach (FlameView flame in level.Current.Flames)
+            {
+                shadows.AddLight(flame.Shadow);
+            }
             foreach (SpellFlight flight in battle.Flights)
             {
                 if (flight.IsActive && !flight.IsFalling)
