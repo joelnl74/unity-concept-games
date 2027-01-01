@@ -63,7 +63,7 @@ for (x, y), t in body.items():
         for a, b in ((0, 0), (15, 0), (0, 15), (15, 15)):
             for i in range(4): d.line((px+a, py+b+(i if b == 0 else -i), px+a+(3-i if a == 0 else i-3), py+b+(i if b == 0 else -i)), fill='#373148')
         for k, (a, b) in enumerate(N):
-            if body.get((x+a, y+b), 'tiles') != 'tiles': q = ((px, py, px+15, py+5), (px+10, py, px+15, py+15), (px, py+10, px+15, py+15), (px, py, px+5, py+15))[k]; d.rectangle(q, fill=S.RAMP[1]); S.block(d, q[0]+(k == 1), q[1]+(k == 2), q[2]-(k == 3), q[3]-(k == 0), 4, random.Random(x+y))
+            if body.get((x+a, y+b), 'tiles') != 'tiles': q = ((px, py, px+15, py+10), (px+5, py, px+15, py+15), (px, py+5, px+15, py+15), (px, py, px+10, py+15))[k]; d.rectangle(q, fill=S.RAMP[1]); S.block(d, q[0]+(k == 1), q[1]+(k == 2), q[2]-(k == 3), q[3]-(k == 0), 4, random.Random(x+y))
     if t == 'rug':
         d.rectangle((px, py, px+15, py+15), fill='#3d1f35')
         for i in range(0, 16, 2): d.point((px+(i*5+y*3) % 16, py+i), fill='#44233b')
@@ -79,7 +79,7 @@ for (x, y) in sorted(free, key=lambda c: (c[1], c[0])):
     if z < .16 and (x+1, y) in free-used and body[x+1, y] == body[x, y]: w = 2
     elif z < .26 and (x, y+1) in free-used and body[x, y+1] == body[x, y]: h = 2
     used |= {(x+a, y+b) for a in range(w) for b in range(h)}; x0, y0, x1, y1 = x*T, y*T, (x+w)*T-1, (y+h)*T-1
-    up = .03 if body[x, y] != 'bridge' else -.12; z = q.random(); f = .15+up if z < .6 else .22+up if z < .8 else .08+up if z < .93 else .28+up; m = lambda i, e=0: (lambda c: (int(c[0]*.95), int(c[1]*.97), min(255, int(c[2]*1.2))))(S.mix(i, f+e))
+    up = .03 if body[x, y] != 'bridge' else -.2; z = q.random(); f = .15+up if z < .6 else .22+up if z < .8 else .08+up if z < .93 else .28+up; m = lambda i, e=0: (lambda c: (int(c[0]*.95), int(c[1]*.97), min(255, int(c[2]*1.2))))(S.mix(i, f+e))
     d.rectangle((x0, y0, x1, y1), fill=m(3)); d.line((x0, y0, x1, y0), fill='#201c33'); d.line((x0, y0, x0, y1), fill='#201c33'); d.line((x0+1, y0+1, x1-1, y0+1), fill=m(4, .06)); d.line((x0+1, y0+1, x0+1, y1-1), fill=m(3, -.06)); d.line((x0+2, y1, x1, y1), fill=m(2, -.02)); d.line((x1, y0+2, x1, y1), fill=m(2, -.02))
     if q.random() < .35:
         a, b = q.randrange(x0+3, x1-6), q.randrange(y0+4, y1-4); c = m(3, q.choice((.07, -.05))); d.rectangle((a, b, a+q.randrange(3, 6), b+1), fill=c); d.rectangle((a+1, b+2, a+q.randrange(2, 4), b+2), fill=c)
@@ -147,7 +147,7 @@ for (x, y) in cap:  # the same lines around corners that only touch diagonally
                 for o, c in ((2, 6), (1, 8), (0, 0)):
                     u = px if a < 0 else px+15; v = py if b < 0 else py+15; d.rectangle((min(u, u-a*o), min(v, v-b*o), max(u, u-a*o), max(v, v-b*o)), fill=S.RAMP[c])
             if (x+a, y+b) not in cap and not k2(a, b) and (x+a, y) in cap and (x, y+b) in cap: d.point((px if a < 0 else px+15, py if b < 0 else py+15), fill=S.RAMP[1])
-IVY = ('#1d2a1e', '#33462a', '#4d6132', '#74803f')
+IVY = ('#18211c', '#263626', '#364a2c', '#52623a')
 for (x, y) in sorted(cap):
     if (x, y+1) in front and random.Random(x*17+y*5).random() < .1:
         q = random.Random(x+y*50)
@@ -190,13 +190,17 @@ for y, xs in spans.items():
 sh = Image.new('RGBA', ground.size); s = ImageDraw.Draw(sh)
 for (x, y), t in body.items():
     px, py = x*T, y*T
-    for k, (a, b) in enumerate(N):
+    for k, (a, b) in sorted(enumerate(N), key=lambda t_: t_[0] == 2):
         out = (x+a, y+b) not in body if not wet(t) else not wet(body.get((x+a, y+b))) and k != 0 and body.get((x+a, y+b)) != 'bridge'
         if not out: continue
         line = lambda o, c, w=1: s.rectangle({0: (px, py+o, px+15, py+o+w-1), 1: (px+16-o-w, py, px+15-o, py+15), 2: (px, py+16-o-w, px+15, py+15-o), 3: (px+o, py, px+o+w-1, py+15)}[k], fill=c)
         if wet(t): line(0, '#171329ee', 3); line(3, '#6a6486'); line(4, '#100b1b70', 3)
         else: line(0, '#100b1bb0', 2); line(2, '#100b1b60', 3); line(5, '#100b1b30', 3)
 ground.alpha_composite(sh)
+for (x, y), t in body.items():  # sills where the bridge meets the floor
+    if t != 'bridge': continue
+    for a in (-1, 1):
+        if body.get((x+a, y)) == 'stone': u = x*T if a < 0 else x*T+9; d.rectangle((u-(a > 0), y*T, u+6+(a < 0), y*T+15), fill=S.RAMP[1]); S.block(d, u, y*T, u+6, y*T+14, 4, R)
 # parapets
 for x0, y0, x1, y1 in dict(L['surfaces']).get('bridge', []):
     for v, b in ((y0*T, -1), (y1*T+15, 1)):
@@ -205,15 +209,17 @@ for x0, y0, x1, y1 in dict(L['surfaces']).get('bridge', []):
         for u in range(a+20, c-8, 20): d.line((u, t+1, u, t+4), fill=S.RAMP[3])
         for u in (a-4, c-7):
             d.rectangle((u, t-6, u+11, t+15), fill=S.RAMP[0]); S.block(d, u+1, t+3, u+10, t+14, 4, R); d.rectangle((u+1, t-5, u+10, t+2), fill=S.RAMP[6]); d.line((u+1, t-5, u+10, t-5), fill=S.RAMP[9]); d.rectangle((u+4, t-3, u+7, t), fill=S.RAMP[8])
-# --- dark passages fade to black away from the room
+# --- enemy passages: stairs that go down into the dark, with a stone sill at the room
 for x0, y0, x1, y1 in dict(L['surfaces'])['dark']:
-    for y in range(y0*T, (y1+1)*T):
-        for x in range(x0*T, (x1+1)*T):
-            best = 0
-            for (a, b), e, n in (((x0-1, (y0+y1)//2), (x-x0*T), x1-x0+1), ((x1+1, (y0+y1)//2), ((x1+1)*T-1-x), x1-x0+1), (((x0+x1)//2, y0-1), y-y0*T, y1-y0+1), (((x0+x1)//2, y1+1), (y1+1)*T-1-y, y1-y0+1)):
-                if stone((a, b)) and body[a, b] != 'dark': best = min(1, e/(n*T*.62))
-            k = 1-best; k = round(k*6)/6
-            r, g, bl, _ = ground.getpixel((x, y)); ground.putpixel((x, y), (int(15+(r-15)*k), int(12+(g-12)*k), int(27+(bl-27)*k), 255))
+    my, mx = (y0+y1)//2, (x0+x1)//2; side = next(k for k, c in enumerate(((mx, y0-1), (x1+1, my), (mx, y1+1), (x0-1, my))) if body.get(c) not in (None, 'dark', 'pool'))
+    a, b, c, e = x0*T, y0*T, x1*T+15, y1*T+15; deep = (c-a if side in (1, 3) else e-b)+1; n = 0; at = 0
+    while at < deep:
+        w = 9 if at == 0 else 7; k = max(0, 1-at/(deep*.8)); col = lambda i: mix(S.RGB[i], 1-k); u, v = at, min(at+w, deep)-1
+        r = lambda u, v: {3: (a+u, b, a+v, e), 1: (c-v, b, c-u, e), 0: (a, b+u, c, b+v), 2: (a, e-v, c, e-u)}[side]
+        d.rectangle(r(u, v), fill=col(6 if at == 0 else 4)); d.rectangle(r(u, u), fill=col(8 if at == 0 else 6)); d.rectangle(r(v-1, v), fill=col(1) if k else VOID)
+        for z in range(13+n*5 % 11, (e-b if side in (1, 3) else c-a), 23):
+            q = r(u+1, v-2); d.line((q[0], b+z, q[2], b+z) if side in (1, 3) else (a+z, q[1], a+z, q[3]), fill=col(2))
+        at += w; n += 1
 # --- props
 FLAT = {'coins', 'chips', 'moss', 'leaves', 'pages', 'bones', 'planks', 'drain', 'sconce', 'banner', 'window', 'spout', 'rose', 'lion', 'hatch', 'books'}
 WALL = {'sconce', 'banner', 'window', 'spout', 'rose', 'lion'}
@@ -243,6 +249,12 @@ def portal(cx, by, w, h):
     S.face(ground, x0, y0, x1, y1, R); S.quoin(ground, x0, y0, y1, -1); S.quoin(ground, x1, y0, y1, 1); a, c = x0-(2 if fl else 0), x1+(2 if fr else 0)
     d.rectangle((a, y0-9, c, y0), fill=S.RAMP[0]); d.rectangle((a+fl, y0-8, c-fr, y0-1), fill=S.RAMP[5]); d.line((a+fl, y0-8, c-fr, y0-8), fill=S.RAMP[8]); d.line((a+fl, y0-2, c-fr, y0-2), fill=S.RAMP[7])
     for x in range(x0+12, x1, 16): d.line((x, y0-7, x, y0-3), fill=S.RAMP[3])
+    for ok, u, c_ in ((fl, x0-16, l-1), (fr, x1+1, r+1)):
+        if ok or (c_, row) not in cap: continue
+        e_ = row
+        while (c_, e_-1) in cap: e_ -= 1
+        v = e_*T-1; d.rectangle((u, y0-9, u+15, v), fill=S.RAMP[1])
+        while v > y0-8: w = max(v-random.Random(v).choice((11, 14, 18)), y0-8); w = y0-8 if w-(y0-8) < 6 else w; S.block(d, u+1, w, u+14, v-1, 5, R); v = w
     return True
 LONG = {}; props = []; light = Image.new('RGBA', ground.size); LIGHTS = []
 def glow(x, y, r, c):
