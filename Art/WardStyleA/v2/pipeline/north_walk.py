@@ -13,7 +13,7 @@ L = dict(
  route_long=[(11,42),(11,46),(37,46),(37,17),(61,17),(61,34),(76,34),(76,12)],
  route_short=[(11,42),(11,46),(37,46),(37,38),(61,38),(61,34),(76,34),(76,12)],
  props=[
-  ('oak_shut',11,40),('column',6,40),('column',16,40),('sconce',8,39),('sconce',14,39),('brazier',5,43),('brazier',17,42),('pew',5,48),('pew',5,51),('pew',17,51),('leaves',9,52),
+  ('oak_shut',11,40),('column',6,40),('column',16,40),('sconce',8,39),('sconce',14,39),('brazier',5,43),('brazier',17,43),('pew',5,48),('pew',5,51),('pew',17,51),('leaves',9,52),
   ('sconce',22,42),('waypost',28,43),
   ('iron_open',30,30),('iron_open',44,30),('angel',33,31),('angel',41,31),('pillar',28,51),('barrel',46,36),('crate',46,44),('chips',32,45),('moss',29,38),('candles',46,51),('candles',28,34),('bones',43,49),
   ('bookcase',10,22),('window',13,22),('bookcase',16,22),('window',19,22),('desk',10,26),('lectern',14,27),('candelabra',9,31),('scroll_crate',21,24),('books',12,32),('pages',16,31),('pilgrim_closed',15,24),

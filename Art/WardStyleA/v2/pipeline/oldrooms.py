@@ -30,4 +30,4 @@ for n, box, tint, mark in (('Courtyard', (224, 192, 992, 640), V, (608, 414, 'su
     if n == 'BossHall':  # the brass bell seal, drawn by the function in bosshall.py
         t = open(os.path.join(H, '../../pipeline/bosshall.py'), encoding='utf-8').read(); g = dict(math=math); exec(t[t.index('def seal'):t.index('CANDLE')], g); g['seal'](im, 464, 304, 92)
     im.save(f'{O}/{n}.png')
-p = Image.open(os.path.join(H, '../masonry/pillar.png')).convert('RGBA'); c = Image.new('RGBA', (44, 72)); c.paste(p, (2, 72-56)); S.regrade(c, 1).save(f'{O}/Pillar1.png')
+p = Image.open(os.path.join(H, '../masonry/pillar.png')).convert('RGBA'); c = Image.new('RGBA', (44, 72)); c.paste(p, (0, 72-56)); S.regrade(c, 1).save(f'{O}/Pillar1.png')
