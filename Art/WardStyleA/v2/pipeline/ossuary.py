@@ -14,7 +14,7 @@ L = dict(
  props=[
   ('stair_up',11,12),('column',6,12),('column',16,12),('brazier',5,15),('brazier',17,15),('urns',5,22),('candles',16,23),('bones',8,20),
   ('sconce',22,14),
-  ('iron_open',38,10),('iron_open',45,10),('ossuary',28,10),('ossuary',33,10),('sconce',30,9),('banner',35,9),('banner',41,9),('sconce',42,9),('pillar',27,26),('coffin',46,25),('cart',28,22),('brazier',33,27),('brazier',41,27),('candles',48,13),('bones',43,22),('moss',29,15),('chips',45,18),
+  ('iron_open',38,10),('iron_open',45,10),('ossuary',28,10),('ossuary',33,10),('sconce',30,9),('sconce',42,9),('pillar',27,26),('coffin',46,25),('cart',28,22),('brazier',33,27),('brazier',41,27),('candles',48,13),('bones',43,22),('moss',29,15),('chips',45,18),
   ('sconce',52,13),
   ('ossuary',58,8),('sconce',61,7),('angel',63,8),('iron_open',67,8),('angel',71,8),('sconce',73,7),('ossuary',76,8),('sarcophagus',60,20),('sarcophagus',67,20),('candelabra',57,21),('urns',77,20),('reliquary',78,10),('candles',57,9),('bones',70,13),('leaves',63,17),
   ('weight_raised',37,34),

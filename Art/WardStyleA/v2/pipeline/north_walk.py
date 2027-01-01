@@ -17,10 +17,10 @@ L = dict(
   ('sconce',22,42),('waypost',28,43),
   ('iron_open',30,30),('iron_open',44,30),('angel',33,31),('angel',41,31),('pillar',28,51),('barrel',46,36),('crate',46,44),('chips',32,45),('moss',29,38),('candles',46,51),('candles',28,34),('bones',43,49),
   ('bookcase',10,22),('window',13,22),('bookcase',16,22),('window',19,22),('desk',10,26),('lectern',14,27),('candelabra',9,31),('scroll_crate',21,24),('books',12,32),('pages',16,31),('pilgrim_closed',15,24),
-  ('column',29,6),('window',33,6),('banner',36,6),('window',39,6),('sconce',42,5),('window',45,6),('sconce',48,5),('window',51,6),('banner',54,6),('iron_open',57,6),('column',61,6),('reliquary',64,7),('pillar',32,10),('moss',49,16),('urns',29,18),('candelabra',52,18),('pew_broken',46,19),('candles',64,18),
+  ('column',29,6),('window',33,6),('banner',36,6),('window',39,6),('sconce',42,5),('window',45,6),('sconce',48,5),('window',51,6),('banner',53,6),('iron_open',57,6),('column',61,6),('reliquary',64,7),('pillar',32,10),('moss',49,16),('urns',29,18),('candelabra',52,18),('pew_broken',46,19),('candles',64,18),
   ('sconce',50,34),('sconce',54,34),('weight_raised',52,39),
-  ('seal_shut',68,28),('banner',65,28),('banner',72,28),('bell_frame',61,45),('column',57,29),('brazier',58,36),('brazier',78,42),('grave',58,43),('chips',73,43),('pillar',78,45),('bones',62,31),('candles',64,45),
-  ('stair_skull',76,11),('column',71,11),('column',81,11),('brazier',73,13),('brazier',79,13),('burial_bay',69,11),('ossuary',83,11),('urns',82,21),('coffin',71,20),('candles',70,16),
+  ('seal_shut',68,28),('bell_frame',61,45),('brazier',58,36),('brazier',78,42),('grave',58,43),('chips',73,43),('pillar',78,45),('bones',62,31),('candles',64,45),
+  ('stair_skull',76,11),('brazier',73,13),('brazier',79,13),('burial_bay',71,11),('ossuary',81,11),('urns',82,21),('coffin',71,20),('candles',70,16),
   ('chest_locked',57,12),('crate',51,48),('barrel',56,48),('scroll_crate',55,54),('candles',51,54),
  ],
  rooms=[

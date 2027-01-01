@@ -949,34 +949,6 @@
    "blocks_shots": false
   },
   {
-   "name": "banner",
-   "layer": "ground",
-   "foot": [
-    42.5,
-    57.875
-   ],
-   "size": [
-    24,
-    40
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
-   "name": "banner",
-   "layer": "ground",
-   "foot": [
-    48.5,
-    57.875
-   ],
-   "size": [
-    24,
-    40
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
    "name": "sconce",
    "layer": "ground",
    "foot": [

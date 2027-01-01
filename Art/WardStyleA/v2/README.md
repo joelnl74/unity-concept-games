@@ -14,3 +14,4 @@ Changed from the package's North Walk: wider rooms and passages (at least 5 m), 
 - Walls are one closed mass: every edge has a coping that runs around all corners, every wall front ends in corner stones, the inside is nearly black. Doors stand in a raised portal.
 - No wooden bridges or plank floors any more: stone bridges with an arch (`bridge`) and laid abbey tiles (`tiles`).
 - North Walk: the chest stands in the gallery.
+- `rooms/` holds the first four rooms and their ruined pillar with the same one metre slabs (`pipeline/oldrooms.py`); same names and sizes as before.

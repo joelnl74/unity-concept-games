@@ -15,7 +15,7 @@ L = dict(
  props=[
   ('stair_up',11,32),('column',6,32),('column',16,32),('brazier',5,36),('brazier',17,35),('waypost',17,43),('barrel',5,45),('crate',7,45),('candles',16,46),('planks',8,42),
   ('sconce',22,35),
-  ('window',28,25),('iron_open',33,26),('window',37,25),('valve',28,28),('winch',38,47),('hoist',47,47),('barrel',27,47),('gear',61,47),('sconce',45,25),('iron_open',56,26),('window',60,25),('urns',61,28),('brazier',53,27),('brazier',53,48),('drain',34,44),('planks',50,36),('moss',30,41),('candles',46,27),('chips',58,44),
+  ('window',28,25),('iron_open',33,26),('window',37,25),('valve',28,28),('winch',38,47),('hoist',47,47),('barrel',27,47),('gear',61,47),('sconce',44,25),('iron_open',56,26),('window',60,25),('urns',61,28),('brazier',53,27),('brazier',53,48),('drain',34,44),('planks',50,36),('moss',30,41),('candles',46,27),('chips',58,44),
   ('spout',31,4),('window',34,4),('spout',37,4),('window',40,4),('banner',44,4),('sconce',47,4),('banner',50,4),('window',53,4),('spout',56,4),('iron_open',60,5),('column',64,5),('gear',30,14),('winch',42,15),('barrel',55,15),('valve',58,15),('candelabra',65,14),('drain',52,10),('moss',36,12),('planks',44,9),
   ('sconce',70,7),
   ('weight_raised',66,39),
