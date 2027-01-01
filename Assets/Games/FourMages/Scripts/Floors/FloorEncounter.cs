@@ -13,5 +13,7 @@ namespace ConceptGames.FourMages
         public SpawnGroup[] groups;
         [Tooltip("The stair down stays shut until this one is won.")]
         public bool guardsTheStair;
+        [Tooltip("Afterwards the party chooses an upgrade.")]
+        public bool offersBoon;
     }
 }

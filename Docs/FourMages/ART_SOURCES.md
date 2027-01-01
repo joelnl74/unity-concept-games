@@ -15,7 +15,7 @@ Every picture and font that did not start in this project is listed here. Add a 
 | The stone figures beside the courtyard door and the practice dummy, which were redrawn from the earlier pictures | [Dungeon Crawl 32x32 tiles supplemental](https://opengameart.org/content/dungeon-crawl-32x32-tiles-supplemental) | Dungeon Crawl Stone Soup artists | CC0 | Keep |
 | The boss, the four rooms and the loose things in them | Generated with [PixelLab](https://www.pixellab.ai), then cleaned up, recoloured and partly redrawn for this project | | [PixelLab terms](https://www.pixellab.ai/termsofservice) of 30 October 2026: you keep the ownership and may use it commercially; not for training other models | Keep |
 | The four mages and all other enemies | Drawn for this project with Claude and PixelLab | | as above | Keep |
-| The North Walk floor: ground, walls and the things on it (`Art/Floors/NorthWalk`) | From the package "Ward Catacombs v2" supplied by the project owner, adjusted for this project | | Not stated in the package as far as we know | Find out the source before a public release, or replace |
+| The North Walk floor: ground, walls and the things on it (`Art/Floors/NorthWalk`) | From the package "Ward Catacombs v2" supplied by the project owner, adjusted for this project | | Licence and maker not stated in the package | Confirm or replace before a public release |
 | All effect pictures, marks, interface, icons, particles | Made for this project with Claude | | | Keep |
 | All sounds and music | Calculated by `Art/FourMages/sounds/build.py`, no recordings or samples | | | Keep |
 

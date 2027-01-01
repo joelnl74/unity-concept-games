@@ -1,7 +1,91 @@
 fileFormatVersion: 2
 guid: 6d868cb285626e74fb546b966426216a
 TextureImporter:
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      213: -3201970485080602437
+    second: Brute_16
+  - first:
+      213: 70459457688067773
+    second: Brute_17
+  - first:
+      213: -304152099231802985
+    second: Brute_18
+  - first:
+      213: 4996274628776597155
+    second: Brute_19
+  - first:
+      213: 8251401862621327704
+    second: Brute_20
+  - first:
+      213: 5791205063038097396
+    second: Brute_21
+  - first:
+      213: 3230547168410666436
+    second: Brute_22
+  - first:
+      213: -395044673674027711
+    second: Brute_23
+  - first:
+      213: 6543115919011995548
+    second: Brute_24
+  - first:
+      213: -2370176511266463543
+    second: Brute_25
+  - first:
+      213: -2723059871956198674
+    second: Brute_26
+  - first:
+      213: -4967366979945258465
+    second: Brute_27
+  - first:
+      213: -8790274916218394680
+    second: Brute_28
+  - first:
+      213: -8774193536703406141
+    second: Brute_29
+  - first:
+      213: -5211129406249112015
+    second: Brute_30
+  - first:
+      213: -499701200311687879
+    second: Brute_31
+  - first:
+      213: 2251211855961780033
+    second: Brute_32
+  - first:
+      213: -4779218853197308715
+    second: Brute_33
+  - first:
+      213: -4251815683203422448
+    second: Brute_34
+  - first:
+      213: -470035115348557526
+    second: Brute_35
+  - first:
+      213: -172544369877943760
+    second: Brute_36
+  - first:
+      213: -1707671081994993355
+    second: Brute_37
+  - first:
+      213: -6528441803681300855
+    second: Brute_38
+  - first:
+      213: 8013845039771508254
+    second: Brute_39
+  - first:
+      213: 255767887099058536
+    second: Brute_40
+  - first:
+      213: -8961905850395164660
+    second: Brute_41
+  - first:
+      213: 7911043478491297393
+    second: Brute_42
+  - first:
+      213: -6297656172870173905
+    second: Brute_43
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -47,7 +131,7 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.026666665}
+  spritePivot: {x: 0.5, y: 0.125}
   spritePixelsToUnits: 16
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
@@ -103,11 +187,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 144
-        width: 40
-        height: 48
+        y: 192
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -124,12 +208,12 @@ TextureImporter:
       name: Brute_01
       rect:
         serializedVersion: 2
-        x: 40
-        y: 144
-        width: 40
-        height: 48
+        x: 64
+        y: 192
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -146,12 +230,12 @@ TextureImporter:
       name: Brute_02
       rect:
         serializedVersion: 2
-        x: 80
-        y: 144
-        width: 40
-        height: 48
+        x: 128
+        y: 192
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -168,12 +252,12 @@ TextureImporter:
       name: Brute_03
       rect:
         serializedVersion: 2
-        x: 120
-        y: 144
-        width: 40
-        height: 48
+        x: 192
+        y: 192
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -190,12 +274,12 @@ TextureImporter:
       name: Brute_04
       rect:
         serializedVersion: 2
-        x: 0
-        y: 96
-        width: 40
-        height: 48
+        x: 256
+        y: 192
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -212,12 +296,12 @@ TextureImporter:
       name: Brute_05
       rect:
         serializedVersion: 2
-        x: 40
-        y: 96
-        width: 40
-        height: 48
+        x: 320
+        y: 192
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -234,12 +318,12 @@ TextureImporter:
       name: Brute_06
       rect:
         serializedVersion: 2
-        x: 80
-        y: 96
-        width: 40
-        height: 48
+        x: 384
+        y: 192
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -256,12 +340,12 @@ TextureImporter:
       name: Brute_07
       rect:
         serializedVersion: 2
-        x: 120
-        y: 96
-        width: 40
-        height: 48
+        x: 448
+        y: 192
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -278,12 +362,12 @@ TextureImporter:
       name: Brute_08
       rect:
         serializedVersion: 2
-        x: 0
-        y: 48
-        width: 40
-        height: 48
+        x: 512
+        y: 192
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -300,12 +384,12 @@ TextureImporter:
       name: Brute_09
       rect:
         serializedVersion: 2
-        x: 40
-        y: 48
-        width: 40
-        height: 48
+        x: 576
+        y: 192
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -322,12 +406,12 @@ TextureImporter:
       name: Brute_10
       rect:
         serializedVersion: 2
-        x: 80
-        y: 48
-        width: 40
-        height: 48
+        x: 640
+        y: 192
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -344,12 +428,12 @@ TextureImporter:
       name: Brute_11
       rect:
         serializedVersion: 2
-        x: 120
-        y: 48
-        width: 40
-        height: 48
+        x: 0
+        y: 128
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -366,12 +450,12 @@ TextureImporter:
       name: Brute_12
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 40
-        height: 48
+        x: 64
+        y: 128
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -388,12 +472,12 @@ TextureImporter:
       name: Brute_13
       rect:
         serializedVersion: 2
-        x: 40
-        y: 0
-        width: 40
-        height: 48
+        x: 128
+        y: 128
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -410,12 +494,12 @@ TextureImporter:
       name: Brute_14
       rect:
         serializedVersion: 2
-        x: 80
-        y: 0
-        width: 40
-        height: 48
+        x: 192
+        y: 128
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -432,12 +516,12 @@ TextureImporter:
       name: Brute_15
       rect:
         serializedVersion: 2
-        x: 120
-        y: 0
-        width: 40
-        height: 48
+        x: 256
+        y: 128
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.026666665}
+      pivot: {x: 0.5, y: 0.125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -446,6 +530,622 @@ TextureImporter:
       bones: []
       spriteID: 026f886a70cd66400800000000000000
       internalID: 317182749193074208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_16
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 128
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb84c7ffec05093d0800000000000000
+      internalID: -3201970485080602437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_17
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 128
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbe5092e0825af000800000000000000
+      internalID: 70459457688067773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_18
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 128
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7995997f64f67cbf0800000000000000
+      internalID: -304152099231802985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_19
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 128
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a69680bd45565540800000000000000
+      internalID: 4996274628776597155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_20
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 128
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8517a88b64ed28270800000000000000
+      internalID: 8251401862621327704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_21
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 128
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f754db525e7e5050800000000000000
+      internalID: 5791205063038097396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_22
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 64
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c50343988535dc20800000000000000
+      internalID: 3230547168410666436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_23
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 64
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14ddf3b56f4848af0800000000000000
+      internalID: -395044673674027711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_24
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 64
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9fd9ece241ddca50800000000000000
+      internalID: 6543115919011995548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_25
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 64
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c0ecfe45017b1fd0800000000000000
+      internalID: -2370176511266463543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_26
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 64
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eea1eed497fb53ad0800000000000000
+      internalID: -2723059871956198674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_27
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 64
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f12ab5bcc0e501bb0800000000000000
+      internalID: -4967366979945258465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_28
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 64
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c7a6cc598ba20680800000000000000
+      internalID: -8790274916218394680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_29
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 64
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cfd34e477dcb3680800000000000000
+      internalID: -8774193536703406141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_30
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 64
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13eeded2a695ea7b0800000000000000
+      internalID: -5211129406249112015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_31
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 64
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 935e595e764b019f0800000000000000
+      internalID: -499701200311687879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_32
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 64
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14fefbc6149ed3f10800000000000000
+      internalID: 2251211855961780033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_33
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dc135f36cdccadb0800000000000000
+      internalID: -4779218853197308715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_34
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 017a938c9248ef4c0800000000000000
+      internalID: -4251815683203422448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_35
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2180bd8d891a79f0800000000000000
+      internalID: -470035115348557526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_36
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03a7e6d4fcffa9df0800000000000000
+      internalID: -172544369877943760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_37
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5314b74d2322d48e0800000000000000
+      internalID: -1707671081994993355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_38
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 0
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98ef3cac4c05665a0800000000000000
+      internalID: -6528441803681300855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_39
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1e5b90ca95e63f60800000000000000
+      internalID: 8013845039771508254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_40
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 869dd77c98bac8300800000000000000
+      internalID: 255767887099058536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_41
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0083bc7c1ae0a380800000000000000
+      internalID: -8961905850395164660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_42
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 176f422112ca9cd60800000000000000
+      internalID: 7911043478491297393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brute_43
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2bf682c31b3a98a0800000000000000
+      internalID: -6297656172870173905
       vertices: []
       indices: 
       edges: []
@@ -480,6 +1180,34 @@ TextureImporter:
       Brute_13: -8626630481671181349
       Brute_14: 1772944720613429312
       Brute_15: 317182749193074208
+      Brute_16: -3201970485080602437
+      Brute_17: 70459457688067773
+      Brute_18: -304152099231802985
+      Brute_19: 4996274628776597155
+      Brute_20: 8251401862621327704
+      Brute_21: 5791205063038097396
+      Brute_22: 3230547168410666436
+      Brute_23: -395044673674027711
+      Brute_24: 6543115919011995548
+      Brute_25: -2370176511266463543
+      Brute_26: -2723059871956198674
+      Brute_27: -4967366979945258465
+      Brute_28: -8790274916218394680
+      Brute_29: -8774193536703406141
+      Brute_30: -5211129406249112015
+      Brute_31: -499701200311687879
+      Brute_32: 2251211855961780033
+      Brute_33: -4779218853197308715
+      Brute_34: -4251815683203422448
+      Brute_35: -470035115348557526
+      Brute_36: -172544369877943760
+      Brute_37: -1707671081994993355
+      Brute_38: -6528441803681300855
+      Brute_39: 8013845039771508254
+      Brute_40: 255767887099058536
+      Brute_41: -8961905850395164660
+      Brute_42: 7911043478491297393
+      Brute_43: -6297656172870173905
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

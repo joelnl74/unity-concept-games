@@ -342,9 +342,13 @@ MonoBehaviour:
       - {fileID: -464824544314296670, guid: 36779688d7d81b64d911245363a80ad4, type: 3}
       - {fileID: 8303546722245497837, guid: 36779688d7d81b64d911245363a80ad4, type: 3}
       stepsPerSecond: 8
+      walkingPoses: 3
       actingPoses: 1
       strikingPoses: 3
+      warningStepSeconds: 0.2
+      hasHit: 0
       hasCall: 0
+      callingPoses: 1
     fall:
       frames:
       - {fileID: -2010494797166877102, guid: da9114c8a88322643b25bd3e8f0b93a4, type: 3}
@@ -374,9 +378,13 @@ MonoBehaviour:
       - {fileID: -7796121430151306624, guid: 10579d40bc05c6e45acccbeb7bb69db7, type: 3}
       - {fileID: -7418049880996357691, guid: 10579d40bc05c6e45acccbeb7bb69db7, type: 3}
       stepsPerSecond: 13
+      walkingPoses: 3
       actingPoses: 1
       strikingPoses: 0
+      warningStepSeconds: 0.2
+      hasHit: 0
       hasCall: 0
+      callingPoses: 1
     fall:
       frames:
       - {fileID: -3099481711692970997, guid: 45c4753b5f4fa744d9727a438610f901, type: 3}
@@ -405,10 +413,42 @@ MonoBehaviour:
       - {fileID: -8626630481671181349, guid: 6d868cb285626e74fb546b966426216a, type: 3}
       - {fileID: 1772944720613429312, guid: 6d868cb285626e74fb546b966426216a, type: 3}
       - {fileID: 317182749193074208, guid: 6d868cb285626e74fb546b966426216a, type: 3}
-      stepsPerSecond: 5
-      actingPoses: 1
-      strikingPoses: 0
+      - {fileID: -3201970485080602437, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: 70459457688067773, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -304152099231802985, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: 4996274628776597155, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: 8251401862621327704, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: 5791205063038097396, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: 3230547168410666436, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -395044673674027711, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: 6543115919011995548, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -2370176511266463543, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -2723059871956198674, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -4967366979945258465, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -8790274916218394680, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -8774193536703406141, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -5211129406249112015, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -499701200311687879, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: 2251211855961780033, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -4779218853197308715, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -4251815683203422448, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -470035115348557526, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -172544369877943760, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -1707671081994993355, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -6528441803681300855, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: 8013845039771508254, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: 255767887099058536, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -8961905850395164660, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: 7911043478491297393, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      - {fileID: -6297656172870173905, guid: 6d868cb285626e74fb546b966426216a, type: 3}
+      stepsPerSecond: 10
+      walkingPoses: 6
+      actingPoses: 2
+      strikingPoses: 2
+      warningStepSeconds: 0.16
+      hasHit: 1
       hasCall: 0
+      callingPoses: 1
     fall:
       frames:
       - {fileID: 5268764638207018764, guid: ac997b60a1dd7184793244f3c24e5f9a, type: 3}
@@ -416,9 +456,10 @@ MonoBehaviour:
       - {fileID: 2559506322684363722, guid: ac997b60a1dd7184793244f3c24e5f9a, type: 3}
       - {fileID: 1758937383881115247, guid: ac997b60a1dd7184793244f3c24e5f9a, type: 3}
       - {fileID: -1212280388200584373, guid: ac997b60a1dd7184793244f3c24e5f9a, type: 3}
+      - {fileID: -4542070715468097373, guid: ac997b60a1dd7184793244f3c24e5f9a, type: 3}
     warning: {fileID: 21300000, guid: 22bb760e9ee62b0418f289c28685e9fd, type: 3}
     warningLine: {fileID: 21300000, guid: 2766d23a2386be64993b1fbeb529b6e6, type: 3}
-    markHeight: 2.6
+    markHeight: 2.9
   - sheet:
       poses:
       - {fileID: -3877887337099941499, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
@@ -437,10 +478,42 @@ MonoBehaviour:
       - {fileID: 1747913851310489417, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
       - {fileID: -8185391877506459701, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
       - {fileID: -2650744301020191532, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
-      stepsPerSecond: 7
-      actingPoses: 1
-      strikingPoses: 0
+      - {fileID: -3491436940040637017, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: 737703663463909888, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: 1138581748509411818, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: 6586155937423818303, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: 8009077841664831659, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: -3538350284264479481, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: 7628983629375039337, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: -5971151869562673699, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: -7252216144125549621, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: -3239827517386730994, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: -7000998780855177912, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: 4974585343492711331, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: -3846518608479097937, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: 4557645022326242426, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: 7023020952865225556, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: 7188338922220243952, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: 5810893230690756336, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: -974982828150314320, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: 1648995814239754866, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: -6773332133559497501, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: -6406475812940037373, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: -831034980683400404, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: 4706408571880953610, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: 2507926002511818775, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: -5561081503392899682, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: -6658925714778641832, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: 4987308344126289578, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      - {fileID: -2309302278628930799, guid: 4d036e53db5178d479f63db8813c6409, type: 3}
+      stepsPerSecond: 11
+      walkingPoses: 6
+      actingPoses: 2
+      strikingPoses: 2
+      warningStepSeconds: 0.2
+      hasHit: 1
       hasCall: 0
+      callingPoses: 1
     fall:
       frames:
       - {fileID: 889231202736811976, guid: e861f67432725ee43800d6ff85f637e7, type: 3}
@@ -448,9 +521,10 @@ MonoBehaviour:
       - {fileID: -3918129121600484265, guid: e861f67432725ee43800d6ff85f637e7, type: 3}
       - {fileID: -4220151606634221164, guid: e861f67432725ee43800d6ff85f637e7, type: 3}
       - {fileID: -4852220012265158230, guid: e861f67432725ee43800d6ff85f637e7, type: 3}
+      - {fileID: 6201869457514176545, guid: e861f67432725ee43800d6ff85f637e7, type: 3}
     warning: {fileID: 21300000, guid: 589770a2f28c2f645beabade0f62da5f, type: 3}
     warningLine: {fileID: 21300000, guid: a7135fee169e23b43b1703adc278e2a2, type: 3}
-    markHeight: 1.9
+    markHeight: 2
   - sheet:
       poses:
       - {fileID: 7554522205900139417, guid: fb4c72ca71f14e94e9b7193485cc454c, type: 3}
@@ -470,9 +544,13 @@ MonoBehaviour:
       - {fileID: 3848440374428952849, guid: fb4c72ca71f14e94e9b7193485cc454c, type: 3}
       - {fileID: -8158344846467241746, guid: fb4c72ca71f14e94e9b7193485cc454c, type: 3}
       stepsPerSecond: 12
+      walkingPoses: 3
       actingPoses: 1
       strikingPoses: 0
+      warningStepSeconds: 0.2
+      hasHit: 0
       hasCall: 0
+      callingPoses: 1
     fall:
       frames:
       - {fileID: 8859931149727483437, guid: 55778a61770bc2042b5dc3566b495322, type: 3}
@@ -509,10 +587,42 @@ MonoBehaviour:
       - {fileID: 5460223232398793741, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
       - {fileID: 7333931048903773045, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
       - {fileID: 8608643266416861846, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
-      stepsPerSecond: 4
-      actingPoses: 1
-      strikingPoses: 1
+      - {fileID: 4868110562458583285, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: 3164928121181704560, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: 7877382446567120327, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -4366232864221219108, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -4636589440907107469, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: 3912229087974256110, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: 4459227733260487133, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -2020325525169976220, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -6490247484321988823, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -2408005048702860878, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -5053515367568094168, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -1695623826090484714, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -7644747476578479732, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -1871275164213525714, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -1469714918341489720, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -8577095470133914199, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -7293800422528091902, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: 488729814230810151, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -1673802434358699404, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: 248212213649359204, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: 3141505826821977365, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: 8041508978851195356, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -8074322561053832863, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: 669937146652427446, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: 7235910892086596609, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: 8391468131864791010, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: 7677507099127967687, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      - {fileID: -6219231089709473342, guid: 6e9377a2ebd887149a9e72d96c128af5, type: 3}
+      stepsPerSecond: 7.7
+      walkingPoses: 6
+      actingPoses: 2
+      strikingPoses: 2
+      warningStepSeconds: 0.24
+      hasHit: 1
       hasCall: 1
+      callingPoses: 2
     fall:
       frames:
       - {fileID: 6304551600900097563, guid: c85f1112003a3af41819ddac874edbbb, type: 3}
@@ -523,7 +633,7 @@ MonoBehaviour:
       - {fileID: -8887935006312209908, guid: c85f1112003a3af41819ddac874edbbb, type: 3}
     warning: {fileID: 21300000, guid: 22bb760e9ee62b0418f289c28685e9fd, type: 3}
     warningLine: {fileID: 21300000, guid: 2766d23a2386be64993b1fbeb529b6e6, type: 3}
-    markHeight: 4.4
+    markHeight: 6.4
   dummySprite: {fileID: 21300000, guid: 3263abfbe57575d43a7751e3f56e9bba, type: 3}
   dummyMarkHeight: 2
   flights:

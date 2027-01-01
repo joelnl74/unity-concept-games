@@ -5,7 +5,7 @@ namespace ConceptGames.FourMages
     /// <summary>One mage: where it stands, what it has typed and how it is doing.</summary>
     public sealed class Mage
     {
-        private readonly MageSettings settings;
+        private MageSettings settings;
         private readonly Element[] runes = new Element[RecipeRules.LongestRecipe];
         private Vector2 dodgeDirection;
         private float castingSeconds;
@@ -22,6 +22,14 @@ namespace ConceptGames.FourMages
             PreviousPosition = position;
             AimPoint = position + Vector2.up;
             Health = settings.Health;
+        }
+
+        /// <summary>For the rest of the run. More health also heals by as much.</summary>
+        public void Improve(in BoonSettings boon)
+        {
+            float before = settings.Health;
+            settings = BoonRules.Improve(settings, boon);
+            Health += IsDown ? 0f : settings.Health - before;
         }
 
         public int Slot { get; }

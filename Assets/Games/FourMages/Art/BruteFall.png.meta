@@ -1,7 +1,10 @@
 fileFormatVersion: 2
 guid: ac997b60a1dd7184793244f3c24e5f9a
 TextureImporter:
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      213: -4542070715468097373
+    second: BruteFall_05
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -47,7 +50,7 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.14333333}
+  spritePivot: {x: 0.5, y: 0.2125}
   spritePixelsToUnits: 16
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
@@ -104,10 +107,10 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 40
-        height: 48
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.14333333}
+      pivot: {x: 0.5, y: 0.2125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -124,12 +127,12 @@ TextureImporter:
       name: BruteFall_01
       rect:
         serializedVersion: 2
-        x: 40
+        x: 64
         y: 0
-        width: 40
-        height: 48
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.14333333}
+      pivot: {x: 0.5, y: 0.2125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -146,12 +149,12 @@ TextureImporter:
       name: BruteFall_02
       rect:
         serializedVersion: 2
-        x: 80
+        x: 128
         y: 0
-        width: 40
-        height: 48
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.14333333}
+      pivot: {x: 0.5, y: 0.2125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -168,12 +171,12 @@ TextureImporter:
       name: BruteFall_03
       rect:
         serializedVersion: 2
-        x: 120
+        x: 192
         y: 0
-        width: 40
-        height: 48
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.14333333}
+      pivot: {x: 0.5, y: 0.2125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -190,12 +193,12 @@ TextureImporter:
       name: BruteFall_04
       rect:
         serializedVersion: 2
-        x: 160
+        x: 256
         y: 0
-        width: 40
-        height: 48
+        width: 64
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.14333333}
+      pivot: {x: 0.5, y: 0.2125}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -204,6 +207,28 @@ TextureImporter:
       bones: []
       spriteID: b4ba12de86d1d2fe0800000000000000
       internalID: -1212280388200584373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BruteFall_05
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 0
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a8d1dbcfb257f0c0800000000000000
+      internalID: -4542070715468097373
       vertices: []
       indices: 
       edges: []
@@ -227,6 +252,7 @@ TextureImporter:
       BruteFall_02: 2559506322684363722
       BruteFall_03: 1758937383881115247
       BruteFall_04: -1212280388200584373
+      BruteFall_05: -4542070715468097373
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

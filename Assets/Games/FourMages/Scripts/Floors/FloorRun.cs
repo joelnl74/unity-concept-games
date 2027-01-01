@@ -19,7 +19,11 @@ namespace ConceptGames.FourMages
             this.crowd = crowd;
             this.random = random;
             hasBegun = new bool[settings.Encounters.Length];
+            Boons = new BoonOffer(settings.Boons, settings.BoonLockSeconds, random);
         }
+
+        public BoonOffer Boons { get; }
+        public bool IsChestOpen { get; private set; }
 
         /// <summary>The fight that began last, or -1 before the first.</summary>
         public int Current { get; private set; } = -1;
@@ -53,6 +57,34 @@ namespace ConceptGames.FourMages
                 }
             }
             return null;
+        }
+
+        /// <summary>After a fight: some give an upgrade.</summary>
+        public void Reward()
+        {
+            if (settings.Encounters[Current].offersBoon)
+            {
+                Boons.Open(false);
+            }
+        }
+
+        /// <summary>True when a player reached the chest for the first time.</summary>
+        public bool TryOpenChest(Mage[] mages)
+        {
+            if (IsChestOpen || settings.ChestReach <= 0f)
+            {
+                return false;
+            }
+            foreach (Mage mage in mages)
+            {
+                if (mage.IsHuman && !mage.IsDown && (mage.Position - settings.Chest).magnitude <= settings.ChestReach)
+                {
+                    IsChestOpen = true;
+                    Boons.Open(true);
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>True when a player walked into a fight that had not begun.</summary>

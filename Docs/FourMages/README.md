@@ -115,3 +115,14 @@ The colour of a mage follows from the slot its peer ID gets (`PlayerSlots`), so 
 ## Not in this build
 
 Online play, friendly fire, shields, knight and archer, tank and melee roles, weapons, more levels, upgrades and talents and final art.
+
+## The dungeon floor
+
+`NorthWalk.unity` is the first connected floor, beside the arena in `FourMages.unity`. Both use the same rules, spells and figures. The hub has a card for each.
+
+- The map is `Config/NorthWalk.asset`: a grid of half-metre cells (wall, everybody, enemies only, low thing), the named areas, the fights with their gates, the weight, the chest and the upgrades. The picture of the floor is separate, so a change in one needs the same change in the other.
+- `Scripts/Floors`: `WalkGrid` keeps bodies out of walls and stops spells and sight, `PathField` is the way to one mage from everywhere, `FloorRun` begins a fight when a player walks in and sends a fixed number of enemies.
+- Only players begin a fight, open the chest or take the stair. Friends played by the computer follow.
+- `Scripts/Boons`: after the first fight the party chooses one of three upgrades with the first three element keys. The chest on the long way gives one more, and the fourth key swaps the three once.
+
+Not built yet: random rooms, more floors, permanent unlocks, online play.

@@ -34,6 +34,11 @@ namespace ConceptGames.FourMages
         private readonly VisualElement recipes;
         private readonly VisualElement top;
         private readonly VisualElement casting;
+        private readonly VisualElement boons;
+        private readonly Label boonsSwap;
+        private readonly Label[] boonKeys = new Label[BoonOffer.Choices];
+        private readonly Label[] boonTitles = new Label[BoonOffer.Choices];
+        private readonly Label[] boonTexts = new Label[BoonOffer.Choices];
         private readonly VisualElement[] runes = new VisualElement[RecipeRules.LongestRecipe];
         private readonly VisualElement[] attuned = new VisualElement[Battle.PartySize];
         private readonly Label[] nextSpells = new Label[ElementCount];
@@ -65,6 +70,16 @@ namespace ConceptGames.FourMages
             recipes = root.Q("recipes");
             top = root.Q("top");
             casting = root.Q("casting");
+            boons = root.Q("boons");
+            root.Q<Label>("boonsTitle").text = texts.BoonsTitle;
+            boonsSwap = root.Q<Label>("boonsSwap");
+            for (int i = 0; i < boonKeys.Length; i++)
+            {
+                VisualElement card = root.Q($"boon{i}");
+                boonKeys[i] = card.Q<Label>("key");
+                boonTitles[i] = card.Q<Label>("title");
+                boonTexts[i] = card.Q<Label>("text");
+            }
             for (int i = 0; i < runes.Length; i++)
             {
                 runes[i] = root.Q($"rune{i}");
@@ -95,6 +110,7 @@ namespace ConceptGames.FourMages
                 RenderRow(i, viewModel.Party[i]);
             }
             RenderCasting(viewModel.Runes);
+            RenderBoons(viewModel.Boons);
         }
 
         /// <param name="names">In the order of PadButtons. Null for mouse and keyboard.</param>
@@ -105,6 +121,11 @@ namespace ConceptGames.FourMages
             {
                 keys[i].text = isPad ? names[i] : texts.KeyOf((Element)i);
             }
+            for (int i = 0; i < boonKeys.Length; i++)
+            {
+                boonKeys[i].text = keys[i].text;
+            }
+            boonsSwap.text = string.Format(texts.BoonsSwap, keys[BoonOffer.Choices].text);
             string start = isPad ? names[names.Length - 1] : texts.RestartKey;
             controls.text = isPad ? string.Format(texts.PadControls, names) : texts.Controls;
             restart.text = string.Format(texts.Restart, start);
@@ -206,6 +227,23 @@ namespace ConceptGames.FourMages
         {
             string plain = spells.NameOf(recipe.Spell);
             return recipe.IsCharged ? string.Format(texts.ChargedSpell, plain) : plain;
+        }
+
+        private void RenderBoons(in BoonsViewModel viewModel)
+        {
+            boons.EnableInClassList(HiddenClass, !viewModel.IsOpen);
+            if (!viewModel.IsOpen)
+            {
+                return;
+            }
+            // The same keys choose now, so what they would cast is not true for the moment
+            casting.AddToClassList(HiddenClass);
+            boonsSwap.EnableInClassList(HiddenClass, !viewModel.CanSwap);
+            for (int i = 0; i < boonTitles.Length; i++)
+            {
+                boonTitles[i].text = viewModel[i].title;
+                boonTexts[i].text = viewModel[i].text;
+            }
         }
 
         private void RenderTitle(in BattleHudViewModel viewModel)

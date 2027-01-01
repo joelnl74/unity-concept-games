@@ -25,7 +25,7 @@ namespace ConceptGames.FourMages
         [SerializeField] private PadRumble rumble;
 
         /// <summary>The camera looks at the chest of the boss, metres above its feet.</summary>
-        private const float BossHeight = 2.5f;
+        private const float BossHeight = 3.3f;
 
         private readonly MageCommand[] commands = new MageCommand[Battle.PartySize];
         private AiParty friends;

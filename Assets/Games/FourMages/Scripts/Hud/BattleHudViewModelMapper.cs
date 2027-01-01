@@ -11,7 +11,7 @@ namespace ConceptGames.FourMages
                 MapRow(battle.Mages[0]), MapRow(battle.Mages[1]), MapRow(battle.Mages[2]), MapRow(battle.Mages[3]));
             return new BattleHudViewModel(
                 battle.Phase, MapLevel(battle, ownSlot), battle.WaveNumber, battle.EnemiesLeft, party, MapRunes(battle, battle.Mages[ownSlot]),
-                battle.PartyComboCount);
+                battle.PartyComboCount, battle.Floor != null && battle.Floor.Boons.IsOpen ? new BoonsViewModel(battle.Floor.Boons) : default);
         }
 
         private static LevelViewModel MapLevel(Battle battle, int ownSlot)

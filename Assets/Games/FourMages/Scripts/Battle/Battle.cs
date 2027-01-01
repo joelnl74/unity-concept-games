@@ -192,7 +192,11 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
-            if (command.Rune.HasValue)
+            if (command.Rune.HasValue && mage.IsHuman && Floor != null && Floor.Boons.IsOpen)
+            {
+                Choose(mage, (int)command.Rune.Value);
+            }
+            else if (command.Rune.HasValue)
             {
                 mage.Type(command.Rune.Value);
             }
@@ -205,6 +209,26 @@ namespace ConceptGames.FourMages
             {
                 Cast(mage, command.CastAround);
             }
+        }
+
+        /// <summary>While there are upgrades to choose from, the first three elements choose and the last one swaps them.</summary>
+        private void Choose(Mage mage, int choice)
+        {
+            if (choice >= BoonOffer.Choices)
+            {
+                Floor.Boons.Swap();
+                return;
+            }
+            if (!Floor.Boons.TryTake(choice, out BoonSettings boon))
+            {
+                return;
+            }
+            foreach (Mage each in Mages)
+            {
+                each.Improve(boon);
+            }
+            spells.Improve(boon);
+            AddMageEvent(BattleEventKind.BoonTaken, mage, default);
         }
 
         private void Cast(Mage mage, bool isAround)
@@ -326,6 +350,17 @@ namespace ConceptGames.FourMages
                 End(BattlePhase.Lost, BattleEventKind.Lost);
                 return;
             }
+            Floor.Boons.Tick(deltaSeconds);
+            if (Floor.Boons.IsOpen)
+            {
+                // Nobody attacks and nobody leaves before the choice is made
+                return;
+            }
+            if (Phase == BattlePhase.Exploring && Floor.TryOpenChest(Mages))
+            {
+                events.Add(new BattleEvent { Kind = BattleEventKind.ChestOpened, To = settings.Floor.Chest });
+                return;
+            }
             if (Floor.TryBegin(Mages))
             {
                 WavesBegun++;
@@ -338,6 +373,7 @@ namespace ConceptGames.FourMages
                 threats.Clear();
                 GetEveryoneUp(settings.Mage.WaveHealShare);
                 Phase = BattlePhase.Exploring;
+                Floor.Reward();
                 events.Add(new BattleEvent { Kind = BattleEventKind.RoomCleared });
             }
             else if (Phase == BattlePhase.Exploring && Floor.IsStairOpen && IsPlayerAtStair())

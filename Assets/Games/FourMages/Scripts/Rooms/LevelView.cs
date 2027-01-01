@@ -10,6 +10,8 @@ namespace ConceptGames.FourMages
         [SerializeField] private CameraFollow follow;
         [SerializeField, Tooltip("Only on a dungeon floor that has one.")]
         private WeightView weight;
+        [SerializeField, Tooltip("Only on a dungeon floor that has one.")]
+        private ChestView chest;
 
         private Battle battle;
         private int shownRoom = -1;
@@ -36,6 +38,10 @@ namespace ConceptGames.FourMages
             bool canLeave = battle.Phase == BattlePhase.Leaving || battle.Phase == BattlePhase.Travelling ||
                 (battle.Floor != null && battle.Floor.IsStairOpen);
             Current.Show(canLeave, battle.Mages, deltaSeconds);
+            if (chest != null)
+            {
+                chest.Show(battle.Floor.IsChestOpen);
+            }
             if (weight != null)
             {
                 weight.Show(battle.Weight, deltaSeconds);

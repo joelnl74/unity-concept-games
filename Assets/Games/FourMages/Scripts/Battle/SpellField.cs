@@ -16,7 +16,7 @@ namespace ConceptGames.FourMages
         private const float FlightWidth = 0.15f;
 
         private readonly SpellSettings[] spells;
-        private readonly ComboSettings combo;
+        private ComboSettings combo;
         private readonly Arena arena;
         private readonly EnemyCrowd crowd;
         private readonly Mage[] mages;
@@ -163,6 +163,9 @@ namespace ConceptGames.FourMages
         {
             return settings.FliesOver ? Mathf.Min(settings.Range, toAim.magnitude) : settings.Range;
         }
+
+        /// <summary>For the rest of the run.</summary>
+        public void Improve(in BoonSettings boon) => combo = BoonRules.Improve(combo, boon);
 
         private float SizeOf(in SpellRecipe recipe) => recipe.IsCharged ? combo.ChargedSizeShare : 1f;
 

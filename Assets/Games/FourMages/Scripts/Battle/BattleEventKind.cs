@@ -19,6 +19,8 @@ namespace ConceptGames.FourMages
         ArrowShot,
         RoomCleared,
         RoomEntered,
+        ChestOpened,
+        BoonTaken,
         Won,
         Lost
     }

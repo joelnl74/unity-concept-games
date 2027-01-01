@@ -20,4 +20,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Games/FourMages/FourMages.unity
     guid: 906f4364fcdeebe469b3db0fc9a1927c
+  - enabled: 1
+    path: Assets/Games/FourMages/NorthWalk.unity
+    guid: 6eb16ea5afc06134ea377b73108e5966
   m_configObjects: {}

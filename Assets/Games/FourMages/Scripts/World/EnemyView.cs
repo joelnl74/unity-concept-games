@@ -25,6 +25,7 @@ namespace ConceptGames.FourMages
         private EnemyKind kind;
         private Vector2 facing = Vector2.down;
         private float walkOffset;
+        private float warnedFor;
 
         public void Init(LookConfig lookConfig, float clockOffset)
         {
@@ -55,6 +56,7 @@ namespace ConceptGames.FourMages
         {
             transform.localPosition = Vector2.Lerp(enemy.PreviousPosition, enemy.Position, blend);
             bool isWarning = enemy.WarningSeconds > 0f;
+            warnedFor = isWarning ? warnedFor + Time.deltaTime : 0f;
             ShowBody(enemy, isWarning);
             body.color = ColourOf(enemy);
             // The others have their own red area on the floor
@@ -121,11 +123,15 @@ namespace ConceptGames.FourMages
             WalkSheet sheet = look.OfEnemy(kind).Sheet;
             if (isWarning)
             {
-                return enemy.Act == EnemyAct.Call ? sheet.PickCalling(facing) : sheet.PickActing(facing, 0f);
+                return enemy.Act == EnemyAct.Call ? sheet.PickCalling(facing, warnedFor) : sheet.PickWarning(facing, warnedFor);
             }
             if (enemy.StrikeSeconds > 0f)
             {
                 return sheet.PickStriking(facing, 1f - enemy.StrikeSeconds / EnemyCrowd.StrikeSeconds);
+            }
+            if (enemy.HurtSeconds > 0f && sheet.HasHit)
+            {
+                return sheet.PickHit(facing);
             }
             return sheet.Pick(facing, isWalking, Time.time + walkOffset);
         }

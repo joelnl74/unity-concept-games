@@ -73,6 +73,10 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.MageRevived:
                     PlayForMage(SoundKind.MageRevived, happened.Slot);
                     break;
+                case BattleEventKind.BoonTaken:
+                    PlayForMage(SoundKind.MageRevived, ownSlot);
+                    break;
+                case BattleEventKind.ChestOpened:
                 case BattleEventKind.RoomCleared:
                     PlayForMage(SoundKind.DoorOpen, ownSlot);
                     break;

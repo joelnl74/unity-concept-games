@@ -23,6 +23,14 @@ namespace ConceptGames.FourMages
         [SerializeField] private FloorArea[] areas;
         [SerializeField] private FloorEncounter[] encounters;
         [SerializeField] private WeightSettings weight;
+        [SerializeField, Tooltip("The party chooses from these. What was taken does not come back.")]
+        private BoonSettings[] boons;
+        [SerializeField, Min(0f), Tooltip("Keys do nothing for so long after the upgrades appear, seconds.")]
+        private float boonLockSeconds = 0.8f;
+        [SerializeField, Tooltip("Opening it gives one more upgrade, metres from the middle of the floor.")]
+        private Vector2 chest;
+        [SerializeField, Min(0f), Tooltip("A player this close opens it, metres. 0: there is no chest.")]
+        private float chestReach;
 
         public string Title => title;
 
@@ -37,7 +45,11 @@ namespace ConceptGames.FourMages
                 SpawnPerSecond = spawnPerSecond,
                 Areas = (FloorArea[])areas.Clone(),
                 Encounters = (FloorEncounter[])encounters.Clone(),
-                Weight = weight
+                Weight = weight,
+                Boons = (BoonSettings[])boons.Clone(),
+                BoonLockSeconds = boonLockSeconds,
+                Chest = chest,
+                ChestReach = chestReach
             };
         }
     }

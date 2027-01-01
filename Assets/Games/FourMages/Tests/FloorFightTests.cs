@@ -16,7 +16,7 @@ namespace ConceptGames.FourMages.Tests
         private static readonly Vector2[] ShortRoute = { new Vector2(-7.5f, -10f), new Vector2(16.5f, -10f), new Vector2(31.5f, -6f) };
         private static readonly Vector2[] LongRoute =
         {
-            new Vector2(-7.5f, 11f), new Vector2(16.5f, 11f), new Vector2(16.5f, -6f), new Vector2(31.5f, -6f)
+            new Vector2(-7.5f, 11f), new Vector2(12.5f, 14.8f), new Vector2(16.5f, 11f), new Vector2(16.5f, -6f), new Vector2(31.5f, -6f)
         };
 
         [Test]
@@ -62,6 +62,8 @@ namespace ConceptGames.FourMages.Tests
             float fightSeconds = 0f;
             float time = 0f;
             int falls = 0;
+            int wasOffered = 0;
+            bool isOpen = false;
             BattlePhase phase = battle.Phase;
             for (; time < LongestSeconds && !battle.IsOver; time += TestFight.Step)
             {
@@ -71,13 +73,19 @@ namespace ConceptGames.FourMages.Tests
                 // A player who sees nobody for long goes looking
                 if (battle.Phase == BattlePhase.Exploring || fightSeconds > StuckSeconds * 2f)
                 {
-                    if (next < way.Count - 1 && (way[next] - self).magnitude < 1.5f)
+                    if (next < way.Count - 1 && (way[next] - self).magnitude < 0.6f)
                     {
                         next++;
                     }
                     field.Aim(way[next]);
                     commands[0].Move = field.DirectionFrom(self, true);
                 }
+                if (battle.Floor.Boons.IsOpen)
+                {
+                    commands[0].Rune = Element.Fire;
+                }
+                wasOffered += battle.Floor.Boons.IsOpen && !isOpen ? 1 : 0;
+                isOpen = battle.Floor.Boons.IsOpen;
                 friends.Think(battle, commands, TestFight.Step);
                 battle.Tick(commands, TestFight.Step);
                 foreach (BattleEvent happened in battle.Events)
@@ -103,6 +111,7 @@ namespace ConceptGames.FourMages.Tests
                 }
             }
             story = string.Join("; ", notes);
+            Assert.AreEqual(takesTheLongWay ? 2 : 1, wasOffered, "Upgrades: " + story);
             return battle;
         }
 

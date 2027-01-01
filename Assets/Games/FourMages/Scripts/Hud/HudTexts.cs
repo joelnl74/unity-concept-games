@@ -48,6 +48,10 @@ namespace ConceptGames.FourMages
         [SerializeField] private string exploreHint = "Find the stair down";
         [SerializeField] private string stairOpenHint = "The stair down is open";
 
+        [Header("Upgrades")]
+        [SerializeField] private string boonsTitle = "Choose one for the whole party";
+        [SerializeField, Tooltip("0: the key.")] private string boonsSwap = "{0}: show three others, once";
+
         [Header("Casting")]
         [SerializeField, Tooltip("A mixed pair with one element doubled. {0} is the spell.")]
         private string chargedSpell = "Strong {0}";
@@ -91,6 +95,8 @@ namespace ConceptGames.FourMages
         public string LeaveHint => leaveHint;
         public string BossName => bossName;
         public string BossHint => bossHint;
+        public string BoonsTitle => boonsTitle;
+        public string BoonsSwap => boonsSwap;
         public string ExploreHint => exploreHint;
         public string StairOpenHint => stairOpenHint;
         public string WaveTitle => waveTitle;

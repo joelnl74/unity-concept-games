@@ -50,7 +50,7 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.086}
+  spritePivot: {x: 0.5, y: 0.12875}
   spritePixelsToUnits: 16
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
@@ -107,10 +107,10 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 96
-        height: 80
+        width: 160
+        height: 160
       alignment: 9
-      pivot: {x: 0.5, y: 0.086}
+      pivot: {x: 0.5, y: 0.12875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -127,12 +127,12 @@ TextureImporter:
       name: BossFall_01
       rect:
         serializedVersion: 2
-        x: 96
+        x: 160
         y: 0
-        width: 96
-        height: 80
+        width: 160
+        height: 160
       alignment: 9
-      pivot: {x: 0.5, y: 0.086}
+      pivot: {x: 0.5, y: 0.12875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -149,12 +149,12 @@ TextureImporter:
       name: BossFall_02
       rect:
         serializedVersion: 2
-        x: 192
+        x: 320
         y: 0
-        width: 96
-        height: 80
+        width: 160
+        height: 160
       alignment: 9
-      pivot: {x: 0.5, y: 0.086}
+      pivot: {x: 0.5, y: 0.12875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -171,12 +171,12 @@ TextureImporter:
       name: BossFall_03
       rect:
         serializedVersion: 2
-        x: 288
+        x: 480
         y: 0
-        width: 96
-        height: 80
+        width: 160
+        height: 160
       alignment: 9
-      pivot: {x: 0.5, y: 0.086}
+      pivot: {x: 0.5, y: 0.12875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -193,12 +193,12 @@ TextureImporter:
       name: BossFall_04
       rect:
         serializedVersion: 2
-        x: 384
+        x: 640
         y: 0
-        width: 96
-        height: 80
+        width: 160
+        height: 160
       alignment: 9
-      pivot: {x: 0.5, y: 0.086}
+      pivot: {x: 0.5, y: 0.12875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -215,12 +215,12 @@ TextureImporter:
       name: BossFall_05
       rect:
         serializedVersion: 2
-        x: 480
+        x: 800
         y: 0
-        width: 96
-        height: 80
+        width: 160
+        height: 160
       alignment: 9
-      pivot: {x: 0.5, y: 0.086}
+      pivot: {x: 0.5, y: 0.12875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []

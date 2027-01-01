@@ -60,6 +60,7 @@
 
 .recipes,
 .controls,
+.boon,
 .results__panel {
     background-image: url("../Art/HudFrame.png");
     -unity-slice-left: 8;
@@ -357,6 +358,63 @@
 
 .results__panel .results__button:hover {
     background-color: rgb(255, 255, 255);
+}
+
+.boons {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 48px;
+    align-items: center;
+    text-shadow: 2px 2px 0 rgb(12, 11, 20);
+}
+
+.boons__title {
+    font-size: 40px;
+    color: rgb(255, 226, 150);
+    padding: 2px 18px;
+    background-color: rgba(12, 11, 20, 0.7);
+}
+
+.boons__row {
+    flex-direction: row;
+    margin-top: 10px;
+}
+
+.boon {
+    width: 380px;
+    padding: 20px 24px;
+    margin: 0 10px;
+    align-items: center;
+}
+
+.boon__key {
+    font-size: 40px;
+    min-width: 56px;
+    padding: 0 10px;
+    -unity-text-align: middle-center;
+    color: rgb(30, 28, 42);
+    background-color: rgb(255, 241, 184);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.boon__title {
+    font-size: 38px;
+    margin-top: 8px;
+}
+
+.boon__text {
+    font-size: 28px;
+    white-space: normal;
+    -unity-text-align: upper-center;
+    color: rgb(200, 198, 214);
+}
+
+.boons__swap {
+    margin-top: 10px;
+    font-size: 30px;
+    padding: 2px 18px;
+    background-color: rgba(12, 11, 20, 0.7);
 }
 
 .combo__credits {
