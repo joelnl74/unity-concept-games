@@ -2,7 +2,7 @@
 from PIL import Image
 from kit import rgb
 BONE = dict(H='dcc6ae', B='b09888', K='7c6672', D='4e3c58', o='1a0c22', k='0c0712', e='f2b04a',
-            l='d8ccc8', r='b87850', R='7e4a3a', w='6b3f2a')
+            l='d4d8e4', r='7e86a4', R='565a7c', w='6b3f2a')
 class Fig:
     def __init__(s, w, h): s.w, s.h, s.p = w, h, {}
     def put(s, x, y, c):
@@ -48,3 +48,30 @@ def limb(f, pts, tones='HBK', knob=True):
     if knob:
         for x, y in pts[1:-1]: t.put(x, y, hi); t.put(x+1, y, mid); t.put(x, y+1, mid); t.put(x+1, y+1, lo)
     return t
+def ball(w, h, cx, cy, rx, ry, ramp='HBKD', cut=(-.75, .15, .95)):
+    """Shaded ellipse in clean steps, light from the upper left. cut: where the tones change, -1.4 lit .. 1.4 dark."""
+    f = Fig(w, h)
+    for y in range(int(cy-ry)-1, int(cy+ry)+2):
+        for x in range(int(cx-rx)-1, int(cx+rx)+2):
+            a, b = (x-cx)/(rx+.35), (y-cy)/(ry+.35)
+            if a*a+b*b <= 1: v = a+b; f.put(x, y, ramp[sum(v > c for c in cut[:len(ramp)-1])])
+    return f
+def tube(w, h, pts, r, ramp='HBKD'):
+    """Thick limb of plates: balls along the line, shaded as one piece across its width."""
+    f = Fig(w, h); far = {}
+    for (a, b) in zip(pts, pts[1:]):
+        for cx, cy in line(a, b):
+            for y in range(int(cy-r)-1, int(cy+r)+2):
+                for x in range(int(cx-r)-1, int(cx+r)+2):
+                    d = ((x-cx)**2+(y-cy)**2)**.5
+                    if d <= r+.3 and d <= far.get((x, y), (99,))[0]: far[x, y] = (d, (x-cx+(y-cy)*.6)/max(r, 1))
+    for (x, y), (_, v) in far.items(): f.put(x, y, ramp[min(len(ramp)-1, sum(v > c for c in (-.45, .35, .9)))])
+    return f
+def arc(w, h, cx, cy, r, half, face, tones='wW'):
+    """A bow: limbs of `half` pixels to both sides of the grip at cx,cy, belly towards `face` (dx,dy)."""
+    f = Fig(w, h); dx, dy = face
+    for t in range(-half, half+1):
+        bend = round(r*(t/half)**2)
+        x, y = (cx-dx*bend, cy+t) if dx else (cx+t, cy-dy*bend)
+        f.put(x, y, tones[0] if abs(t) > 1 else 'w'); f.put(x-(dx if dx else 0), y-(dy if dy else 0), tones[1])
+    return f

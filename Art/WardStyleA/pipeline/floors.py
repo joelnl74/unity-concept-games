@@ -2,7 +2,7 @@
 import random
 from PIL import Image
 from kit import rgb
-THEMES = dict(chapel=dict(joint='18122a', low='231b33', mid='292040', high='322849', edge='3d3156', moss='26332f'),
+THEMES = dict(chapel=dict(joint='18122a', low='241c37', mid='29203f', high='2c2343', edge='33294c', moss='26332f'),
               courtyard=dict(joint='19152a', low='241e36', mid='2a2340', high='322a4a', edge='3c3356', moss='26352f'),
               hall=dict(joint='16131f', low='211d2c', mid='282336', high='302a40', edge='3a324a', moss='33283a'),
               graveyard=dict(joint='101c20', low='18282c', mid='1d2f33', high='24383b', edge='2d4446', moss='1f3a2c'))
@@ -42,4 +42,25 @@ def floor(w, h, theme, seed, unit=(32, 16), worn=.16):
         X, Y = (R.randrange(w), R.choice((R.randrange(0, 20), h-1-R.randrange(0, 20)))) if R.random() < .5 else (R.choice((R.randrange(0, 20), w-1-R.randrange(0, 20))), R.randrange(h))
         for _ in range(R.randrange(8, 30)): 
             put(X, Y, c['moss']); put(X+1, Y, c['moss']); X += R.choice((-1, 0, 1, 1)); Y += R.choice((-1, 0, 0, 1))
+    return im
+def overgrow(im, seed, share=.26):
+    """Graveyard: earth and short grass come up between the slabs in large soft islands. Quiet: three near tones."""
+    R = random.Random(seed); w, h = im.size; px = im.load(); E, G, B = rgb('182625'), rgb('1f322e'), rgb('2a433a')
+    isl = [(R.randrange(w), R.randrange(h), R.randrange(26, 70)) for _ in range(round(w*h*share/5200))]
+    fuzz = {(i, j): R.uniform(-.22, .22) for i in range(w//6+2) for j in range(h//6+2)}; IN = set()
+    for y in range(h):
+        for x in range(w):
+            m = max(1-(((x-a)/1.5)**2+(y-b)**2)**.5/r for a, b, r in isl)+fuzz[x//6, y//6]*.5+fuzz[(x+3)//6, (y+3)//6]*.5
+            joint = sum(px[x, y][:3]) < 80
+            if m > .30 or (joint and m > .05): IN.add((x, y))
+    for q in IN: px[q] = E
+    for x, y in IN:
+        if (x, y-1) not in IN and R.random() < .6: px[x, y] = rgb('101c20')
+    todo = sorted(IN); R.shuffle(todo)
+    for x, y in todo[:len(todo)//26]:                                     # tufts: 2 to 4 blades of 2 to 3 pixels
+        for i in range(R.randrange(2, 5)):
+            t = R.randrange(2, 4)
+            for j in range(t):
+                q = (x+i*2+(j == t-1)*R.choice((0, 1)), y-j)
+                if 0 <= q[0] < w and 0 <= q[1] < h: px[q] = B if j == t-1 and R.random() < .5 else G
     return im
