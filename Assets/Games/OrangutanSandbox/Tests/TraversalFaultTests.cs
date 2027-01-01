@@ -285,6 +285,62 @@ namespace OrangutanSandbox.Tests
             Assert.Greater(ape.Velocity.magnitude, 2f, "It goes on as always");
         }
 
+        /// <summary>
+        /// 10. A press at the farthest place where a wall is offered, and a little nearer: it stays on. With a moulding at the height of the
+        /// hands the wall itself is further from the body than what was found.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FromTheFarthestPlaceItStaysOnTheWall([Values("Wall", "Corner", "Trunk")] string shape, [Values(0f, 0.4f)] float moulding)
+        {
+            yield return Load();
+            Quaternion turned = Quaternion.Euler(0f, shape == "Corner" ? 45f : 0f, 0f);
+            Thing(0f, 6f, 0f);
+            if (moulding > 0f)
+            {
+                Thing(1.4f, 0.25f, moulding);
+            }
+            Ready();
+            ClimbConfig climb = ape.Tuning.Climb;
+            ClimbMotor motor = new ClimbMotor(climb, ape.Size);
+            Vector3 centre = ClimbStage.Far + new Vector3(0.1f, 0.55f, -0.5f), point, normal;
+            Collider found;
+            while (!motor.Probe.FindWall(centre, Vector3.forward, climb.ReachOnFoot, true, out point, out normal, out found) && centre.z < ClimbStage.Far.z + 3f)
+            {
+                centre += Vector3.forward * 0.005f;
+            }
+            string lost = "";
+            int presses = 0;
+            for (int i = 0; i < 14; i++, centre += Vector3.forward * 0.01f)      // as far as it runs in one physics step
+            {
+                if (!motor.Probe.FindWall(centre, Vector3.forward, climb.ReachOnFoot, true, out point, out normal, out found))
+                {
+                    continue;
+                }
+                presses++;
+                motor.Leave();
+                motor.Take(found, centre, normal, point, Vector3.forward * 6.6f, 1.2f * Vector3.ProjectOnPlane(point - centre, Vector3.up).magnitude + 0.1f);
+                for (int step = 1; step <= 20; step++)
+                {
+                    motor.Follow(0.02f);
+                    if (!motor.Step(Vector2.up, 1f, 0.02f, ClimbStage.Far.y + climb.FootRoom))
+                    {
+                        lost += i + " cm nearer, step " + step + "; ";
+                        break;
+                    }
+                }
+            }
+            Debug.Log("[Take] " + shape + " moulding " + moulding + ": " + presses + " presses, lost " + lost);
+            Assert.Greater(presses, 5, "Set up: the wall is offered");
+            Assert.IsEmpty(lost, shape);
+
+            void Thing(float foot, float height, float wider)
+            {
+                GameObject thing = shape == "Trunk" ? stage.Post(shape, new Vector3(0f, foot, 3f), height, 0.35f + wider)
+                    : stage.Box(shape, new Vector3(0f, foot + height * 0.5f, 3f), new Vector3(3f + 2f * wider, height, 3f + 2f * wider));
+                thing.transform.rotation = turned;
+            }
+        }
+
         private GameObject Movable(string name, Vector3 at, Vector3 size)
         {
             GameObject thing = stage.Box(name, at, size);

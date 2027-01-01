@@ -12,6 +12,7 @@ namespace OrangutanSandbox
         private const float Watch = 0.22f;          // s, over which it has to get somewhere, or it is stopped
         private const float HandWidth = 0.1f;       // m
         private const float SharpestBend = 30f;     // degrees from one step along an edge to the next
+        private const float FurtherBack = 0.3f;     // m, how much further than usual the wall may be when it takes hold
         private const float LookRound = 0.1f;       // s, between looks round something that hangs over it
 
         private readonly ClimbConfig config;
@@ -61,6 +62,8 @@ namespace OrangutanSandbox
         /// <summary>The player pushes one way and it cannot go there.</summary>
         public bool IsHeldBack => pushedFor > config.HeldBackAfter;
         public bool IsSettling => age < config.SettleSeconds;
+        /// <summary>How far the wall may be once it has settled, m.</summary>
+        private float LeastReach => config.BodyGap + Mathf.Max(config.StepIn, config.StepOut) + 0.05f;
 
         /// <summary>Only its hands have hold, of an edge without a wall under it.</summary>
         public bool IsHanging { get; private set; }
@@ -88,7 +91,13 @@ namespace OrangutanSandbox
             towards = Vector3.Dot(to.normalized, -wallNormal) > 0.3f ? to.normalized : -wallNormal;
             speed = Vector2.ClampMagnitude(new Vector2(Vector3.Dot(velocity, Along), velocity.y), config.KeepSpeed);
             age = pushedFor = watchAge = 0f;
-            settling = reach;
+            settling = Mathf.Max(reach, LeastReach);
+            // what was found may be a ledge at the height of the hands, with the wall for the body further back
+            WallFeel feel = probe.Feel(centre, towards, LeastReach + FurtherBack);
+            if (feel.Holds)
+            {
+                settling = Mathf.Max(settling, feel.Distance + 0.05f);
+            }
             lookedRound = -1f;
             feltOffset = Vector3.zero;
             feltTowards = towards;
@@ -182,6 +191,11 @@ namespace OrangutanSandbox
         /// <returns>False when there is no wall within reach any more.</returns>
         public bool Step(Vector2 stick, float share, float dt, float lowest)
         {
+            if (age > 0f)
+            {
+                // the first step looks as far as the wall was offered. From then on the body is closer
+                settling = Mathf.Max(LeastReach, settling - config.SettleSpeed * dt);
+            }
             age += dt;
             stick = StepAside(stick, dt);
             Vector2 want = new Vector2(stick.x * config.SideSpeed, stick.y * (stick.y > 0f ? config.UpSpeed : config.DownSpeed)) * share;
@@ -193,7 +207,6 @@ namespace OrangutanSandbox
                 isStopped = !isElsewhere;
                 speed = isStopped ? Vector2.zero : speed;
             }
-            settling = Mathf.Max(config.BodyGap + Mathf.Max(config.StepIn, config.StepOut) + 0.05f, settling - config.SettleSpeed * dt);
             Vector3 before = Centre;
             isBlockedAbove = false;
             if (IsHanging)
