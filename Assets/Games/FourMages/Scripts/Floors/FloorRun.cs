@@ -12,6 +12,7 @@ namespace ConceptGames.FourMages
         private readonly bool[] hasBegun;
         private readonly List<Arrival> arrivals = new List<Arrival>(64);
         private float seconds;
+        private bool owesBoon;
 
         public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random)
         {
@@ -59,11 +60,14 @@ namespace ConceptGames.FourMages
             return null;
         }
 
-        /// <summary>After a fight: some give an upgrade.</summary>
+        /// <summary>
+        /// After a fight: some give an upgrade. Who runs on into the next fight gets it when everything is over.
+        /// </summary>
         public void Reward()
         {
-            if (settings.Encounters[Current].offersBoon)
+            if (owesBoon)
             {
+                owesBoon = false;
                 Boons.Open(false);
             }
         }
@@ -131,6 +135,7 @@ namespace ConceptGames.FourMages
             hasBegun[encounter] = true;
             Current = encounter;
             Begun++;
+            owesBoon |= settings.Encounters[encounter].offersBoon;
             foreach (SpawnGroup group in settings.Encounters[encounter].groups)
             {
                 int first = arrivals.Count;

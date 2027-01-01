@@ -1,5 +1,6 @@
 using NUnit.Framework;
-using System;
+using UnityEngine;
+using Random = System.Random;
 
 namespace ConceptGames.FourMages.Tests
 {
@@ -50,6 +51,33 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
+        public void Reward_AfterRunningOnIntoTheNextFight_IsStillGivenOnce()
+        {
+            var settings = new FloorSettings
+            {
+                Encounters = new[]
+                {
+                    new FloorEncounter { zone = new Rect(0f, 0f, 2f, 2f), groups = new SpawnGroup[0], offersBoon = true },
+                    new FloorEncounter { zone = new Rect(5f, 0f, 2f, 2f), groups = new SpawnGroup[0] }
+                },
+                Boons = CreateBoons(6)
+            };
+            var run = new FloorRun(settings, null, new Random(3));
+            var mages = new[] { new Mage(0, true, new MageSettings { Health = 100f }, default) };
+            mages[0].Place(new Vector2(1f, 1f));
+            Assert.IsTrue(run.TryBegin(mages));
+            mages[0].Place(new Vector2(6f, 1f));
+            Assert.IsTrue(run.TryBegin(mages));
+
+            run.Reward();
+            Assert.IsTrue(run.Boons.IsOpen);
+            run.Boons.Tick(1f);
+            Assert.IsTrue(run.Boons.TryTake(0, out _));
+            run.Reward();
+            Assert.IsFalse(run.Boons.IsOpen);
+        }
+
+        [Test]
         public void Improve_MoreHealth_RaisesItForTheMage()
         {
             var mage = new Mage(0, true, new MageSettings { Health = 100f }, default);
@@ -60,12 +88,17 @@ namespace ConceptGames.FourMages.Tests
 
         private static BoonOffer CreateOffer(int count)
         {
+            return new BoonOffer(CreateBoons(count), LockSeconds, new Random(3));
+        }
+
+        private static BoonSettings[] CreateBoons(int count)
+        {
             var boons = new BoonSettings[count];
             for (int i = 0; i < count; i++)
             {
                 boons[i] = new BoonSettings { kind = (BoonKind)i, share = 0.2f };
             }
-            return new BoonOffer(boons, LockSeconds, new Random(3));
+            return boons;
         }
     }
 }
