@@ -8,14 +8,20 @@ namespace ConceptGames.FourMages
         private MageSettings settings;
         private readonly Element[] runes = new Element[RecipeRules.LongestRecipe];
         private Vector2 dodgeDirection;
+        private readonly float firstCastSeconds;
         private float castingSeconds;
+        private float castLength;
         private float dodgingSeconds;
         private float dodgeWaitSeconds;
         private float safeSeconds;
 
-        public Mage(int slot, bool isHuman, in MageSettings settings, Vector2 position)
+        /// <param name="warrior">Only for a warrior.</param>
+        public Mage(int slot, bool isHuman, in HeroSettings hero, Vector2 position, WarriorStance warrior = null)
         {
-            this.settings = settings;
+            Warrior = warrior;
+            firstCastSeconds = hero.Numbers.CastSeconds;
+            settings = hero.Numbers;
+            Class = hero.Class;
             Slot = slot;
             IsHuman = isHuman;
             Position = position;
@@ -32,6 +38,10 @@ namespace ConceptGames.FourMages
             Health += IsDown ? 0f : settings.Health - before;
         }
 
+        public HeroClass Class { get; }
+
+        /// <summary>The weapons of a warrior. Null for a mage.</summary>
+        public WarriorStance Warrior { get; }
         public int Slot { get; }
 
         /// <summary>False while the computer plays this mage. It changes when somebody joins or leaves.</summary>
@@ -49,7 +59,22 @@ namespace ConceptGames.FourMages
         public bool IsCasting => castingSeconds > 0f;
 
         /// <summary>How far the cast is, 0 to 1.</summary>
-        public float CastShare => 1f - Mathf.Clamp01(castingSeconds / settings.CastSeconds);
+        public float CastShare => 1f - (castLength > 0f ? Mathf.Clamp01(castingSeconds / castLength) : 0f);
+        /// <summary>Toward the aim, one metre long.</summary>
+        public Vector2 Facing
+        {
+            get
+            {
+                Vector2 toAim = AimPoint - Position;
+                return toAim.sqrMagnitude > 0.0001f ? toAim.normalized : Vector2.up;
+            }
+        }
+
+        public bool IsGuarding => Warrior != null && !IsDown && Warrior.IsGuarding;
+
+        /// <summary>The last hit went into the shield.</summary>
+        public bool HasBlocked { get; private set; }
+
         public bool CanCast => !IsDown && !IsCasting && !IsDodging;
 
         /// <summary>Stands in steam, so enemies cannot find this mage.</summary>
@@ -95,9 +120,10 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
-            if (RuneCount == runes.Length)
+            int longest = Warrior == null ? runes.Length : WeaponRules.LongestMove;
+            if (RuneCount == longest)
             {
-                for (int i = 1; i < runes.Length; i++)
+                for (int i = 1; i < longest; i++)
                 {
                     runes[i - 1] = runes[i];
                 }
@@ -110,6 +136,11 @@ namespace ConceptGames.FourMages
         /// <summary>The spell that the typed elements make. False when nothing is typed.</summary>
         public bool TryGetSpell(out SpellRecipe recipe)
         {
+            if (Warrior != null)
+            {
+                recipe = default;
+                return false;
+            }
             recipe = RuneCount switch
             {
                 3 => RecipeRules.Combine(runes[0], runes[1], runes[2]),
@@ -123,8 +154,20 @@ namespace ConceptGames.FourMages
         public void BeginCast()
         {
             RuneCount = 0;
-            castingSeconds = settings.CastSeconds;
+            castLength = settings.CastSeconds;
+            castingSeconds = castLength;
         }
+
+        /// <summary>A move of a weapon. Upgrades for casting make it faster as well.</summary>
+        public void BeginMove(float seconds)
+        {
+            RuneCount = 0;
+            castLength = firstCastSeconds > 0f ? seconds * settings.CastSeconds / firstCastSeconds : seconds;
+            castingSeconds = castLength;
+        }
+
+        /// <summary>The shield is between this warrior and that place.</summary>
+        public bool Covers(Vector2 from) => IsGuarding && Warrior.Covers(from - Position, Facing);
 
         /// <summary>Puts the mage somewhere else at once, in a new room.</summary>
         public void Place(Vector2 position)
@@ -160,12 +203,17 @@ namespace ConceptGames.FourMages
         public void StandStill() => PreviousPosition = Position;
 
         /// <summary>True when the hit landed. A dodging mage is never hit, and right after a hit there is a moment to get away.</summary>
-        public bool TryHurt(float damage)
+        public bool TryHurt(float damage) => TryHurt(damage, Position);
+
+        /// <param name="from">Where it comes from, for a shield.</param>
+        public bool TryHurt(float damage, Vector2 from)
         {
             if (IsDown || IsDodging || safeSeconds > 0f)
             {
                 return false;
             }
+            HasBlocked = Covers(from);
+            damage *= (HasBlocked ? Warrior.Guard.damageShare : 1f) * (Warrior?.ToughShare ?? 1f);
             Health = Mathf.Max(0f, Health - damage);
             safeSeconds = settings.HurtSafeSeconds;
             if (Health <= 0f)
@@ -204,7 +252,7 @@ namespace ConceptGames.FourMages
             Health = settings.Health * healthShare;
         }
 
-        private float WalkingSpeed() => settings.Speed * (IsCasting ? settings.CastSpeedShare : 1f);
+        private float WalkingSpeed() => settings.Speed * (IsCasting ? settings.CastSpeedShare : IsGuarding ? Warrior.Guard.speedShare : 1f);
 
         private void BeginDodge(Vector2 direction)
         {

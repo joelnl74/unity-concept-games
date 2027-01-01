@@ -130,7 +130,7 @@ namespace ConceptGames.FourMages
             {
                 if (!threat.IsHarmless && threat.Covers(mage.Position, 0f))
                 {
-                    Hurt(mage, threat.Damage);
+                    Hurt(mage, threat.Damage, threat.Place);
                 }
             }
             if (threat.HasOwner && threat.Kind == EnemyKind.Bomber)
@@ -183,9 +183,23 @@ namespace ConceptGames.FourMages
             arrow.PreviousPosition = arrow.Position;
             arrow.Position += step;
             arrow.RemainingMetres -= step.magnitude;
+            if (arrow.IsReturned)
+            {
+                TickReturned(ref arrow);
+                return;
+            }
             foreach (Mage mage in mages)
             {
-                if (!mage.IsDown && DistanceToPath(arrow, mage.Position) < HitRadius && Hurt(mage, arrow.Damage))
+                if (mage.IsDown || DistanceToPath(arrow, mage.Position) >= HitRadius)
+                {
+                    continue;
+                }
+                if (mage.Covers(mage.Position - arrow.Velocity))
+                {
+                    SendBack(ref arrow, mage);
+                    return;
+                }
+                if (Hurt(mage, arrow.Damage, mage.Position - arrow.Velocity))
                 {
                     arrow.IsActive = false;
                     return;
@@ -194,9 +208,30 @@ namespace ConceptGames.FourMages
             arrow.IsActive = arrow.RemainingMetres > 0f && !arena.IsBlocked(arrow.Position);
         }
 
-        private bool Hurt(Mage mage, float damage)
+        private void SendBack(ref ArrowFlight arrow, Mage mage)
         {
-            bool isHit = mage.TryHurt(damage);
+            arrow.Velocity = -arrow.Velocity;
+            arrow.Position = mage.Position;
+            arrow.PreviousPosition = mage.Position;
+            arrow.RemainingMetres = settings.Bow.arrowRange;
+            arrow.Damage = mage.Warrior.Guard.arrowDamage;
+            arrow.IsReturned = true;
+            events.Add(new BattleEvent { Kind = BattleEventKind.Blocked, Slot = mage.Slot, From = mage.Position, To = mage.Position });
+        }
+
+        private void TickReturned(ref ArrowFlight arrow)
+        {
+            int hit = crowd.FindNearest(arrow.Position, HitRadius * 0.5f);
+            if (hit >= 0)
+            {
+                crowd.Hurt(hit, arrow.Damage);
+            }
+            arrow.IsActive = hit < 0 && arrow.RemainingMetres > 0f && !arena.IsBlocked(arrow.Position);
+        }
+
+        private bool Hurt(Mage mage, float damage, Vector2 from)
+        {
+            bool isHit = mage.TryHurt(damage, from);
             if (isHit)
             {
                 MageHit?.Invoke(mage);

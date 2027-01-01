@@ -18,6 +18,7 @@ namespace ConceptGames.FourMages
         private readonly BattleSettings settings;
         private readonly List<BattleEvent> events = new List<BattleEvent>(512);
         private readonly SpellField spells;
+        private readonly WarriorField warriors;
         private readonly ThreatField threats;
         private readonly Arena arena;
         private readonly WaveDirector waves;
@@ -37,8 +38,9 @@ namespace ConceptGames.FourMages
             Mages = new Mage[PartySize];
             for (int i = 0; i < PartySize; i++)
             {
-                Mages[i] = new Mage(i, Contains(humanSlots, i), settings.Mage,
-                    hasFloors ? settings.Floors[0].StartPlaces[i] : EntranceOf(Room, i));
+                Mages[i] = new Mage(i, Contains(humanSlots, i), settings.Party[i],
+                    hasFloors ? settings.Floors[0].StartPlaces[i] : EntranceOf(Room, i),
+                    settings.Party[i].Class == HeroClass.Warrior ? new WarriorStance(settings.Warrior) : null);
             }
             Crowd = new EnemyCrowd(settings.Enemy, arena, Score, random);
             Crowd.MageHit += OnMageHit;
@@ -46,6 +48,8 @@ namespace ConceptGames.FourMages
             threats = new ThreatField(settings.Enemy, arena, Crowd, events);
             threats.MageHit += OnMageHit;
             spells = new SpellField(settings, arena, Crowd, Mages, Score, events, random);
+            warriors = new WarriorField(settings.Warrior, arena, Crowd, spells, Mages, events);
+            spells.Use(warriors);
             waves = new WaveDirector(Room, settings.Swarm.DoorSpread, Crowd, random);
             Crowd.Use(new EnemyMinds(settings.Enemy, arena, Crowd, threats, CallSkeletons, random));
             this.random = random;
@@ -151,6 +155,7 @@ namespace ConceptGames.FourMages
             }
             Paths?.Tick(Mages);
             spells.Tick(deltaSeconds);
+            warriors.Tick(deltaSeconds);
             Weight?.Tick(events, deltaSeconds);
             threats.Tick(Mages, deltaSeconds);
             Crowd.Tick(Mages, deltaSeconds);
@@ -242,6 +247,11 @@ namespace ConceptGames.FourMages
 
         private void Cast(Mage mage, bool isAround)
         {
+            if (mage.Warrior != null)
+            {
+                warriors.Begin(mage, isAround);
+                return;
+            }
             bool hasSpell = mage.TryGetSpell(out SpellRecipe recipe);
             if (mage.IsHuman)
             {
@@ -566,7 +576,8 @@ namespace ConceptGames.FourMages
 
         private void OnMageHit(Mage mage)
         {
-            AddMageEvent(mage.IsDown ? BattleEventKind.MageFell : BattleEventKind.MageHurt, mage, default);
+            AddMageEvent(
+                mage.IsDown ? BattleEventKind.MageFell : mage.HasBlocked ? BattleEventKind.Blocked : BattleEventKind.MageHurt, mage, default);
         }
 
         private void AddMageEvent(BattleEventKind kind, Mage mage, SpellKind spell)

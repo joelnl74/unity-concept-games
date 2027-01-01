@@ -196,6 +196,17 @@ namespace ConceptGames.FourMages
             SetPush(index, (centre - enemies[index].Position) * (share * settings.PushFadePerSecond));
         }
 
+        /// <summary>Until this far from the middle. Whoever is closer stays there.</summary>
+        public void PullTo(int index, Vector2 centre, float distance)
+        {
+            Vector2 away = enemies[index].Position - centre;
+            float tooFar = away.magnitude - distance;
+            if (tooFar > 0f)
+            {
+                SetPush(index, -away.normalized * (tooFar * settings.PushFadePerSecond));
+            }
+        }
+
         public void SetMark(int index, Element element, int ownerSlot, float seconds)
         {
             enemies[index].Mark = new ElementMark
@@ -317,7 +328,7 @@ namespace ConceptGames.FourMages
         /// <summary>Starts an attack when it can. Returns where it wants to walk.</summary>
         private Vector2 Think(ref Enemy enemy, EnemyId id, Mage[] mages)
         {
-            enemy.TargetSlot = FindTarget(enemy.Position, mages);
+            enemy.TargetSlot = FindTarget(enemy, mages);
             if (enemy.TargetSlot < 0)
             {
                 return Vector2.zero;
@@ -331,7 +342,7 @@ namespace ConceptGames.FourMages
             {
                 return toTarget.normalized;
             }
-            if (enemy.AttackWaitSeconds <= 0f && attackers[enemy.TargetSlot] < settings.AttackersPerMage)
+            if (enemy.AttackWaitSeconds <= 0f && attackers[enemy.TargetSlot] < AttackersOf(mages[enemy.TargetSlot]))
             {
                 enemy.WarningSeconds = settings.Of(enemy.Kind).warningSeconds;
                 attackers[enemy.TargetSlot]++;
@@ -355,19 +366,29 @@ namespace ConceptGames.FourMages
             }
             Mage target = mages[enemy.TargetSlot];
             bool isInReach = (target.Position - enemy.Position).magnitude <= AttackDistance(enemy) + settings.Reach * 0.5f;
-            if (isInReach && target.TryHurt(settings.Of(enemy.Kind).damage))
+            if (isInReach && target.TryHurt(settings.Of(enemy.Kind).damage, enemy.Position))
             {
                 MageHit?.Invoke(target);
             }
         }
 
-        private static int FindTarget(Vector2 from, Mage[] mages)
+        private int AttackersOf(Mage mage)
+        {
+            return mage.IsGuarding ? Mathf.Max(settings.AttackersPerMage, mage.Warrior.Guard.attackers) : settings.AttackersPerMage;
+        }
+
+        /// <summary>The closest one. A raised shield draws the walkers around it.</summary>
+        private static int FindTarget(in Enemy enemy, Mage[] mages)
         {
             int nearest = -1;
             float best = float.MaxValue;
             foreach (Mage mage in mages)
             {
-                float distance = (mage.Position - from).sqrMagnitude;
+                float distance = (mage.Position - enemy.Position).sqrMagnitude;
+                if (enemy.IsWalker && mage.IsGuarding && distance <= mage.Warrior.Guard.tauntReach * mage.Warrior.Guard.tauntReach)
+                {
+                    distance = 0f;
+                }
                 if (!mage.IsDown && !mage.IsHidden && distance < best)
                 {
                     best = distance;

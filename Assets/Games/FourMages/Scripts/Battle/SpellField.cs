@@ -25,6 +25,7 @@ namespace ConceptGames.FourMages
         private readonly System.Random random;
         private readonly SpellFlight[] flights = new SpellFlight[FlightCapacity];
         private readonly SpellZone[] zones = new SpellZone[ZoneCapacity];
+        private WarriorField warriors;
         private int lastChainId;
 
         public SpellField(
@@ -40,6 +41,9 @@ namespace ConceptGames.FourMages
             this.events = events;
             this.random = random;
         }
+
+        /// <summary>Called once: the warriors need the spells, and the spells need them.</summary>
+        public void Use(WarriorField warriorField) => warriors = warriorField;
 
         /// <summary>Read it, never write to it.</summary>
         public SpellFlight[] Flights => flights;
@@ -77,6 +81,64 @@ namespace ConceptGames.FourMages
             ref readonly SpellSettings settings = ref spells[(int)recipe.Spell];
             float radius = settings.AroundRadius * SizeOf(recipe);
             Strike(recipe.Spell, caster, caster.Position, radius, AlonePowerOf(recipe));
+            warriors.MeetAround(caster, recipe.Spell, radius);
+        }
+
+        /// <summary>How far this spell flies when somebody else than its mage sends it on, metres.</summary>
+        public float ReachFrom(Mage sender, Vector2 direction, SpellKind spell)
+        {
+            return arena.SpellReachOf(sender.Position, direction, DistanceOf(spells[(int)spell], sender.AimPoint - sender.Position));
+        }
+
+        /// <summary>
+        /// A weapon with a friend's magic in it finishes the marks of friends on the enemies it hits, like a spell
+        /// does. One combo per swing. False when there was nothing to finish.
+        /// </summary>
+        public bool TryFinishMarks(SpellKind spell, Mage finisher, List<int> hits)
+        {
+            int finished = -1;
+            int marks = 0;
+            float best = float.MaxValue;
+            SpellRecipe made = default;
+            int setterSlot = -1;
+            foreach (int index in hits)
+            {
+                ElementMark mark = crowd.Enemies[index].Mark;
+                if (!mark.IsActive || mark.OwnerSlot == finisher.Slot || !RecipeRules.TryFinish(spell, mark.Element, out SpellRecipe result))
+                {
+                    continue;
+                }
+                marks++;
+                crowd.UseUpMark(index);
+                float distance = (crowd.Enemies[index].Position - finisher.Position).sqrMagnitude;
+                if (distance < best)
+                {
+                    best = distance;
+                    finished = index;
+                    made = result;
+                    setterSlot = mark.OwnerSlot;
+                }
+            }
+            if (finished < 0)
+            {
+                return false;
+            }
+            Finish(made, setterSlot, marks, finisher, crowd.Enemies[finished].Position);
+            return true;
+        }
+
+        /// <summary>Puts something on the floor. The one that ends first makes room for it.</summary>
+        public void Leave(in SpellZone zone)
+        {
+            int place = 0;
+            for (int i = 1; i < ZoneCapacity; i++)
+            {
+                if (zones[i].RemainingSeconds < zones[place].RemainingSeconds)
+                {
+                    place = i;
+                }
+            }
+            zones[place] = zone;
         }
 
         /// <summary>
@@ -177,7 +239,8 @@ namespace ConceptGames.FourMages
             return PowerOf(recipe) * (isMixed ? combo.AlonePower : 1f);
         }
 
-        private void Launch(SpellFlight flight)
+        /// <summary>Lost when too many are in the air already.</summary>
+        public void Launch(SpellFlight flight)
         {
             flight.IsActive = true;
             for (int i = 0; i < FlightCapacity; i++)
@@ -231,6 +294,10 @@ namespace ConceptGames.FourMages
             flight.PreviousPosition = flight.Position;
             flight.Position += flight.Velocity.normalized * step;
             flight.RemainingMetres -= step;
+            if (warriors.Meet(ref flight))
+            {
+                return;
+            }
             bool hasHit = !settings.FliesOver && crowd.FindNearest(flight.Position, FlightWidth) >= 0;
             if (hasHit || flight.RemainingMetres <= 0.001f)
             {
@@ -491,15 +558,7 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
-            int place = 0;
-            for (int i = 1; i < ZoneCapacity; i++)
-            {
-                if (zones[i].RemainingSeconds < zones[place].RemainingSeconds)
-                {
-                    place = i;
-                }
-            }
-            zones[place] = new SpellZone
+            Leave(new SpellZone
             {
                 Kind = settings.Zone,
                 OwnerSlot = caster.Slot,
@@ -510,7 +569,7 @@ namespace ConceptGames.FourMages
                 SpeedShare = Mathf.Clamp(1f - (1f - settings.ZoneSpeedShare) * power, SlowestShare, 1f),
                 StrikesPerSecond = settings.ZoneStrikesPerSecond,
                 StrikeDamage = settings.ZoneStrikeDamage * power
-            };
+            });
         }
 
         private bool IsHit(in Enemy enemy, Vector2 centre, float radius)

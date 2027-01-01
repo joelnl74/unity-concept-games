@@ -22,6 +22,15 @@ namespace ConceptGames.FourMages
         ChestOpened,
         BoonTaken,
         Won,
-        Lost
+        Lost,
+
+        /// <summary>A warrior starts a move.</summary>
+        WeaponSwung,
+        WeaponLanded,
+        WeaponCharged,
+        SpellRedirected,
+
+        /// <summary>A shield took most of a hit, or all of an arrow.</summary>
+        Blocked
     }
 }

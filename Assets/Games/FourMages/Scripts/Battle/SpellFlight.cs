@@ -5,6 +5,8 @@ namespace ConceptGames.FourMages
     /// <summary>A spell on its way from the mage to where it bursts.</summary>
     public struct SpellFlight
     {
+        private int metSlot;
+
         public bool IsActive;
         public SpellKind Spell;
         public int OwnerSlot;
@@ -17,6 +19,16 @@ namespace ConceptGames.FourMages
         public float FuseSeconds;
         public float Radius;
         public float Power;
+
+        /// <summary>A shield sent it another way. That happens once.</summary>
+        public bool IsRedirected;
+
+        /// <summary>The last warrior it touched, or -1. Everybody gets its magic once.</summary>
+        public int MetSlot
+        {
+            get => metSlot - 1;
+            set => metSlot = value + 1;
+        }
 
         public bool IsFalling => FuseSeconds > 0f;
     }
