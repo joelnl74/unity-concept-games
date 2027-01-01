@@ -1,0 +1,12 @@
+../work/mage_orange/r05/export/cast_E.png colours 15
+../work/mage_orange/r05/export/cast_N.png colours 11
+../work/mage_orange/r05/export/cast_S.png colours 15
+../work/mage_orange/r05/export/cast_W.png colours 15
+../work/mage_orange/r05/export/idle_E.png colours 15
+../work/mage_orange/r05/export/idle_N.png colours 11
+../work/mage_orange/r05/export/idle_S.png colours 15
+../work/mage_orange/r05/export/idle_W.png colours 15
+../work/mage_orange/r05/export/walk_E.png colours 15
+../work/mage_orange/r05/export/walk_N.png colours 11
+../work/mage_orange/r05/export/walk_S.png colours 15
+../work/mage_orange/r05/export/walk_W.png colours 15
