@@ -15,3 +15,10 @@ Changed from the package's North Walk: wider rooms and passages (at least 5 m), 
 - No wooden bridges or plank floors any more: stone bridges with an arch (`bridge`) and laid abbey tiles (`tiles`).
 - North Walk: the chest stands in the gallery.
 - `rooms/` holds the first four rooms and their ruined pillar with the same one metre slabs (`pipeline/oldrooms.py`); same names and sizes as before.
+
+## Where the pictures come from
+- Drawn by our own code: wall fronts, copings, portals, floor slabs, abbey tiles, carpets, passages, bridge, water edges, columns (whole and ruined), ivy on the walls, the floors of the first rooms.
+- Package pictures reworked with PixelLab: doors (`iron_open`, `oak_shut`, `seal_shut`), stairs (`stair_skull`, `stair_light`, `stair_up`, `stair_down`), `chest_open`; likewise the boss, brute and archer.
+- Package pictures with only their colours adjusted: all other props, windows, banners, the water texture.
+- The maps are reworked from the package's maps.
+- The package states neither a maker nor a licence. Everything in the last three points depends on that answer.
