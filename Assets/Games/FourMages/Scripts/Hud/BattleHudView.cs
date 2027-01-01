@@ -210,10 +210,11 @@ namespace ConceptGames.FourMages
 
         private void RenderTitle(in BattleHudViewModel viewModel)
         {
-            controls.EnableInClassList(HiddenClass, viewModel.Phase != BattlePhase.Practice);
-            recipes.EnableInClassList(HiddenClass, viewModel.Phase != BattlePhase.Practice);
+            bool isLearning = viewModel.Phase == BattlePhase.Practice || viewModel.Level.ShowsControls;
+            controls.EnableInClassList(HiddenClass, !isLearning);
+            recipes.EnableInClassList(HiddenClass, !isLearning);
             bool isOnTheWay = viewModel.Phase == BattlePhase.Leaving || viewModel.Phase == BattlePhase.Travelling;
-            top.EnableInClassList(AsideClass, viewModel.Phase != BattlePhase.Practice && !isOnTheWay);
+            top.EnableInClassList(AsideClass, !isLearning && !isOnTheWay);
             top.EnableInClassList(LowClass, isOnTheWay);
             casting.EnableInClassList(HiddenClass, isOnTheWay);
             fade.EnableInClassList(DarkClass, viewModel.Phase == BattlePhase.Travelling);
@@ -226,6 +227,19 @@ namespace ConceptGames.FourMages
                 case BattlePhase.Practice:
                     title.text = texts.PracticeTitle;
                     subtitle.text = practiceHint;
+                    break;
+                case BattlePhase.Exploring:
+                    title.text = viewModel.Level.Title;
+                    subtitle.text = viewModel.Level.IsStairOpen ? texts.StairOpenHint : texts.ExploreHint;
+                    break;
+                case BattlePhase.Fighting when viewModel.Level.Waves == 0:
+                    title.text = viewModel.Level.Title;
+                    subtitle.text = string.Format(texts.EnemiesLeft, viewModel.EnemiesLeft);
+                    break;
+                case BattlePhase.Won when viewModel.Level.Waves == 0:
+                case BattlePhase.Lost when viewModel.Level.Waves == 0:
+                    title.text = viewModel.Level.Title;
+                    subtitle.text = string.Empty;
                     break;
                 case BattlePhase.Resting:
                     title.text = viewModel.Level.Title;

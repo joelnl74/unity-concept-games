@@ -62,7 +62,7 @@ namespace ConceptGames.FourMages
                     PlayForMage(SoundKind.Miscast, ownSlot);
                     break;
                 case BattleEventKind.ThreatLanded:
-                    stage.Play(happened.Enemy == EnemyKind.Boss ? SoundKind.Slam : SoundKind.Boom, happened.To);
+                    stage.Play(happened.Enemy == EnemyKind.Bomber ? SoundKind.Boom : SoundKind.Slam, happened.To);
                     break;
                 case BattleEventKind.MageHurt:
                     PlayForMage(SoundKind.MageHurt, happened.Slot);

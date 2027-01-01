@@ -9,6 +9,7 @@ namespace ConceptGames.FourMages
         public const int Capacity = 160;
 
         private const float HurtFlashSeconds = 0.1f;
+        private const float ComingShare = 0.9f;
 
         /// <summary>How long the weapon stays down after an attack.</summary>
         public const float StrikeSeconds = 0.35f;
@@ -20,6 +21,7 @@ namespace ConceptGames.FourMages
         private readonly Enemy[] enemies = new Enemy[Capacity];
         private readonly int[] attackers = new int[Battle.PartySize];
         private EnemyMinds minds;
+        private PartyPaths paths;
 
         public EnemyCrowd(in EnemySettings settings, Arena arena, BattleScore score, System.Random random)
         {
@@ -41,6 +43,9 @@ namespace ConceptGames.FourMages
 
         /// <summary>Called once: the minds need the crowd, and the crowd needs them.</summary>
         public void Use(EnemyMinds enemyMinds) => minds = enemyMinds;
+
+        /// <summary>Only on a dungeon floor. Without it everybody walks straight.</summary>
+        public void Use(PartyPaths partyPaths) => paths = partyPaths;
 
         public EnemyId IdOf(int index) => new EnemyId(index, enemies[index].Generation);
 
@@ -290,10 +295,23 @@ namespace ConceptGames.FourMages
             }
             else if (!isStaggered)
             {
-                Vector2 direction = Think(ref enemy, id, mages);
+                Vector2 wanted = Think(ref enemy, id, mages);
+                Vector2 direction = FindWay(enemy, wanted, mages);
                 velocity += arena.WalkAround(enemy.Position, direction, enemy.Radius) * (enemy.Speed * enemy.SpeedShare);
             }
             enemy.Position = arena.KeepInside(enemy.Position + velocity * deltaSeconds, enemy.Radius);
+        }
+
+        /// <summary>Whoever wants to walk to its mage takes the way around the walls.</summary>
+        private Vector2 FindWay(in Enemy enemy, Vector2 wanted, Mage[] mages)
+        {
+            if (paths == null || enemy.TargetSlot < 0 || wanted == Vector2.zero)
+            {
+                return wanted;
+            }
+            Vector2 toTarget = mages[enemy.TargetSlot].Position - enemy.Position;
+            bool isComing = Vector2.Dot(wanted, toTarget.normalized) > ComingShare;
+            return isComing ? paths.DirectionTo(enemy.TargetSlot, enemy.Position, enemy.Radius, false) : wanted;
         }
 
         /// <summary>Starts an attack when it can. Returns where it wants to walk.</summary>

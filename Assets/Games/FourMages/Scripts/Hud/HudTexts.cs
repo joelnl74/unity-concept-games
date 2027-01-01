@@ -44,6 +44,10 @@ namespace ConceptGames.FourMages
         [SerializeField, Tooltip("During the fight with the boss.")]
         private string bossHint = "Step out of the red";
 
+        [Header("Dungeon floor")]
+        [SerializeField] private string exploreHint = "Find the stair down";
+        [SerializeField] private string stairOpenHint = "The stair down is open";
+
         [Header("Casting")]
         [SerializeField, Tooltip("A mixed pair with one element doubled. {0} is the spell.")]
         private string chargedSpell = "Strong {0}";
@@ -87,6 +91,8 @@ namespace ConceptGames.FourMages
         public string LeaveHint => leaveHint;
         public string BossName => bossName;
         public string BossHint => bossHint;
+        public string ExploreHint => exploreHint;
+        public string StairOpenHint => stairOpenHint;
         public string WaveTitle => waveTitle;
         public string EnemiesLeft => enemiesLeft;
         public string ComboTitle => comboTitle;

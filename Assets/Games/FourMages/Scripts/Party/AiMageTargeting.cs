@@ -53,7 +53,7 @@ namespace ConceptGames.FourMages
             {
                 ref readonly Enemy enemy = ref enemies[i];
                 bool isFriends = enemy.IsAlive && enemy.Mark.IsActive && enemy.Mark.OwnerSlot != self.Slot;
-                if (!isFriends || !IsInRange(enemy.Position))
+                if (!isFriends || !IsInRange(battle, enemy.Position))
                 {
                     continue;
                 }
@@ -84,7 +84,7 @@ namespace ConceptGames.FourMages
             crowdSize = 0;
             for (int i = 0; i < enemies.Length; i++)
             {
-                if (!enemies[i].IsAlive || !IsInRange(enemies[i].Position))
+                if (!enemies[i].IsAlive || !IsInRange(battle, enemies[i].Position))
                 {
                     continue;
                 }
@@ -193,9 +193,10 @@ namespace ConceptGames.FourMages
             return null;
         }
 
-        private bool IsInRange(Vector2 position)
+        private bool IsInRange(Battle battle, Vector2 position)
         {
-            return (position - self.Position).sqrMagnitude <= settings.CastRange * settings.CastRange;
+            return (position - self.Position).sqrMagnitude <= settings.CastRange * settings.CastRange &&
+                battle.Arena.CanSee(self.Position, position);
         }
 
         private static Element Next(Element element) => (Element)(((int)element + 1) % ElementCount);

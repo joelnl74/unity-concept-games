@@ -17,6 +17,7 @@ namespace ConceptGames.FourMages
 
         private readonly SpellSettings[] spells;
         private readonly ComboSettings combo;
+        private readonly Arena arena;
         private readonly EnemyCrowd crowd;
         private readonly Mage[] mages;
         private readonly BattleScore score;
@@ -27,11 +28,12 @@ namespace ConceptGames.FourMages
         private int lastChainId;
 
         public SpellField(
-            BattleSettings settings, EnemyCrowd crowd, Mage[] mages, BattleScore score, List<BattleEvent> events,
+            BattleSettings settings, Arena arena, EnemyCrowd crowd, Mage[] mages, BattleScore score, List<BattleEvent> events,
             System.Random random)
         {
             spells = settings.Spells;
             combo = settings.Combo;
+            this.arena = arena;
             this.crowd = crowd;
             this.mages = mages;
             this.score = score;
@@ -50,7 +52,7 @@ namespace ConceptGames.FourMages
             ref readonly SpellSettings settings = ref spells[(int)recipe.Spell];
             Vector2 toAim = caster.AimPoint - caster.Position;
             Vector2 direction = toAim.sqrMagnitude > 0.0001f ? toAim.normalized : Vector2.up;
-            float distance = DistanceOf(settings, toAim);
+            float distance = arena.SpellReachOf(caster.Position, direction, DistanceOf(settings, toAim));
             float radius = settings.Radius * SizeOf(recipe);
             if (settings.FuseSeconds > 0f)
             {
@@ -107,7 +109,7 @@ namespace ConceptGames.FourMages
             ref readonly SpellSettings settings = ref spells[(int)recipe.Spell];
             Vector2 toAim = caster.AimPoint - caster.Position;
             Vector2 direction = toAim.sqrMagnitude > 0.0001f ? toAim.normalized : Vector2.up;
-            float nearest = DistanceOf(settings, toAim);
+            float nearest = arena.SpellReachOf(caster.Position, direction, DistanceOf(settings, toAim));
             if (settings.FliesOver)
             {
                 return caster.Position + direction * nearest;

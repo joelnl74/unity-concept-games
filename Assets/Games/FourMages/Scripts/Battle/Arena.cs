@@ -9,7 +9,15 @@ namespace ConceptGames.FourMages
 
         private RoomObstacle[] obstacles;
 
-        public Arena(in RoomSettings room) => Enter(room);
+        /// <param name="grid">Only on a dungeon floor: its walls. A room has straight sides and round things.</param>
+        public Arena(in RoomSettings room, WalkGrid grid = null)
+        {
+            Grid = grid;
+            Enter(room);
+        }
+
+        /// <summary>Null in a room.</summary>
+        public WalkGrid Grid { get; }
 
         public Vector2 HalfSize { get; private set; }
 
@@ -20,8 +28,12 @@ namespace ConceptGames.FourMages
         }
 
         /// <summary>The closest place on the floor where a body of this size fits.</summary>
-        public Vector2 KeepInside(Vector2 position, float radius)
+        public Vector2 KeepInside(Vector2 position, float radius, bool isMage = false)
         {
+            if (Grid != null)
+            {
+                return Grid.KeepInside(position, radius, isMage);
+            }
             foreach (RoomObstacle obstacle in obstacles)
             {
                 float apart = obstacle.radius + radius;
@@ -38,7 +50,21 @@ namespace ConceptGames.FourMages
         }
 
         /// <summary>True outside the floor and inside something that stands on it.</summary>
-        public bool IsBlocked(Vector2 point) => KeepInside(point, 0f) != point;
+        public bool IsBlocked(Vector2 point) => Grid != null ? Grid.StopsShots(point) : KeepInside(point, 0f) != point;
+
+        /// <summary>No wall of a dungeon floor is between them. In a room there are none.</summary>
+        public bool CanSee(Vector2 from, Vector2 to)
+        {
+            Vector2 way = to - from;
+            float distance = way.magnitude;
+            return Grid == null || distance < 0.01f || ReachOf(from, way / distance, distance) >= distance;
+        }
+
+        /// <summary>How far a spell gets. Only the walls of a dungeon floor stop it.</summary>
+        public float SpellReachOf(Vector2 from, Vector2 direction, float longest)
+        {
+            return Grid == null ? longest : ReachOf(from, direction, longest);
+        }
 
         /// <summary>The same way, or along the side of something that stands in it.</summary>
         public Vector2 WalkAround(Vector2 from, Vector2 direction, float radius)

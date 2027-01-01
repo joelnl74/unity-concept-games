@@ -13,6 +13,8 @@ namespace ConceptGames.FourMages
         [SerializeField] private SwarmConfig swarmConfig;
         [SerializeField] private SpellBook spellBook;
         [SerializeField] private AiMageConfig aiConfig;
+        [SerializeField, Tooltip("Only for a dungeon floor. Empty: the fight goes from room to room.")]
+        private FloorConfig floorConfig;
 
         [Header("Scene")]
         [SerializeField] private LocalMageInput input;
@@ -120,7 +122,7 @@ namespace ConceptGames.FourMages
             slots.TryJoin(PlayerSlots.LocalPeerId, out ownSlot);
             var settings = new BattleSettings(
                 mageConfig.ToSettings(), enemyConfig.ToSettings(), comboConfig.ToSettings(),
-                swarmConfig.ToSettings(), spellBook.ToSettings());
+                swarmConfig.ToSettings(), spellBook.ToSettings(), floorConfig == null ? null : floorConfig.ToSettings());
             int seed = System.Environment.TickCount;
             Battle = new Battle(settings, slots.TakenSlots(), seed);
             friends = new AiParty(aiConfig, Battle, seed);

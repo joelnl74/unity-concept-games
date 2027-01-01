@@ -144,7 +144,7 @@ namespace ConceptGames.FourMages
                 BeginDodge(direction);
             }
             Vector2 velocity = IsDodging ? dodgeDirection * settings.DodgeSpeed : direction * WalkingSpeed();
-            Position = arena.KeepInside(Position + velocity * deltaSeconds, settings.Radius);
+            Position = arena.KeepInside(Position + velocity * deltaSeconds, settings.Radius, true);
         }
 
         public void StandStill() => PreviousPosition = Position;

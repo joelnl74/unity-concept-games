@@ -67,7 +67,7 @@ namespace ConceptGames.FourMages.Tests
             for (int i = 0; i < enemies.Length; i++)
             {
                 float distance = (enemies[i].Position - self.Position).magnitude;
-                if (!enemies[i].IsAlive || distance > CastRange)
+                if (!enemies[i].IsAlive || distance > CastRange || !battle.Arena.CanSee(self.Position, enemies[i].Position))
                 {
                     continue;
                 }

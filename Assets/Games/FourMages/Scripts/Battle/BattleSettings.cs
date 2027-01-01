@@ -8,13 +8,15 @@ namespace ConceptGames.FourMages
             in EnemySettings enemy,
             in ComboSettings combo,
             in SwarmSettings swarm,
-            SpellSettings[] spells)
+            SpellSettings[] spells,
+            FloorSettings floor = null)
         {
             Mage = mage;
             Enemy = enemy;
             Combo = combo;
             Swarm = swarm;
             Spells = spells;
+            Floor = floor;
         }
 
         public MageSettings Mage { get; }
@@ -24,5 +26,8 @@ namespace ConceptGames.FourMages
 
         /// <summary>At the index of the spell's kind.</summary>
         public SpellSettings[] Spells { get; }
+
+        /// <summary>Null when the fight goes from room to room.</summary>
+        public FloorSettings Floor { get; }
     }
 }

@@ -8,6 +8,8 @@ namespace ConceptGames.FourMages
         [SerializeField, Tooltip("In the order of the rooms in SwarmConfig.")]
         private RoomView[] rooms;
         [SerializeField] private CameraFollow follow;
+        [SerializeField, Tooltip("Only on a dungeon floor that has one.")]
+        private WeightView weight;
 
         private Battle battle;
         private int shownRoom = -1;
@@ -29,9 +31,15 @@ namespace ConceptGames.FourMages
                 {
                     rooms[i].gameObject.SetActive(i == shownRoom);
                 }
-                follow.Enter(battle.ArenaHalfSize, battle.Room.entrance);
+                follow.Enter(battle.ArenaHalfSize, battle.Floor == null ? battle.Room.entrance : battle.Mages[0].Position);
             }
-            Current.Show(battle.Phase == BattlePhase.Leaving || battle.Phase == BattlePhase.Travelling, battle.Mages, deltaSeconds);
+            bool canLeave = battle.Phase == BattlePhase.Leaving || battle.Phase == BattlePhase.Travelling ||
+                (battle.Floor != null && battle.Floor.IsStairOpen);
+            Current.Show(canLeave, battle.Mages, deltaSeconds);
+            if (weight != null)
+            {
+                weight.Show(battle.Weight, deltaSeconds);
+            }
         }
     }
 }

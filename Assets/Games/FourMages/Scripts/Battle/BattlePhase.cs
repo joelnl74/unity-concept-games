@@ -12,6 +12,9 @@ namespace ConceptGames.FourMages
 
         /// <summary>On the way through an exit.</summary>
         Travelling,
+
+        /// <summary>On a dungeon floor while nobody attacks: walk where you like.</summary>
+        Exploring,
         Won,
         Lost
     }

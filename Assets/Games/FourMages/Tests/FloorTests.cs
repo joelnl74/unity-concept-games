@@ -1,0 +1,141 @@
+using NUnit.Framework;
+using UnityEngine;
+
+namespace ConceptGames.FourMages.Tests
+{
+    /// <summary>Walls, ways around them, and fights that begin when you walk in.</summary>
+    public sealed class FloorTests
+    {
+        private const float Radius = 0.4f;
+
+        // Two rooms with a wall between them and an opening at the top. Cells of half a metre.
+        private static readonly string[] TwoRooms = MakeTwoRooms();
+
+        [Test]
+        public void KeepInside_AtAWall_LeavesRoomForTheBody()
+        {
+            var grid = new WalkGrid(TwoRooms, 0.5f);
+            Vector2 kept = grid.KeepInside(new Vector2(-0.6f, -3f), Radius, true);
+            Assert.AreEqual(-0.5f - Radius, kept.x, 0.01f);
+            Assert.AreEqual(-3f, kept.y, 0.01f);
+        }
+
+        [Test]
+        public void KeepInside_ForAMage_StaysOutOfADarkPassage()
+        {
+            var grid = new WalkGrid(new[] { "000000", "011220", "011220", "000000" }, 1f);
+            var place = new Vector2(1.5f, 0f);
+            Assert.AreEqual(place, grid.KeepInside(place, Radius, false));
+            Assert.Less(grid.KeepInside(place, Radius, true).x, 0f);
+        }
+
+        [Test]
+        public void Arena_WithAWallBetween_StopsSightAndSpells()
+        {
+            var arena = new Arena(TestFight.Room(), new WalkGrid(TwoRooms, 0.5f));
+            Assert.IsFalse(arena.CanSee(new Vector2(-5f, -3f), new Vector2(5f, -3f)));
+            Assert.IsTrue(arena.CanSee(new Vector2(-5f, -3f), new Vector2(-2f, 3f)));
+            Assert.AreEqual(4.5f, arena.SpellReachOf(new Vector2(-5f, -3f), Vector2.right, 12f), 0.3f);
+        }
+
+        [Test]
+        public void PathField_ToTheOtherRoom_LeadsThroughTheOpening()
+        {
+            var grid = new WalkGrid(TwoRooms, 0.5f);
+            var field = new PathField(grid, Radius);
+            var goal = new Vector2(5f, -4f);
+            field.Aim(goal);
+            var place = new Vector2(-5f, -4f);
+            for (int i = 0; i < 400 && (goal - place).magnitude > 0.3f; i++)
+            {
+                place = grid.KeepInside(place + field.DirectionFrom(place, true) * 0.1f, Radius, true);
+            }
+            Assert.Less((goal - place).magnitude, 0.3f);
+        }
+
+        [Test]
+        public void Floor_WhenAPlayerWalksIn_BeginsTheFightOnceAndOpensTheStair()
+        {
+            Battle battle = CreateFloor();
+            Assert.AreEqual(BattlePhase.Exploring, battle.Phase);
+            Assert.IsFalse(battle.Floor.IsStairOpen);
+            battle.Mages[0].Place(new Vector2(5f, 0f));
+            TestFight.Wait(battle, 1.5f);
+            Assert.AreEqual(BattlePhase.Fighting, battle.Phase);
+            Assert.AreEqual(3, battle.EnemiesLeft);
+            battle.Crowd.BeatAll();
+            TestFight.Wait(battle, 0.1f);
+            Assert.AreEqual(BattlePhase.Exploring, battle.Phase);
+            Assert.IsTrue(battle.Floor.IsStairOpen);
+            battle.Mages[0].Place(new Vector2(5f, -4f));
+            TestFight.Wait(battle, 0.1f);
+            Assert.AreEqual(BattlePhase.Won, battle.Phase);
+        }
+
+        [Test]
+        public void Floor_WithTwoPlayers_BeginsForEitherButNotForAFriend()
+        {
+            Battle battle = CreateFloor(0, 2);
+            battle.Mages[1].Place(new Vector2(5f, 0f));
+            TestFight.Wait(battle, 0.1f);
+            Assert.AreEqual(BattlePhase.Exploring, battle.Phase);
+            battle.Mages[2].Place(new Vector2(5f, 0f));
+            TestFight.Wait(battle, 0.1f);
+            Assert.AreEqual(BattlePhase.Fighting, battle.Phase);
+        }
+
+        [Test]
+        public void Weight_WhenASpellHitsTheChain_FallsOnTheEnemiesBelow()
+        {
+            Battle battle = CreateFloor();
+            battle.Crowd.TrySpawn(new Vector2(-5f, 2f), EnemyKind.Skeleton);
+            battle.Weight.Tick(new[] { new BattleEvent { Kind = BattleEventKind.Burst, To = new Vector2(-5f, 2f), Radius = 1f } }, TestFight.Step);
+            Assert.IsFalse(battle.Weight.IsUp);
+            TestFight.Wait(battle, 1f);
+            Assert.AreEqual(0, battle.Crowd.SkeletonCount);
+        }
+
+        private static Battle CreateFloor(params int[] players)
+        {
+            var group = new SpawnGroup { points = new[] { new Vector2(5f, 4f) }, skeletons = 3 };
+            var floor = new FloorSettings
+            {
+                Grid = new WalkGrid(TwoRooms, 0.5f),
+                StartPlaces = new[] { new Vector2(-5f, -4f), new Vector2(-6f, -4f), new Vector2(-4f, -4f), new Vector2(-3f, -4f) },
+                Stair = new Vector2(5f, -4f),
+                StairReach = 1f,
+                SpawnPerSecond = 5f,
+                Areas = new FloorArea[0],
+                Encounters = new[]
+                {
+                    new FloorEncounter { title = "Hall", zone = new Rect(1f, -5f, 9f, 10f), groups = new[] { group }, guardsTheStair = true }
+                },
+                Weight = new WeightSettings
+                {
+                    isThere = true, place = new Vector2(-5f, 2f), radius = 1.5f, fallSeconds = 0.5f, enemyDamage = 5000f, liftSeconds = 10f
+                }
+            };
+            return TestFight.Create(floor, players.Length == 0 ? new[] { 0 } : players);
+        }
+
+        private static string[] MakeTwoRooms()
+        {
+            const int Width = 40;
+            const int Height = 24;
+            var rows = new string[Height];
+            for (int y = 0; y < Height; y++)
+            {
+                bool isOpening = y >= 2 && y < 7;
+                var row = new char[Width];
+                for (int x = 0; x < Width; x++)
+                {
+                    bool isEdge = x == 0 || y == 0 || x == Width - 1 || y == Height - 1;
+                    bool isMiddle = x == Width / 2 - 1 || x == Width / 2;
+                    row[x] = isEdge || (isMiddle && !isOpening) ? WalkGrid.Wall : WalkGrid.Everybody;
+                }
+                rows[y] = new string(row);
+            }
+            return rows;
+        }
+    }
+}

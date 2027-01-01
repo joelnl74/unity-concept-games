@@ -15,6 +15,8 @@ namespace ConceptGames.FourMages
         private const float SmallestGain = 0.05f;
         private const float BodyRadius = 0.5f;
         private const float LastMomentSeconds = 0.3f;
+        private const float InTheWallCost = 10f;
+        private const float StrayShare = 2f;
 
         private readonly AiMageSettings settings;
         private readonly Mage self;
@@ -37,7 +39,13 @@ namespace ConceptGames.FourMages
             {
                 Vector2 toFallen = fallen.Position - self.Position;
                 WantsToDodge &= toFallen.magnitude > CloseEnough;
-                return toFallen.magnitude > CloseEnough ? WalkAround(battle, toFallen.normalized) : Vector2.zero;
+                return toFallen.magnitude > CloseEnough ? WalkTo(battle, fallen) : Vector2.zero;
+            }
+            Mage leader = battle.Paths == null ? null : FindLeader(battle);
+            if (leader != null && HasLost(battle, leader))
+            {
+                waitSeconds = 0f;
+                return WalkTo(battle, leader);
             }
             waitSeconds -= deltaSeconds;
             if (waitSeconds <= 0f)
@@ -49,6 +57,20 @@ namespace ConceptGames.FourMages
         }
 
         private Vector2 WalkAround(Battle battle, Vector2 wanted) => battle.Arena.WalkAround(self.Position, wanted, BodyRadius);
+
+        private Vector2 WalkTo(Battle battle, Mage other)
+        {
+            return battle.Paths == null
+                ? WalkAround(battle, (other.Position - self.Position).normalized)
+                : battle.Paths.DirectionTo(other.Slot, self.Position, BodyRadius, true);
+        }
+
+        /// <summary>Around a corner, or too far behind.</summary>
+        private bool HasLost(Battle battle, Mage leader)
+        {
+            float far = settings.FormationDistance * StrayShare;
+            return (leader.Position - self.Position).sqrMagnitude > far * far || !battle.Arena.CanSee(self.Position, leader.Position);
+        }
 
         private Vector2 PickDirection(Battle battle)
         {
@@ -73,7 +95,7 @@ namespace ConceptGames.FourMages
 
         private float CostOf(Battle battle, Mage leader, Vector2 place)
         {
-            float cost = settings.DangerWeight * DangerAt(battle, place) + settings.WallWeight * WallAt(battle.ArenaHalfSize, place) +
+            float cost = settings.DangerWeight * DangerAt(battle, place) + settings.WallWeight * WallAt(battle.Arena, place) +
                 settings.ThreatWeight * ThreatAt(battle, place);
             foreach (Mage other in battle.Mages)
             {
@@ -145,8 +167,14 @@ namespace ConceptGames.FourMages
             return false;
         }
 
-        private float WallAt(Vector2 arenaHalfSize, Vector2 place)
+        private float WallAt(Arena arena, Vector2 place)
         {
+            if (arena.Grid != null)
+            {
+                float room = arena.Grid.RoomAt(arena.Grid.CellAt(place), true);
+                return room <= 0f ? InTheWallCost : Closeness(room, settings.WallRoom);
+            }
+            Vector2 arenaHalfSize = arena.HalfSize;
             float side = Closeness(Mathf.Max(0f, arenaHalfSize.x - Mathf.Abs(place.x)), settings.WallRoom);
             float end = Closeness(Mathf.Max(0f, arenaHalfSize.y - Mathf.Abs(place.y)), settings.WallRoom);
             return side + end;

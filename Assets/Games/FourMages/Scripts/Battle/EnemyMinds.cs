@@ -70,7 +70,7 @@ namespace ConceptGames.FourMages
         private Vector2 ThinkBomber(ref Enemy enemy, EnemyId id, Mage target)
         {
             Vector2 toTarget = target.Position - enemy.Position;
-            if (toTarget.magnitude > settings.Bomb.lightDistance)
+            if (toTarget.magnitude > settings.Bomb.lightDistance || !arena.CanSee(enemy.Position, target.Position))
             {
                 return toTarget.normalized;
             }

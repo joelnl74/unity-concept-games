@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18208218986148e43a0fea6da241ba4d, type: 3}
+  m_Name: NorthWalkTexts
+  m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.HudTexts
+  mageNames:
+  - You
+  - Ember
+  - Brook
+  - Flint
+  friendDownText: 'down: stand beside them'
+  ownDownText: 'down: a friend is coming'
+  practiceTitle: Practice yard
+  practiceHint: 'Your friends mark the dummies. Hit a mark with a different element to finish it together.
+
+    Press Enter when you are ready for the swarm.'
+  controls: 'Move: W A S D
+
+    Type up to three elements: Q E R F
+
+    Cast where you aim: left click
+
+    Cast around you: right click
+
+    Dodge: Space
+
+    Point at an enemy: middle click'
+  padPracticeHint: 'Your friends mark the dummies. Hit a mark with a different element to finish it together.
+
+    Press {0} when you are ready for the swarm.'
+  padControls: 'Move: left stick
+
+    Aim: right stick, or let go and it aims for you
+
+    Type up to three elements: {0} {1} {2} {3}, or the D-pad
+
+    Cast where you aim: {4}
+
+    Cast around you: {5}
+
+    Dodge: {6}
+
+    Point at an enemy: {7}'
+  keyNames:
+  - Q
+  - E
+  - R
+  - F
+  waveTitle: Wave {0} of {1}
+  enemiesLeft: 'Skeletons left: {0}'
+  chooseTitle: Choose a door
+  chooseHint: 'Left, the graveyard: archers.
+
+    Right, the chapel: bombers.'
+  leaveTitle: The door is open
+  leaveHint: Walk into the light.
+  bossName: The Bone Warden
+  bossHint: Step out of the red
+  exploreHint: Find the stair down
+  stairOpenHint: The stair down is open
+  chargedSpell: Strong {0}
+  foreseen: '{0} with {1}'
+  comboTitle: '{0}!'
+  comboCredits: '{0} + {1}'
+  comboCreditsWithMarks: '{0} + {1}, {2} marks'
+  wonTitle: You reached the skull stair
+  restart: Play again ({0})
+  restartKey: Enter
+  lostTitle: All four mages are down
+  results: 'Friends'' marks you finished: {0}
+
+    Your marks that friends finished: {1}
+
+    Combos between the other mages: {2}
+
+    Combos made alone: {3}
+
+    Most marks in one combo: {8}
+
+    Marks nobody used: {4}
+
+    Your casts: {5}, with nothing typed: {6}
+
+    Time: {7} seconds'
