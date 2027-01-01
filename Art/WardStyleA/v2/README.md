@@ -7,3 +7,10 @@ Source: the package `Ward_Catacombs_v2` supplied by the project owner on 2027-01
 
 Changed from the package's North Walk: wider rooms and passages (at least 5 m), enemies come out of doors and dark passages instead of standing on the route, two groups per fight room at least 10 m from where the party enters, room for four at every entry, no red on props, calmer floor, walls with cornice and plinth, rock around the floor for the camera edge.
 - `figures/`: boss, brute and archer in four directions, made from the package's side views. `<Name>.png` with `<Name>.json` (cell size, rows, columns with times in ms, 0 = hold; pivot at the feet), `<Name>Fall.png` six fall pictures facing right, mirror for left. `frames/` are the generated source pictures, `revisions/` earlier versions. `pipeline/figures.py` assembles them, `pipeline/figurecheck.py` checks them.
+
+## Environment, second version (after the style review)
+- `pipeline/stone.py` holds the one stone of the whole dungeon: eleven grey violet tones, wall fronts, corner stones. Every prop passes through `regrade()`, which turns tan, pink and speckled stone into these tones and leaves wood, metal, flame, glass and bone alone.
+- `masonry/` holds the redrawn doors, stairs and columns; they replace the package's pictures of the same name.
+- Walls are one closed mass: every edge has a coping that runs around all corners, every wall front ends in corner stones, the inside is nearly black. Doors stand in a raised portal.
+- No wooden bridges or plank floors any more: stone bridges with an arch (`bridge`) and laid abbey tiles (`tiles`).
+- North Walk: the chest stands in the gallery.

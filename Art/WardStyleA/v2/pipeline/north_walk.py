@@ -3,7 +3,7 @@ L = dict(
  id='north_walk', name='The North Walk', size=(90, 60), pad=(7, 8, 7, 5),
  surfaces=[
   ('stone', [[4,40,18,52],[19,43,26,48],[27,30,47,52],[23,29,26,34],[34,20,40,29],[28,6,65,19],[48,35,56,42],[57,28,79,46],[58,20,64,27],[73,24,79,27],[69,11,83,23],[46,48,49,53]]),
-  ('wood', [[8,22,22,34],[50,47,56,55]]),
+  ('tiles', [[8,22,22,34],[50,47,56,55]]),
   # dark passages: only enemies come out of these
   ('dark', [[80,35,84,39],[66,47,70,51],[24,9,27,13]]),
   ('rug', [[10,42,12,50],[36,22,38,28],[75,14,77,26]]),
@@ -21,15 +21,15 @@ L = dict(
   ('sconce',50,34),('sconce',54,34),('weight_raised',52,39),
   ('seal_shut',68,28),('banner',65,28),('banner',72,28),('bell_frame',61,45),('column',57,29),('brazier',58,36),('brazier',78,42),('grave',58,43),('chips',73,43),('pillar',78,45),('bones',62,31),('candles',64,45),
   ('stair_skull',76,11),('column',71,11),('column',81,11),('brazier',73,13),('brazier',79,13),('burial_bay',69,11),('ossuary',83,11),('urns',82,21),('coffin',71,20),('candles',70,16),
-  ('chest_locked',53,49),('crate',51,48),('barrel',56,48),('scroll_crate',55,54),('candles',51,54),
+  ('chest_locked',57,12),('crate',51,48),('barrel',56,48),('scroll_crate',55,54),('candles',51,54),
  ],
  rooms=[
   dict(id='landing', name='Abbey landing', rect=[4,40,18,52], entry=(11,42), safe=True),
   dict(id='fork', name="Scribe's fork", rect=[27,30,47,52], entry=(28,46)),
   dict(id='library', name='Scriptorium', rect=[8,22,22,34], entry=(21,32), safe=True, reward='chest'),
-  dict(id='gallery', name='Glass gallery', rect=[28,6,65,19], entry=(37,18)),
+  dict(id='gallery', name='Glass gallery', rect=[28,6,65,19], entry=(37,18), reward='chest'),
   dict(id='crossing', name='Weight crossing', rect=[48,35,56,42], entry=(49,38)),
-  dict(id='storage', name='Store room', rect=[50,47,56,55], entry=(51,51), safe=True, reward='chest'),
+  dict(id='storage', name='Store room', rect=[50,47,56,55], entry=(51,51), safe=True),
   dict(id='bell_hall', name='Bell hall', rect=[57,28,79,46], entry=(58,38)),
   dict(id='stair_room', name='Skull stair', rect=[69,11,83,23], entry=(76,21), safe=True),
  ],
