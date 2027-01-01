@@ -1,3 +1,6 @@
-import sys, os; from mage import *
-out = sys.argv[1]; p = pal('violet'); fr = [frame(l, p) for l in IDLE_S]
-fr[0].save(out+'/still_S.png'); sheet(fr).save(out+'/idle_S.png')
+"""build.py <mage> <out folder>: every clip for every facing as an untrimmed strip."""
+import sys, os; from anim import *
+if __name__ == '__main__':
+    mage, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); p = pal(mage)
+    for clip in CLIPS:
+        for f in 'SENW': sheet(render(f, clip, p)).save(f'{out}/{clip}_{f}.png')

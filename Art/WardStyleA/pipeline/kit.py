@@ -2,7 +2,7 @@
 from PIL import Image
 CELL, FOOT = 64, (32, 56)
 SHARED = dict(o='1a0c22', k='0c0712', b='4a2c34', B='754530', g='e8a33d', G='b87434', i='f6ecc8',
-              s='33203a', S='4e3650', w='c07a48', W='7a4a30', h='e0a888')
+              s='33203a', S='654a66', w='c07a48', W='7a4a30', h='e0a888')
 CLOTH = {'violet': dict(d='5c2782', m='8c38bc', l='b05ce4')}
 
 def rgb(h): return tuple(int(h[j:j+2], 16) for j in (0, 2, 4)) + (255,)
