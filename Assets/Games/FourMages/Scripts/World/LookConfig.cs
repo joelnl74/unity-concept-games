@@ -3,7 +3,7 @@ using UnityEngine;
 namespace ConceptGames.FourMages
 {
     /// <summary>
-    /// Colours and shapes of the grey-box test. A colour shows the player, a shape shows the element, and red
+    /// Colours, shapes and pictures of the game. A colour shows the player, a shape shows the element, and red
     /// is only for an attack that is about to land.
     /// </summary>
     [CreateAssetMenu(menuName = "Concept Games/Four Mages/Look", fileName = "LookConfig")]
@@ -15,6 +15,20 @@ namespace ConceptGames.FourMages
         [Header("Elements: Fire, Water, Storm, Earth")]
         [SerializeField] private Color[] elements;
         [SerializeField] private Sprite[] elementShapes;
+
+        [Header("Pictures")]
+        [SerializeField, Tooltip("In the order of the slots, in the colour of the player.")]
+        private WalkSheet[] mages;
+        [SerializeField] private WalkSheet skeletonSheet;
+        [SerializeField] private Sprite dummySprite;
+        [SerializeField, Tooltip("Spells in the air: Fire, Water, Storm, Earth.")]
+        private SpriteStrip[] flights;
+        [SerializeField, Tooltip("Spells that land: Fire, Water, Storm, Earth.")]
+        private SpriteStrip[] impacts;
+        [SerializeField, Tooltip("The big explosion of Fire and Storm together.")]
+        private SpriteStrip blast;
+        [SerializeField, Tooltip("Steam, Magma, Mud.")]
+        private Sprite[] zoneSprites;
 
         [Header("Enemies")]
         [SerializeField] private Color skeleton = Color.gray;
@@ -32,6 +46,8 @@ namespace ConceptGames.FourMages
         [SerializeField, Min(0.05f), Tooltip("How long the lines of a party combo stay on screen, seconds.")]
         private float comboSeconds = 0.9f;
 
+        public WalkSheet SkeletonSheet => skeletonSheet;
+        public Sprite DummySprite => dummySprite;
         public Color Skeleton => skeleton;
         public Color Dummy => dummy;
         public Color Hurt => hurt;
@@ -44,6 +60,17 @@ namespace ConceptGames.FourMages
         public Color OfElement(Element element) => elements[(int)element];
 
         public Sprite ShapeOf(Element element) => elementShapes[(int)element];
+
+        public WalkSheet MageSheet(int slot) => mages[slot];
+
+        public SpriteStrip FlightOf(Element element) => flights[(int)element];
+
+        public SpriteStrip ImpactOf(SpellKind spell)
+        {
+            return spell == SpellKind.Blast ? blast : impacts[(int)RecipeRules.Parts(spell).Item1];
+        }
+
+        public Sprite PictureOf(ZoneKind zone) => zoneSprites[(int)zone - 1];
 
         public Color OfZone(ZoneKind zone) => zones[(int)zone - 1];
     }

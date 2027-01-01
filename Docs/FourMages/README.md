@@ -1,8 +1,9 @@
 # Four Mages
 
-The first playable test of the 2D co-op magic roguelike. You are one of four mages; the other three are played by the computer. Everything is a grey box on purpose: this build has one question to answer.
+The first playable test of the 2D co-op magic roguelike. You are one of four mages; the other three are played by the computer. The build has two questions to answer.
 
-**Is it fun to finish a friend's spell?** If the answer is no, the combo changes before any art is made.
+1. **Is it fun to finish a friend's spell?**
+2. **Does gothic pixel art fit?** The pictures are a style test from open-licence packs, see [art sources](ART_SOURCES.md).
 
 ## The idea
 
@@ -50,7 +51,7 @@ Every number and text is in `Assets/Games/FourMages/Config`:
 | `SwarmConfig` | The waves, doors and dummies |
 | `EnemyConfig`, `MageConfig` | Health, speed, damage, dodge, getting up |
 | `AiMageConfig` | Typing speed, aim, how long they leave a mark to you |
-| `LookConfig`, `HudTexts` | Colours and everything the player reads |
+| `LookConfig`, `HudTexts` | Pictures, colours and everything the player reads |
 
 ## Code
 
@@ -60,4 +61,4 @@ The colour of a mage follows from the slot its peer ID gets (`PlayerSlots`), so 
 
 ## Not in this build
 
-Online play, friendly fire, shields, knight and archer, tank and melee roles, weapons, the boss, upgrades, sound and finished art.
+Online play, friendly fire, shields, knight and archer, tank and melee roles, weapons, the boss, upgrades, sound and final art.

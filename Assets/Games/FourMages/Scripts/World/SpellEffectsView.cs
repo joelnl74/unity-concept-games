@@ -12,10 +12,11 @@ namespace ConceptGames.FourMages
         private const int ShapeCount = 96;
         private const float ChainWidth = 0.18f;
         private const float ComboWidth = 0.14f;
-        private const float BurstStrength = 0.6f;
+        private const float EdgeStrength = 0.5f;
+        private const float SmallestFriendStrength = 0.75f;
 
         [SerializeField] private FlightView flightPrefab;
-        [SerializeField] private FadingShape discPrefab;
+        [SerializeField] private ImpactView impactPrefab;
         [SerializeField] private FadingShape ringPrefab;
         [SerializeField] private FadingShape linePrefab;
         [SerializeField] private SpriteRenderer zonePrefab;
@@ -25,7 +26,8 @@ namespace ConceptGames.FourMages
         private int ownSlot;
         private FlightView[] flights;
         private SpriteRenderer[] zones;
-        private ShapePool discs;
+        private ImpactView[] impacts;
+        private int nextImpact;
         private ShapePool rings;
         private ShapePool lines;
 
@@ -36,7 +38,11 @@ namespace ConceptGames.FourMages
             ownSlot = slot;
             flights = Fill(flightPrefab, battle.Flights.Length);
             zones = Fill(zonePrefab, battle.Zones.Length);
-            discs = new ShapePool(discPrefab, transform, ShapeCount);
+            impacts = Fill(impactPrefab, ShapeCount);
+            foreach (ImpactView impact in impacts)
+            {
+                impact.gameObject.SetActive(false);
+            }
             rings = new ShapePool(ringPrefab, transform, ShapeCount);
             lines = new ShapePool(linePrefab, transform, ShapeCount);
         }
@@ -65,7 +71,13 @@ namespace ConceptGames.FourMages
             {
                 ShowZone(zones[i], battle.Zones[i]);
             }
-            discs.Tick(deltaSeconds);
+            foreach (ImpactView impact in impacts)
+            {
+                if (impact.IsShown)
+                {
+                    impact.Tick(deltaSeconds);
+                }
+            }
             rings.Tick(deltaSeconds);
             lines.Tick(deltaSeconds);
         }
@@ -92,11 +104,11 @@ namespace ConceptGames.FourMages
 
         private void PlayBurst(in BattleEvent burst)
         {
-            (Element first, Element second) = RecipeRules.Parts(burst.Spell);
             float strength = StrengthOf(burst.Slot);
-            Color edge = Faded(look.OfElement(first), strength);
-            Color fill = Faded(look.OfElement(second), strength * BurstStrength);
-            discs.Take().ShowDisc(burst.To, burst.Radius, fill, look.BurstSeconds);
+            Color edge = Faded(look.OfElement(RecipeRules.Parts(burst.Spell).Item1), strength * EdgeStrength);
+            float visible = Mathf.Max(strength, SmallestFriendStrength);
+            impacts[nextImpact].Play(look.ImpactOf(burst.Spell), burst.To, burst.Radius, visible, look.BurstSeconds * 1.5f);
+            nextImpact = (nextImpact + 1) % impacts.Length;
             rings.Take().ShowDisc(burst.To, burst.Radius, edge, look.BurstSeconds);
         }
 
@@ -118,8 +130,9 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
+            picture.sprite = look.PictureOf(zone.Kind);
             picture.transform.localPosition = zone.Position;
-            picture.transform.localScale = Vector3.one * (zone.Radius * 2f);
+            picture.transform.localScale = Vector3.one * (zone.Radius * 2f / picture.sprite.bounds.size.x);
             picture.color = Faded(look.OfZone(zone.Kind), Mathf.Clamp01(zone.RemainingSeconds * 2f));
         }
 

@@ -1,7 +1,8 @@
 .hud {
     flex-grow: 1;
     color: rgb(226, 224, 236);
-    font-size: 24px;
+    -unity-font-definition: url("Fonts/Jersey10-Regular.ttf");
+    font-size: 30px;
 }
 
 .is-hidden {
@@ -10,9 +11,11 @@
 
 .party {
     position: absolute;
-    left: 32px;
-    top: 28px;
-    width: 330px;
+    left: 20px;
+    top: 20px;
+    width: 358px;
+    padding: 10px 14px 0 14px;
+    background-color: rgba(20, 18, 31, 0.75);
 }
 
 .mage {
@@ -26,12 +29,11 @@
 }
 
 .mage__name {
-    -unity-font-style: bold;
     padding: 0;
 }
 
 .mage__state {
-    font-size: 18px;
+    font-size: 24px;
     padding: 0;
 }
 
@@ -64,9 +66,14 @@
     background-color: rgba(20, 18, 31, 0.75);
 }
 
+.top__title,
+.combo__title,
+.results__title {
+    -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
+}
+
 .top__title {
-    font-size: 40px;
-    -unity-font-style: bold;
+    font-size: 60px;
 }
 
 .top__subtitle {
@@ -90,17 +97,17 @@
 }
 
 .combo__title {
-    font-size: 44px;
-    -unity-font-style: bold;
+    font-size: 72px;
     color: rgb(255, 255, 255);
 }
 
 .recipes {
     position: absolute;
-    right: 32px;
-    top: 28px;
-    width: 250px;
-    opacity: 0.85;
+    right: 20px;
+    top: 20px;
+    width: 270px;
+    padding: 12px 14px 4px 14px;
+    background-color: rgba(20, 18, 31, 0.75);
 }
 
 .recipe {
@@ -143,8 +150,7 @@
 
 .casting__spell {
     height: 40px;
-    font-size: 30px;
-    -unity-font-style: bold;
+    font-size: 38px;
 }
 
 .casting__runes,
@@ -179,7 +185,6 @@
 }
 
 .key__label {
-    -unity-font-style: bold;
 }
 
 .results {
@@ -202,20 +207,19 @@
 }
 
 .results__title {
-    font-size: 44px;
-    -unity-font-style: bold;
+    font-size: 72px;
     margin-bottom: 18px;
 }
 
 .results__text {
-    font-size: 26px;
+    font-size: 32px;
     white-space: normal;
 }
 
 .results__panel .results__button {
     margin-top: 26px;
     padding: 12px 32px;
-    font-size: 28px;
+    font-size: 34px;
     color: rgb(30, 28, 42);
     background-color: rgb(255, 241, 184);
     border-width: 0;

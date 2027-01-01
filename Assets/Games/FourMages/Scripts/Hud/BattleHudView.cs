@@ -153,7 +153,6 @@ namespace ConceptGames.FourMages
         private void RenderRune(VisualElement rune, bool isTyped, Element element)
         {
             rune.style.backgroundImage = isTyped ? new StyleBackground(look.ShapeOf(element)) : new StyleBackground(StyleKeyword.None);
-            rune.style.unityBackgroundImageTintColor = look.OfElement(element);
         }
 
         private string ColouredName(int slot)

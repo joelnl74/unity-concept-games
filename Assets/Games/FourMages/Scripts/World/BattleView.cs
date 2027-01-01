@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ConceptGames.FourMages
 {
-    /// <summary>Shows a fight and decides nothing in it. A finished art style can take its place without touching a rule.</summary>
+    /// <summary>Shows a fight and decides nothing in it.</summary>
     public sealed class BattleView : MonoBehaviour
     {
         [SerializeField] private LookConfig look;
@@ -30,7 +30,7 @@ namespace ConceptGames.FourMages
             for (int i = 0; i < enemies.Length; i++)
             {
                 enemies[i] = Instantiate(enemyPrefab, enemyParent);
-                enemies[i].Init(look);
+                enemies[i].Init(look, i * 0.37f);
                 enemies[i].gameObject.SetActive(false);
             }
             effects.Init(battle, look, ownSlot);
