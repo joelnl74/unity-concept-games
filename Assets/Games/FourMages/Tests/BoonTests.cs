@@ -63,7 +63,7 @@ namespace ConceptGames.FourMages.Tests
                 Boons = CreateBoons(6)
             };
             var run = new FloorRun(settings, null, new Random(3));
-            var mages = new[] { new Mage(0, true, new MageSettings { Health = 100f }, default) };
+            var mages = new[] { new Mage(0, true, new HeroSettings(HeroClass.Mage, new MageSettings { Health = 100f }), default) };
             mages[0].Place(new Vector2(1f, 1f));
             Assert.IsTrue(run.TryBegin(mages));
             mages[0].Place(new Vector2(6f, 1f));
@@ -80,7 +80,7 @@ namespace ConceptGames.FourMages.Tests
         [Test]
         public void Improve_MoreHealth_RaisesItForTheMage()
         {
-            var mage = new Mage(0, true, new MageSettings { Health = 100f }, default);
+            var mage = new Mage(0, true, new HeroSettings(HeroClass.Mage, new MageSettings { Health = 100f }), default);
             mage.Improve(new BoonSettings { kind = BoonKind.Health, share = 0.25f });
             Assert.AreEqual(125f, mage.Health, 0.01f);
             Assert.AreEqual(1f, mage.HealthShare, 0.001f);

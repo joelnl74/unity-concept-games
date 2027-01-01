@@ -42,12 +42,73 @@ namespace ConceptGames.FourMages.Tests
             return Create(Spells(), System.Array.ConvertAll(floors, each => Room()), new Vector2[0], floors, players);
         }
 
+        /// <summary>The practice yard with other classes than four mages.</summary>
+        public static Battle Create(HeroSettings[] party)
+        {
+            return Create(Spells(), new[] { Room() }, new Vector2[0], null, new[] { 0 }, party);
+        }
+
+        /// <summary>The practice yard with a warrior in the first place and three mages.</summary>
+        public static Battle CreateWithWarrior(params Vector2[] dummies)
+        {
+            var warrior = new HeroSettings(HeroClass.Warrior, Mage());
+            var mage = new HeroSettings(HeroClass.Mage, Mage());
+            return Create(Spells(), new[] { Room() }, dummies, null, new[] { 0 }, new[] { warrior, mage, mage, mage });
+        }
+
+        private static MageSettings Mage()
+        {
+            return new MageSettings
+            {
+                Health = 100f, Radius = 0.4f, Speed = 5f, CastSeconds = 0.1f, CastSpeedShare = 1f,
+                DodgeSpeed = 15f, DodgeSeconds = 0.2f, DodgeWaitSeconds = 1f,
+                ReviveSeconds = 3f, ReviveRange = 1.5f, RevivedHealthShare = 0.5f
+            };
+        }
+
+        public static WarriorSettings Warrior()
+        {
+            return new WarriorSettings
+            {
+                Forward = new[]
+                {
+                    new WeaponMoveSettings { shape = WeaponShape.Arc, damage = 20f, reach = 2.5f, width = 120f, seconds = 0.4f, push = 2f },
+                    new WeaponMoveSettings { seconds = 0.3f },
+                    new WeaponMoveSettings { shape = WeaponShape.Circle, damage = 30f, reach = 2f, ahead = 1.5f, seconds = 0.8f, push = 8f },
+                    new WeaponMoveSettings { shape = WeaponShape.Line, damage = 10f, reach = 6f, width = 0.4f, seconds = 0.5f, pullTo = 1.2f }
+                },
+                Around = new[]
+                {
+                    new WeaponMoveSettings { shape = WeaponShape.Circle, damage = 15f, reach = 2.5f, seconds = 0.4f, push = 2f },
+                    new WeaponMoveSettings { shape = WeaponShape.Circle, damage = 5f, reach = 1.8f, seconds = 0.3f, push = 5f },
+                    new WeaponMoveSettings { shape = WeaponShape.Circle, damage = 20f, reach = 2.8f, seconds = 0.8f, push = 8f },
+                    new WeaponMoveSettings { shape = WeaponShape.Circle, damage = 5f, reach = 4f, seconds = 0.5f, pullTo = 1.5f }
+                },
+                Guard = new GuardSettings
+                {
+                    angle = 150f, seconds = 1.2f, heavySeconds = 2f, aroundSeconds = 0.6f, damageShare = 0.2f, speedShare = 0.5f,
+                    tauntReach = 5f, attackers = 6, arrowDamage = 30f, spellPower = 1.5f, stormParts = 5, stormAngle = 20f, stormPower = 0.5f
+                },
+                Charge = new ChargeSettings
+                {
+                    reach = 0.6f, hits = 2, seconds = 8f, power = 1.5f, fireRadius = 1f, fireSeconds = 2f, waterPush = 5f,
+                    stormJumps = 2, stormRange = 4f, stormShare = 0.5f, earthPush = 6f, earthSeconds = 2f, earthDamageShare = 0.5f
+                },
+                Mix = new MixSettings
+                {
+                    heavyPower = 1.5f, heavySize = 1.2f, heavySeconds = 0.25f, heavyHammerPush = 14f, swordWidth = 1.25f,
+                    hammerPush = 6f, chainReach = 3.5f, chainPullTo = 1.5f, chainSeconds = 0.2f
+                }
+            };
+        }
+
         public static Battle Create(SpellSettings[] spells, RoomSettings[] rooms, params Vector2[] dummies)
         {
             return Create(spells, rooms, dummies, null, new[] { 0 });
         }
 
-        private static Battle Create(SpellSettings[] spells, RoomSettings[] rooms, Vector2[] dummies, FloorSettings[] floors, int[] players)
+        private static Battle Create(SpellSettings[] spells, RoomSettings[] rooms, Vector2[] dummies, FloorSettings[] floors, int[] players,
+            HeroSettings[] party = null)
         {
             var mage = new MageSettings
             {
@@ -87,7 +148,7 @@ namespace ConceptGames.FourMages.Tests
             {
                 Rooms = rooms, Dummies = dummies, RestSeconds = 0.1f, ExitReach = 1.5f, TravelSeconds = 0.2f
             };
-            return new Battle(new BattleSettings(mage, enemy, combo, swarm, spells, floors), players, 1);
+            return new Battle(new BattleSettings(mage, enemy, combo, swarm, spells, floors, party, Warrior()), players, 1);
         }
 
         /// <summary>One mage types the elements and casts them forward at a point. Then the spell gets time to land.</summary>

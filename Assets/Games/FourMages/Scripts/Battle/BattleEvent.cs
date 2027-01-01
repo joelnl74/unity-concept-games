@@ -21,6 +21,14 @@ namespace ConceptGames.FourMages
         /// <summary>Only for a combo: how many marks of friends went into it.</summary>
         public int Marks;
 
+        /// <summary>Only for what a warrior does, as are the three below.</summary>
+        public WeaponKind Weapon;
+        public bool IsAround;
+        public bool IsHeavy;
+
+        /// <summary>The magic in the weapon. Empty without.</summary>
+        public Element? Charge;
+
         public bool IsPartyCombo => Kind == BattleEventKind.Combo && SetterSlot != Slot;
     }
 }

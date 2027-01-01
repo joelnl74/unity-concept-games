@@ -11,5 +11,8 @@ namespace ConceptGames.FourMages
         public Vector2 Velocity;
         public float RemainingMetres;
         public float Damage;
+
+        /// <summary>A shield sent it back, so it hits enemies now.</summary>
+        public bool IsReturned;
     }
 }

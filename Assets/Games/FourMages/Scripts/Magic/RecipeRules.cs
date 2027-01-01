@@ -90,6 +90,16 @@ namespace ConceptGames.FourMages
             return Parts[(int)spell].Length == 1;
         }
 
+        /// <summary>How often the one element of this spell was typed, 1 to 3. 1 for a mixed spell.</summary>
+        public static int TierOf(SpellKind spell)
+        {
+            if (Parts[(int)spell].Length > 1 || spell < SpellKind.FireBig)
+            {
+                return 1;
+            }
+            return spell >= SpellKind.Firestorm ? 3 : 2;
+        }
+
         /// <summary>The different elements a spell is made of, for its colours on screen. Read it, never write to it.</summary>
         public static Element[] ElementsOf(SpellKind spell) => Parts[(int)spell];
 
