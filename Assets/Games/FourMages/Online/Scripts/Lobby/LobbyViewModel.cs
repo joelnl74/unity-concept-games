@@ -4,7 +4,7 @@ namespace ConceptGames.FourMages.Online
     public readonly struct LobbyViewModel
     {
         public LobbyViewModel(bool isInParty, bool isConnecting, string message, string code, bool canStart, string hint,
-            HeroClass hero, LobbySeatViewModel[] seats)
+            HeroClass hero, bool canChooseHero, LobbySeatViewModel[] seats)
         {
             IsInParty = isInParty;
             IsConnecting = isConnecting;
@@ -13,6 +13,7 @@ namespace ConceptGames.FourMages.Online
             CanStart = canStart;
             Hint = hint;
             Hero = hero;
+            CanChooseHero = canChooseHero;
             Seats = seats;
         }
 
@@ -25,6 +26,7 @@ namespace ConceptGames.FourMages.Online
         public bool CanStart { get; }
         public string Hint { get; }
         public HeroClass Hero { get; }
+        public bool CanChooseHero { get; }
         public LobbySeatViewModel[] Seats { get; }
     }
 }

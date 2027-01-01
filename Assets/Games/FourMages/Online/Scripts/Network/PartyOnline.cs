@@ -53,6 +53,7 @@ namespace ConceptGames.FourMages.Online
         public OnlineFault Fault { get; private set; }
         public string PlayerName { get; private set; }
         public HeroClass Hero { get; private set; }
+        public bool CanChooseHero => config.HasWarrior;
 
         private void Awake()
         {
@@ -62,7 +63,11 @@ namespace ConceptGames.FourMages.Online
             starter = new SessionStarter(manager, config.ConnectSeconds);
             sessions = new RelaySessions(config, starter, flags.Profile);
             PlayerName = flags.Name ?? PlayerPrefs.GetString(NameKey, string.Empty);
-            Hero = (HeroClass)PlayerPrefs.GetInt(HeroKey, 0);
+            Hero = flags.IsWarrior ? HeroClass.Warrior : (HeroClass)PlayerPrefs.GetInt(HeroKey, 0);
+            if (!CanChooseHero)
+            {
+                Hero = HeroClass.Mage;
+            }
             manager.ConnectionApprovalCallback = Approve;
         }
 

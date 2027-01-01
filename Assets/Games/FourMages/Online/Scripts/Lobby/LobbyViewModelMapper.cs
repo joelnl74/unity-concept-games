@@ -9,7 +9,8 @@ namespace ConceptGames.FourMages.Online
             string message = party.IsConnecting ? texts.Connecting : texts.TextOf(party.Fault);
             if (room == null || party.IsConnecting)
             {
-                return new LobbyViewModel(false, party.IsConnecting, message, string.Empty, false, string.Empty, party.Hero, null);
+                return new LobbyViewModel(false, party.IsConnecting, message, string.Empty, false, string.Empty, party.Hero,
+                    party.CanChooseHero, null);
             }
             var seats = new LobbySeatViewModel[Battle.PartySize];
             for (int i = 0; i < seats.Length; i++)
@@ -17,7 +18,7 @@ namespace ConceptGames.FourMages.Online
                 seats[i] = MapSeat(room.SeatAt(i), i == room.OwnSlot, texts);
             }
             string hint = room.IsHost ? texts.HostHint : room.IsRunning ? texts.RunningHint : texts.GuestHint;
-            return new LobbyViewModel(true, false, message, party.Code, room.IsHost, hint, party.Hero, seats);
+            return new LobbyViewModel(true, false, message, party.Code, room.IsHost, hint, party.Hero, party.CanChooseHero, seats);
         }
 
         private static LobbySeatViewModel MapSeat(in PartySeat seat, bool isOwn, LobbyTexts texts)

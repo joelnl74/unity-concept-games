@@ -16,6 +16,9 @@ namespace ConceptGames.FourMages.Online
         [SerializeField, Tooltip("For a test with two windows on one computer, without internet.")]
         private ushort directPort = 7799;
 
+        [SerializeField, Tooltip("Players can choose between the classes only when the warrior is ready.")]
+        private bool hasWarrior;
+
         [Header("Scenes")]
         [SerializeField] private string lobbyScene = "Lobby";
         [SerializeField] private string dungeonScene = "NorthWalk";
@@ -27,6 +30,7 @@ namespace ConceptGames.FourMages.Online
 
         public string EnvironmentName => environmentName;
         public float ConnectSeconds => connectSeconds;
+        public bool HasWarrior => hasWarrior;
         public ushort DirectPort => directPort;
         public string LobbyScene => lobbyScene;
         public string DungeonScene => dungeonScene;

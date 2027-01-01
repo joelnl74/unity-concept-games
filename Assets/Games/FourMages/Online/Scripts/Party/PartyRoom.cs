@@ -139,7 +139,7 @@ namespace ConceptGames.FourMages.Online
                     hostSteps.Seat(i, player);
                 }
             }
-            run = new PartyRun(seed, 0, Names(), hostSteps);
+            run = new PartyRun(seed, 0, Names(), (HeroClass[])heroes.Clone(), hostSteps);
             ToGuests(PartyMessage.Start, StartMessage());
             RunBegan?.Invoke(run);
         }
@@ -209,7 +209,7 @@ namespace ConceptGames.FourMages.Online
             }
             IsRunning = true;
             guestSteps = new GuestSteps(link, seed, hostId);
-            run = new PartyRun(seed, OwnSlot, Names(), guestSteps);
+            run = new PartyRun(seed, OwnSlot, Names(), (HeroClass[])heroes.Clone(), guestSteps);
             RunBegan?.Invoke(run);
         }
 

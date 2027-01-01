@@ -21,6 +21,7 @@ namespace ConceptGames.FourMages.Online
         private readonly Label code;
         private readonly VisualElement codeRow;
         private readonly Label hint;
+        private readonly VisualElement heroRow;
         private readonly Button host;
         private readonly Button join;
         private readonly Button copy;
@@ -43,6 +44,7 @@ namespace ConceptGames.FourMages.Online
             code = root.Q<Label>("partyCode");
             codeRow = root.Q("codeRow");
             hint = root.Q<Label>("hint");
+            heroRow = root.Q("heroRow");
             host = ButtonOf(root, "host", texts.MakeParty);
             join = ButtonOf(root, "join", texts.Join);
             copy = ButtonOf(root, "copy", texts.Copy);
@@ -102,6 +104,7 @@ namespace ConceptGames.FourMages.Online
             party.EnableInClassList(HiddenClass, !viewModel.IsInParty);
             door.SetEnabled(!viewModel.IsConnecting);
             message.text = viewModel.Message;
+            heroRow.EnableInClassList(HiddenClass, !viewModel.CanChooseHero);
             for (int i = 0; i < heroes.Length; i++)
             {
                 heroes[i].EnableInClassList(ChosenClass, i == (int)viewModel.Hero);
