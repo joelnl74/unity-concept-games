@@ -1,0 +1,52 @@
+"""Second floor: The Ossuary, reworked from the Ward Catacombs v2 package for four players and groups of enemies."""
+L = dict(
+ id='ossuary', name='The Ossuary', size=(86, 62), pad=(7, 8, 7, 5),
+ surfaces=[
+  ('stone', [[4,12,18,24],[19,15,25,20],[26,10,48,27],[49,14,55,19],[56,8,78,22],[72,23,77,34],[34,28,40,37],[26,38,54,54],[55,42,61,47],[62,35,82,50],[8,25,13,31]]),
+  ('wood', [[4,32,18,44]]),
+  ('dark', [[22,44,25,48],[44,55,48,59],[79,13,82,17]]),
+  ('rug', [[10,14,12,22],[36,29,38,36],[66,37,68,47]]),
+  ('pool', [[34,18,40,20],[34,45,39,47]]),
+ ],
+ start=(11,14), exit=(67,36),
+ route_long=[(11,14),(11,18),(37,16),(52,16),(74,16),(74,38),(67,38),(67,36)],
+ route_short=[(11,14),(11,18),(31,18),(31,24),(37,24),(37,42),(58,44),(67,44),(67,36)],
+ props=[
+  ('stair_up',11,12),('column',6,12),('column',16,12),('brazier',5,15),('brazier',17,15),('urns',5,22),('candles',16,23),('bones',8,20),
+  ('sconce',22,14),
+  ('iron_open',38,10),('iron_open',45,10),('ossuary',28,10),('ossuary',33,10),('sconce',30,9),('banner',35,9),('banner',41,9),('sconce',42,9),('pillar',27,26),('coffin',46,25),('cart',28,22),('brazier',33,27),('brazier',41,27),('candles',48,13),('bones',43,22),('moss',29,15),('chips',45,18),
+  ('sconce',52,13),
+  ('ossuary',58,8),('sconce',61,7),('angel',63,8),('iron_open',67,8),('angel',71,8),('sconce',73,7),('ossuary',76,8),('sarcophagus',60,20),('sarcophagus',67,20),('candelabra',57,21),('urns',77,20),('reliquary',78,10),('candles',57,9),('bones',70,13),('leaves',63,17),
+  ('weight_raised',37,34),
+  ('ossuary',28,38),('sconce',31,37),('ossuary',44,38),('sconce',47,37),('ossuary',50,38),('lion',53,37),('valve',52,41),('pillar',27,53),('cart',50,53),('coffin',30,53),('brazier',42,39),('candles',27,41),('drain',46,48),('chips',32,42),('bones',41,50),('moss',34,50),
+  ('sconce',58,41),
+  ('stair_down',67,35),('column',63,35),('column',71,35),('brazier',64,38),('brazier',70,38),('sarcophagus',80,48),('urns',63,49),('candles',81,37),('grave',79,41),('bones',74,46),
+  ('chest_locked',11,35),('burial_bay',6,32),('reliquary',15,33),('candelabra',5,42),('scroll_crate',17,43),('books',15,39),('pages',8,40),
+ ],
+ rooms=[
+  dict(id='landing', name='Lower landing', rect=[4,12,18,24], entry=(11,15), safe=True),
+  dict(id='nave', name='Bone nave', rect=[26,10,48,27], entry=(27,18)),
+  dict(id='vigil', name='Vigil of the angels', rect=[56,8,78,22], entry=(57,16)),
+  dict(id='cisterns', name='Flooded graves', rect=[26,38,54,54], entry=(37,39)),
+  dict(id='relics', name='Relic room', rect=[4,32,18,44], entry=(11,34), safe=True, reward='chest'),
+  dict(id='stair_room', name='Lower stair', rect=[62,35,82,50], entry=(63,44), safe=True),
+ ],
+ openings=[
+  dict(a='landing', b='nave', rect=[19,15,25,20], axis='EW'), dict(a='landing', b='relics', rect=[8,25,13,31], axis='NS'), dict(a='nave', b='vigil', rect=[49,14,55,19], axis='EW', hint='long way, reward'), dict(a='nave', b='cisterns', rect=[34,28,40,37], axis='NS', hint='short way, danger'), dict(a='vigil', b='stair_room', rect=[72,23,77,34], axis='NS'), dict(a='cisterns', b='stair_room', rect=[55,42,61,47], axis='EW'),
+ ],
+ stairs=[dict(prop='stair_up', at=(11,13), way='up', note='where the party comes from'), dict(prop='stair_down', at=(67,36), way='down', note='exit to the next floor')],
+ encounters=[
+  dict(id='nave', name='Bone nave', zone=[28,11,48,27], budget=10, gates=['nave_middle','nave_right']),
+  dict(id='vigil', name='Vigil of the angels', zone=[58,9,78,22], budget=10, gates=['vigil_north','vigil_east']),
+  dict(id='cisterns', name='Flooded graves', zone=[26,40,54,54], budget=12, gates=['graves_west','graves_south']),
+ ],
+ gates=dict(
+  nave_right=dict(kind='door', door=(45,10), cells=[[44,11],[45,11],[46,11],[45,12]], facing='S'),
+  nave_middle=dict(kind='door', door=(38,10), cells=[[37,11],[38,11],[39,11],[38,12]], facing='S'),
+  vigil_north=dict(kind='door', door=(67,8), cells=[[67,9],[68,9],[67,10],[68,10]], facing='S'),
+  vigil_east=dict(kind='dark', cells=[[81,14],[81,15],[81,16],[80,14],[80,15],[80,16]], facing='W'),
+  graves_west=dict(kind='dark', cells=[[23,45],[23,46],[23,47],[24,45],[24,46],[24,47]], facing='E'),
+  graves_south=dict(kind='dark', cells=[[45,57],[46,57],[47,57],[45,56],[46,56],[47,56]], facing='N'),
+ ),
+ weight=dict(prop=(37,33), danger=[36,33,38,35]),
+)

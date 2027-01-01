@@ -111,7 +111,7 @@ for x0, y0, x1, y1 in dict(L['surfaces'])['dark']:
             k = 1-best; k = round(k*6)/6
             r, g, bl, _ = ground.getpixel((x, y)); ground.putpixel((x, y), (int(15+(r-15)*k), int(12+(g-12)*k), int(27+(bl-27)*k), 255))
 # --- props
-FLAT = {'chips', 'moss', 'leaves', 'pages', 'bones', 'planks', 'drain', 'sconce', 'banner', 'window', 'spout', 'rose', 'lion', 'hatch', 'books'}
+FLAT = {'coins', 'chips', 'moss', 'leaves', 'pages', 'bones', 'planks', 'drain', 'sconce', 'banner', 'window', 'spout', 'rose', 'lion', 'hatch', 'books'}
 WALL = {'sconce', 'banner', 'window', 'spout', 'rose', 'lion'}
 block = {(x, y): not stone((x, y)) for y in range(H) for x in range(W)}
 MUTE = {'banner', 'pew', 'pew_broken', 'barrel', 'crate'}
@@ -123,7 +123,7 @@ def mute(im):
             r, g, b, a = p[x, y]
             if a and r > 1.7*g and r > 1.25*b and r > 60: p[x, y] = (int(r*.72), int(g*.9), int(b*.95+6), a)
     return im
-props = []; light = Image.new('RGBA', ground.size); LIGHTS = []
+LONG = {}; props = []; light = Image.new('RGBA', ground.size); LIGHTS = []
 def glow(x, y, r, c):
     global light
     LIGHTS.append(dict(x=x, y=y, r=r, colour='#%02x%02x%02x' % c))
@@ -146,7 +146,13 @@ for k, x, y in sorted(L['props'], key=lambda p: p[2]):
         for a in range(-half, half+1):
             if stone((x+a, y)): block[x+a, y] = True; solidc.append([x+a, y])
     e = dict(name=k, x=cx-w//2, y=by-h, w=w, h=h, foot=by, solid=solidc, layer='ground' if k in FLAT or wallp else 'sorted')
-    if hang: e['layer'] = 'above'
+    if hang:  # the chain runs up into the dark, so the weight can hang high before it falls
+        c = im.crop((0, 17, w, 27)); l = Image.new('RGBA', (w, h+80)); l.paste(im.crop((0, 17, w, h)), (0, 97))
+        for i in range(10): l.paste(c, (0, 87-10*i))
+        a = l.getchannel('A').load(); q = l.load()
+        for b in range(48):
+            for t in range(w): q[t, b] = q[t, b][:3]+(int(a[t, b]*(b//6)/8),)
+        im = l; e.update(y=by-h-80, h=h+80, layer='above'); LONG[k] = im
     props.append(e)
     if e['layer'] == 'ground': ground.alpha_composite(im, (e['x'], e['y']))
     if k in ('sconce', 'brazier', 'candles', 'candelabra', 'waypost', 'bell_frame'): glow(cx, by-12, 46 if k != 'brazier' else 62, (255, 150, 60))
@@ -159,7 +165,7 @@ blank = Image.new('RGBA', ground.size); light = Image.composite(light, blank, m)
 full = ground.copy(); os.makedirs(f'{OUT}/props', exist_ok=True)
 for e in sorted(props, key=lambda e: e['foot']):
     if e['layer'] != 'ground':
-        im = Image.open(f"{V}/{meta[e['name']]['src']}").convert('RGBA'); im = mute(im) if e['name'] in MUTE else im
+        im = LONG.get(e['name']) or Image.open(f"{V}/{meta[e['name']]['src']}").convert('RGBA'); im = mute(im) if e['name'] in MUTE else im
         im.save(f"{OUT}/props/{e['name']}.png"); full.alpha_composite(im, (e['x'], e['y']))
 full.alpha_composite(light); full.convert('RGB').save(f'{OUT}/Preview.png')
 # --- file for the game: metres, x right, y up, origin bottom left
@@ -190,13 +196,13 @@ def sleepers(e, n=14):
     x0, y0, x1, y1 = e['zone']; room = next(r for r in L['rooms'] if r['id'] == e['id']); w = walkdist(tuple(room['entry']))
     far = [((o['rect'][0]+o['rect'][2])/2, (o['rect'][1]+o['rect'][3])/2) for o in L['openings'] if e['id'] in (o['a'], o['b'])]
     gate = [c for g in e['gates'] for c in L['gates'][g]['cells']]; near = lambda c, ps, m: any(math.hypot(c[0]-p[0], c[1]-p[1]) < m for p in ps)
-    c = [(x, y) for x in range(x0, x1+1) for y in range(y0, y1+1) if all(not block.get((x+a, y+b), True) for a in (-1, 0, 1) for b in (-1, 0, 1)) and w.get((x, y), 0) >= 9 and not near((x, y), far, 5) and not near((x, y), gate, 3)]
+    c = [(x, y) for x in range(x0, x1+1) for y in range(y0, y1+1) if all(not block.get((x+a, y+b), True) for a in (-1, 0, 1) for b in (-1, 0, 1)) and w.get((x, y), 0) >= 9 and math.hypot(x-room['entry'][0], y-room['entry'][1]) >= 8.2 and not near((x, y), far, 5) and not near((x, y), gate, 3)]
     mx, my = sum(a for a, b in c)/len(c), sum(b for a, b in c)/len(c); out = []
     for a in sorted(c, key=lambda a: (a[0]-mx)**2+(a[1]-my)**2):
         if not near(a, out, 2.2): out.append(a)
         if len(out) == n: break
     return out
-js['encounters'] = [dict(e, zone=rc(e['zone']), sleepers=[pt(c) for c in sleepers(e)]) for e in L['encounters']]
+js['encounters'] = [dict(e, **({'boss': pt(sh2(e['boss']))} if 'boss' in e else {}), zone=rc(e['zone']), sleepers=[pt(c) for c in sleepers(e)]) for e in L['encounters']]
 js['gates'] = [dict(id=k, kind=g['kind'], facing=g['facing'], points=[pt(c) for c in g['cells']], **({'door': pt(g['door'])} if 'door' in g else {})) for k, g in L['gates'].items()]
 js['weight'] = dict(chain=pt(L['weight']['prop']), landing=rc(L['weight']['danger']))
 js['props'] = [dict(name=e['name'], layer=e['layer'], foot=px(e['x']+e['w']/2, e['foot']), size=[e['w'], e['h']], blocks=[dict(x=a, y=H-b-1, w=1, h=1) for a, b in e['solid']], blocks_shots=bool(e['solid']) and e['name'] not in LOW) for e in props]
