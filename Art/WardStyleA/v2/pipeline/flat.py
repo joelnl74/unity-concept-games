@@ -5,7 +5,7 @@ from collections import Counter
 from PIL import Image
 src, out, cell = sys.argv[1], sys.argv[2], int(sys.argv[3]); INK = (26, 12, 34)
 h = lambda s: [tuple(int(c[i:i+2], 16) for i in (0, 2, 4)) for c in s.split()]
-RAMP = {'s': h('241c2e 453d54 6c6580 a49db4 ece6ee'), 'g': h('3c2024 754634 b47a44 e6b468 fff0bc'), 'r': h('2c1320 4a1c2a 6e2c38 8a4444 8a4444')}
+RAMP = {'s': h('241c2e 453d54 6c6580 a49db4 ece6ee'), 'g': h('3c2024 754634 b47a44 e6b468 fff0bc'), 'r': h('1c0e1b 2e1424 431c2e 5a2a38 5a2a38')}
 CUT = {'s': (40, 74, 118, 178), 'g': (48, 86, 130, 178), 'r': (26, 46, 72, 999)}
 im = Image.open(src).convert('RGBA'); W, H = im.size; p = im.load(); lum = lambda c: .3*c[0]+.59*c[1]+.11*c[2]
 body = {(x, y) for y in range(H) for x in range(W) if p[x, y][3]}; same = lambda a, b: a[0]//cell == b[0]//cell and a[1]//cell == b[1]//cell
@@ -52,6 +52,20 @@ for s in body:
 tone = {s: sum(soft[s] > c for c in CUT[mat[s]]) if soft[s] > (21 if mat[s] != 's' else 27) else -1 for s in body}
 groups(lambda s: (tone[s], mat[s]), 4, lambda g, n: [tone.__setitem__(t, Counter(tone[i] for i in n).most_common(1)[0][0]) for t in g] if n and tone[g[0]] not in (4, -1) else None)
 for s in body: p[s] = (INK if tone[s] < 0 else RAMP[mat[s]][tone[s]])+(255,)
+import math
+if H//cell > 3:  # seen from behind: the cape hangs in folds from the shoulders, dark wine, so that it never reads as a warning
+    for cx in range(W//cell):
+        cape = [s for s in body if s[0]//cell == cx and s[1]//cell == 3 and mat[s] == 'r']
+        if len(cape) < 200: continue
+        y0, y1 = min(y for _, y in cape), max(y for _, y in cape); rows = {}
+        for x, y in cape: rows.setdefault(y, []).append(x)
+        for x, y in cape:
+            a, b = min(rows[y]), max(rows[y]); u = (x-a)/max(1, b-a); t = (y-y0)/max(1, y1-y0)
+            w = math.sin(u*math.pi*7+math.sin(t*2.6+cx)*.9)*(.35+.65*t); z = 2 if w > .52 else 0 if w < -.5 else 1
+            if u < .07 or u > .93: z = 0
+            if t < .1: z = 2 if z else 1
+            if t > .9 and z < 2: z = 0
+            if tone[x, y] >= 0: p[x, y] = RAMP['r'][z+(1 if z == 2 and u < .5 else 0)]+(255,)
 for s in ember: p[s] = (255, 122, 36, 255)
 for x, y in body:
     if any((x+a, y+b) not in body or not same((x, y), (x+a, y+b)) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))): p[x, y] = INK+(255,)
