@@ -25,6 +25,15 @@ def regrade(im, dim=.92):
         st = new
     for q, i in st.items(): p[q] = RGB[i]+(p[q][3],)
     return im
+BRONZE = [(26, 20, 27), (42, 32, 36), (60, 46, 44), (80, 62, 54), (103, 82, 66), (133, 110, 84), (166, 143, 106)]
+def age(im):
+    """bright brass and orange iron become old, dark bronze, so that only fire glows orange"""
+    im = im.copy(); p = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = p[x, y]
+            if a and r > 50 and r > b*1.35 and r >= g: l = .3*r+.59*g+.11*b; p[x, y] = BRONZE[min(6, int(l/29))]+(a,)
+    return im
 def block(d, x0, y0, x1, y1, t, R, lit=1):
     """one cut block inside its joints"""
     d.rectangle((x0, y0, x1, y1), fill=RAMP[t]); d.line((x0, y0, x1, y0), fill=RAMP[t+2 if lit else t+1]); d.line((x0, y0+1, x0, y1-1), fill=RAMP[t+1]); d.line((x0+1, y1, x1, y1), fill=RAMP[t-1]); d.line((x1, y0+1, x1, y1), fill=RAMP[t-1])

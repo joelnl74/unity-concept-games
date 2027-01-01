@@ -55,15 +55,15 @@ def rubble(im, cx, cy, seed, free):
             a = (math.atan2(y, x)/(2*math.pi) % 1)*9; i = int(a); k = f[i % 9]*(1-a+i)+f[(i+1) % 9]*(a-i)
             if math.hypot(x/rx, y/ry) < k and ((cx+x)//T, (cy+y)//T) in free: hole.add((cx+x, cy+y))
     for x, y in hole:
-        c = (35, 30, 45) if (x//3*5+y//2*3+seed) % 7 else (42, 36, 50)
-        if (x, y-1) not in hole or (x, y-2) not in hole: c = (24, 20, 36)
+        c = (40, 35, 53) if (x//3*5+y//2*3+seed) % 7 else (49, 43, 62)
+        if (x, y-1) not in hole or (x, y-2) not in hole: c = (27, 23, 41)
         elif (x, y+1) not in hole: c = tone(5, .3)
         px[x, y] = c+(255,)
     d = ImageDraw.Draw(im); h = sorted(hole)
     for i in range(9):
         x, y = q.choice(h); x += q.randrange(-7, 8); y += q.randrange(-4, 6)
         if (x//T, y//T) not in free or ((x+6)//T, (y+4)//T) not in free: continue
-        w, e = q.choice(((5, 3), (4, 2), (3, 2), (2, 1))); d.rectangle((x, y+1, x+w, y+e+1), fill=(20, 17, 32)); d.rectangle((x, y, x+w-1, y+e-1), fill=tone(5, .22)); d.line((x, y, x+w-1, y), fill=tone(6, .12))
+        w, e = q.choice(((5, 3), (4, 2), (3, 2), (2, 1))); d.rectangle((x, y+1, x+w, y+e+1), fill=(20, 17, 32)); d.rectangle((x, y, x+w-1, y+e-1), fill=tone(5, .14)); d.line((x, y, x+w-1, y), fill=tone(7, .12))
 def moss(im, free, near, seed):
     """grows along the joints, thicker at walls and water"""
     px = im.load(); q = random.Random(seed); G = ((29, 36, 38), (38, 49, 41), (48, 62, 45))

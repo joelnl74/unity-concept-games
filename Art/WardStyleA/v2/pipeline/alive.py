@@ -50,6 +50,10 @@ for y in range(b.height):
     for x in range(b.width):
         if y < 21: p[x, y] = (0, 0, 0, 0)
         elif 22 <= y <= 31 and hot(p[x, y]): eyes.append((x, y, p[x, y])); p[x, y] = (58, 28, 26, 255)
+done = {(x, y) for x, y, c in eyes}
+for y in range(21, b.height):  # the fire's own light falls on bowl and foot in the game, so the stone itself stays dark
+    for x in range(b.width):
+        if p[x, y][3] and (x, y) not in done: l = (.3*p[x, y][0]+.59*p[x, y][1]+.11*p[x, y][2])*.58; p[x, y] = min(S.RGB, key=lambda c: abs(.3*c[0]+.59*c[1]+.11*c[2]-l))+(p[x, y][3],)
 b.save(f'{M}/brazier.png'); F = []
 for f in range(12):
     im = Image.new('RGBA', (32, 56)); t = f/12; flame(im, 16, 29, 20, 23, t, 5); flame(im, 11, 29, 8, 13, (t+.3) % 1, 9); flame(im, 21, 29, 8, 14, (t+.6) % 1, 12); lone(im)

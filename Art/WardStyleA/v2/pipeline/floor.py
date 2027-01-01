@@ -236,10 +236,12 @@ def mute(im):
             r, g, b, a = p[x, y]
             if a and r > 1.7*g and r > 1.25*b and r > 60: p[x, y] = (int(r*.72), int(g*.9), int(b*.95+6), a)
     return im
+OLD = {'pump', 'gear', 'winch', 'hoist', 'valve', 'hatch', 'drain', 'lion', 'weight_raised', 'wheel', 'pipes', 'pulley'}  # brass and orange chains become old bronze
 HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'masonry')
 def art(k):
     f = f'{HERE}/{k}.png'
-    return S.regrade(Image.open(f if os.path.exists(f) else f"{V}/{meta[k]['src']}"), 1 if os.path.exists(f) else .92)
+    im = S.regrade(Image.open(f if os.path.exists(f) else f"{V}/{meta[k]['src']}"), 1 if os.path.exists(f) else .92)
+    return S.age(im) if k in OLD else im
 def portal(cx, by, w, h):
     """the wall steps up around a door, so that the arch stands in masonry"""
     x0, y0, x1, y1 = cx-w//2-6, by-h-4, cx+w//2+5, by-7
