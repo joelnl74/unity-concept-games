@@ -12,6 +12,7 @@ Every picture and font that did not start in this project is listed here. Add a 
 | The code that draws the spell effects | [pixelfx](https://github.com/patch-gg/pixelfx) | Patch, Hugo Duprez ([Sprite Fusion](https://www.spritefusion.com/pixel-art-vfx)), rehan-remade | MIT | Keep |
 | Titles | [Jacquard 24](https://fonts.google.com/specimen/Jacquard+24) | The Soft Type Project Authors | OFL 1.1 | Keep |
 | All other text | [Jersey 10](https://fonts.google.com/specimen/Jersey+10) | The Soft Type Project Authors | OFL 1.1 | Keep |
+| The stone figures beside the courtyard door and the practice dummy, which were redrawn from the earlier pictures | [Dungeon Crawl 32x32 tiles supplemental](https://opengameart.org/content/dungeon-crawl-32x32-tiles-supplemental) | Dungeon Crawl Stone Soup artists | CC0 | Keep |
 | The boss, the four rooms and the loose things in them | Generated with [PixelLab](https://www.pixellab.ai), then cleaned up, recoloured and partly redrawn for this project | | [PixelLab terms](https://www.pixellab.ai/termsofservice) of 30 October 2026: you keep the ownership and may use it commercially; not for training other models | Keep |
 | The four mages and all other enemies | Drawn for this project with Claude and PixelLab | | as above | Keep |
 | All effect pictures, marks, interface, icons, particles | Made for this project with Claude | | | Keep |

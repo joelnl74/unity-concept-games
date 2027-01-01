@@ -33,7 +33,7 @@ Everything is in `Art/FourMages`. Run from the repo root and copy the result to 
 
 | Folder or file | Makes | Command |
 |---|---|---|
-| `Art/WardStyleA` on the branch `claude/project-thread-k7cb6h` | All enemies, the boss, the four rooms, doors, signs, pillars, gravestones and torches in Style A. The finished set is in `work/set_r03` | see `pipeline` there |
+| `Art/WardStyleA` on the branch `claude/project-thread-k7cb6h` | All enemies, the boss, the four rooms, doors, signs, pillars, gravestones and torches in Style A. The finished set is in `final/enemies` and `final/rooms` | see `pipeline` there |
 | `sounds` | All sounds and music | `py Art/FourMages/sounds/build.py Assets/Games/FourMages/Audio` |
 | `rooms/lights` | No pictures: where each light, lantern, raven, ghost light, flag and piece of water stands, in metres from the middle of the room | |
 | `mages` | The four mages in Style A and their faces in the HUD | `py Art/FourMages/mages/build.py Assets/Games/FourMages/Art` |
