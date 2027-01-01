@@ -80,7 +80,7 @@
     top: 14px;
     width: 340px;
     padding: 8px 10px 4px 10px;
-    background-color: rgba(14, 12, 24, 0.75);
+    background-color: rgba(14, 12, 24, 0.88);
 }
 
 .mage {
@@ -152,7 +152,7 @@
     left: auto;
     right: 16px;
     padding: 4px 16px;
-    background-color: rgba(14, 12, 24, 0.75);
+    background-color: rgba(14, 12, 24, 0.88);
     align-items: flex-end;
     -unity-text-align: upper-right;
 }
@@ -165,7 +165,7 @@
     bottom: 24px;
     align-self: center;
     padding: 10px 36px 14px 36px;
-    background-color: rgba(14, 12, 24, 0.75);
+    background-color: rgba(14, 12, 24, 0.88);
 }
 
 .results__title {
@@ -190,7 +190,7 @@
     top: 14px;
     align-self: center;
     padding: 2px 24px 4px 24px;
-    background-color: rgba(14, 12, 24, 0.75);
+    background-color: rgba(14, 12, 24, 0.88);
     flex-direction: row;
     align-items: flex-end;
     justify-content: center;
@@ -285,9 +285,10 @@
 }
 
 .casting__keys {
-    margin-top: 10px;
+    margin-top: 4px;
+    align-items: center;
     padding: 6px 0 4px 0;
-    background-color: rgba(14, 12, 24, 0.75);
+    background-color: rgba(14, 12, 24, 0.88);
 }
 
 .key {

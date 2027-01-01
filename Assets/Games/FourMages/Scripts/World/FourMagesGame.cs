@@ -8,6 +8,8 @@ namespace ConceptGames.FourMages
     {
         [Header("Numbers")]
         [SerializeField] private MageConfig mageConfig;
+        [SerializeField] private PartyConfig partyConfig;
+        [SerializeField] private WarriorConfig warriorConfig;
         [SerializeField] private EnemyConfig enemyConfig;
         [SerializeField] private ComboConfig comboConfig;
         [SerializeField] private SwarmConfig swarmConfig;
@@ -54,6 +56,7 @@ namespace ConceptGames.FourMages
             input.StartRequested += OnStartRequested;
             input.PauseRequested += OnPauseRequested;
             input.DeviceChanged += OnDeviceChanged;
+            input.ClassRequested += OnClassRequested;
             hud.RestartRequested += OnRestartRequested;
         }
 
@@ -95,6 +98,7 @@ namespace ConceptGames.FourMages
             input.StartRequested -= OnStartRequested;
             input.PauseRequested -= OnPauseRequested;
             input.DeviceChanged -= OnDeviceChanged;
+            input.ClassRequested -= OnClassRequested;
             hud.RestartRequested -= OnRestartRequested;
         }
 
@@ -120,9 +124,12 @@ namespace ConceptGames.FourMages
         {
             var slots = new PlayerSlots();
             slots.TryJoin(PlayerSlots.LocalPeerId, out ownSlot);
+            HeroClass[] classes = partyConfig.Classes;
+            classes[ownSlot] = ClassChoice.Load();
             var settings = new BattleSettings(
                 mageConfig.ToSettings(), enemyConfig.ToSettings(), comboConfig.ToSettings(),
-                swarmConfig.ToSettings(), spellBook.ToSettings(), System.Array.ConvertAll(floorConfigs, floor => floor.ToSettings()));
+                swarmConfig.ToSettings(), spellBook.ToSettings(), System.Array.ConvertAll(floorConfigs, floor => floor.ToSettings()),
+                partyConfig.ToSettings(classes), warriorConfig.ToSettings());
             int seed = System.Environment.TickCount;
             Battle = new Battle(settings, slots.TakenSlots(), seed);
             friends = new AiParty(aiConfig, Battle, seed);
@@ -142,6 +149,21 @@ namespace ConceptGames.FourMages
                 return;
             }
             Battle.StartSwarm();
+        }
+
+        /// <summary>Before the first fight you can still change. Later the same button of a controller is the menu.</summary>
+        private void OnClassRequested()
+        {
+            bool isStart = Battle.Floor != null ? Battle.RoomNumber == 0 && Battle.Floor.Begun == 0 : Battle.Phase == BattlePhase.Practice;
+            if (isStart)
+            {
+                ClassChoice.Save(Battle.Mages[ownSlot].Class == HeroClass.Warrior ? HeroClass.Mage : HeroClass.Warrior);
+                ConceptRuntime.ReloadCurrentScene();
+            }
+            else if (input.Pad != null)
+            {
+                OnPauseRequested();
+            }
         }
 
         private void OnPauseRequested() => ConceptServices.Pause.Toggle();

@@ -30,6 +30,8 @@ namespace ConceptGames.FourMages
         private SpriteRenderer beacon;
         [SerializeField, Tooltip("Fills while a friend helps this mage up.")]
         private SpriteRenderer reviveRing;
+        [SerializeField, Tooltip("Takes over the pictures when this is a warrior.")]
+        private WarriorView warrior;
 
         private LookConfig look;
         private MageSheet sheet;
@@ -44,6 +46,8 @@ namespace ConceptGames.FourMages
             isOwn = isOwnMage;
             look = lookConfig;
             sheet = look.MageSheet(slot);
+            warrior.Init(look, slot);
+            warrior.Hide();
             walkOffset = slot * 0.13f;
             ownArrow.SetActive(isOwn);
             ring.sprite = isOwn ? look.OwnRing : look.FriendRing;
@@ -57,14 +61,14 @@ namespace ConceptGames.FourMages
         public void Show(Mage mage, float blend)
         {
             transform.localPosition = Vector2.Lerp(mage.PreviousPosition, mage.Position, blend);
-            figure.localRotation = Quaternion.Euler(0f, 0f, mage.IsDown ? 90f : 0f);
+            figure.localRotation = Quaternion.Euler(0f, 0f, mage.IsDown && mage.Warrior == null ? 90f : 0f);
             bool isFaint = !mage.IsDown && (mage.IsHidden || mage.IsDodging);
             body.color = new Color(1f, 1f, 1f, isFaint ? HiddenStrength : 1f);
             Vector2 toAim = mage.AimPoint - mage.Position;
             bool isWalking = mage.Position != mage.PreviousPosition;
-            body.sprite = PickPose(mage, toAim, isWalking);
+            body.sprite = mage.Warrior != null ? warrior.Show(mage, isWalking) : PickPose(mage, toAim, isWalking);
             wandLight.localPosition = WandTip.PlaceOf(mage);
-            wandLight.gameObject.SetActive(!mage.IsDown);
+            wandLight.gameObject.SetActive(!mage.IsDown && (mage.Warrior == null || mage.Warrior.IsCharged));
             ring.enabled = !mage.IsDown;
             ShowRunes(mage);
             ShowFallen(mage);
@@ -97,7 +101,8 @@ namespace ConceptGames.FourMages
                 runes[i].enabled = isTyped;
                 if (isTyped)
                 {
-                    runes[i].sprite = isOwn ? look.ShapeOf(mage.RuneAt(i)) : look.MarkOf(mage.RuneAt(i));
+                    runes[i].sprite = mage.Warrior != null ? warrior.Pictures.ShapeOf((WeaponKind)mage.RuneAt(i))
+                        : isOwn ? look.ShapeOf(mage.RuneAt(i)) : look.MarkOf(mage.RuneAt(i));
                     Vector3 place = runes[i].transform.localPosition;
                     place.x = (i - (mage.RuneCount - 1) * 0.5f) * spacing;
                     runes[i].transform.localPosition = place;

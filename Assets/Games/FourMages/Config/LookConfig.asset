@@ -288,6 +288,7 @@ MonoBehaviour:
     walkingSeconds: 0.09
     firstCastShare: 0.35
     returnSeconds: 0.1
+  warrior: {fileID: 11400000, guid: a83554abfc7bbda42a363cd7779bf7ef, type: 2}
   ownRing: {fileID: 21300000, guid: f7c5964778c72cc46a67ef5c72ef80f4, type: 3}
   friendRing: {fileID: 21300000, guid: be264e2730974584f913fe4d808d96c2, type: 3}
   beacon:

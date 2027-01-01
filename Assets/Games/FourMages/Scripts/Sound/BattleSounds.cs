@@ -64,6 +64,19 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.ThreatLanded:
                     stage.Play(happened.Enemy == EnemyKind.Bomber ? SoundKind.Boom : SoundKind.Slam, happened.To);
                     break;
+                case BattleEventKind.WeaponSwung when happened.Weapon != WeaponKind.Shield:
+                    PlayForMage(SoundKind.Dodge, happened.Slot);
+                    break;
+                case BattleEventKind.WeaponLanded:
+                    PlayWeapon(happened);
+                    break;
+                case BattleEventKind.WeaponCharged when happened.Charge.HasValue:
+                    PlayForMage(SoundKind.CastFire + (int)happened.Charge.Value, happened.Slot);
+                    break;
+                case BattleEventKind.Blocked:
+                case BattleEventKind.SpellRedirected:
+                    PlayForMage(SoundKind.HitEarth, happened.Slot);
+                    break;
                 case BattleEventKind.MageHurt:
                     PlayForMage(SoundKind.MageHurt, happened.Slot);
                     break;
@@ -95,6 +108,18 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.Lost:
                     PlayForMage(SoundKind.Lost, ownSlot);
                     break;
+            }
+        }
+
+        private void PlayWeapon(in BattleEvent landed)
+        {
+            if (landed.Charge.HasValue)
+            {
+                stage.Play(SoundKind.HitFire + (int)landed.Charge.Value, landed.To, ShareOf(landed.Slot));
+            }
+            if (landed.Weapon == WeaponKind.Hammer)
+            {
+                stage.Play(SoundKind.Slam, landed.To, ShareOf(landed.Slot));
             }
         }
 

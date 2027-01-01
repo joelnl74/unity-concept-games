@@ -37,5 +37,17 @@ namespace ConceptGames.FourMages
         public float FreshMarkSeconds;
         public float SameTargetMetres;
         public float SameTargetShare;
+
+        /// <summary>Charging the weapon of a warrior.</summary>
+        public float HelpWaitSeconds;
+        public float HelpDistance;
+        public float HelpEnemyDistance;
+        public float HelpBehind;
+        public int HelpRunes;
+
+        /// <summary>Playing a warrior.</summary>
+        public float WarriorReach;
+        public float WarriorGap;
+        public float WarriorStrike;
     }
 }

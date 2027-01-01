@@ -135,11 +135,6 @@
         <ui:Label name="controls" class="controls" picking-mode="Ignore" />
         <ui:VisualElement name="casting" class="casting" picking-mode="Ignore">
             <ui:Label name="spellName" class="casting__spell" />
-            <ui:VisualElement class="casting__runes">
-                <ui:VisualElement class="slot"><ui:VisualElement name="rune0" class="shape" /></ui:VisualElement>
-                <ui:VisualElement class="slot"><ui:VisualElement name="rune1" class="shape" /></ui:VisualElement>
-                <ui:VisualElement class="slot"><ui:VisualElement name="rune2" class="shape" /></ui:VisualElement>
-            </ui:VisualElement>
             <ui:VisualElement class="casting__keys">
                 <ui:VisualElement name="key0" class="key">
                     <ui:VisualElement class="key__head">
@@ -154,6 +149,11 @@
                         <ui:Label name="key" class="key__label" />
                     </ui:VisualElement>
                     <ui:Label name="next" class="key__next" />
+                </ui:VisualElement>
+                <ui:VisualElement class="casting__runes">
+                    <ui:VisualElement class="slot"><ui:VisualElement name="rune0" class="shape" /></ui:VisualElement>
+                    <ui:VisualElement class="slot"><ui:VisualElement name="rune1" class="shape" /></ui:VisualElement>
+                    <ui:VisualElement class="slot"><ui:VisualElement name="rune2" class="shape" /></ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="key2" class="key">
                     <ui:VisualElement class="key__head">

@@ -16,6 +16,8 @@ namespace ConceptGames.FourMages
         private float aimShare = 0.16f;
         [SerializeField, Min(0f), Tooltip("The farthest it moves that way, metres.")]
         private float largestAimShift = 2f;
+        [SerializeField, Min(0f), Tooltip("How far you stand above the middle, metres. Keeps the party clear of the key bar.")]
+        private float lift = 0.8f;
 
         [SerializeField, Min(0f), Tooltip("How far the picture moves toward a boss, as a share of the distance.")]
         private float bossShare = 0.4f;
@@ -71,7 +73,7 @@ namespace ConceptGames.FourMages
                 ? Vector2.ClampMagnitude((boss - (Vector2)target.position) * bossShare, largestBossShift)
                 : Vector2.zero;
             bossShift = Vector2.MoveTowards(bossShift, wantedShift, bossShiftSpeed * Time.deltaTime);
-            wanted += bossShift;
+            wanted += bossShift + Vector2.down * lift;
             centre = Vector2.SmoothDamp(centre, KeepInside(wanted), ref velocity, catchUpSeconds);
             shake = Mathf.MoveTowards(shake, 0f, largestShake / shakeSeconds * Time.deltaTime);
             Vector2 shown = Time.deltaTime > 0f ? centre + Random.insideUnitCircle * shake : centre;

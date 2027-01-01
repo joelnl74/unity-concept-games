@@ -7,7 +7,7 @@ namespace ConceptGames.FourMages
     {
         public BattleHudViewModel(
             BattlePhase phase, in LevelViewModel level, int wave, int enemiesLeft, in PartyViewModel party, in RunesViewModel runes, int comboNumber,
-            in BoonsViewModel boons = default)
+            in BoonsViewModel boons = default, in WeaponsViewModel weapons = default)
         {
             Phase = phase;
             Level = level;
@@ -17,6 +17,7 @@ namespace ConceptGames.FourMages
             Runes = runes;
             ComboNumber = comboNumber;
             Boons = boons;
+            Weapons = weapons;
         }
 
         public BattlePhase Phase { get; }
@@ -27,17 +28,21 @@ namespace ConceptGames.FourMages
         public RunesViewModel Runes { get; }
         public BoonsViewModel Boons { get; }
 
+        /// <summary>Instead of the runes when you are a warrior.</summary>
+        public WeaponsViewModel Weapons { get; }
+
         /// <summary>Goes up with every party combo, so the view knows that there is a new one to announce.</summary>
         public int ComboNumber { get; }
 
         public bool Equals(BattleHudViewModel other)
         {
             return Phase == other.Phase && Level.Equals(other.Level) && Wave == other.Wave && EnemiesLeft == other.EnemiesLeft &&
-                Party.Equals(other.Party) && Runes.Equals(other.Runes) && ComboNumber == other.ComboNumber && Boons.Equals(other.Boons);
+                Party.Equals(other.Party) && Runes.Equals(other.Runes) && ComboNumber == other.ComboNumber && Boons.Equals(other.Boons) &&
+                Weapons.Equals(other.Weapons);
         }
 
         public override bool Equals(object obj) => obj is BattleHudViewModel other && Equals(other);
 
-        public override int GetHashCode() => HashCode.Combine(Phase, Level, Wave, EnemiesLeft, Party, Runes, ComboNumber, Boons);
+        public override int GetHashCode() => HashCode.Combine(Phase, Level, Wave, EnemiesLeft, Party, HashCode.Combine(Runes, Weapons), ComboNumber, Boons);
     }
 }

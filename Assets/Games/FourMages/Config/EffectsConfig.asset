@@ -124,7 +124,7 @@ MonoBehaviour:
       kind: 6
       count: 1
       speed: 0.5
-    perSecond: 0.5
+    perSecond: 0.1
     lightColour: {r: 0.78431374, g: 0.6901961, b: 0.4392157, a: 1}
     lightStrength: 0.25
   comboBurst:

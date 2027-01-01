@@ -11,7 +11,7 @@ namespace ConceptGames.FourMages
         {
             new WeaponMoveSettings { shape = WeaponShape.Arc, damage = 24f, reach = 2.6f, width = 120f, seconds = 0.45f, strikeSeconds = 0.08f, push = 2f },
             new WeaponMoveSettings { seconds = 0.3f },
-            new WeaponMoveSettings { shape = WeaponShape.Circle, damage = 28f, reach = 1.9f, ahead = 1.6f, seconds = 0.8f, strikeSeconds = 0.25f, push = 8f },
+            new WeaponMoveSettings { shape = WeaponShape.Circle, damage = 28f, reach = 1.9f, ahead = 1.6f, seconds = 0.8f, strikeSeconds = 0.28f, push = 8f },
             new WeaponMoveSettings { shape = WeaponShape.Line, damage = 10f, reach = 6f, width = 0.4f, seconds = 0.5f, strikeSeconds = 0.12f, pullTo = 1.2f }
         };
         [SerializeField, Tooltip("Sword, shield, hammer, chain.")]
@@ -19,7 +19,7 @@ namespace ConceptGames.FourMages
         {
             new WeaponMoveSettings { shape = WeaponShape.Circle, damage = 16f, reach = 2.6f, seconds = 0.45f, strikeSeconds = 0.08f, push = 2f },
             new WeaponMoveSettings { shape = WeaponShape.Circle, damage = 6f, reach = 1.8f, seconds = 0.3f, push = 5f },
-            new WeaponMoveSettings { shape = WeaponShape.Circle, damage = 20f, reach = 2.8f, seconds = 0.8f, strikeSeconds = 0.25f, push = 8f },
+            new WeaponMoveSettings { shape = WeaponShape.Circle, damage = 20f, reach = 2.8f, seconds = 0.8f, strikeSeconds = 0.28f, push = 8f },
             new WeaponMoveSettings { shape = WeaponShape.Circle, damage = 6f, reach = 4f, seconds = 0.5f, strikeSeconds = 0.12f, pullTo = 1.5f }
         };
         [SerializeField]

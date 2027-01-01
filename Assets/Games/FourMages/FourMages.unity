@@ -36785,6 +36785,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.FourMagesGame
   mageConfig: {fileID: 11400000, guid: d69fc96849219a44bacee1413edace02, type: 2}
+  partyConfig: {fileID: 11400000, guid: a63f73449239aaa4b90087c9eb1095e5, type: 2}
+  warriorConfig: {fileID: 11400000, guid: ca865708eb120c64081e7acdaaad1300, type: 2}
   enemyConfig: {fileID: 11400000, guid: fe45b85d447f7764c8ec40c85dbe5d0a, type: 2}
   comboConfig: {fileID: 11400000, guid: a0db296128a556543a1951f023807591, type: 2}
   swarmConfig: {fileID: 11400000, guid: 9905d1e2fe78373458283d8f55280d2d, type: 2}
@@ -80271,6 +80273,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.BattleHudViewController
   document: {fileID: 2084215719}
   texts: {fileID: 11400000, guid: 95e49edcb5ac2be4a9437d879406d44f, type: 2}
+  warriorTexts: {fileID: 11400000, guid: b723d20491e2d234e8f15135f057d2e8, type: 2}
 --- !u!114 &2084215719
 MonoBehaviour:
   m_ObjectHideFlags: 0

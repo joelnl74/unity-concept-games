@@ -97,11 +97,39 @@ namespace ConceptGames.FourMages
             return (Element)(((int)favourites[aiIndex % favourites.Length] + moved) % ElementCount);
         }
 
+        [Header("Charging the weapon of a warrior")]
+        [SerializeField, Min(0f), Tooltip("From one of these spells to the next, for all AI mages together, seconds.")]
+        private float helpWaitSeconds = 6f;
+        [SerializeField, Min(0f), Tooltip("How far the warrior may be, metres.")]
+        private float helpDistance = 9f;
+        [SerializeField, Min(0f), Tooltip("Only while an enemy is this close to the warrior, metres.")]
+        private float helpEnemyDistance = 3f;
+        [SerializeField, Min(0f), Tooltip("How far behind the warrior the spell lands, metres.")]
+        private float helpBehind = 1.5f;
+        [SerializeField, Range(1, 3), Tooltip("How often the element is typed.")]
+        private int helpRunes = 2;
+
+        [Header("Playing a warrior itself")]
+        [SerializeField, Min(0f), Tooltip("It goes for an enemy this close, metres.")]
+        private float warriorReach = 7f;
+        [SerializeField, Min(0f), Tooltip("It stops this far from it, metres.")]
+        private float warriorGap = 0.9f;
+        [SerializeField, Min(0f), Tooltip("It swings from this distance, metres.")]
+        private float warriorStrike = 1.9f;
+
         /// <summary>A plain copy for the brain, so that a fight never touches the asset.</summary>
         public AiMageSettings ToSettings()
         {
             return new AiMageSettings
             {
+                HelpWaitSeconds = helpWaitSeconds,
+                HelpDistance = helpDistance,
+                HelpEnemyDistance = helpEnemyDistance,
+                HelpBehind = helpBehind,
+                HelpRunes = helpRunes,
+                WarriorReach = warriorReach,
+                WarriorGap = warriorGap,
+                WarriorStrike = warriorStrike,
                 TypeSecondsMin = typeSecondsMin,
                 TypeSecondsMax = typeSecondsMax,
                 RestSecondsMin = restSecondsMin,

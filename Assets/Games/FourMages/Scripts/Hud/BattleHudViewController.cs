@@ -9,6 +9,7 @@ namespace ConceptGames.FourMages
     {
         [SerializeField] private UIDocument document;
         [SerializeField] private HudTexts texts;
+        [SerializeField] private WarriorTexts warriorTexts;
 
         private Battle battle;
         private SpellBook spells;
@@ -52,7 +53,8 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
-            view = new BattleHudView(document.rootVisualElement, texts, spells, look, ownSlot);
+            view = new BattleHudView(
+                document.rootVisualElement, texts, warriorTexts, spells, look, Array.ConvertAll(battle.Mages, mage => mage.Class), ownSlot);
             view.ShowButtons(buttonNames);
             presenter = new BattleHudPresenter(battle, view, ownSlot);
             presenter.RestartRequested += OnRestartRequested;

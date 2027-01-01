@@ -62,6 +62,16 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.Burst:
                     PlayBurst(happened);
                     break;
+                case BattleEventKind.WeaponLanded when happened.Charge.HasValue || happened.Weapon == WeaponKind.Hammer:
+                    PlayWeapon(happened);
+                    break;
+                case BattleEventKind.WeaponCharged:
+                    particles.Emit(effects.Of(happened.Charge ?? Element.Fire).Casting, happened.From + Vector2.up * 0.5f, 0.5f, 1f);
+                    break;
+                case BattleEventKind.Blocked:
+                case BattleEventKind.SpellRedirected:
+                    particles.Emit(effects.Of(Element.Storm).Casting, happened.From + battle.Mages[happened.Slot].Facing * 0.7f, 0.3f, ShareOf(happened.Slot));
+                    break;
                 case BattleEventKind.ThreatLanded:
                     PlayThreat(happened);
                     break;
@@ -120,6 +130,15 @@ namespace ConceptGames.FourMages
             }
         }
 
+        private void PlayWeapon(in BattleEvent landed)
+        {
+            PlayLanding(effects.Of(landed.Charge ?? Element.Earth), landed);
+            if (landed.Slot == ownSlot)
+            {
+                follow.Shake(landed.Radius * effects.ShakePerMetre);
+            }
+        }
+
         private void PlayThreat(in BattleEvent landed)
         {
             ElementEffects element = effects.Of(SpellEffectsView.ElementLike(landed.Enemy));
@@ -134,7 +153,8 @@ namespace ConceptGames.FourMages
         private void PlayLanding(ElementEffects element, in BattleEvent burst)
         {
             float share = ShareOf(burst.Slot);
-            float countShare = share * Mathf.Clamp(burst.Radius, 1f, LargestCountSize);
+            float countShare = share * Mathf.Clamp(burst.Radius, 1f, LargestCountSize) *
+                (SpellEffectsView.CoversBoss(battle, burst) ? effects.OverBossShare : 1f);
             foreach (ParticlePuff puff in element.Landing)
             {
                 particles.Emit(puff, burst.To, burst.Radius * 0.5f, countShare);

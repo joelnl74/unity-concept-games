@@ -11,7 +11,8 @@ namespace ConceptGames.FourMages
                 MapRow(battle.Mages[0]), MapRow(battle.Mages[1]), MapRow(battle.Mages[2]), MapRow(battle.Mages[3]));
             return new BattleHudViewModel(
                 battle.Phase, MapLevel(battle, ownSlot), battle.WaveNumber, battle.EnemiesLeft, party, MapRunes(battle, battle.Mages[ownSlot]),
-                battle.PartyComboCount, battle.Floor != null && battle.Floor.Boons.IsOpen ? new BoonsViewModel(battle.Floor.Boons) : default);
+                battle.PartyComboCount, battle.Floor != null && battle.Floor.Boons.IsOpen ? new BoonsViewModel(battle.Floor.Boons) : default,
+                battle.Mages[ownSlot].Warrior != null ? new WeaponsViewModel(battle.Mages[ownSlot]) : default);
         }
 
         private static LevelViewModel MapLevel(Battle battle, int ownSlot)
@@ -23,11 +24,23 @@ namespace ConceptGames.FourMages
                     : battle.Floor.AreaAt(battle.Mages[ownSlot].Position) ?? string.Empty;
                 int warden = battle.TryGetBossHealth(out float left) ? Mathf.CeilToInt(left * 100f) : 0;
                 bool isStart = battle.RoomNumber == 0 && battle.Floor.Begun == 0;
-                return new LevelViewModel(area, 0, 0, warden, isStart, battle.Floor.IsStairOpen);
+                return new LevelViewModel(area, 0, 0, warden, isStart, battle.Floor.IsStairOpen, IsInDanger(battle, ownSlot));
             }
             RoomSettings room = battle.Room;
             int boss = battle.TryGetBossHealth(out float share) ? Mathf.CeilToInt(share * 100f) : 0;
-            return new LevelViewModel(room.title, battle.WaveCount, room.exits?.Length ?? 0, boss);
+            return new LevelViewModel(room.title, battle.WaveCount, room.exits?.Length ?? 0, boss, isInDanger: IsInDanger(battle, ownSlot));
+        }
+
+        private static bool IsInDanger(Battle battle, int ownSlot)
+        {
+            foreach (Threat threat in battle.Threats)
+            {
+                if (threat.IsActive && !threat.IsHarmless && threat.Covers(battle.Mages[ownSlot].Position, 0f))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public static ComboViewModel MapCombo(in BattleEvent combo)

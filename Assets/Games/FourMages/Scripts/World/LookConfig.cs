@@ -25,6 +25,7 @@ namespace ConceptGames.FourMages
         [Header("Pictures")]
         [SerializeField, Tooltip("In the order of the slots, in the colour of the player.")]
         private MageSheet[] mages;
+        [SerializeField] private WarriorLook warrior;
         [SerializeField, Tooltip("Under the feet of your own mage.")]
         private Sprite ownRing;
         [SerializeField, Tooltip("Under the feet of a friend.")]
@@ -68,6 +69,8 @@ namespace ConceptGames.FourMages
         private float friendsStrength = 0.55f;
         [SerializeField, Range(0f, 1f), Tooltip("How much of a spell that lands on the boss shows, so that you keep seeing what it does.")]
         private float overBossStrength = 0.45f;
+        [SerializeField, Tooltip("Takes the glare off the landing of a meteor.")]
+        private Color meteorTint = new Color(0.72f, 0.7f, 0.76f);
         [SerializeField, Min(0.05f), Tooltip("How long a burst stays on screen, seconds.")]
         private float burstSeconds = 0.3f;
         [SerializeField, Min(0.05f), Tooltip("How long a spell that lands is animated, seconds.")]
@@ -79,6 +82,7 @@ namespace ConceptGames.FourMages
         [SerializeField, Min(0.05f), Tooltip("How long the circle of runes stays. Short, so that it does not outshine the hit.")]
         private float sealSeconds = 0.3f;
 
+        public WarriorLook Warrior => warrior;
         public SpriteStrip MarkBar => markBar;
         public Sprite OwnRing => ownRing;
         public Sprite FriendRing => friendRing;
@@ -97,6 +101,7 @@ namespace ConceptGames.FourMages
         public Color Hurt => hurt;
         public float FriendsStrength => friendsStrength;
         public float OverBossStrength => overBossStrength;
+        public Color MeteorTint => meteorTint;
         public float BurstSeconds => burstSeconds;
         public float ComboSeconds => comboSeconds;
         public float SealSeconds => sealSeconds;

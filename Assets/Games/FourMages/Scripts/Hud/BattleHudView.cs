@@ -19,6 +19,9 @@ namespace ConceptGames.FourMages
         private const int ElementCount = 4;
 
         private readonly HudTexts texts;
+        private readonly WarriorTexts warriorTexts;
+        private readonly WarriorLook warriorLook;
+        private readonly HeroClass[] classes;
         private readonly SpellBook spells;
         private readonly LookConfig look;
         private readonly int ownSlot;
@@ -54,8 +57,13 @@ namespace ConceptGames.FourMages
         private readonly IVisualElementScheduledItem comboFade;
         private string practiceHint;
 
-        public BattleHudView(VisualElement root, HudTexts texts, SpellBook spells, LookConfig look, int ownSlot)
+        /// <param name="classes">One per slot.</param>
+        public BattleHudView(
+            VisualElement root, HudTexts texts, WarriorTexts warriorTexts, SpellBook spells, LookConfig look, HeroClass[] classes, int ownSlot)
         {
+            this.warriorTexts = warriorTexts;
+            this.classes = classes;
+            warriorLook = look.Warrior;
             this.texts = texts;
             this.spells = spells;
             this.look = look;
@@ -102,6 +110,8 @@ namespace ConceptGames.FourMages
 
         public event Action RestartRequested;
 
+        private bool IsWarrior => classes[ownSlot] == HeroClass.Warrior;
+
         public void Render(in BattleHudViewModel viewModel)
         {
             RenderTitle(viewModel);
@@ -109,7 +119,14 @@ namespace ConceptGames.FourMages
             {
                 RenderRow(i, viewModel.Party[i]);
             }
-            RenderCasting(viewModel.Runes);
+            if (viewModel.Weapons.IsWarrior)
+            {
+                RenderWeapons(viewModel.Weapons);
+            }
+            else
+            {
+                RenderCasting(viewModel.Runes);
+            }
             RenderBoons(viewModel.Boons);
         }
 
@@ -127,7 +144,9 @@ namespace ConceptGames.FourMages
             }
             boonsSwap.text = string.Format(texts.BoonsSwap, keys[BoonOffer.Choices].text);
             string start = isPad ? names[names.Length - 1] : texts.RestartKey;
-            controls.text = isPad ? string.Format(texts.PadControls, names) : texts.Controls;
+            string plain = IsWarrior ? warriorTexts.Controls : texts.Controls;
+            string pad = IsWarrior ? warriorTexts.PadControls : texts.PadControls;
+            controls.text = (isPad ? string.Format(pad, names) : plain) + "\n" + warriorTexts.ChangeOf(IsWarrior, isPad);
             restart.text = string.Format(texts.Restart, start);
             string oldHint = practiceHint;
             practiceHint = isPad ? string.Format(texts.PadPracticeHint, start) : texts.PracticeHint;
@@ -167,7 +186,8 @@ namespace ConceptGames.FourMages
                 states[i] = rows[i].Q<Label>("state");
                 attuned[i] = rows[i].Q("attuned");
                 fills[i].style.unityBackgroundImageTintColor = look.OfPlayer(i);
-                rows[i].Q("portrait").style.backgroundImage = new StyleBackground(look.PortraitOf(i));
+                rows[i].Q("portrait").style.backgroundImage = new StyleBackground(
+                    classes[i] == HeroClass.Warrior ? warriorLook.PortraitOf(i) : look.PortraitOf(i));
                 Label mageName = rows[i].Q<Label>("name");
                 mageName.text = texts.NameOf(i);
                 mageName.style.color = look.OfPlayer(i);
@@ -179,7 +199,7 @@ namespace ConceptGames.FourMages
             for (int i = 0; i < ElementCount; i++)
             {
                 VisualElement key = root.Q($"key{i}");
-                RenderRune(key.Q("shape"), (Element)i);
+                Show(key.Q("shape"), IsWarrior ? warriorLook.ShapeOf((WeaponKind)i) : look.ShapeOf((Element)i));
                 nextSpells[i] = key.Q<Label>("next");
                 keys[i] = key.Q<Label>("key");
             }
@@ -223,6 +243,21 @@ namespace ConceptGames.FourMages
             spellName.text = typed.Count > 0 ? NameOf(typed.Spell) : string.Empty;
         }
 
+        /// <summary>Two places for the weapons. The third one shows the magic that is in them.</summary>
+        private void RenderWeapons(in WeaponsViewModel typed)
+        {
+            Show(runes[0], typed.Count > 0 ? warriorLook.ShapeOf(typed.First) : null);
+            Show(runes[1], typed.Count > 1 ? warriorLook.ShapeOf(typed.Second) : null);
+            RenderRune(runes[2], typed.Charge);
+            for (int i = 0; i < nextSpells.Length; i++)
+            {
+                nextSpells[i].text = warriorTexts.NameOf((WeaponKind)i, typed.BeforeNext);
+            }
+            casting.EnableInClassList(SharedClass, typed.Charge.HasValue);
+            spellName.text = typed.Count > 0 ? warriorTexts.NameOf(typed.Last, typed.Count > 1 ? typed.First : (WeaponKind?)null)
+                : typed.Charge.HasValue ? warriorTexts.ChargeOf(typed.Charge.Value, typed.HitsLeft) : string.Empty;
+        }
+
         private string NameOf(in SpellRecipe recipe)
         {
             string plain = spells.NameOf(recipe.Spell);
@@ -250,7 +285,7 @@ namespace ConceptGames.FourMages
         {
             bool isLearning = viewModel.Phase == BattlePhase.Practice || viewModel.Level.ShowsControls;
             controls.EnableInClassList(HiddenClass, !isLearning);
-            recipes.EnableInClassList(HiddenClass, !isLearning);
+            recipes.EnableInClassList(HiddenClass, !isLearning || IsWarrior);
             bool isOnTheWay = viewModel.Phase == BattlePhase.Leaving || viewModel.Phase == BattlePhase.Travelling;
             top.EnableInClassList(AsideClass, !isLearning && !isOnTheWay);
             top.EnableInClassList(LowClass, isOnTheWay);
@@ -291,7 +326,7 @@ namespace ConceptGames.FourMages
                     subtitle.text = isChoice ? texts.ChooseHint : texts.LeaveHint;
                     break;
                 case BattlePhase.Fighting when hasBoss:
-                    title.text = texts.BossHint;
+                    title.text = viewModel.Level.IsInDanger ? texts.BossHint : viewModel.Level.Title;
                     subtitle.text = string.Format(texts.EnemiesLeft, viewModel.EnemiesLeft - 1);
                     break;
                 default:
@@ -303,9 +338,12 @@ namespace ConceptGames.FourMages
 
         private void RenderRune(VisualElement rune, Element? element)
         {
-            rune.style.backgroundImage = element.HasValue
-                ? new StyleBackground(look.ShapeOf(element.Value))
-                : new StyleBackground(StyleKeyword.None);
+            Show(rune, element.HasValue ? look.ShapeOf(element.Value) : null);
+        }
+
+        private static void Show(VisualElement place, Sprite picture)
+        {
+            place.style.backgroundImage = picture != null ? new StyleBackground(picture) : new StyleBackground(StyleKeyword.None);
         }
 
         private string ColouredName(int slot)

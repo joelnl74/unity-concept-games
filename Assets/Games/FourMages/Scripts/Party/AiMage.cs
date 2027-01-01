@@ -19,10 +19,14 @@ namespace ConceptGames.FourMages
         private int runesToType;
         private bool isPlanning = true;
         private bool isFinishing;
+        private readonly WarriorHelp help;
+        private readonly AiWarrior warrior;
+        private Mage helped;
         private float waitSeconds;
 
-        public AiMage(in AiMageSettings settings, Mage self, Element favourite, int seed)
+        public AiMage(in AiMageSettings settings, Mage self, Element favourite, WarriorHelp help, int seed)
         {
+            this.help = help;
             this.settings = settings;
             this.self = self;
             Favourite = favourite;
@@ -30,6 +34,7 @@ namespace ConceptGames.FourMages
             targeting = new AiMageTargeting(settings, self);
             random = new System.Random(seed);
             waitSeconds = Between(0.3f, 1.5f);
+            warrior = self.Warrior != null ? new AiWarrior(settings, self, random) : null;
         }
 
         /// <summary>The element it opens with. It can change from wave to wave.</summary>
@@ -45,8 +50,16 @@ namespace ConceptGames.FourMages
             }
             command.Move = steering.Steer(battle, deltaSeconds);
             command.Dodge = steering.WantsToDodge;
+            if (warrior != null)
+            {
+                return warrior.Think(battle, command, deltaSeconds);
+            }
             Enemy[] enemies = battle.Crowd.Enemies;
-            if (!isPlanning && target.IsAlive(enemies))
+            if (!isPlanning && helped != null)
+            {
+                command.AimPoint = help.AimPast(self, helped);
+            }
+            else if (!isPlanning && target.IsAlive(enemies))
             {
                 command.AimPoint = enemies[target.Index].Position + aimError;
             }
@@ -74,6 +87,11 @@ namespace ConceptGames.FourMages
 
         private void Plan(Battle battle)
         {
+            if (help.TryPromise(battle, self, out helped))
+            {
+                PlanHelp();
+                return;
+            }
             isFinishing = targeting.TryFindMarkToFinish(battle, Favourite, out target, out nextRune);
             int crowd = 1;
             if (!isFinishing)
@@ -100,6 +118,16 @@ namespace ConceptGames.FourMages
             waitSeconds = TypingTime();
         }
 
+        /// <summary>A doubled spell of its own element, or three of them when something else is still typed.</summary>
+        private void PlanHelp()
+        {
+            nextRune = Favourite;
+            isFinishing = false;
+            runesToType = self.HasTypedOnly(nextRune) ? Mathf.Max(0, settings.HelpRunes - self.RuneCount) : RecipeRules.LongestRecipe;
+            isPlanning = false;
+            waitSeconds = TypingTime();
+        }
+
         /// <summary>A larger spell of the same element can reach a mark that the smaller one leaves alone.</summary>
         private bool WouldSteal(Battle battle, int runes)
         {
@@ -114,6 +142,13 @@ namespace ConceptGames.FourMages
                 return;
             }
             isPlanning = true;
+            if (helped != null)
+            {
+                helped = null;
+                command.CastForward = true;
+                waitSeconds = Between(settings.RestSecondsMin, settings.RestSecondsMax);
+                return;
+            }
             if (!target.IsAlive(battle.Crowd.Enemies) || !self.TryGetSpell(out SpellRecipe recipe))
             {
                 return;

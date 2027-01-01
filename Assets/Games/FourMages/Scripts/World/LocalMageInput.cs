@@ -15,6 +15,7 @@ namespace ConceptGames.FourMages
         private const string StartAction = "Start";
         private const string PauseAction = "Pause";
         private const string BackAction = "Back";
+        private const string ClassAction = "ChangeClass";
         private const string PointerAction = "Pointer";
         /// <summary>A mouse that lies still may tremble this much, pixels.</summary>
         private const float PointerRest = 3f;
@@ -37,6 +38,9 @@ namespace ConceptGames.FourMages
 
         /// <summary>Open the menu, or close what is open.</summary>
         public event Action PauseRequested;
+
+        /// <summary>Play the other class. Means something before the first fight only.</summary>
+        public event Action ClassRequested;
 
         /// <summary>You changed between a controller and mouse and keyboard.</summary>
         public event Action DeviceChanged;
@@ -152,7 +156,12 @@ namespace ConceptGames.FourMages
                 Use(context.control.device as Gamepad);
             }
             bool isPaused = ConceptRuntime.Paused;
-            if (action == PauseAction || (isPaused && (action == BackAction || (action == StartAction && Pad != null))))
+            if (action == ClassAction && !isPaused)
+            {
+                ClassRequested?.Invoke();
+                return;
+            }
+            if (action == PauseAction || (isPaused && (action == BackAction || ((action == StartAction || action == ClassAction) && Pad != null))))
             {
                 lastPauseFrame = Time.frameCount;
                 PauseRequested?.Invoke();

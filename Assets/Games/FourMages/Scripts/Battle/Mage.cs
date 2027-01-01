@@ -58,6 +58,9 @@ namespace ConceptGames.FourMages
 
         /// <summary>How far the cast is, 0 to 1.</summary>
         public float CastShare => 1f - (castLength > 0f ? Mathf.Clamp01(castingSeconds / castLength) : 0f);
+        /// <summary>Seconds since the cast or the move began. Only while there is one.</summary>
+        public float CastElapsed => castLength - castingSeconds;
+
         /// <summary>Toward the aim, one metre long.</summary>
         public Vector2 Facing
         {

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ff60848995886e459ee2dfe0b7fe5ef, type: 3}
+  m_Name: WarriorBodyConfig
+  m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.MageConfig
+  health: 150
+  radius: 0.4
+  speed: 5.2
+  castSeconds: 0.18
+  castSpeedShare: 0.5
+  dodgeSpeed: 15
+  dodgeSeconds: 0.2
+  dodgeWaitSeconds: 0.8
+  hurtSafeSeconds: 0.4
+  reviveSeconds: 3
+  reviveRange: 1.6
+  revivedHealthShare: 0.5
+  waveHealShare: 0.4

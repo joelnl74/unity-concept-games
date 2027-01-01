@@ -20,6 +20,7 @@ namespace ConceptGames.FourMages
         private const float BoltStep = 0.9f;
         private const float BoltBend = 0.35f;
         private const int LongestBolt = 9;
+        private const float GuardRingRadius = 1.2f;
         private const int FallCount = 96;
         private const float SmallestFriendStrength = 0.75f;
 
@@ -111,6 +112,12 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.Burst:
                     PlayBurst(happened);
                     break;
+                case BattleEventKind.WeaponLanded:
+                    PlayWeapon(happened);
+                    break;
+                case BattleEventKind.SpellRedirected:
+                    ShowRing(happened.From, GuardRingRadius, look.OfPlayer(happened.Slot), look.BurstSeconds);
+                    break;
                 case BattleEventKind.ChainJump:
                     PlayBolt(happened.From, happened.To, StrengthOf(happened.Slot));
                     break;
@@ -132,12 +139,40 @@ namespace ConceptGames.FourMages
         private void PlayBurst(in BattleEvent burst)
         {
             float strength = Mathf.Max(StrengthOf(burst.Slot), SmallestFriendStrength);
-            strength *= CoversBoss(burst) ? look.OverBossStrength : 1f;
+            strength *= CoversBoss(battle, burst) ? look.OverBossStrength : 1f;
             SpriteStrip picture = look.ImpactOf(burst.Spell, burst.Radius);
-            impacts.Play(picture, burst.To, Faded(Color.white, strength), look.ImpactSeconds);
+            Color tint = burst.Spell == SpellKind.Meteor ? look.MeteorTint : Color.white;
+            impacts.Play(picture, burst.To, Faded(tint, strength), look.ImpactSeconds);
         }
 
-        private bool CoversBoss(in BattleEvent burst)
+        /// <summary>
+        /// The cut of the sword belongs to the warrior itself. Here is what the heavy weapons do to the floor. All
+        /// around there is only a ring, or the picture would hide the warrior.
+        /// </summary>
+        private void PlayWeapon(in BattleEvent landed)
+        {
+            bool isHammer = landed.Weapon == WeaponKind.Hammer;
+            if (isHammer && !landed.IsAround)
+            {
+                SpellKind like = RecipeRules.Single(landed.Charge ?? Element.Earth);
+                float strength = StrengthOf(landed.Slot) * (CoversBoss(battle, landed) ? look.OverBossStrength : 1f);
+                impacts.Play(look.ImpactOf(like, landed.Radius), landed.To, Faded(Color.white, strength), look.ImpactSeconds);
+            }
+            if (isHammer || (landed.IsAround && landed.Weapon != WeaponKind.Sword))
+            {
+                Color colour = landed.Charge.HasValue ? look.OfElement(landed.Charge.Value) : Color.white;
+                ShowRing(landed.To, landed.Radius, Faded(colour, StrengthOf(landed.Slot)), look.BurstSeconds);
+            }
+        }
+
+        private void ShowRing(Vector2 place, float radius, Color colour, float seconds)
+        {
+            rings[nextRing].Play(place, radius, colour, seconds);
+            nextRing = (nextRing + 1) % rings.Length;
+        }
+
+        /// <summary>Effects stay weaker over the boss, so that you see what it is about to do.</summary>
+        public static bool CoversBoss(Battle battle, in BattleEvent burst)
         {
             int boss = battle.Crowd.FindBoss();
             return boss >= 0 && Vector2.Distance(burst.To, battle.Crowd.Enemies[boss].Position) < burst.Radius + battle.Crowd.Enemies[boss].Radius;
@@ -150,8 +185,7 @@ namespace ConceptGames.FourMages
             Vector2 setterPlace = battle.Mages[combo.SetterSlot].Position;
             lines.Take().ShowLine(setterPlace, combo.To, ComboWidth, setter, look.ComboSeconds);
             lines.Take().ShowLine(combo.From, combo.To, ComboWidth, finisher, look.ComboSeconds);
-            rings[nextRing].Play(combo.To, combo.Radius, setter, look.ComboSeconds);
-            nextRing = (nextRing + 1) % rings.Length;
+            ShowRing(combo.To, combo.Radius, setter, look.ComboSeconds);
             if (combo.Slot == ownSlot || combo.SetterSlot == ownSlot)
             {
                 seals.Play(look.SealOf(combo.Radius), combo.To, finisher, look.SealSeconds);
