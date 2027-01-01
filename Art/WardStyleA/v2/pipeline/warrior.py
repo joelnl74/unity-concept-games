@@ -173,7 +173,7 @@ ooooooo''')}
 LEG['N'] = LEG['S']
 flip = lambda g: [r[::-1] for r in g]
 class Draw:
-    def __init__(s, col): s.im = Image.new('RGBA', (CAN, CAN)); s.c = col; s.edge = set(); s.keep = (0, 0, 0, 0)
+    def __init__(s, col): s.im = Image.new('RGBA', (CAN, CAN)); s.c = col; s.edge = set(); s.keep = set()
     def grid(s, g, x, y):
         p = s.im.load()
         for j, r in enumerate(g):
@@ -227,9 +227,9 @@ class Draw:
         put(-3.2, 0, 'g')
         for w in range(-7, 8): put(2.4, w/2, 'g' if w > -3 else 'G')
         s.dots(d)
-def specks(im, ink, only=None, keep=(0, 0, 0, 0), least=5):
+def specks(im, ink, only=None, keep=(), least=5):
     """lone coloured pixels that overlapping parts leave behind become outline"""
-    p = im.load(); seen = set(); ok = lambda x, y: p[x, y][3] and p[x, y][:3] != ink[:3] and (only is None or p[x, y][:3] in only and not (keep[0] <= x < keep[2] and keep[1] <= y < keep[3]))
+    p = im.load(); seen = set(); ok = lambda x, y: p[x, y][3] and p[x, y][:3] != ink[:3] and (only is None or p[x, y][:3] in only and (x, y) not in keep)
     for y in range(CAN):
         for x in range(CAN):
             if (x, y) in seen or not ok(x, y): continue
@@ -255,7 +255,7 @@ def figure(face, col, p):
         if front and f != 'N': g = PAULDRON[f]; D.grid(g, sx[0]+l-3, sx[1]+b-3)
     def shield():
         if sh and p.get('brace'): c = (sh[0]+l+5, sh[1]+b+6) if f != 'E' or w else (sh[0]+l+1, sh[1]+b+5); D.arm((31+l, 43+b), c)
-        if sh: k = 'S' if w else f; D.grid(SHIELD[k], sh[0]+l, sh[1]+b); D.keep = (sh[0]+l+OFF, sh[1]+b+OFF, sh[0]+l+OFF+len(SHIELD[k][0]), sh[1]+b+OFF+len(SHIELD[k]))
+        if sh: k = 'S' if w else f; D.grid(SHIELD[k], sh[0]+l, sh[1]+b); D.keep = {(sh[0]+l+OFF+i, sh[1]+b+OFF+j) for j, r in enumerate(SHIELD[k]) for i, ch in enumerate(r) if ch != '.'}
     torso = lambda: D.grid(G(TORSO[f]), at((23 if f != 'E' else 25)+l, TORSO[f]), 39+b)
     front = p.get('front'); order = p.get('first')
     if front is not None:  # actions: weapon and shield before or behind the body
@@ -339,9 +339,9 @@ def fall(col):
             if b[x, y][:3] == col['i'][:3]: b[x, y] = col['k']
             elif x in (17, 18, 19) and b[x, y][:3] == col['k'][:3]: b[x, y] = col['2']
     for y in range(body.height):  # the plume lies under him; beside him it read as an arm
-        for x in range(10):
-            if x < 9: b[x, y] = (0, 0, 0, 0)
-    D.im.alpha_composite(body, (14+OFF, 26+OFF)); D.grid(['333', '333', '322', '222', '221'], 33, 39); D.grid(SHIELD['S'], 38, 45); D.sword((17, 57), 12, 15); D.im = close_pinholes(D.im, col['o'])
+        for x in range(16):
+            if x < 9 or y > 23 or y < 7: b[x, y] = (0, 0, 0, 0)
+    D.im.alpha_composite(body, (14+OFF, 26+OFF)); D.grid(['333', '333', '322', '222', '221'], 33, 39); D.grid(['o']*9, 22, 37); D.grid(SHIELD['S'], 38, 45); D.sword((17, 57), 12, 15); D.im = close_pinholes(D.im, col['o'])
     mid = figure('E', col, pose('E', bob=6, lean=-2, deg=335, hand=(34, 53))); return [a, mid, D.im]
 def glow(edge):
     """grey mask around the weapon, the game gives it the colour of the element"""
