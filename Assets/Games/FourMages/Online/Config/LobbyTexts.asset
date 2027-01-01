@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc6add98734b53b42b546a3799ce7472, type: 3}
+  m_Name: LobbyTexts
+  m_EditorClassIdentifier: ConceptGames.FourMages.Online::ConceptGames.FourMages.Online.LobbyTexts
+  title: Four Mages
+  intro: Play together, each on your own computer. The computer plays the empty places.
+  nameLabel: Your name
+  namelessPlayer: Mage
+  heroLabel: You play
+  makeParty: Make a party
+  codeLabel: Or type the code of a friend
+  join: Join
+  back: Back to all games
+  connecting: Connecting...
+  partyTitle: Your party
+  codeHint: Friends join with this code
+  copy: Copy
+  copied: Copied
+  start: Into the dungeon
+  hostHint: Friends can also come in later.
+  guestHint: The host starts the dungeon.
+  runningHint: The party is still in the dungeon.
+  leave: Leave the party
+  you: '{0} (you)'
+  computer: Computer
+  heroes:
+  - Mage
+  - Warrior
+  faults:
+  - fault: 1
+    text: Online play is not set up in this version of the game.
+  - fault: 2
+    text: No internet connection. Check it and try again.
+  - fault: 3
+    text: There is no party with this code. Check it, and ask if the party is still open.
+  - fault: 4
+    text: This party already has four players.
+  - fault: 5
+    text: You and the host have different versions of the game. Get the same download, then try again.
+  - fault: 6
+    text: The host did not answer. Ask if the party is still open, then try again.
+  - fault: 7
+    text: Too many tries in a short time. Wait a minute, then try again.
+  - fault: 8
+    text: 'The party is over: the host left, or the connection was lost.'
+  - fault: 9
+    text: That did not work. Try again in a moment.

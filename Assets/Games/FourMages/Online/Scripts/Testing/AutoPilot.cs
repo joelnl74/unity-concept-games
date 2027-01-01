@@ -1,0 +1,50 @@
+namespace ConceptGames.FourMages.Online
+{
+    /// <summary>
+    /// A stand-in for a person in tests: fights like an AI mage, walks to the stair, and takes the first upgrade.
+    /// Everything goes through the same commands as those of a person.
+    /// </summary>
+    public sealed class AutoPilot
+    {
+        private const float BodyRadius = 0.4f;
+
+        private readonly int slot;
+        private readonly int seed;
+        private readonly AiMageSettings settings;
+        private readonly FloorSettings[] floors;
+        private AiMage brain;
+        private PathField way;
+        private int floor = -1;
+
+        public AutoPilot(int slot, int seed, AiMageSettings settings, FloorSettings[] floors)
+        {
+            this.slot = slot;
+            this.seed = seed;
+            this.settings = settings;
+            this.floors = floors;
+        }
+
+        public MageCommand Think(Battle battle, float stepSeconds)
+        {
+            Mage self = battle.Mages[slot];
+            brain ??= new AiMage(settings, self, Element.Storm, seed);
+            MageCommand command = brain.Think(battle, stepSeconds);
+            command.Attuned = null;
+            if (floor != battle.RoomNumber)
+            {
+                floor = battle.RoomNumber;
+                way = new PathField(floors[floor].Grid, BodyRadius);
+                way.Aim(floors[floor].Stair);
+            }
+            if (battle.Phase == BattlePhase.Exploring)
+            {
+                command.Move = way.DirectionFrom(self.Position, true);
+            }
+            if (battle.Floor.Boons.IsOpen)
+            {
+                command.Rune = Element.Fire;
+            }
+            return command;
+        }
+    }
+}

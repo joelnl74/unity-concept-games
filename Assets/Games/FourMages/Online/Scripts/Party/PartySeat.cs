@@ -1,0 +1,11 @@
+namespace ConceptGames.FourMages.Online
+{
+    /// <summary>One of the four places of a party.</summary>
+    public struct PartySeat
+    {
+        /// <summary>Null: the computer plays this character.</summary>
+        public ulong? Player;
+        public string Name;
+        public HeroClass Hero;
+    }
+}

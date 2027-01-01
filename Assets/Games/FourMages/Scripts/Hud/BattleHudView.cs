@@ -24,6 +24,10 @@ namespace ConceptGames.FourMages
         private readonly int ownSlot;
         private readonly VisualElement[] rows = new VisualElement[Battle.PartySize];
         private readonly VisualElement[] fills = new VisualElement[Battle.PartySize];
+        private readonly Label[] names = new Label[Battle.PartySize];
+        private readonly string[] shownNames = new string[Battle.PartySize];
+        private bool isOnline;
+        private string startButton;
         private readonly Label[] states = new Label[Battle.PartySize];
         private readonly VisualElement fade;
         private readonly VisualElement boss;
@@ -128,13 +132,26 @@ namespace ConceptGames.FourMages
             boonsSwap.text = string.Format(texts.BoonsSwap, keys[BoonOffer.Choices].text);
             string start = isPad ? names[names.Length - 1] : texts.RestartKey;
             controls.text = isPad ? string.Format(texts.PadControls, names) : texts.Controls;
-            restart.text = string.Format(texts.Restart, start);
+            startButton = start;
+            ShowRestart();
             string oldHint = practiceHint;
             practiceHint = isPad ? string.Format(texts.PadPracticeHint, start) : texts.PracticeHint;
             if (subtitle.text == oldHint)
             {
                 subtitle.text = practiceHint;
             }
+        }
+
+        /// <param name="playerNames">One per slot. Null alone; null in it for a mage that the computer plays.</param>
+        public void ShowNames(string[] playerNames)
+        {
+            isOnline = playerNames != null;
+            for (int i = 0; i < names.Length; i++)
+            {
+                shownNames[i] = i == ownSlot ? texts.OwnName : playerNames?[i] ?? texts.NameOf(i);
+                names[i].text = shownNames[i];
+            }
+            ShowRestart();
         }
 
         public void Announce(in ComboViewModel announced)
@@ -158,6 +175,8 @@ namespace ConceptGames.FourMages
 
         public void Dispose() => restart.clicked -= OnRestartClicked;
 
+        private void ShowRestart() => restart.text = string.Format(isOnline ? texts.ToLobby : texts.Restart, startButton);
+
         private void PrepareParty(VisualElement root)
         {
             for (int i = 0; i < rows.Length; i++)
@@ -168,9 +187,8 @@ namespace ConceptGames.FourMages
                 attuned[i] = rows[i].Q("attuned");
                 fills[i].style.unityBackgroundImageTintColor = look.OfPlayer(i);
                 rows[i].Q("portrait").style.backgroundImage = new StyleBackground(look.PortraitOf(i));
-                Label mageName = rows[i].Q<Label>("name");
-                mageName.text = texts.NameOf(i);
-                mageName.style.color = look.OfPlayer(i);
+                names[i] = rows[i].Q<Label>("name");
+                names[i].style.color = look.OfPlayer(i);
             }
         }
 
@@ -310,7 +328,7 @@ namespace ConceptGames.FourMages
 
         private string ColouredName(int slot)
         {
-            return $"<color=#{ColorUtility.ToHtmlStringRGB(look.OfPlayer(slot))}>{texts.NameOf(slot)}</color>";
+            return $"<color=#{ColorUtility.ToHtmlStringRGB(look.OfPlayer(slot))}>{shownNames[slot]}</color>";
         }
 
         private void OnRestartClicked() => RestartRequested?.Invoke();

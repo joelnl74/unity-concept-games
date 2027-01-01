@@ -27,12 +27,14 @@ namespace ConceptGames.FourMages
         /// <summary>The camera looks at the chest of the boss, metres above its feet.</summary>
         private const float BossHeight = 3.3f;
 
-        private readonly MageCommand[] commands = new MageCommand[Battle.PartySize];
-        private AiParty friends;
+        private BattleRunner runner;
+        private IBattleSteps steps;
+        private PartyRun online;
         private DebugCommand[] debugCommands;
         private int ownSlot;
+        private float lastStepTime;
 
-        public Battle Battle { get; private set; }
+        public Battle Battle => runner.Battle;
         public string Title => "Four Mages";
         public IReadOnlyList<DebugCommand> DebugCommands => debugCommands;
 
@@ -55,25 +57,35 @@ namespace ConceptGames.FourMages
             input.PauseRequested += OnPauseRequested;
             input.DeviceChanged += OnDeviceChanged;
             hud.RestartRequested += OnRestartRequested;
+            if (online != null)
+            {
+                online.NamesChanged += OnNamesChanged;
+            }
         }
 
         private void Start()
         {
             view.Init(Battle, ownSlot, comboConfig.ToSettings().MarkSeconds);
             sound.Init(Battle, ownSlot);
-            hud.Bind(Battle, spellBook, view.Look, ownSlot);
+            hud.Bind(Battle, spellBook, view.Look, ownSlot, online?.Names);
             OnDeviceChanged();
             PadMenu.Prepare();
         }
 
         private void FixedUpdate()
         {
-            commands[ownSlot] = input.NextCommand(Battle.Mages[ownSlot], Battle.Crowd);
-            friends.Think(Battle, commands, Time.fixedDeltaTime);
-            Battle.Tick(commands, Time.fixedDeltaTime);
-            view.PlayEvents();
-            sound.PlayEvents();
-            rumble.Play(Battle.Events, ownSlot);
+            Mage own = Battle.Mages[ownSlot];
+            // Online the fight goes on while you are in the menu, so your mage waits
+            steps.Offer(ConceptRuntime.Paused
+                ? new MageCommand { AimPoint = own.AimPoint }
+                : input.NextCommand(own, Battle.Crowd));
+            while (steps.TryStep(runner))
+            {
+                lastStepTime = Time.fixedTime;
+                view.PlayEvents();
+                sound.PlayEvents();
+                rumble.Play(Battle.Events, ownSlot);
+            }
         }
 
         private void Update()
@@ -87,7 +99,7 @@ namespace ConceptGames.FourMages
             follow.LookAt(Battle.Mages[ownSlot].AimPoint);
             int boss = Battle.Crowd.FindBoss();
             follow.KeepInView(boss < 0 ? null : Battle.Crowd.Enemies[boss].Position + Vector2.up * BossHeight);
-            view.Show(Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime), Time.deltaTime);
+            view.Show(Mathf.Clamp01((Time.time - lastStepTime) / Time.fixedDeltaTime), Time.deltaTime);
         }
 
         private void OnDisable()
@@ -96,9 +108,17 @@ namespace ConceptGames.FourMages
             input.PauseRequested -= OnPauseRequested;
             input.DeviceChanged -= OnDeviceChanged;
             hud.RestartRequested -= OnRestartRequested;
+            if (online != null)
+            {
+                online.NamesChanged -= OnNamesChanged;
+            }
         }
 
-        private void OnDestroy() => ConceptRuntime.Unregister(this);
+        private void OnDestroy()
+        {
+            ConceptRuntime.KeepsRunningInMenu = false;
+            ConceptRuntime.Unregister(this);
+        }
 
         public void OnPauseChanged(bool paused)
         {
@@ -118,14 +138,15 @@ namespace ConceptGames.FourMages
 
         private void MakeBattle()
         {
-            var slots = new PlayerSlots();
-            slots.TryJoin(PlayerSlots.LocalPeerId, out ownSlot);
+            online = PartyRun.Next;
+            PartyRun.Next = null;
+            ownSlot = online?.OwnSlot ?? 0;
+            steps = online?.Steps ?? new SoloSteps(ownSlot);
+            ConceptRuntime.KeepsRunningInMenu = online != null;
             var settings = new BattleSettings(
                 mageConfig.ToSettings(), enemyConfig.ToSettings(), comboConfig.ToSettings(),
                 swarmConfig.ToSettings(), spellBook.ToSettings(), System.Array.ConvertAll(floorConfigs, floor => floor.ToSettings()));
-            int seed = System.Environment.TickCount;
-            Battle = new Battle(settings, slots.TakenSlots(), seed);
-            friends = new AiParty(aiConfig, Battle, seed);
+            runner = new BattleRunner(settings, aiConfig, online?.Seed ?? System.Environment.TickCount, Time.fixedDeltaTime);
         }
 
         private void OnStartRequested()
@@ -148,6 +169,16 @@ namespace ConceptGames.FourMages
 
         private void OnDeviceChanged() => hud.ShowButtons(input.Pad == null ? null : PadButtons.NamesOf(input.Pad));
 
-        private void OnRestartRequested() => ConceptRuntime.ReloadCurrentScene();
+        private void OnNamesChanged() => hud.ShowNames(online.Names);
+
+        private void OnRestartRequested()
+        {
+            if (online != null)
+            {
+                online.Finish();
+                return;
+            }
+            ConceptRuntime.ReloadCurrentScene();
+        }
     }
 }

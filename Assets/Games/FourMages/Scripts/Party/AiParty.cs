@@ -1,49 +1,62 @@
 namespace ConceptGames.FourMages
 {
-    /// <summary>The AI mages of a fight: one brain for every slot without a player, and what each opens with in this wave.</summary>
+    /// <summary>
+    /// The AI mages of a fight, and what each opens with in this wave. Every slot has a brain, which rests as long
+    /// as a player has the slot: players can come and go during a run.
+    /// </summary>
     public sealed class AiParty
     {
         private readonly AiMageConfig config;
         private readonly AiMage[] brains = new AiMage[Battle.PartySize];
         private int preparedWave = -1;
+        private int preparedPeople;
 
         public AiParty(AiMageConfig config, Battle battle, int seed)
         {
             this.config = config;
             foreach (Mage mage in battle.Mages)
             {
-                if (!mage.IsHuman)
-                {
-                    brains[mage.Slot] = new AiMage(config.ToSettings(), mage, default, seed + mage.Slot);
-                }
+                brains[mage.Slot] = new AiMage(config.ToSettings(), mage, default, seed + mage.Slot);
             }
         }
 
         /// <summary>Fills in the commands of the AI mages and leaves those of the players alone.</summary>
         public void Think(Battle battle, MageCommand[] commands, float deltaSeconds)
         {
-            if (battle.WavesBegun != preparedWave)
+            int people = PeopleIn(battle);
+            if (battle.WavesBegun != preparedWave || people != preparedPeople)
             {
-                Prepare(battle.WavesBegun);
+                preparedPeople = people;
+                Prepare(battle);
             }
             for (int i = 0; i < brains.Length; i++)
             {
-                if (brains[i] != null)
+                if (!battle.Mages[i].IsHuman)
                 {
                     commands[i] = brains[i].Think(battle, deltaSeconds);
                 }
             }
         }
 
-        private void Prepare(int waveNumber)
+        private static int PeopleIn(Battle battle)
         {
-            preparedWave = waveNumber;
-            int aiIndex = 0;
-            foreach (AiMage brain in brains)
+            int people = 0;
+            foreach (Mage mage in battle.Mages)
             {
-                if (brain != null)
+                people |= mage.IsHuman ? 1 << mage.Slot : 0;
+            }
+            return people;
+        }
+
+        private void Prepare(Battle battle)
+        {
+            preparedWave = battle.WavesBegun;
+            int aiIndex = 0;
+            foreach (Mage mage in battle.Mages)
+            {
+                if (!mage.IsHuman)
                 {
-                    brain.Favourite = config.FavouriteOf(aiIndex, waveNumber);
+                    brains[mage.Slot].Favourite = config.FavouriteOf(aiIndex, preparedWave);
                     aiIndex++;
                 }
             }
