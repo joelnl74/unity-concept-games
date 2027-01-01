@@ -39,6 +39,23 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
+        public void EveryPlace_WhereAMageCanStand_HasAWayOut()
+        {
+            FloorSettings floor = LoadFloor();
+            var field = new PathField(floor.Grid, 0.4f);
+            field.Aim(floor.Stair);
+            for (int cell = 0; cell < floor.Grid.Count; cell++)
+            {
+                // Wherever a push ends, the mage lands somewhere it can walk away from
+                Vector2 place = floor.Grid.KeepInside(floor.Grid.MiddleOf(cell), 0.4f, true);
+                if (floor.Grid.RoomAt(cell, true) > 0f)
+                {
+                    Assert.AreNotEqual(Vector2.zero, field.DirectionFrom(place, true), $"Stuck at {place}");
+                }
+            }
+        }
+
+        [Test]
         public void Party_OnEitherRoute_GetsDownTheStair([Values(false, true)] bool takesTheLongWay, [Values(1, 2, 3)] int seed)
         {
             Battle battle = Play(takesTheLongWay, seed, out string story);

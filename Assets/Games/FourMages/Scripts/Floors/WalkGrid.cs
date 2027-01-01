@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ConceptGames.FourMages
@@ -19,6 +20,9 @@ namespace ConceptGames.FourMages
         private const float HalfDiagonal = 0.71f;
         private const int PushRounds = 2;
         private const float EdgeMargin = 0.01f;
+
+        /// <summary>A body of this size has to be able to walk out of every place, metres.</summary>
+        private const float BodyRadius = 0.4f;
         private const int SearchRings = 10;
 
         private readonly char[] cells;
@@ -39,6 +43,9 @@ namespace ConceptGames.FourMages
                     cells[y * Width + x] = rows[Height - 1 - y][x];
                 }
             }
+            // For mages first: what they cannot leave is closed for everybody
+            ClosePockets(true);
+            ClosePockets(false);
             roomForEnemies = MeasureRoom(false);
             roomForMages = MeasureRoom(true);
         }
@@ -164,6 +171,70 @@ namespace ConceptGames.FourMages
         {
             Vector2 low = new Vector2(x, y) * CellSize - HalfSize;
             return new Vector2(Mathf.Clamp(point.x, low.x, low.x + CellSize), Mathf.Clamp(point.y, low.y, low.y + CellSize));
+        }
+
+        /// <summary>
+        /// A hard push can put somebody in a corner behind things that has no way out. Such corners become things
+        /// themselves: you cannot walk there, spells still go over it.
+        /// </summary>
+        private void ClosePockets(bool isMage)
+        {
+            float[] room = MeasureRoom(isMage);
+            var parts = new int[cells.Length];
+            var waiting = new Stack<int>();
+            int largest = 0;
+            int largestSize = 0;
+            int part = 0;
+            for (int cell = 0; cell < cells.Length; cell++)
+            {
+                if (room[cell] < BodyRadius || parts[cell] != 0)
+                {
+                    continue;
+                }
+                part++;
+                int size = Mark(cell, part, room, parts, waiting);
+                if (size > largestSize)
+                {
+                    largestSize = size;
+                    largest = part;
+                }
+            }
+            for (int cell = 0; cell < cells.Length; cell++)
+            {
+                if (parts[cell] != 0 && parts[cell] != largest)
+                {
+                    cells[cell] = LowThing;
+                }
+            }
+        }
+
+        private int Mark(int first, int part, float[] room, int[] parts, Stack<int> waiting)
+        {
+            int size = 0;
+            parts[first] = part;
+            waiting.Push(first);
+            while (waiting.Count > 0)
+            {
+                int cell = waiting.Pop();
+                size++;
+                int x = cell % Width;
+                int y = cell / Width;
+                Reach(x + 1, y, part, room, parts, waiting);
+                Reach(x - 1, y, part, room, parts, waiting);
+                Reach(x, y + 1, part, room, parts, waiting);
+                Reach(x, y - 1, part, room, parts, waiting);
+            }
+            return size;
+        }
+
+        private void Reach(int x, int y, int part, float[] room, int[] parts, Stack<int> waiting)
+        {
+            int cell = y * Width + x;
+            if (IsInside(x, y) && parts[cell] == 0 && room[cell] >= BodyRadius)
+            {
+                parts[cell] = part;
+                waiting.Push(cell);
+            }
         }
 
         private float[] MeasureRoom(bool isMage)
