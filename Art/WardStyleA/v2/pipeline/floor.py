@@ -280,7 +280,7 @@ def sheen(cx, y0, half, length, col, k):
     """light lying on the worn, damp stones below its source: broken flat strokes, widest in the middle, gone at the joints"""
     q = random.Random(cx*31+y0); p = ground.load(); v = y0
     while v < y0+length and (cx//T, v//T) in body:  # a wall in front ends it
-        t = (v-y0)/length; reach = half*(.55+.45*math.sin(math.pi*min(1, t*1.3+.15))); f = k*(1-t)**.8
+        t = (v-y0)/length; reach = half*(1.05-.75*t); f = k*(1-t)**1.25
         for _ in range(q.choice((2, 2, 3, 3))):
             u0 = int(cx+q.uniform(-1, 1)*reach); n = q.randrange(2, 8); g_ = f*q.choice((.4, .55, .7, 1)); tall = q.choice((1, 1, 2, 3))
             for u in range(u0-n//2, u0+n//2+1):
@@ -292,8 +292,8 @@ def litter():
     for (x, y), t in sorted(body.items()):
         side = [(a, b) for a, b in N if (x+a, y+b) in cap or (x+a, y+b) in front]
         q = random.Random(x*6151+y*3079)
-        if t != 'stone' or not side or q.random() > .62: continue
-        a, b = q.choice(side); kind = q.choice(('stones', 'petals', 'petals', 'moss', 'moss'))
+        if t != 'stone' or not side or random.Random(x//3*911+y//3*577).random() > .34 or q.random() > .8: continue  # in patches, with bare wall between
+        a, b = q.choice(side); kind = random.Random(x//3*37+y//3*53).choice(('stones', 'petals', 'moss', 'moss'))
         for _ in range(q.randrange(3, 8)):
             o = 2+int(abs(q.gauss(0, 3.2))); z = q.randrange(1, 14); u, v = (x*T+(o if a < 0 else 14-o), y*T+z) if a else (x*T+z, y*T+(o if b < 0 else 14-o))
             if kind == 'stones':

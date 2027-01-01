@@ -2,7 +2,7 @@
 python -I frames.py <out folder>"""
 import sys, json
 from PIL import Image
-out = sys.argv[1]; C = {k: tuple(int(v[i:i+2], 16) for i in (0, 2, 4))+(255,) for k, v in dict(o='0e0a16', p='15121f', q='1d1930', d='5c3a1e', g='a8702c', y='e8b04a', w='ffe6a0', s='3a3552', t='57507a').items()}
+out = sys.argv[1]; C = {k: tuple(int(v[i:i+2], 16) for i in (0, 2, 4))+(255,) for k, v in dict(o='0e0a16', p='15121f', q='1d1930', d='5c3a1e', g='a8702c', y='e8b04a', w='ffe6a0', s='3a3552', t='7a7298').items()}
 new = lambda w, h: Image.new('RGBA', (w, h))
 def inside(w, h, cut): return lambda x, y: 0 <= x < w and 0 <= y < h and min(x, w-1-x)+min(y, h-1-y) >= cut
 def plate(w, h, cut, rings, shape=None):
