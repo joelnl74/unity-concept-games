@@ -23,6 +23,7 @@ namespace ConceptGames.FourMages
         private readonly Arena arena;
         private readonly WaveDirector waves;
         private readonly System.Random random;
+        private bool wasTeamUpFull;
         private float restSeconds;
         private float travelSeconds;
         private int nextRoom;
@@ -50,6 +51,7 @@ namespace ConceptGames.FourMages
             spells = new SpellField(settings, arena, Crowd, Mages, Score, events, random);
             warriors = new WarriorField(settings.Warrior, arena, Crowd, spells, Mages, events);
             spells.Use(warriors);
+            TeamUp = new TeamUp(settings.Combo.TeamUp, Mages);
             waves = new WaveDirector(Room, settings.Swarm.DoorSpread, Crowd, random);
             Crowd.Use(new EnemyMinds(settings.Enemy, arena, Crowd, threats, CallSkeletons, random));
             this.random = random;
@@ -77,6 +79,7 @@ namespace ConceptGames.FourMages
         public Threat[] Threats => threats.Threats;
         public ArrowFlight[] Arrows => threats.Arrows;
         public Arena Arena => arena;
+        public TeamUp TeamUp { get; }
         public Vector2 ArenaHalfSize => arena.HalfSize;
 
         /// <summary>Null when the fight goes from room to room, as are the two below.</summary>
@@ -108,6 +111,9 @@ namespace ConceptGames.FourMages
         /// <summary>The last spell that two mages finished together. Look at <see cref="PartyComboCount"/> to see that it is a new one.</summary>
         public BattleEvent LatestPartyCombo { get; private set; }
         public int PartyComboCount => Score.PartyCombos;
+
+        /// <summary>The last big spell of the whole party. Look at the count in the score to see that it is a new one.</summary>
+        public SpellKind LatestTeamUp { get; private set; }
 
         /// <summary>The enemy a player pointed out. The AI mages go for it first.</summary>
         public EnemyId PointedOut { get; private set; }
@@ -149,10 +155,13 @@ namespace ConceptGames.FourMages
                 StandStill();
                 return;
             }
+            float realSeconds = deltaSeconds;
+            deltaSeconds *= TeamUp.Speed;
             for (int i = 0; i < PartySize; i++)
             {
                 TickMage(Mages[i], commands[i], deltaSeconds);
             }
+            TickTeamUp(realSeconds);
             Paths?.Tick(Mages);
             spells.Tick(deltaSeconds);
             warriors.Tick(deltaSeconds);
@@ -219,6 +228,10 @@ namespace ConceptGames.FourMages
                 int index = Crowd.FindNearest(command.AimPoint, PointOutReach);
                 PointedOut = index >= 0 ? Crowd.IdOf(index) : default;
             }
+            if (command.TeamUp && !IsChoosing && TeamUp.TryOpen(mage, PlaceFor(mage)))
+            {
+                AddTeamUpEvent(BattleEventKind.TeamUpOpened, mage.Slot, TeamUp.Radius);
+            }
             if ((command.CastForward || command.CastAround) && mage.CanCast)
             {
                 Cast(mage, command.CastAround);
@@ -245,8 +258,49 @@ namespace ConceptGames.FourMages
             AddMageEvent(BattleEventKind.BoonTaken, mage, default);
         }
 
+        private bool IsChoosing => Floor != null && Floor.Boons.IsOpen;
+
+        private Vector2 PlaceFor(Mage caller)
+        {
+            float distance = Mathf.Min(settings.Combo.TeamUp.Range, (caller.AimPoint - caller.Position).magnitude);
+            return caller.Position + caller.Facing * arena.SpellReachOf(caller.Position, caller.Facing, distance);
+        }
+
+        private void TickTeamUp(float deltaSeconds)
+        {
+            if (!TeamUp.Tick(deltaSeconds, out SpellRecipe recipe))
+            {
+                return;
+            }
+            wasTeamUpFull = false;
+            float radius = spells.CastTogether(Mages[TeamUp.CallerSlot], recipe, TeamUp.Place, TeamUp.SizeShare());
+            AddTeamUpEvent(BattleEventKind.TeamUpCast, TeamUp.CallerSlot, radius, recipe.Spell);
+            LatestTeamUp = recipe.Spell;
+            Score.CountTeamUp();
+        }
+
+        private void AddTeamUpEvent(BattleEventKind kind, int slot, float radius, SpellKind spell = default)
+        {
+            events.Add(new BattleEvent
+            {
+                Kind = kind, Spell = spell, Slot = slot, From = Mages[slot].Position, To = TeamUp.Place, Radius = radius
+            });
+        }
+
+        private void JoinTeamUp(Mage mage)
+        {
+            TeamUp.Join(mage);
+            mage.BeginCast();
+            AddTeamUpEvent(BattleEventKind.TeamUpJoined, mage.Slot, TeamUp.Radius);
+        }
+
         private void Cast(Mage mage, bool isAround)
         {
+            if (TeamUp.IsAimedAt(mage) && (mage.Warrior != null || mage.RuneCount > 0))
+            {
+                JoinTeamUp(mage);
+                return;
+            }
             if (mage.Warrior != null)
             {
                 warriors.Begin(mage, isAround);
@@ -487,6 +541,7 @@ namespace ConceptGames.FourMages
             Crowd.Clear();
             spells.Clear();
             threats.Clear();
+            TeamUp.Close();
             PointedOut = default;
             foreach (Mage mage in Mages)
             {
@@ -552,7 +607,13 @@ namespace ConceptGames.FourMages
                 if (happened.IsPartyCombo)
                 {
                     LatestPartyCombo = happened;
+                    TeamUp.Fill(1f);
                 }
+            }
+            if (TeamUp.IsFull && !wasTeamUpFull)
+            {
+                wasTeamUpFull = true;
+                events.Add(new BattleEvent { Kind = BattleEventKind.TeamUpReady });
             }
         }
 

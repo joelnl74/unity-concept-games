@@ -54,6 +54,11 @@ namespace ConceptGames.FourMages
             {
                 return warrior.Think(battle, command, deltaSeconds);
             }
+            if (battle.TeamUp.WantsHelp(self, Favourite, out Element missing))
+            {
+                JoinTeamUp(battle, missing, ref command, deltaSeconds);
+                return command;
+            }
             Enemy[] enemies = battle.Crowd.Enemies;
             if (!isPlanning && helped != null)
             {
@@ -83,6 +88,26 @@ namespace ConceptGames.FourMages
                 Cast(battle, ref command);
             }
             return command;
+        }
+
+        /// <summary>The last typed element counts, so there is one key to press before the cast.</summary>
+        private void JoinTeamUp(Battle battle, Element missing, ref MageCommand command, float deltaSeconds)
+        {
+            isPlanning = true;
+            helped = null;
+            command.AimPoint = battle.TeamUp.Place;
+            waitSeconds -= deltaSeconds;
+            if (waitSeconds > 0f || command.Dodge)
+            {
+                return;
+            }
+            if (self.RuneCount == 0 || self.RuneAt(self.RuneCount - 1) != missing)
+            {
+                command.Rune = missing;
+                waitSeconds = TypingTime();
+                return;
+            }
+            command.CastForward = self.CanCast;
         }
 
         private void Plan(Battle battle)

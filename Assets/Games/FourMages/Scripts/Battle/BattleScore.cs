@@ -29,6 +29,9 @@ namespace ConceptGames.FourMages
         /// <summary>The most marks of friends that went into one combo.</summary>
         public int MostMarks { get; private set; }
 
+        /// <summary>Big spells of the whole party.</summary>
+        public int TeamUps { get; private set; }
+
         public int PartyCombos => FinishedByPlayer + SetUpByPlayer + BetweenAiMages;
 
         public void CountCombo(Mage setter, Mage finisher, int marks)
@@ -65,6 +68,8 @@ namespace ConceptGames.FourMages
         public void CountMissedMark() => MissedMarks++;
 
         public void CountKill() => Kills++;
+
+        public void CountTeamUp() => TeamUps++;
 
         public void AddFightTime(float seconds) => FightSeconds += seconds;
     }

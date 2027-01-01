@@ -10,6 +10,9 @@ namespace ConceptGames.FourMages.Tests
         public const float SpellDamage = 10f;
         public const float AlonePower = 0.5f;
         public const int AttackersPerMage = 2;
+        public const int TeamUpSteps = 3;
+        public const float TeamUpSeconds = 4f;
+        public const float TeamUpPower = 3f;
 
         public static Battle Create(params Vector2[] dummies) => Create(new SwarmWave[0], dummies);
 
@@ -142,7 +145,12 @@ namespace ConceptGames.FourMages.Tests
             var combo = new ComboSettings
             {
                 MarkSeconds = MarkSeconds, PartyPower = 2f, PartySizeShare = 1f, AlonePower = AlonePower,
-                ChargedPower = 1.5f, ChargedSizeShare = 1f, PowerPerExtraMark = 0.1f, LargestMarkBonus = 0.5f
+                ChargedPower = 1.5f, ChargedSizeShare = 1f, PowerPerExtraMark = 0.1f, LargestMarkBonus = 0.5f,
+                TeamUp = new TeamUpSettings
+                {
+                    Steps = TeamUpSteps, Radius = 3f, Range = 9f, JoinSeconds = TeamUpSeconds, Power = TeamUpPower, SizeShare = 2f,
+                    WarriorSizeShare = 1.25f, SlowSeconds = 0.2f, SlowSpeed = 0.5f, AiWaitSeconds = 1f, AiLastSeconds = 1f
+                }
             };
             var swarm = new SwarmSettings
             {

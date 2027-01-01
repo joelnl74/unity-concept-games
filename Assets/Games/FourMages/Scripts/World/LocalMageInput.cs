@@ -23,12 +23,16 @@ namespace ConceptGames.FourMages
         [SerializeField] private InputActionAsset controls;
         [SerializeField] private Camera view;
         [SerializeField] private PadAimConfig padAim;
+        [SerializeField, Min(0.1f), Tooltip("Hold the button to point out for so long to call the big spell of the party, seconds.")]
+        private float teamUpHoldSeconds = 0.4f;
 
         private readonly Queue<Press> presses = new Queue<Press>(LongestQueue);
         private InputActionMap map;
         private InputAction move;
         private InputAction aimStick;
         private InputAction pointer;
+        private InputAction pointOut;
+        private float pointOutSince = -1f;
         private Vector2? lastPointer;
         private PadAim aim;
         private int lastPauseFrame = -1;
@@ -66,6 +70,7 @@ namespace ConceptGames.FourMages
             move = map.FindAction("Move", true);
             aimStick = map.FindAction("AimStick", true);
             pointer = map.FindAction(PointerAction, true);
+            pointOut = map.FindAction(nameof(Press.PointOut), true);
             aim = new PadAim(padAim.ToSettings());
             Pad = FindPadInUse();
         }
@@ -108,7 +113,7 @@ namespace ConceptGames.FourMages
         public MageCommand NextCommand(Mage mage, EnemyCrowd crowd)
         {
             Vector2 walk = move.ReadValue<Vector2>();
-            var command = new MageCommand { Move = walk, AimPoint = FindAimPoint(mage, crowd, walk) };
+            var command = new MageCommand { Move = walk, AimPoint = FindAimPoint(mage, crowd, walk), TeamUp = IsCallingTeamUp() };
             if (presses.Count == 0)
             {
                 return command;
@@ -120,6 +125,23 @@ namespace ConceptGames.FourMages
             }
             Fill(ref command, presses.Dequeue());
             return command;
+        }
+
+        /// <summary>True once for every time the button is held long enough.</summary>
+        private bool IsCallingTeamUp()
+        {
+            if (!pointOut.IsPressed())
+            {
+                pointOutSince = -1f;
+                return false;
+            }
+            if (pointOutSince < 0f)
+            {
+                pointOutSince = Time.unscaledTime;
+            }
+            bool isHeld = Time.unscaledTime - pointOutSince >= teamUpHoldSeconds;
+            pointOutSince = isHeld ? float.MaxValue : pointOutSince;
+            return isHeld;
         }
 
         private static void Fill(ref MageCommand command, Press press)

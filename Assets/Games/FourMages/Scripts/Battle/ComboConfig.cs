@@ -27,6 +27,30 @@ namespace ConceptGames.FourMages
         [SerializeField, Min(0f), Tooltip("The most that all extra marks together can add, as a share.")]
         private float largestMarkBonus = 0.5f;
 
+        [Header("Team-up: one big spell of the whole party")]
+        [SerializeField, Min(0), Tooltip("How many combos with a friend fill the meter. 0: there is no team-up.")]
+        private int teamUpSteps = 12;
+        [SerializeField, Min(0.5f), Tooltip("Size of the circle that everybody casts into, metres.")]
+        private float teamUpRadius = 3.5f;
+        [SerializeField, Min(1f), Tooltip("How far away the circle can be put down, metres.")]
+        private float teamUpRange = 9f;
+        [SerializeField, Min(0.5f), Tooltip("How long everybody has to join, seconds.")]
+        private float teamUpJoinSeconds = 4f;
+        [SerializeField, Min(1f), Tooltip("How many times stronger than a combo with a friend.")]
+        private float teamUpPower = 3f;
+        [SerializeField, Min(1f), Tooltip("How many times larger than a combo with a friend.")]
+        private float teamUpSizeShare = 2f;
+        [SerializeField, Min(1f), Tooltip("How many times larger again for a warrior who joins without magic in the weapon.")]
+        private float teamUpWarriorSizeShare = 1.25f;
+        [SerializeField, Min(0f), Tooltip("How long the fight is slow when the spell comes, seconds.")]
+        private float teamUpSlowSeconds = 0.5f;
+        [SerializeField, Range(0.1f, 1f), Tooltip("How fast the fight goes then. 1 is normal.")]
+        private float teamUpSlowSpeed = 0.35f;
+        [SerializeField, Min(0f), Tooltip("AI friends join after this long, seconds.")]
+        private float teamUpAiWaitSeconds = 1f;
+        [SerializeField, Min(0f), Tooltip("With so much time left they stop keeping room for players, seconds.")]
+        private float teamUpAiLastSeconds = 1.2f;
+
         /// <summary>A plain copy for the rules, so that a fight never touches the asset.</summary>
         public ComboSettings ToSettings()
         {
@@ -39,7 +63,21 @@ namespace ConceptGames.FourMages
                 ChargedPower = chargedPower,
                 ChargedSizeShare = chargedSizeShare,
                 PowerPerExtraMark = powerPerExtraMark,
-                LargestMarkBonus = largestMarkBonus
+                LargestMarkBonus = largestMarkBonus,
+                TeamUp = new TeamUpSettings
+                {
+                    Steps = teamUpSteps,
+                    Radius = teamUpRadius,
+                    Range = teamUpRange,
+                    JoinSeconds = teamUpJoinSeconds,
+                    Power = teamUpPower,
+                    SizeShare = teamUpSizeShare,
+                    WarriorSizeShare = teamUpWarriorSizeShare,
+                    SlowSeconds = teamUpSlowSeconds,
+                    SlowSpeed = teamUpSlowSpeed,
+                    AiWaitSeconds = teamUpAiWaitSeconds,
+                    AiLastSeconds = teamUpAiLastSeconds
+                }
             };
         }
     }

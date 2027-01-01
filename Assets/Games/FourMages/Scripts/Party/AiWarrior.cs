@@ -33,6 +33,13 @@ namespace ConceptGames.FourMages
         {
             int near = battle.Crowd.FindNearest(self.Position, settings.WarriorReach);
             waitSeconds -= deltaSeconds;
+            if (battle.TeamUp.WantsHelp(self, default, out _))
+            {
+                command.AimPoint = battle.TeamUp.Place;
+                command.CastForward = waitSeconds <= 0f && self.CanCast && !command.Dodge;
+                isReady &= !command.CastForward;
+                return command;
+            }
             if (near < 0)
             {
                 return command;

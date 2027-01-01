@@ -17,6 +17,7 @@ namespace ConceptGames.FourMages
         [SerializeField] private AimView aim;
         [SerializeField] private ThreatsView threats;
         [SerializeField] private LevelView level;
+        [SerializeField] private TeamUpView teamUp;
 
         private Battle battle;
         private float markSeconds;
@@ -49,6 +50,7 @@ namespace ConceptGames.FourMages
             lighting.Init(battle, look, ownSlot, effects.Flashes, level);
             roomLife.Init(level);
             aim.Init(battle, look, ownSlot);
+            teamUp.Init(battle, look);
         }
 
         public void PlayEvents()
@@ -64,6 +66,7 @@ namespace ConceptGames.FourMages
         {
             level.Show(deltaSeconds);
             threats.Show(blend);
+            teamUp.Show();
             roomLife.Show(deltaSeconds);
             lighting.Show(deltaSeconds);
             for (int i = 0; i < mages.Length; i++)

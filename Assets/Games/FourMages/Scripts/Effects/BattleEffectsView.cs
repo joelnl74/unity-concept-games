@@ -81,6 +81,11 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.Combo when happened.IsPartyCombo:
                     PlayPartyCombo(happened);
                     break;
+                case BattleEventKind.TeamUpCast:
+                    particles.Emit(effects.ComboBurst, happened.To, happened.Radius * 0.6f, look.OfPlayer(happened.Slot), 2f);
+                    Flash(effects.ComboFlash, happened.To, happened.Radius, 1f);
+                    follow.Shake(happened.Radius * effects.ShakePerMetre);
+                    break;
                 case BattleEventKind.EnemyDied:
                     foreach (ParticlePuff puff in effects.Death)
                     {

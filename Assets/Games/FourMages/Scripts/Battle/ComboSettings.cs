@@ -11,5 +11,6 @@ namespace ConceptGames.FourMages
         public float ChargedSizeShare;
         public float PowerPerExtraMark;
         public float LargestMarkBonus;
+        public TeamUpSettings TeamUp;
     }
 }

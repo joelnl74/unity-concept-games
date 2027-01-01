@@ -23,14 +23,15 @@ namespace ConceptGames.FourMages.Online
             CastAround = 2,
             Dodge = 4,
             PointOut = 8,
-            Rune = 16
+            Rune = 16,
+            TeamUp = 32
         }
 
         public static void Write(BinaryWriter writer, in MageCommand command)
         {
             Parts parts = (command.CastForward ? Parts.CastForward : 0) | (command.CastAround ? Parts.CastAround : 0) |
                 (command.Dodge ? Parts.Dodge : 0) | (command.PointOut ? Parts.PointOut : 0) |
-                (command.Rune.HasValue ? Parts.Rune : 0);
+                (command.Rune.HasValue ? Parts.Rune : 0) | (command.TeamUp ? Parts.TeamUp : 0);
             writer.Write((ushort)parts);
             writer.Write((sbyte)Mathf.RoundToInt(Mathf.Clamp(command.Move.x, -1f, 1f) * MoveSteps));
             writer.Write((sbyte)Mathf.RoundToInt(Mathf.Clamp(command.Move.y, -1f, 1f) * MoveSteps));
@@ -51,6 +52,7 @@ namespace ConceptGames.FourMages.Online
                 CastAround = (parts & Parts.CastAround) != 0,
                 Dodge = (parts & Parts.Dodge) != 0,
                 PointOut = (parts & Parts.PointOut) != 0,
+                TeamUp = (parts & Parts.TeamUp) != 0,
                 Move = new Vector2(reader.ReadSByte() / MoveSteps, reader.ReadSByte() / MoveSteps),
                 AimPoint = new Vector2(reader.ReadInt16() / PlacesPerMetre, reader.ReadInt16() / PlacesPerMetre),
                 Rune = (parts & Parts.Rune) != 0 ? (Element)(reader.ReadByte() & 3) : (Element?)null
@@ -60,7 +62,8 @@ namespace ConceptGames.FourMages.Online
         /// <summary>True when something was pressed, which may never get lost. Walking and aiming follow anew every step.</summary>
         public static bool HasPress(in MageCommand command)
         {
-            return command.CastForward || command.CastAround || command.Dodge || command.PointOut || command.Rune.HasValue;
+            return command.CastForward || command.CastAround || command.Dodge || command.PointOut || command.TeamUp ||
+                command.Rune.HasValue;
         }
 
         private static short ToShort(float metres)

@@ -397,6 +397,17 @@
                 },
                 {
                     "name": "",
+                    "id": "5b0f7c0e-3f6b-4a0e-9d11-6b2a9d1c7e42",
+                    "path": "<Keyboard>/c",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PointOut",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "ce2283fe-84ad-42f3-8968-695d0189ee40",
                     "path": "<Gamepad>/leftShoulder",
                     "interactions": "",

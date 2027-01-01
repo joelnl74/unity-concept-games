@@ -84,6 +84,14 @@ namespace ConceptGames.FourMages
             warriors.MeetAround(caster, recipe.Spell, radius);
         }
 
+        /// <summary>The whole party casts one spell.</summary>
+        public float CastTogether(Mage caller, in SpellRecipe recipe, Vector2 place, float sizeShare)
+        {
+            float radius = RadiusOf(recipe) * combo.PartySizeShare * sizeShare;
+            Strike(recipe.Spell, caller, place, radius, PowerOf(recipe) * combo.PartyPower * combo.TeamUp.Power);
+            return radius;
+        }
+
         /// <summary>How far this spell flies when somebody else than its mage sends it on, metres.</summary>
         public float ReachFrom(Mage sender, Vector2 direction, SpellKind spell)
         {

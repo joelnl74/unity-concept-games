@@ -11,6 +11,8 @@ namespace ConceptGames.FourMages
 
         void Announce(in ComboViewModel combo);
 
+        void AnnounceTeamUp(SpellKind spell);
+
         void ShowResults(bool isWon, in ResultsViewModel results);
     }
 }

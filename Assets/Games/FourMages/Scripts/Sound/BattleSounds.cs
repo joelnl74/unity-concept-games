@@ -58,6 +58,16 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.Combo when happened.IsPartyCombo && (happened.Slot == ownSlot || happened.SetterSlot == ownSlot):
                     stage.Play(happened.Marks >= config.BigComboMarks ? SoundKind.ComboBig : SoundKind.Combo, happened.To);
                     break;
+                case BattleEventKind.TeamUpReady:
+                case BattleEventKind.TeamUpOpened:
+                    PlayForMage(SoundKind.ComboBig, ownSlot);
+                    break;
+                case BattleEventKind.TeamUpJoined:
+                    stage.Play(SoundKind.Combo, happened.To);
+                    break;
+                case BattleEventKind.TeamUpCast:
+                    stage.Play(SoundKind.Boom, happened.To);
+                    break;
                 case BattleEventKind.Miscast when happened.Slot == ownSlot:
                     PlayForMage(SoundKind.Miscast, ownSlot);
                     break;

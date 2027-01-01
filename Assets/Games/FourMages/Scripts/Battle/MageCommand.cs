@@ -16,6 +16,9 @@ namespace ConceptGames.FourMages
         public bool Dodge;
         public bool PointOut;
 
+        /// <summary>Put the circle for the big spell of the party where the aim is.</summary>
+        public bool TeamUp;
+
         /// <summary>Only from AI mages: the element they will open with, shown in the list of the party.</summary>
         public Element? Attuned;
     }

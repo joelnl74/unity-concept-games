@@ -68,6 +68,19 @@ namespace ConceptGames.FourMages
         [SerializeField, Tooltip("When more than one mark went into it. {0} set it up, {1} finished it, {2} is the number of marks.")]
         private string comboCreditsWithMarks = "{0} + {1}, {2} marks";
 
+        [Header("Team-up")]
+        [SerializeField] private string teamUpTitle = "Team-up";
+        [SerializeField, Tooltip("When the meter is full. {0} is the button.")]
+        private string teamUpReady = "Team-up: hold {0}";
+        [SerializeField, Tooltip("When the circle is on the floor.")]
+        private string teamUpJoin = "Cast into the circle";
+        [SerializeField, Tooltip("When you are in and wait for the others.")]
+        private string teamUpJoined = "You are in";
+        [SerializeField, Tooltip("Under the name of the spell.")]
+        private string teamUpCredits = "all together";
+        [SerializeField, Tooltip("The key to call it without a controller.")]
+        private string teamUpKey = "C";
+
         [Header("End")]
         [SerializeField] private string wonTitle = "The Bone Warden is beaten";
         [SerializeField, Tooltip("{0} is the button or key.")]
@@ -81,6 +94,12 @@ namespace ConceptGames.FourMages
             "Friends' marks you finished: {0}\nYour marks that friends finished: {1}\nCombos between the other mages: {2}\n" +
             "Combos made alone: {3}\nMost marks in one combo: {8}\nMarks nobody used: {4}\nYour casts: {5}, with nothing typed: {6}\nTime: {7} seconds";
 
+        public string TeamUpTitle => teamUpTitle;
+        public string TeamUpReady => teamUpReady;
+        public string TeamUpJoin => teamUpJoin;
+        public string TeamUpJoined => teamUpJoined;
+        public string TeamUpCredits => teamUpCredits;
+        public string TeamUpKey => teamUpKey;
         public string FriendDownText => friendDownText;
         public string OwnDownText => ownDownText;
         public string ChargedSpell => chargedSpell;

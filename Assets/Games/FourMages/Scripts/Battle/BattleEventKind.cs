@@ -31,6 +31,12 @@ namespace ConceptGames.FourMages
         SpellRedirected,
 
         /// <summary>A shield took most of a hit, or all of an arrow.</summary>
-        Blocked
+        Blocked,
+
+        /// <summary>The meter for the big spell of the party is full.</summary>
+        TeamUpReady,
+        TeamUpOpened,
+        TeamUpJoined,
+        TeamUpCast
     }
 }

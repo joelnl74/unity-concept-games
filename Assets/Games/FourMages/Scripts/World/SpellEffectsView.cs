@@ -22,6 +22,9 @@ namespace ConceptGames.FourMages
         private const int LongestBolt = 9;
         private const float GuardRingRadius = 1.2f;
         private const int FallCount = 96;
+        private const int PartsOfHuge = 6;
+        /// <summary>Metres.</summary>
+        private const float HugeRadius = 6f;
         private const float SmallestFriendStrength = 0.75f;
 
         [SerializeField] private FlightView flightPrefab;
@@ -139,6 +142,12 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.Combo when happened.IsPartyCombo:
                     PlayPartyCombo(happened);
                     break;
+                case BattleEventKind.TeamUpJoined:
+                    lines.Take().ShowLine(happened.From, happened.To, ComboWidth, look.OfPlayer(happened.Slot), look.ComboSeconds);
+                    break;
+                case BattleEventKind.TeamUpCast:
+                    PlayTeamUp(happened);
+                    break;
             }
         }
 
@@ -153,6 +162,10 @@ namespace ConceptGames.FourMages
             Remember(burst.To, burst.Radius);
             Color tint = IsStone(burst.Spell) ? look.MeteorTint : Color.white;
             impacts.Play(picture, burst.To, Faded(tint, strength), look.ImpactSeconds);
+            if (burst.Radius > HugeRadius)
+            {
+                PlayAround(burst, look.ImpactOf(burst.Spell, burst.Radius * 0.5f), Faded(tint, strength));
+            }
         }
 
         private static bool IsStone(SpellKind spell)
@@ -211,6 +224,28 @@ namespace ConceptGames.FourMages
         {
             int boss = battle.Crowd.FindBoss();
             return boss >= 0 && Vector2.Distance(burst.To, battle.Crowd.Enemies[boss].Position) < burst.Radius + battle.Crowd.Enemies[boss].Radius;
+        }
+
+        private void PlayTeamUp(in BattleEvent cast)
+        {
+            for (int i = 0; i < battle.Mages.Length; i++)
+            {
+                if (battle.TeamUp.HasJoined(i))
+                {
+                    lines.Take().ShowLine(battle.Mages[i].Position, cast.To, ComboWidth, look.OfPlayer(i), look.ComboSeconds * 2f);
+                    ShowRing(cast.To, cast.Radius * (1f - 0.15f * i), look.OfPlayer(i), look.ComboSeconds * 2f);
+                }
+            }
+        }
+
+        /// <summary>No picture is as large as the spell of a whole party, so smaller ones fill it up.</summary>
+        private void PlayAround(in BattleEvent burst, SpriteStrip picture, Color tint)
+        {
+            for (int i = 0; i < PartsOfHuge; i++)
+            {
+                Vector2 away = Quaternion.Euler(0f, 0f, 360f * i / PartsOfHuge) * Vector2.right;
+                impacts.Play(picture, burst.To + away * (burst.Radius * 0.6f), tint, look.ImpactSeconds);
+            }
         }
 
         private void PlayPartyCombo(in BattleEvent combo)

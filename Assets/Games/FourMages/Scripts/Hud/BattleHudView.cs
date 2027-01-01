@@ -17,6 +17,8 @@ namespace ConceptGames.FourMages
         private const string SharedClass = "casting--shared";
         private const string FilledClass = "slot--on";
         private const string PressedClass = "key--on";
+        private const string ReadyClass = "teamup--ready";
+        private const int PointOutButton = 7;
         private const long ComboMilliseconds = 1100;
         private const int ElementCount = 4;
 
@@ -44,6 +46,11 @@ namespace ConceptGames.FourMages
         private readonly VisualElement recipes;
         private readonly VisualElement top;
         private readonly VisualElement casting;
+        private readonly VisualElement teamUp;
+        private readonly VisualElement teamUpFill;
+        private readonly Label teamUpText;
+        private string teamUpButton;
+        private TeamUpViewModel shownTeamUp;
         private readonly VisualElement boons;
         private readonly Label boonsSwap;
         private readonly Label[] boonKeys = new Label[BoonOffer.Choices];
@@ -87,6 +94,9 @@ namespace ConceptGames.FourMages
             top = root.Q("top");
             casting = root.Q("casting");
             boons = root.Q("boons");
+            teamUp = root.Q("teamup");
+            teamUpFill = root.Q("teamupFill");
+            teamUpText = root.Q<Label>("teamupText");
             root.Q<Label>("boonsTitle").text = texts.BoonsTitle;
             boonsSwap = root.Q<Label>("boonsSwap");
             for (int i = 0; i < boonKeys.Length; i++)
@@ -136,6 +146,8 @@ namespace ConceptGames.FourMages
                 RenderCasting(viewModel.Runes);
             }
             RenderBoons(viewModel.Boons);
+            shownTeamUp = viewModel.TeamUp;
+            RenderTeamUp();
         }
 
         /// <param name="names">In the order of PadButtons. Null for mouse and keyboard.</param>
@@ -157,6 +169,8 @@ namespace ConceptGames.FourMages
             controls.text = (isPad ? string.Format(pad, names) : plain) +
                 (canChangeClass ? "\n" + warriorTexts.ChangeOf(IsWarrior, isPad) : string.Empty);
             startButton = start;
+            teamUpButton = isPad ? names[PointOutButton] : texts.TeamUpKey;
+            RenderTeamUp();
             ShowRestart();
             string oldHint = practiceHint;
             practiceHint = isPad ? string.Format(texts.PadPracticeHint, start) : texts.PracticeHint;
@@ -188,6 +202,14 @@ namespace ConceptGames.FourMages
             comboFade.ExecuteLater(ComboMilliseconds);
         }
 
+        public void AnnounceTeamUp(SpellKind spell)
+        {
+            comboTitle.text = string.Format(texts.ComboTitle, spells.NameOf(spell));
+            comboCredits.text = texts.TeamUpCredits;
+            combo.RemoveFromClassList(FadedClass);
+            comboFade.ExecuteLater(ComboMilliseconds * 2);
+        }
+
         public void ShowResults(bool isWon, in ResultsViewModel shown)
         {
             resultsTitle.text = isWon ? texts.WonTitle : texts.LostTitle;
@@ -198,6 +220,16 @@ namespace ConceptGames.FourMages
         }
 
         public void Dispose() => restart.clicked -= OnRestartClicked;
+
+        private void RenderTeamUp()
+        {
+            teamUp.EnableInClassList(HiddenClass, !shownTeamUp.Exists);
+            teamUp.EnableInClassList(ReadyClass, shownTeamUp.IsFull);
+            teamUpFill.style.width = Length.Percent(shownTeamUp.FilledPercent);
+            teamUpText.text = shownTeamUp.HasJoined ? texts.TeamUpJoined
+                : shownTeamUp.IsOpen ? texts.TeamUpJoin
+                : shownTeamUp.IsFull ? string.Format(texts.TeamUpReady, teamUpButton) : texts.TeamUpTitle;
+        }
 
         private void ShowRestart() => restart.text = string.Format(isOnline ? texts.ToLobby : texts.Restart, startButton);
 

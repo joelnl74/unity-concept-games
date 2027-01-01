@@ -60,6 +60,10 @@ namespace ConceptGames.FourMages.Tests
                 LastCombo = combo;
             }
 
+            public void AnnounceTeamUp(SpellKind spell)
+            {
+            }
+
             public void ShowResults(bool isWon, in ResultsViewModel results)
             {
             }

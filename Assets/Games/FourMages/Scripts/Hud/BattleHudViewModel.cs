@@ -7,7 +7,7 @@ namespace ConceptGames.FourMages
     {
         public BattleHudViewModel(
             BattlePhase phase, in LevelViewModel level, int wave, int enemiesLeft, in PartyViewModel party, in RunesViewModel runes, int comboNumber,
-            in BoonsViewModel boons = default, in WeaponsViewModel weapons = default)
+            in BoonsViewModel boons = default, in WeaponsViewModel weapons = default, in TeamUpViewModel teamUp = default)
         {
             Phase = phase;
             Level = level;
@@ -18,6 +18,7 @@ namespace ConceptGames.FourMages
             ComboNumber = comboNumber;
             Boons = boons;
             Weapons = weapons;
+            TeamUp = teamUp;
         }
 
         public BattlePhase Phase { get; }
@@ -31,6 +32,8 @@ namespace ConceptGames.FourMages
         /// <summary>Instead of the runes when you are a warrior.</summary>
         public WeaponsViewModel Weapons { get; }
 
+        public TeamUpViewModel TeamUp { get; }
+
         /// <summary>Goes up with every party combo, so the view knows that there is a new one to announce.</summary>
         public int ComboNumber { get; }
 
@@ -38,11 +41,11 @@ namespace ConceptGames.FourMages
         {
             return Phase == other.Phase && Level.Equals(other.Level) && Wave == other.Wave && EnemiesLeft == other.EnemiesLeft &&
                 Party.Equals(other.Party) && Runes.Equals(other.Runes) && ComboNumber == other.ComboNumber && Boons.Equals(other.Boons) &&
-                Weapons.Equals(other.Weapons);
+                Weapons.Equals(other.Weapons) && TeamUp.Equals(other.TeamUp);
         }
 
         public override bool Equals(object obj) => obj is BattleHudViewModel other && Equals(other);
 
-        public override int GetHashCode() => HashCode.Combine(Phase, Level, Wave, EnemiesLeft, Party, HashCode.Combine(Runes, Weapons), ComboNumber, Boons);
+        public override int GetHashCode() => HashCode.Combine(Phase, Level, Wave, EnemiesLeft, Party, HashCode.Combine(Runes, Weapons, TeamUp), ComboNumber, Boons);
     }
 }

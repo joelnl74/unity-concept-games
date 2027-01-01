@@ -37,12 +37,17 @@ namespace ConceptGames.FourMages
                 return;
             }
             bool hasNewCombo = next.ComboNumber != shown.ComboNumber;
+            bool hasNewTeamUp = next.TeamUp.CastCount != shown.TeamUp.CastCount;
             bool isNowOver = battle.IsOver && next.Phase != shown.Phase;
             shown = next;
             view.Render(next);
             // What the other mages do between them is not for you to read in the middle of a fight
             BattleEvent combo = battle.LatestPartyCombo;
-            if (hasNewCombo && (combo.Slot == ownSlot || combo.SetterSlot == ownSlot))
+            if (hasNewTeamUp)
+            {
+                view.AnnounceTeamUp(battle.LatestTeamUp);
+            }
+            else if (hasNewCombo && (combo.Slot == ownSlot || combo.SetterSlot == ownSlot))
             {
                 view.Announce(BattleHudViewModelMapper.MapCombo(combo));
             }
