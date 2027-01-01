@@ -2,6 +2,7 @@
 import sys, os, random, math; H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H, os.path.join(H, '../../pipeline')]
 from PIL import Image, ImageDraw
 import stone as S
+from gates import gate
 from room import inlay
 from floors import overgrow
 I, O = sys.argv[1:3]
@@ -29,5 +30,5 @@ for n, box, tint, mark in (('Courtyard', (224, 192, 992, 640), V, (608, 414, 'su
     if mark: inlay(im, *mark)
     if n == 'BossHall':  # the brass bell seal, drawn by the function in bosshall.py
         t = open(os.path.join(H, '../../pipeline/bosshall.py'), encoding='utf-8').read(); g = dict(math=math); exec(t[t.index('def seal'):t.index('CANDLE')], g); g['seal'](im, 464, 304, 92)
-    im.save(f'{O}/{n}.png')
+    gate(im, n); im.save(f'{O}/{n}.png')
 p = Image.open(os.path.join(H, '../masonry/pillar.png')).convert('RGBA'); c = Image.new('RGBA', (44, 72)); c.paste(p, (0, 72-56)); S.regrade(c, 1).save(f'{O}/Pillar1.png')

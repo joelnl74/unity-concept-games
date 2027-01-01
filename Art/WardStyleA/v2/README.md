@@ -28,3 +28,7 @@ Changed from the package's North Walk: wider rooms and passages (at least 5 m), 
 - Flames (`fire_*`) are drawn unlit over the prop of the same name; the props themselves have no flame any more. Foot point and middle of the strip are the same as those of the prop.
 - In each `floor.json`: `strips` (the sheets used), `animated` (strip, layer, foot in metres for every copy) and `water` (rectangles of open water in metres; repeat the 4 x 4 m water strip inside them, on the grid of whole 4 m).
 - `fire_small` is for the small flames of the first rooms, places in `final/rooms/FLAMES.md`. `window_beam.png` is the light below a window in grey steps.
+
+## Floors and side gates
+- `pipeline/floorlife.py` puts rose medallions, grave slabs, worn ways, broken slabs and moss into `Ground.png`. Medallions and graves are placed by `roses` and `graves` in each layout. All of it is flat: nothing blocks.
+- `pipeline/gates.py` draws the side gates of the first four rooms: closed masonry and stairs into the dark. The openings keep their place and size.

@@ -4,6 +4,7 @@ import sys, os, json, importlib, random, math
 from PIL import Image, ImageDraw
 V, MOD, OUT = sys.argv[1:4]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stone as S
+from floorlife import dress
 L = importlib.import_module(MOD).L; W, H = L['size']; PX, PY, PR, PB = L['pad']; T = 16; R = random.Random(7)
 def sh4(r): return [r[0]+PX, r[1]+PY, r[2]+PX, r[3]+PY]
 def sh2(p): return (p[0]+PX, p[1]+PY)
@@ -11,6 +12,7 @@ def sh2(p): return (p[0]+PX, p[1]+PY)
 W += PX+PR; H += PY+PB
 L['surfaces'] = [(z, [sh4(r) for r in rs]) for z, rs in L['surfaces']]; L['props'] = [(k, x+PX, y+PY) for k, x, y in L['props']]
 for k in ('start', 'exit'): L[k] = sh2(L[k])
+for k in ('roses', 'graves'): L[k] = [sh2(p) for p in L.get(k, ())]
 for k in ('route_long', 'route_short'): L[k] = [sh2(p) for p in L[k]]
 for r in L['rooms']: r['rect'] = sh4(r['rect']); r['entry'] = sh2(r['entry'])
 for r in L['openings']: r['rect'] = sh4(r['rect'])
@@ -100,6 +102,7 @@ for x0, y0, x1, y1 in dict(L['surfaces']).get('rug', []):
             else: col = wine[3] if (u-a) % 16 == 8 and (v-b) % 16 == 8 or ((u-a) % 16 in (7, 9) and (v-b) % 16 == 8) or ((u-a) % 16 == 8 and (v-b) % 16 in (7, 9)) else wine[k]
             d.point((u, v), fill=col)
     for u in range(a+1, c, 2): d.line((u, b+1, u, b+2), fill='#7d5a3c'); d.line((u, e-2, u, e-1), fill='#7d5a3c')
+dress(ground, body, L)
 # --- wall fronts, drawn per run so that the courses go on without a seam
 left = set(front)
 while left:
