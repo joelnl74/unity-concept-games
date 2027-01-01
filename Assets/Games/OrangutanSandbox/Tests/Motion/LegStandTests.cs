@@ -15,10 +15,15 @@ namespace OrangutanSandbox.Tests
     {
         private const float KneeUnderHip = 0.08f, LeastLeg = 0.72f;      // metres; share of the length of the leg
         private const float ShinInBody = 0.115f, FootInBody = 0.03f;      // metres; the knee sits in the fur, so a bent shin always starts inside it
+        private const float StepUp = 0.16f, StepDeep = 0.35f, FirstStep = 4f;      // metres: the stairs
+        private const float FeelUp = 0.2f;                                // metres, more than a step is high
+        private const float FootInGround = 0.01f;                         // metres, of the lowest point of the model
         private const float LeastStand = 0.1f;                            // of the time, each foot; it was never on the ground going down a slope
         private static readonly int[] Hips = { 9, 10 }, Knees = { 11, 12 }, Feet = { 13, 14 };      // see MotionProbe
 
         private readonly Dictionary<Mesh, Vector3[]> points = new Dictionary<Mesh, Vector3[]>();
+        private readonly RaycastHit[] under = new RaycastHit[8];
+        private readonly List<float> deepest = new List<float>();
         private readonly float[] deep = new float[3];
         private ClimbStage stage;
         private MotionProbe probe;
@@ -27,6 +32,9 @@ namespace OrangutanSandbox.Tests
         private SphereCollider dot;
         private float knee, used;
         private int frames, standing;
+        private readonly float[] sunk = new float[2];         // in the air, standing
+        private readonly string[] sunkAt = new string[2];
+        private bool isOnStairs;
 
         private OrangutanController Ape => stage.Ape;
 
@@ -59,6 +67,82 @@ namespace OrangutanSandbox.Tests
             Vector3 start = steep > 0f ? lean * Vector3.forward * 2f : lean * Vector3.forward * 18f;
             yield return stage.Stand(start, steep > 0f ? 0f : 180f);
             yield return Go((steep > 0f ? "Up" : "Down") + " a slope, stick " + stick, (steep > 0f ? Vector3.forward : Vector3.back) * stick);
+        }
+
+        /// <summary>Toes and heels stay above the ground at any frame rate: flat, on a slope and on stairs.</summary>
+        [UnityTest]
+        public IEnumerator FeetStayOutOfTheGround([Values(30, 60, 144)] int fps, [Values("flat", "up", "down", "stairs up", "stairs down")] string ground)
+        {
+            yield return stage.Load();
+            Quaternion lean = Quaternion.Euler(ground == "up" || ground == "down" ? -20f : 0f, 0f, 0f);
+            stage.Box("Slope", lean * Vector3.forward * 9f - lean * Vector3.up * 0.5f, new Vector3(8f, 1f, 24f)).transform.rotation = lean;
+            bool isStairs = isOnStairs = ground.StartsWith("stairs");
+            for (int i = 0; i < 40 && isStairs; i++)
+            {
+                stage.Box("Step", new Vector3(0f, 0.5f * StepUp * (i + 1), FirstStep + StepDeep * (i + 0.5f)), new Vector3(8f, StepUp * (i + 1), StepDeep));
+            }
+            Find();
+            deepest.Clear();
+            foreach (float stick in new[] { 0.25f, 0.5f, 1f })
+            {
+                bool isDown = ground.EndsWith("down");
+                Vector3 start = !isDown ? lean * Vector3.forward * 1.5f : isStairs ? new Vector3(0f, 40f * StepUp, FirstStep + 39.5f * StepDeep) : lean * Vector3.forward * 19f;
+                yield return stage.Stand(start, isDown ? 180f : 0f);
+                Time.captureFramerate = fps;
+                Ape.ExternalMove = (isDown ? Vector3.back : Vector3.forward) * stick;
+                yield return ClimbStage.Wait(isStairs && !isDown ? 0.9f / stick : 0.5f);
+                sunk[0] = sunk[1] = 0f;
+                sunkAt[0] = sunkAt[1] = "";
+                frames = 0;
+                probe = MotionProbe.On(Ape);
+                probe.Drawn += MeasureGround;
+                yield return ClimbStage.Wait(1.2f);
+                probe.Drawn -= MeasureGround;
+                Object.DestroyImmediate(probe);
+                Debug.Log("[Legs] " + ground + ", stick " + stick + ", " + fps + " fps: in the ground in the air " + (sunk[0] * 1000f).ToString("0") + " mm (" + sunkAt[0] + "), standing " + (sunk[1] * 1000f).ToString("0") + " mm (" + sunkAt[1] + ")");
+                Assert.Greater(frames, 0.6f * fps, "It was hardly on the ground");
+                deepest.Add(Mathf.Max(sunk[0], sunk[1]));
+            }
+            Assert.Less(deepest.Max(), FootInGround, "Toes or heel in the ground, m");
+        }
+
+        private void MeasureGround()
+        {
+            if (Ape.State != ApeState.Ground)
+            {
+                return;
+            }
+            frames++;
+            for (int n = 4; n < 6; n++)
+            {
+                Mesh mesh = legs[n].sharedMesh;
+                if (!points.TryGetValue(mesh, out Vector3[] at))
+                {
+                    points[mesh] = at = mesh.vertices;
+                }
+                Matrix4x4 toWorld = legs[n].transform.localToWorldMatrix;
+                for (int i = 0; i < at.Length; i += 3)
+                {
+                    Vector3 spot = toWorld.MultiplyPoint3x4(at[i]);
+                    int hits = Physics.RaycastNonAlloc(spot + Vector3.up * FeelUp, Vector3.down, under, FeelUp, ~0, QueryTriggerInteraction.Ignore);
+                    for (int h = 0; h < hits; h++)
+                    {
+                        float into = (under[h].point.y - spot.y) * under[h].normal.y;
+                        if (isOnStairs)
+                        {
+                            // against the front of a step the way out is back, not up
+                            Vector3 place = spot - ClimbStage.Far;
+                            into = Mathf.Min(into, place.z - FirstStep - StepDeep * Mathf.Floor(Mathf.Max(place.y + FootInGround, 0f) / StepUp));
+                        }
+                        int how = stage.Pose.Read((Limb)(n - 2)).IsPlanted ? 1 : 0;
+                        if (into > sunk[how] && !under[h].transform.IsChildOf(Ape.transform))
+                        {
+                            sunk[how] = into;
+                            sunkAt[how] = legs[n].name + " frame " + frames + ", point " + at[i].ToString("0.000") + ", toes " + (legs[n].transform.rotation * Vector3.forward).y.ToString("0.00");
+                        }
+                    }
+                }
+            }
         }
 
         private IEnumerator Go(string what, Vector3 way)

@@ -305,6 +305,7 @@ namespace OrangutanSandbox
             Carry(k);
             ClipArms();
             DrawContacts(dt);
+            KeepFeetOffGround(dt);
             KeepHeadClear(dt);
             DrawEnds(dt);
         }

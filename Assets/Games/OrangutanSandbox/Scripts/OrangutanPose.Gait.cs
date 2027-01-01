@@ -12,6 +12,17 @@ namespace OrangutanSandbox
         const float QuickLanding = 0.07f;       // s, for a limb that should be on the ground already
         const float HeelRate = 620f;            // degrees per second
         const float HintRate = 22f;             // per second
+        static readonly Vector3 SoleFront = new Vector3(0f, -0.08f, 0.2f), SoleBack = new Vector3(0f, -SoleDown, -0.07f);      // from the ankle, of the model
+        static readonly Vector3 ToeTop = new Vector3(0f, -0.035f, 0.2f);
+        const float SoleSide = 0.05f;           // m, half as wide as the sole
+        const float LeastEdge = 0.03f;          // m, less than that between toes and heel is no step
+        const float HeelTouch = 0.03f;          // m, a heel over the step behind it by less goes forward
+        const float LookOver = 0.08f;           // s, how long before an edge a foot starts to rise
+        const float RaiseRate = 3f, LowerRate = 1.5f;       // m/s, over an edge and down again
+        const float FlatRate = 700f;            // degrees per second
+        const float TreadUp = 0.05f;            // m over the ground, where the front of a step is felt for
+        readonly float[] footRaise = new float[Limbs - Hands], footFlat = new float[Limbs - Hands];
+        readonly Vector3[] footWas = new Vector3[Limbs - Hands];       // where the pose had it a frame ago; zero when it stood
         const float FlatHeel = 2.5f;            // down a slope the ground behind is higher, and the heel does not have to rise: not at all from 1 in this
         const float FootLands = 0.97f;          // times the length of the leg: a foot on the move never lands with a straight knee
         const float StepUpRate = 2.4f;            // m/s
@@ -380,7 +391,7 @@ namespace OrangutanSandbox
             {
                 if (GaitGround.Below(step.Land + Vector3.up * motion.ProbeUp, motion.ProbeUp + motion.ProbeDown, out var hit))
                 {
-                    target.Point = hit.point;
+                    target.Point = isHand ? hit.point : WithRoom(hit.point, target.Direction);
                     target.Normal = GaitGround.Tread(hit.normal);
                     target.Support = GaitGround.SupportOf(hit);
                 }
@@ -461,6 +472,146 @@ namespace OrangutanSandbox
             isAimed[n] = true;
         }
 
+        /// <summary>
+        /// Feet in the air, once everything is in place: the toes point down only as far as there is room under the ankle, and a foot
+        /// is lifted where not even a flat one has room, as over the edge of a step. So the step itself can stay low.
+        /// </summary>
+        void KeepFeetOffGround(float dt)
+        {
+            bool isOn = isOnGround && !IsRolling && HasLimbEnds;       // also while it steps down from a kerb
+            for (int i = 0; i < footRaise.Length; i++)
+            {
+                int n = Hands + i;
+                if (!isOn || isExact[n] || !isAimed[n])
+                {
+                    footRaise[i] = footFlat[i] = 0f;
+                    footWas[i] = Vector3.zero;
+                    continue;
+                }
+                Vector3 joint = Lower(n).T.TransformPoint(jointRest[n]);
+                Quaternion turn = model.rotation * turnNow[n] * spaceRest[n], before = turn;
+                Vector3 going = footWas[i] == Vector3.zero ? Vector3.zero : Vector3.ProjectOnPlane(joint - footWas[i], Vector3.up) / Mathf.Max(dt, 0.001f);
+                footWas[i] = joint;
+                float speed = Vector3.Dot(going, Quaternion.Euler(0f, drawnFacing, 0f) * Vector3.forward);
+                going = speed > 0f ? going + Vector3.up * (slope * speed) : Vector3.zero;       // on a slope the ground ahead is higher, and so is the foot by then; back it only jerks as it leaves the ground
+                float soon = 0f;
+                if (isMoving)
+                {
+                    // it begins to lift and to turn flat before it is over the edge
+                    Vector3 there = joint + going * Mathf.Clamp(steps[n].Left, 0f, LookOver);
+                    Quaternion flatter = turn;
+                    soon = MissingUnder(ref there, ref flatter);
+                    footFlat[i] = Mathf.MoveTowards(footFlat[i], Quaternion.Angle(turn, flatter), FlatRate * dt);
+                    turn = Quaternion.RotateTowards(turn, flatter, footFlat[i]);
+                }
+                Vector3 free = joint;
+                float now = MissingUnder(ref free, ref turn);
+                footRaise[i] = Mathf.Max(now, Mathf.MoveTowards(footRaise[i], Mathf.Max(now, soon), (soon > footRaise[i] ? RaiseRate : LowerRate) * dt));
+                if (footRaise[i] > 0f || free != joint)
+                {
+                    Bend(n, model.InverseTransformPoint(free + Vector3.up * footRaise[i]), steps[n].Hint, 1f, 1f);
+                }
+                if (turn != before)
+                {
+                    turnNow[n] = SinceRest(n, turn);
+                }
+            }
+        }
+
+        /// <summary>
+        /// How much higher a foot has to be there, m. First it is turned as flat as it needs. That brings the toes further ahead, maybe
+        /// over the next step, so it feels again. A heel that just touches the step behind it goes forward instead, not over the step.
+        /// </summary>
+        float MissingUnder(ref Vector3 joint, ref Quaternion turn)
+        {
+            const int Passes = 3;
+            float deep = 0f;
+            for (int pass = 0; pass < Passes; pass++)
+            {
+                if (!FeelSole(joint, turn, out var front, out var back, out var edge))
+                {
+                    return 0f;
+                }
+                Vector3 ahead = LimbIk.SideOf(turn * Vector3.forward, Vector3.up);
+                float heel = Vector3.Dot(edge - joint - turn * SoleBack, ahead);
+                if (edge.y > front.point.y + LeastEdge && heel < HeelTouch)
+                {
+                    joint += ahead * (heel + 0.002f);
+                    back = front;
+                    edge = front.point;
+                }
+                Vector3 up = GaitGround.Tread(front.normal);
+                Quaternion flat = Quaternion.LookRotation(LimbIk.SideOf(turn * Vector3.forward, up), up);
+                deep = Sunk(joint, turn, front, back, edge);
+                if (deep <= 0f || pass == Passes - 1 || Sunk(joint, flat, front, back, edge) >= deep)
+                {
+                    break;
+                }
+                float least = 0f, most = 1f;
+                for (int i = 0; i < 6; i++)
+                {
+                    float half = 0.5f * (least + most);
+                    if (Sunk(joint, Quaternion.Slerp(turn, flat, half), front, back, edge) <= 0f)
+                    {
+                        most = half;
+                    }
+                    else
+                    {
+                        least = half;
+                    }
+                }
+                turn = Quaternion.Slerp(turn, flat, most);
+            }
+            return Mathf.Max(0f, deep);
+        }
+
+        /// <summary>The ground under toes and heel, and the edge of a step between them. Without one, edge is the place under the heel.</summary>
+        bool FeelSole(Vector3 joint, Quaternion turn, out RaycastHit front, out RaycastHit back, out Vector3 edge)
+        {
+            float reach = motion.ProbeUp + motion.ProbeDown;
+            Vector3 rise = Vector3.up * motion.ProbeUp, ahead = LimbIk.SideOf(turn * Vector3.forward, Vector3.up);
+            float nose = Mathf.Max(0f, Vector3.Dot(turn * (ToeTop - SoleFront), ahead));      // pointing down, the top of the toes is what touches the next step first
+            bool isFront = GaitGround.Below(joint + turn * SoleFront + ahead * nose + rise, reach, out front), isBack = GaitGround.Below(joint + turn * SoleBack + rise, reach, out back);
+            front = isFront ? front : back;
+            back = isBack ? back : front;
+            edge = back.point;
+            Vector3 apart = front.point - back.point;
+            if (isFront && isBack && Mathf.Min(Mathf.Abs(Vector3.Dot(apart, back.normal)), Mathf.Abs(Vector3.Dot(apart, front.normal))) > LeastEdge)      // on a slope they are not level either
+            {
+                // from the lower side, just under the upper one
+                float top = Mathf.Max(front.point.y, back.point.y);
+                Vector3 from = apart.y > 0f ? back.point : front.point, way = Vector3.ProjectOnPlane(apart.y > 0f ? apart : -apart, Vector3.up);
+                from.y = top - 0.5f * LeastEdge;
+                edge = from + way.normalized * (way.magnitude - GaitGround.Missing(from, way.normalized, way.magnitude));
+                edge.y = top;
+            }
+            return isFront || isBack;
+        }
+
+        /// <summary>How deep the sole is in the ground, m: toes over the one place, heel over the other, and an edge between them.</summary>
+        static float Sunk(Vector3 joint, Quaternion turn, in RaycastHit front, in RaycastHit back, Vector3 edge)
+        {
+            // straight down from the edge to the sole, for a foot is lifted straight up; square to a steep sole it is much less
+            Vector3 along = turn * Vector3.forward, up = turn * Vector3.up, ahead = LimbIk.SideOf(along, Vector3.up), seen = edge - joint;
+            float place = (Vector3.Dot(seen, ahead) + SoleDown * Vector3.Dot(up, ahead)) / Mathf.Max(0.1f, Vector3.Dot(along, ahead));
+            float deep = seen.y + SoleDown * up.y - Mathf.Clamp(place, SoleBack.z, SoleFront.z) * along.y;       // just past the toes: they are still over the upper side
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 wide = Vector3.right * (side * SoleSide);
+                deep = Mathf.Max(deep, Vector3.Dot(front.point - joint - turn * (SoleFront + wide), front.normal));
+                deep = Mathf.Max(deep, Vector3.Dot(back.point - joint - turn * (SoleBack + wide), back.normal));
+            }
+            return deep;
+        }
+
+        /// <summary>On a tread there has to be room for the toes before the next step up, and for the heel before the last one. A foot is turned out, so a corner of it reaches further.</summary>
+        static Vector3 WithRoom(Vector3 ball, Vector3 ahead)
+        {
+            Vector3 low = ball + Vector3.up * TreadUp;
+            float toes = GaitGround.Missing(low, ahead, SoleFront.z - Ball + 0.025f), heel = GaitGround.Missing(low, -ahead, Ball - SoleBack.z + 0.03f);
+            return ball + ahead * (heel - toes);
+        }
+
         // ------------------------------------------------------------------ where
         static float TurnOut(int n) => n < Hands ? -SideOf(n) * 12f : SideOf(n) * 12f;
 
@@ -537,6 +688,10 @@ namespace OrangutanSandbox
                     target.Point = hit.point;
                     target.Normal = GaitGround.Tread(hit.normal);
                     target.Support = GaitGround.SupportOf(hit);
+                    if (!isHand)
+                    {
+                        target.Point = WithRoom(hit.point, target.Direction);
+                    }
                     return true;
                 }
             }
