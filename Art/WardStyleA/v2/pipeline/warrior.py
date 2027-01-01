@@ -343,16 +343,18 @@ def fall(col):
             if x < 9 or y > 23 or y < 7: b[x, y] = (0, 0, 0, 0)
     D.im.alpha_composite(body, (14+OFF, 26+OFF)); D.grid(['333', '333', '322', '222', '221'], 33, 39); D.grid(['o']*9, 22, 37); D.grid(SHIELD['S'], 38, 45); D.sword((17, 57), 12, 15); D.im = close_pinholes(D.im, col['o'])
     mid = figure('E', col, pose('E', bob=6, lean=-2, deg=335, hand=(34, 53))); return [a, mid, D.im]
-def glow(edge):
-    """grey mask around the weapon, the game gives it the colour of the element"""
-    im = Image.new('RGBA', (CAN, CAN)); p = im.load()
+def glow(edge, im):
+    """the weapon itself in white and grey steps plus one hard line around it: tinted by the game it stays a drawn weapon, not a blur"""
+    o = Image.new('RGBA', (CAN, CAN)); p = o.load(); src = im.load()
     for x, y in edge:
-        for a in range(-2, 3):
-            for b in range(-2, 3):
-                u, v = x+a, y+b; k = abs(a)+abs(b)
-                u += OFF; v += OFF
-                if 0 <= u < CAN and 0 <= v < CAN and k < 4: p[u, v] = (255, 255, 255, max(p[u, v][3], (230, 170, 90, 40)[k]))
-    return im
+        u, v = x+OFF, y+OFF
+        if 0 <= u < CAN and 0 <= v < CAN:
+            c = src[u, v]; l = .3*c[0]+.59*c[1]+.11*c[2]; k = 255 if l > 205 else 215 if l > 140 else 165 if l > 70 else 110; p[u, v] = (k, k, k, 255)
+    for x, y in edge:
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            u, v = x+a+OFF, y+b+OFF
+            if 0 <= u < CAN and 0 <= v < CAN and not p[u, v][3] and src[u, v][:3] in ((26, 12, 34), (0, 0, 0)): p[u, v] = (120, 120, 120, 255)
+    return o
 if __name__ == '__main__':
     import json
     O = sys.argv[1]; info = dict(cell=[CAN, CAN], pivot=[48, 72], facings='S E N W', clips={n: ms for n, (_, ms) in CLIPS.items()}, glow='<clip>_<facing>_glow.png, same frames, grey, one for all colours')
@@ -362,9 +364,9 @@ if __name__ == '__main__':
         for n, (fn, ms) in CLIPS.items():
             for f in 'SENW':
                 r = [figure(f, col, {**q, 'want_edge': 1}) for q in fn(f)]; sheet([i for i, e in r]).save(f'{O}/{c}/{n}_{f}.png')
-                if c == 'violet' and n != 'guard': os.makedirs(f'{O}/glow', exist_ok=True); sheet([glow(e) for i, e in r]).save(f'{O}/glow/{n}_{f}_glow.png')
+                if c == 'violet' and n != 'guard': os.makedirs(f'{O}/glow', exist_ok=True); sheet([glow(e, i) for i, e in r]).save(f'{O}/glow/{n}_{f}_glow.png')
         r = [figure(f, col, {**q, 'want_edge': 1}) for f, q in spin()]; sheet([i for i, e in r]).save(f'{O}/{c}/spin.png')
-        if c == 'violet': sheet([glow(e) for i, e in r]).save(f'{O}/glow/spin_glow.png')
+        if c == 'violet': sheet([glow(e, i) for i, e in r]).save(f'{O}/glow/spin_glow.png')
         sheet(fall(col)).save(f'{O}/{c}/fall.png')
     for name, mid, half in [(f, ANGLE[f], 62) for f in 'SENW']+[('around', 0, 181)]:  # the cut through the air: grey, tinted by the game
         fr = []

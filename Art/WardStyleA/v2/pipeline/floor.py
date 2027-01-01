@@ -276,6 +276,31 @@ def portal(cx, by, w, h):
         v = e_*T-1; d.rectangle((u, y0-9, u+15, v), fill=S.RAMP[1])
         while v > y0-8: w = max(v-random.Random(v).choice((11, 14, 18)), y0-8); w = y0-8 if w-(y0-8) < 6 else w; S.block(d, u+1, w, u+14, v-1, 5, R); v = w
     return True
+def sheen(cx, y0, half, length, col, k):
+    """light lying on the worn, damp stones below its source: broken flat strokes, widest in the middle, gone at the joints"""
+    q = random.Random(cx*31+y0); p = ground.load(); v = y0
+    while v < y0+length and (cx//T, v//T) in body:  # a wall in front ends it
+        t = (v-y0)/length; reach = half*(.55+.45*math.sin(math.pi*min(1, t*1.3+.15))); f = k*(1-t)**.8
+        for _ in range(q.choice((2, 2, 3, 3))):
+            u0 = int(cx+q.uniform(-1, 1)*reach); n = q.randrange(2, 8); g_ = f*q.choice((.4, .55, .7, 1)); tall = q.choice((1, 1, 2, 3))
+            for u in range(u0-n//2, u0+n//2+1):
+                for j in range(v, v+tall):
+                    if body.get((u//T, j//T)) in ('stone', 'tiles') and j % 16 > 1 and abs(u-cx) <= half: c = p[u, j]; p[u, j] = tuple(int(a+(b-a)*min(.5, g_)) for a, b in zip(c, col))+(255,)
+        v += q.choice((1, 1, 2, 3))
+def litter():
+    """what gathers along the walls and never in the middle of a room: small stones, dry petals, moss in the joints"""
+    for (x, y), t in sorted(body.items()):
+        side = [(a, b) for a, b in N if (x+a, y+b) in cap or (x+a, y+b) in front]
+        q = random.Random(x*6151+y*3079)
+        if t != 'stone' or not side or q.random() > .62: continue
+        a, b = q.choice(side); kind = q.choice(('stones', 'petals', 'petals', 'moss', 'moss'))
+        for _ in range(q.randrange(3, 8)):
+            o = 2+int(abs(q.gauss(0, 3.2))); z = q.randrange(1, 14); u, v = (x*T+(o if a < 0 else 14-o), y*T+z) if a else (x*T+z, y*T+(o if b < 0 else 14-o))
+            if kind == 'stones':
+                w = q.randrange(1, 4); d.rectangle((u-1, v, u+w, v+2), fill='#15111f'); d.rectangle((u, v, u+w-1, v+1), fill=S.RAMP[4]); d.line((u, v, u+w-1, v), fill=S.RAMP[6])
+            elif kind == 'petals': d.line((u, v, u+1, v), fill=q.choice(('#54283c', '#6a3346', '#472338'))); d.point((u+1, v+1), fill='#1d1526')
+            else: d.line((u, v, u+q.randrange(1, 4), v), fill=q.choice(('#26332c', '#31422f', '#1f2a29'))); d.point((u, v-1), fill='#3c4f35')
+litter()
 LONG = {}; props = []; light = Image.new('RGBA', ground.size); LIGHTS = []
 def glow(x, y, r, c):
     global light
@@ -324,6 +349,11 @@ for k, x, y in sorted(L['props'], key=lambda p: p[2]):
                         if body.get((u//T, j//T)) == 'stone':
                             f = .2 if j-y0 < 13 else .14 if j-y0 < 23 else .08; f *= (j % 16 > 1); c = ground.getpixel((u, j)); ground.putpixel((u, j), tuple(int(g_+(w_-g_)*f) for g_, w_ in zip(c, col))+(255,))
                 v += l_+q.randrange(1, 4)
+    if k in ('window', 'seal_shut', 'stair_light'): sheen(cx, y0+2, 13, 62, (122, 158, 255), .46)
+    if k in ('brazier', 'candelabra', 'waypost', 'bell_frame', 'sconce', 'candles'):
+        v0 = by+1
+        while k == 'sconce' and v0 < by+60 and (cx//T, v0//T) not in body: v0 += 1
+        half, n = dict(brazier=(12, 46), sconce=(8, 38), candles=(6, 20)).get(k, (8, 30)); sheen(cx, v0, half, n, (255, 158, 78), .5 if k == 'brazier' else .4)
     if k in ('sconce', 'brazier', 'candles', 'candelabra', 'waypost', 'bell_frame'): glow(cx, by-12, 46 if k != 'brazier' else 62, (255, 150, 60))
     if k in ('window', 'seal_shut'): glow(cx, by+14, 46, (98, 123, 255))
 os.makedirs(OUT, exist_ok=True); ground.convert('RGB').save(f'{OUT}/Ground.png')

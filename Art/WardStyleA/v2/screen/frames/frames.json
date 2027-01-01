@@ -1,0 +1,98 @@
+{
+ "Panel": {
+  "size": [
+   24,
+   24
+  ],
+  "slice": 8
+ },
+ "KeyFrame": {
+  "size": [
+   26,
+   26
+  ],
+  "slice": 0,
+  "icon": [
+   5,
+   5,
+   16,
+   16
+  ]
+ },
+ "KeyFrameOn": {
+  "size": [
+   26,
+   26
+  ],
+  "slice": 0
+ },
+ "KeyCap": {
+  "size": [
+   15,
+   13
+  ],
+  "slice": 0
+ },
+ "KeyCapWide": {
+  "size": [
+   15,
+   13
+  ],
+  "slice": 4
+ },
+ "Rune": {
+  "size": [
+   22,
+   22
+  ],
+  "slice": 0
+ },
+ "RuneOn": {
+  "size": [
+   22,
+   22
+  ],
+  "slice": 0
+ },
+ "RuneLink": {
+  "size": [
+   9,
+   7
+  ],
+  "slice": 0
+ },
+ "Title": {
+  "size": [
+   40,
+   19
+  ],
+  "slice": 18
+ },
+ "BossBar": {
+  "size": [
+   282,
+   15
+  ],
+  "slice": 0,
+  "fill": [
+   15,
+   5,
+   252,
+   5
+  ]
+ },
+ "HealthBar": {
+  "size": [
+   12,
+   8
+  ],
+  "slice": 3
+ },
+ "HealthFill": {
+  "size": [
+   4,
+   5
+  ],
+  "slice": 0
+ }
+}
