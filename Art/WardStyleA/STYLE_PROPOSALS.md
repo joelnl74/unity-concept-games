@@ -1,5 +1,5 @@
 # Proposed changes to ART_STYLE.md, from real results
-ART_STYLE.md itself is unchanged. Every line below waits for a yes from the owner.
+Approved by the owner on 2027-01-01 and added to ART_STYLE.md as version 1.1. Kept here as the record of why.
 
 1. **Eyes from the side.** Text says one, every sheet and the room show two. Proposed: "two short bars from the side, one pixel apart, close to the facing edge; none from the back".
 2. **Green hat.** Text says upturned tip, the sheet shows a tip hooking down. Proposed: keep the text. It gives green the clearest outline of the four.
