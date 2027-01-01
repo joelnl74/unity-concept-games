@@ -207,6 +207,22 @@
     background-image: url("../../Art/Portrait4.png");
 }
 
+.seat--warrior .seat__portrait--0 {
+    background-image: url("../../Art/WarriorPortrait1.png");
+}
+
+.seat--warrior .seat__portrait--1 {
+    background-image: url("../../Art/WarriorPortrait2.png");
+}
+
+.seat--warrior .seat__portrait--2 {
+    background-image: url("../../Art/WarriorPortrait3.png");
+}
+
+.seat--warrior .seat__portrait--3 {
+    background-image: url("../../Art/WarriorPortrait4.png");
+}
+
 .seat__name {
     color: rgb(255, 241, 184);
     font-size: 34px;
