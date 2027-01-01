@@ -42,9 +42,11 @@ namespace ConceptGames.FourMages
                 {
                     flame.Tick(deltaSeconds);
                     FlameConfig fire = flame.Config;
-                    particles.Emit(fire.Embers, flame.Place, fire.Width, fire.EmbersPerSecond * deltaSeconds);
                     particles.Emit(
-                        fire.Smoke, flame.Place + Vector2.up * fire.SmokeHeight, fire.Width, fire.SmokePerSecond * deltaSeconds);
+                        fire.Embers, flame.Place + Vector2.up * fire.EmberHeight, fire.Width, fire.EmbersPerSecond * deltaSeconds);
+                    particles.Emit(
+                        fire.Smoke, flame.Place + Vector2.up * fire.SmokeHeight, fire.Width, fire.SmokeTint,
+                        fire.SmokePerSecond * deltaSeconds);
                 }
             }
             foreach (DriftSpot spot in level.Current.Drifts)

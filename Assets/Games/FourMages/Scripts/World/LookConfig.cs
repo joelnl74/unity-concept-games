@@ -66,6 +66,8 @@ namespace ConceptGames.FourMages
         [Header("Calm")]
         [SerializeField, Range(0f, 1f), Tooltip("How strong the spells of your friends look beside your own.")]
         private float friendsStrength = 0.55f;
+        [SerializeField, Range(0f, 1f), Tooltip("How much of a spell that lands on the boss shows, so that you keep seeing what it does.")]
+        private float overBossStrength = 0.45f;
         [SerializeField, Min(0.05f), Tooltip("How long a burst stays on screen, seconds.")]
         private float burstSeconds = 0.3f;
         [SerializeField, Min(0.05f), Tooltip("How long a spell that lands is animated, seconds.")]
@@ -94,6 +96,7 @@ namespace ConceptGames.FourMages
         public Color Dummy => dummy;
         public Color Hurt => hurt;
         public float FriendsStrength => friendsStrength;
+        public float OverBossStrength => overBossStrength;
         public float BurstSeconds => burstSeconds;
         public float ComboSeconds => comboSeconds;
         public float SealSeconds => sealSeconds;

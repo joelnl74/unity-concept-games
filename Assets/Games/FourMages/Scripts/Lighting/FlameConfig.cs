@@ -42,7 +42,9 @@ namespace ConceptGames.FourMages
         [Header("What comes off it")]
         [SerializeField] private ParticlePuff embers;
         [SerializeField, Min(0f)] private float embersPerSecond = 3f;
+        [SerializeField, Tooltip("Above the light, metres.")] private float emberHeight = 0.2f;
         [SerializeField] private ParticlePuff smoke;
+        [SerializeField] private Color smokeTint = new Color(0.45f, 0.42f, 0.5f, 0.55f);
         [SerializeField, Min(0f)] private float smokePerSecond = 0.6f;
         [SerializeField, Min(0f), Tooltip("Above the light, metres.")] private float smokeHeight = 0.5f;
         [SerializeField, Min(0f), Tooltip("How wide the fire is, metres.")] private float width = 0.2f;
@@ -67,7 +69,9 @@ namespace ConceptGames.FourMages
         public float ShadowStrength => shadowStrength;
         public ParticlePuff Embers => embers;
         public float EmbersPerSecond => embersPerSecond;
+        public float EmberHeight => emberHeight;
         public ParticlePuff Smoke => smoke;
+        public Color SmokeTint => smokeTint;
         public float SmokePerSecond => smokePerSecond;
         public float SmokeHeight => smokeHeight;
         public float Width => width;

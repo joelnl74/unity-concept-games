@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.FlameConfig
   coreColour: {r: 1, g: 0.80784315, b: 0.5019608, a: 1}
   coreReach: 1.8
-  coreStrength: 0.85
-  wideColour: {r: 1, g: 0.54901963, b: 0.2509804, a: 1}
+  coreStrength: 0.6
+  wideColour: {r: 1, g: 0.68235296, b: 0.40784314, a: 1}
   wideReach: 7
-  wideStrength: 0.9
+  wideStrength: 0.72
   flickerDepth: 0.3
   flickerSpeed: 5
   gaspDepth: 0.35
@@ -34,11 +34,13 @@ MonoBehaviour:
     count: 1
     speed: 0.35
   embersPerSecond: 2.2
+  emberHeight: 0.2
   smoke:
     kind: 5
     count: 1
     speed: 0.12
-  smokePerSecond: 0.5
-  smokeHeight: 0.5
-  width: 0.1
+  smokeTint: {r: 0.45, g: 0.42, b: 0.5, a: 0.55}
+  smokePerSecond: 0.45
+  smokeHeight: 0.85
+  width: 0.08
   gustEmbers: 6

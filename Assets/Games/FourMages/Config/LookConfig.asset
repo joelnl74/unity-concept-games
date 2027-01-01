@@ -1221,12 +1221,13 @@ MonoBehaviour:
   markTint: 0.3
   markSpacing: 1.6
   zones:
-  - {r: 1, g: 1, b: 1, a: 0.8}
-  - {r: 1, g: 1, b: 1, a: 0.95}
-  - {r: 0.7058824, g: 0.65882355, b: 0.7058824, a: 0.85}
-  - {r: 1, g: 1, b: 1, a: 0.85}
-  - {r: 1, g: 1, b: 1, a: 0.95}
+  - {r: 1, g: 1, b: 1, a: 0.62}
+  - {r: 1, g: 1, b: 1, a: 0.72}
+  - {r: 0.56, g: 0.62, b: 0.86, a: 0.62}
+  - {r: 1, g: 1, b: 1, a: 0.68}
+  - {r: 0.86, g: 0.94, b: 1, a: 0.66}
   friendsStrength: 0.55
+  overBossStrength: 0.45
   burstSeconds: 0.3
   impactSeconds: 0.42
   fallSeconds: 0.6

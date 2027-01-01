@@ -132,8 +132,15 @@ namespace ConceptGames.FourMages
         private void PlayBurst(in BattleEvent burst)
         {
             float strength = Mathf.Max(StrengthOf(burst.Slot), SmallestFriendStrength);
+            strength *= CoversBoss(burst) ? look.OverBossStrength : 1f;
             SpriteStrip picture = look.ImpactOf(burst.Spell, burst.Radius);
             impacts.Play(picture, burst.To, Faded(Color.white, strength), look.ImpactSeconds);
+        }
+
+        private bool CoversBoss(in BattleEvent burst)
+        {
+            int boss = battle.Crowd.FindBoss();
+            return boss >= 0 && Vector2.Distance(burst.To, battle.Crowd.Enemies[boss].Position) < burst.Radius + battle.Crowd.Enemies[boss].Radius;
         }
 
         private void PlayPartyCombo(in BattleEvent combo)
