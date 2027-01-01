@@ -137,37 +137,31 @@
             <ui:Label name="spellName" class="casting__spell" />
             <ui:VisualElement class="casting__keys">
                 <ui:VisualElement name="key0" class="key">
-                    <ui:VisualElement class="key__head">
-                        <ui:VisualElement name="shape" class="shape" />
-                        <ui:Label name="key" class="key__label" />
-                    </ui:VisualElement>
                     <ui:Label name="next" class="key__next" />
+                    <ui:VisualElement class="key__frame"><ui:VisualElement name="shape" class="shape" /></ui:VisualElement>
+                    <ui:Label name="key" class="key__label" />
                 </ui:VisualElement>
                 <ui:VisualElement name="key1" class="key">
-                    <ui:VisualElement class="key__head">
-                        <ui:VisualElement name="shape" class="shape" />
-                        <ui:Label name="key" class="key__label" />
-                    </ui:VisualElement>
                     <ui:Label name="next" class="key__next" />
+                    <ui:VisualElement class="key__frame"><ui:VisualElement name="shape" class="shape" /></ui:VisualElement>
+                    <ui:Label name="key" class="key__label" />
                 </ui:VisualElement>
                 <ui:VisualElement class="casting__runes">
                     <ui:VisualElement class="slot"><ui:VisualElement name="rune0" class="shape" /></ui:VisualElement>
+                    <ui:VisualElement class="slot-link" />
                     <ui:VisualElement class="slot"><ui:VisualElement name="rune1" class="shape" /></ui:VisualElement>
+                    <ui:VisualElement class="slot-link" />
                     <ui:VisualElement class="slot"><ui:VisualElement name="rune2" class="shape" /></ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="key2" class="key">
-                    <ui:VisualElement class="key__head">
-                        <ui:VisualElement name="shape" class="shape" />
-                        <ui:Label name="key" class="key__label" />
-                    </ui:VisualElement>
                     <ui:Label name="next" class="key__next" />
+                    <ui:VisualElement class="key__frame"><ui:VisualElement name="shape" class="shape" /></ui:VisualElement>
+                    <ui:Label name="key" class="key__label" />
                 </ui:VisualElement>
                 <ui:VisualElement name="key3" class="key">
-                    <ui:VisualElement class="key__head">
-                        <ui:VisualElement name="shape" class="shape" />
-                        <ui:Label name="key" class="key__label" />
-                    </ui:VisualElement>
                     <ui:Label name="next" class="key__next" />
+                    <ui:VisualElement class="key__frame"><ui:VisualElement name="shape" class="shape" /></ui:VisualElement>
+                    <ui:Label name="key" class="key__label" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

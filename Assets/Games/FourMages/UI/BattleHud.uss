@@ -33,32 +33,36 @@
 .boss__name {
     -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
     color: rgb(255, 226, 150);
-    font-size: 48px;
-    padding: 0 24px;
-    background-color: rgba(12, 11, 20, 0.7);
+    font-size: 44px;
+    height: 57px;
+    padding: 0 60px;
+    -unity-text-align: middle-center;
+    background-image: url("../Art/HudTitle.png");
+    -unity-slice-left: 18;
+    -unity-slice-right: 18;
+    -unity-slice-top: 0;
+    -unity-slice-bottom: 0;
+    -unity-slice-scale: 3px;
 }
 
 .boss__bar {
-    width: 760px;
-    height: 30px;
-    padding: 6px;
-    background-image: url("../Art/HudBar.png");
-    -unity-slice-left: 3;
-    -unity-slice-right: 3;
-    -unity-slice-top: 3;
-    -unity-slice-bottom: 3;
-    -unity-slice-scale: 3px;
+    width: 846px;
+    height: 45px;
+    margin-top: 3px;
+    padding: 15px 45px;
+    background-image: url("../Art/HudBossBar.png");
 }
 
 .boss__fill {
     height: 100%;
     background-image: url("../Art/HudFill.png");
-    -unity-background-image-tint-color: rgb(226, 214, 190);
+    -unity-background-image-tint-color: rgb(206, 62, 58);
     transition-property: width;
     transition-duration: 0.15s;
 }
 
 .recipes,
+.party,
 .controls,
 .boon,
 .results__panel {
@@ -78,9 +82,8 @@
     position: absolute;
     left: 16px;
     top: 14px;
-    width: 340px;
-    padding: 8px 10px 4px 10px;
-    background-color: rgba(14, 12, 24, 0.88);
+    width: 366px;
+    padding: 18px 22px 10px 18px;
 }
 
 .mage {
@@ -173,6 +176,7 @@
 }
 
 .top__title {
+    -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
     color: rgb(255, 226, 150);
     font-size: 44px;
     padding: 0;
@@ -188,15 +192,21 @@
 .combo {
     position: absolute;
     top: 14px;
+    height: 57px;
     align-self: center;
-    padding: 2px 24px 4px 24px;
-    background-color: rgba(14, 12, 24, 0.88);
+    padding: 0 60px;
     flex-direction: row;
-    align-items: flex-end;
+    align-items: center;
     justify-content: center;
     text-shadow: 2px 2px 0 rgb(12, 11, 20);
     transition-property: opacity;
     transition-duration: 0.25s;
+    background-image: url("../Art/HudTitle.png");
+    -unity-slice-left: 18;
+    -unity-slice-right: 18;
+    -unity-slice-top: 0;
+    -unity-slice-bottom: 0;
+    -unity-slice-scale: 3px;
 }
 
 .combo--faded {
@@ -205,11 +215,12 @@
 
 /* Under the name and the health of the boss */
 .combo--low {
-    top: 112px;
+    top: 128px;
 }
 
 .combo__title {
-    font-size: 48px;
+    -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
+    font-size: 42px;
     color: rgb(255, 255, 255);
     padding: 0;
 }
@@ -247,7 +258,7 @@
 .controls {
     position: absolute;
     left: 20px;
-    bottom: 170px;
+    bottom: 190px;
     padding: 26px 32px;
 }
 
@@ -265,49 +276,70 @@
     text-shadow: 2px 2px 0 rgb(12, 11, 20);
 }
 
-.casting__runes,
-.casting__keys {
+.casting__runes {
     flex-direction: row;
+    margin: 0 14px 30px 14px;
 }
 
 .slot {
-    width: 64px;
-    height: 64px;
-    margin: 4px;
+    width: 66px;
+    height: 66px;
     align-items: center;
     justify-content: center;
     background-image: url("../Art/HudSlot.png");
-    -unity-slice-left: 5;
-    -unity-slice-right: 5;
-    -unity-slice-top: 5;
-    -unity-slice-bottom: 5;
-    -unity-slice-scale: 2px;
 }
 
 .casting__keys {
-    margin-top: 4px;
-    align-items: center;
-    padding: 6px 0 4px 0;
-    background-color: rgba(14, 12, 24, 0.88);
+    flex-direction: row;
+    align-items: flex-end;
 }
 
 .key {
-    width: 210px;
+    width: 156px;
     align-items: center;
     text-shadow: 2px 2px 0 rgb(12, 11, 20);
 }
 
-.key__head {
-    flex-direction: row;
+.key__frame {
+    width: 78px;
+    height: 78px;
     align-items: center;
+    justify-content: center;
+    background-image: url("../Art/HudKey.png");
+}
+
+.key--on .key__frame {
+    background-image: url("../Art/HudKeyOn.png");
+}
+
+.key__label {
+    min-width: 45px;
+    height: 39px;
+    margin-top: -12px;
+    padding: 0 12px;
+    -unity-text-align: middle-center;
+    background-image: url("../Art/HudKeyCap.png");
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 3px;
 }
 
 .key__next {
-    font-size: 24px;
+    font-size: 26px;
     padding: 0;
-    color: rgb(184, 182, 200);
+    color: rgb(214, 212, 226);
 }
 
+.slot-link {
+    width: 27px;
+    height: 21px;
+    align-self: center;
+    background-image: url("../Art/HudLink.png");
+}
+
+.slot--on,
 .casting--shared .slot {
     background-image: url("../Art/HudSlotReady.png");
 }
@@ -317,8 +349,8 @@
 }
 
 .key .shape {
-    width: 32px;
-    height: 32px;
+    width: 48px;
+    height: 48px;
 }
 
 .results {
@@ -371,6 +403,7 @@
 }
 
 .boons__title {
+    -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
     font-size: 40px;
     color: rgb(255, 226, 150);
     padding: 2px 18px;
@@ -419,6 +452,6 @@
 }
 
 .combo__credits {
-    margin-left: 12px;
-    padding: 0 0 5px 0;
+    margin-left: 14px;
+    padding: 0;
 }

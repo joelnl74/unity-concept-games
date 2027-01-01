@@ -15,6 +15,8 @@ namespace ConceptGames.FourMages
         private const string BelowBossClass = "combo--low";
         private const string DarkClass = "fade--dark";
         private const string SharedClass = "casting--shared";
+        private const string FilledClass = "slot--on";
+        private const string PressedClass = "key--on";
         private const long ComboMilliseconds = 1100;
         private const int ElementCount = 4;
 
@@ -255,6 +257,7 @@ namespace ConceptGames.FourMages
             {
                 nextSpells[i].text = NameOf(typed.After((Element)i));
             }
+            LightUp(typed.Count, typed[0], typed[1], typed[2]);
             casting.EnableInClassList(SharedClass, typed.HasFriend);
             if (typed.HasFriend)
             {
@@ -274,7 +277,8 @@ namespace ConceptGames.FourMages
             {
                 nextSpells[i].text = warriorTexts.NameOf((WeaponKind)i, typed.BeforeNext);
             }
-            casting.EnableInClassList(SharedClass, typed.Charge.HasValue);
+            LightUp(typed.Count, (Element)(int)typed.First, (Element)(int)typed.Second, default);
+            runes[runes.Length - 1].parent.EnableInClassList(FilledClass, typed.Charge.HasValue);
             spellName.text = typed.Count > 0 ? warriorTexts.NameOf(typed.Last, typed.Count > 1 ? typed.First : (WeaponKind?)null)
                 : typed.Charge.HasValue ? warriorTexts.ChargeOf(typed.Charge.Value, typed.HitsLeft) : string.Empty;
         }
@@ -360,6 +364,21 @@ namespace ConceptGames.FourMages
         private void RenderRune(VisualElement rune, Element? element)
         {
             Show(rune, element.HasValue ? look.ShapeOf(element.Value) : null);
+        }
+
+        /// <summary>The frames of what you have typed light up.</summary>
+        private void LightUp(int count, Element first, Element second, Element third)
+        {
+            for (int i = 0; i < keys.Length; i++)
+            {
+                var own = (Element)i;
+                bool isTyped = (count > 0 && first == own) || (count > 1 && second == own) || (count > 2 && third == own);
+                keys[i].parent.EnableInClassList(PressedClass, isTyped);
+            }
+            for (int i = 0; i < runes.Length; i++)
+            {
+                runes[i].parent.EnableInClassList(FilledClass, i < count);
+            }
         }
 
         private static void Show(VisualElement place, Sprite picture)

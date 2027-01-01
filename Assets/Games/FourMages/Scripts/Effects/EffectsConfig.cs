@@ -14,6 +14,8 @@ namespace ConceptGames.FourMages
         [Header("Party combo, in the colours of both mages")]
         [SerializeField, Range(0f, 1f), Tooltip("Share of the sparks of a hit on the boss, so that you still see what it is about to do.")]
         private float overBossShare = 0.4f;
+        [SerializeField, Range(0f, 1f), Tooltip("Share of the sparks of every landing. Fewer keep the fight readable.")]
+        private float landingShare = 0.55f;
         [SerializeField] private ParticlePuff comboBurst;
         [SerializeField, Min(0.1f), Tooltip("Sparkles on the line from both mages, per metre.")]
         private float comboSparklesPerMetre = 3f;
@@ -47,6 +49,7 @@ namespace ConceptGames.FourMages
         private float hurtShake = 0.25f;
 
         public float OverBossShare => overBossShare;
+        public float LandingShare => landingShare;
         public ParticlePuff ComboBurst => comboBurst;
         public float ComboSparklesPerMetre => comboSparklesPerMetre;
         public LightFlash ComboFlash => comboFlash;

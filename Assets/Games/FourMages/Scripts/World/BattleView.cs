@@ -68,7 +68,7 @@ namespace ConceptGames.FourMages
             lighting.Show(deltaSeconds);
             for (int i = 0; i < mages.Length; i++)
             {
-                mages[i].Show(battle.Mages[i], blend);
+                mages[i].Show(battle.Mages[i], blend, spells.Covers(battle.Mages[i].Position) || IsBehindBoss(battle.Mages[i].Position));
                 lighting.AddFigure(mages[i].Body);
             }
             PickMarks(aim.Show());
@@ -97,6 +97,17 @@ namespace ConceptGames.FourMages
             lighting.EndFigures();
             spells.Show(blend, deltaSeconds);
             effects.Show(deltaSeconds);
+        }
+
+        private bool IsBehindBoss(Vector2 place)
+        {
+            int boss = battle.Crowd.FindBoss();
+            if (boss < 0)
+            {
+                return false;
+            }
+            Vector2 away = place - battle.Crowd.Enemies[boss].Position;
+            return away.y > 0f && away.y < look.BossCover.y && Mathf.Abs(away.x) < look.BossCover.x;
         }
 
         /// <summary>A group with the same mark shows it once, so that the marks do not cover the fight.</summary>

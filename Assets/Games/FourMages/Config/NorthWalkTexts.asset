@@ -17,39 +17,30 @@ MonoBehaviour:
   - Ember
   - Brook
   - Flint
+  ownName: You
   friendDownText: 'down: stand beside them'
   ownDownText: 'down: a friend is coming'
   practiceTitle: Practice yard
   practiceHint: 'Your friends mark the dummies. Hit a mark with a different element to finish it together.
 
     Press Enter when you are ready for the swarm.'
-  controls: 'Move: W A S D
+  controls: 'Walk: W A S D, dodge: Space
 
-    Type up to three elements: Q E R F
+    One to three elements: Q E R F
 
-    Cast where you aim: left click
+    Ahead: left click, around: right click
 
-    Cast around you: right click
-
-    Dodge: Space
-
-    Point at an enemy: middle click'
+    Finish the marks of your friends'
   padPracticeHint: 'Your friends mark the dummies. Hit a mark with a different element to finish it together.
 
     Press {0} when you are ready for the swarm.'
-  padControls: 'Move: left stick
+  padControls: 'Walk: left stick, dodge: {6}
 
-    Aim: right stick, or let go and it aims for you
+    One to three elements: {0} {1} {2} {3}
 
-    Type up to three elements: {0} {1} {2} {3}, or the D-pad
+    Ahead: {4}, around: {5}
 
-    Cast where you aim: {4}
-
-    Cast around you: {5}
-
-    Dodge: {6}
-
-    Point at an enemy: {7}'
+    Finish the marks of your friends'
   keyNames:
   - Q
   - E
@@ -76,6 +67,7 @@ MonoBehaviour:
   comboCreditsWithMarks: '{0} + {1}, {2} marks'
   wonTitle: The Bone Warden is beaten. You are out!
   restart: Play again ({0})
+  toLobby: Back to the lobby ({0})
   restartKey: Enter
   lostTitle: All four mages are down
   results: 'Friends'' marks you finished: {0}

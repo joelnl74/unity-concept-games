@@ -93,8 +93,10 @@ namespace ConceptGames.FourMages
             {
                 return look.Hurt;
             }
-            Color own = enemy.IsDummy ? look.Dummy : look.Skeleton;
-            return enemy.Mark.IsActive ? Color.Lerp(own, look.OfElement(enemy.Mark.Element), look.MarkTint) : own;
+            Color own = enemy.IsDummy ? look.Dummy : enemy.Kind == EnemyKind.Boss ? look.Boss : look.Skeleton;
+            // The iron of the boss turns pink with a tint. The sign above it is enough.
+            bool isTinted = enemy.Mark.IsActive && enemy.Kind != EnemyKind.Boss;
+            return isTinted ? Color.Lerp(own, look.OfElement(enemy.Mark.Element), look.MarkTint) : own;
         }
 
         private void ShowBody(in Enemy enemy, bool isWarning)

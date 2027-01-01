@@ -29,34 +29,20 @@ MonoBehaviour:
   - Water
   - Storm
   - Earth
-  controls: 'Move: W A S D
+  controls: 'Walk: W A S D, dodge: Space
 
     One or two weapons: Q E R F
 
-    Use them where you aim: left click
+    Ahead: left click, around: right click
 
-    All around you: right click
+    Friends'' spells charge your weapon'
+  padControls: 'Walk: left stick, dodge: {6}
 
-    Dodge: Space
+    One or two weapons: {0} {1} {2} {3}
 
-    Spells of friends that touch you charge your weapon.
+    Ahead: {4}, around: {5}
 
-    Your shield sends their spells on.'
-  padControls: 'Move: left stick
-
-    Aim: right stick, or let go and it aims for you
-
-    One or two weapons: {0} {1} {2} {3}, or the D-pad
-
-    Use them where you aim: {4}
-
-    All around you: {5}
-
-    Dodge: {6}
-
-    Spells of friends that touch you charge your weapon.
-
-    Your shield sends their spells on.'
+    Friends'' spells charge your weapon'
   becomeWarrior: 'Play as the warrior: {0}'
   becomeMage: 'Play as a mage: {0}'
   classKey: Tab

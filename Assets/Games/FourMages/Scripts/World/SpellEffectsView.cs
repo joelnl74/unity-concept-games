@@ -38,6 +38,15 @@ namespace ConceptGames.FourMages
         [SerializeField] private ZoneView zonePrefab;
         [SerializeField] private EffectsConfig effects;
 
+        private struct Cover
+        {
+            public Vector2 Place;
+            public float Radius;
+            public float Until;
+        }
+
+        private readonly Cover[] covers = new Cover[16];
+        private int nextCover;
         private LookConfig look;
         private Battle battle;
         private int ownSlot;
@@ -141,8 +150,33 @@ namespace ConceptGames.FourMages
             float strength = Mathf.Max(StrengthOf(burst.Slot), SmallestFriendStrength);
             strength *= CoversBoss(battle, burst) ? look.OverBossStrength : 1f;
             SpriteStrip picture = look.ImpactOf(burst.Spell, burst.Radius);
-            Color tint = burst.Spell == SpellKind.Meteor ? look.MeteorTint : Color.white;
+            Remember(burst.To, burst.Radius);
+            Color tint = IsStone(burst.Spell) ? look.MeteorTint : Color.white;
             impacts.Play(picture, burst.To, Faded(tint, strength), look.ImpactSeconds);
+        }
+
+        private static bool IsStone(SpellKind spell)
+        {
+            return spell == SpellKind.Meteor || spell == SpellKind.EarthSmall || spell == SpellKind.EarthBig || spell == SpellKind.Earthquake;
+        }
+
+        /// <summary>A large picture lies over this place.</summary>
+        public bool Covers(Vector2 place)
+        {
+            foreach (Cover cover in covers)
+            {
+                if (cover.Until > Time.time && (cover.Place - place).magnitude < cover.Radius)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void Remember(Vector2 place, float radius)
+        {
+            covers[nextCover] = new Cover { Place = place, Radius = radius, Until = Time.time + look.ImpactSeconds };
+            nextCover = (nextCover + 1) % covers.Length;
         }
 
         /// <summary>
@@ -154,6 +188,7 @@ namespace ConceptGames.FourMages
             bool isHammer = landed.Weapon == WeaponKind.Hammer;
             if (isHammer && !landed.IsAround)
             {
+                Remember(landed.To, landed.Radius);
                 SpellKind like = RecipeRules.Single(landed.Charge ?? Element.Earth);
                 float strength = StrengthOf(landed.Slot) * (CoversBoss(battle, landed) ? look.OverBossStrength : 1f);
                 impacts.Play(look.ImpactOf(like, landed.Radius), landed.To, Faded(Color.white, strength), look.ImpactSeconds);

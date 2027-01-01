@@ -54,6 +54,8 @@ namespace ConceptGames.FourMages
 
         [Header("Enemies")]
         [SerializeField] private Color skeleton = Color.gray;
+        [SerializeField, Tooltip("Keeps his iron from turning white between the fires.")]
+        private Color boss = new Color(0.78f, 0.78f, 0.8f);
         [SerializeField] private Color dummy = Color.gray;
         [SerializeField] private Color hurt = Color.white;
         [SerializeField, Range(0f, 1f), Tooltip("How much a marked enemy takes the colour of the element.")]
@@ -69,8 +71,10 @@ namespace ConceptGames.FourMages
         private float friendsStrength = 0.55f;
         [SerializeField, Range(0f, 1f), Tooltip("How much of a spell that lands on the boss shows, so that you keep seeing what it does.")]
         private float overBossStrength = 0.45f;
-        [SerializeField, Tooltip("Takes the glare off the landing of a meteor.")]
+        [SerializeField, Tooltip("Takes the glare off a meteor and the spikes of the earth.")]
         private Color meteorTint = new Color(0.72f, 0.7f, 0.76f);
+        [SerializeField, Tooltip("How far the boss covers what stands behind it: to each side and up, metres.")]
+        private Vector2 bossCover = new Vector2(2.2f, 5f);
         [SerializeField, Min(0.05f), Tooltip("How long a burst stays on screen, seconds.")]
         private float burstSeconds = 0.3f;
         [SerializeField, Min(0.05f), Tooltip("How long a spell that lands is animated, seconds.")]
@@ -97,11 +101,13 @@ namespace ConceptGames.FourMages
         public float FallSeconds => fallSeconds;
         public Sprite DummySprite => dummySprite;
         public Color Skeleton => skeleton;
+        public Color Boss => boss;
         public Color Dummy => dummy;
         public Color Hurt => hurt;
         public float FriendsStrength => friendsStrength;
         public float OverBossStrength => overBossStrength;
         public Color MeteorTint => meteorTint;
+        public Vector2 BossCover => bossCover;
         public float BurstSeconds => burstSeconds;
         public float ComboSeconds => comboSeconds;
         public float SealSeconds => sealSeconds;

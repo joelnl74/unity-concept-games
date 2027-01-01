@@ -18,13 +18,12 @@ namespace ConceptGames.FourMages
         private string[] elements = { "Fire", "Water", "Storm", "Earth" };
         [SerializeField, TextArea]
         private string controls =
-            "Move: W A S D\nOne or two weapons: Q E R F\nUse them where you aim: left click\nAll around you: right click\nDodge: Space\n" +
-            "Spells of friends that touch you charge your weapon.\nYour shield sends their spells on.";
+            "Walk: W A S D, dodge: Space\nOne or two weapons: Q E R F\nAhead: left click, around: right click\n" +
+            "Friends' spells charge your weapon";
         [SerializeField, TextArea, Tooltip("{0} to {3} are the weapons, {4} ahead, {5} around, {6} dodge.")]
         private string padControls =
-            "Move: left stick\nAim: right stick, or let go and it aims for you\nOne or two weapons: {0} {1} {2} {3}, or the D-pad\n" +
-            "Use them where you aim: {4}\nAll around you: {5}\nDodge: {6}\n" +
-            "Spells of friends that touch you charge your weapon.\nYour shield sends their spells on.";
+            "Walk: left stick, dodge: {6}\nOne or two weapons: {0} {1} {2} {3}\nAhead: {4}, around: {5}\n" +
+            "Friends' spells charge your weapon";
         [SerializeField, Tooltip("At the start. {0} is the key.")]
         private string becomeWarrior = "Play as the warrior: {0}";
         [SerializeField, Tooltip("At the start. {0} is the key.")]

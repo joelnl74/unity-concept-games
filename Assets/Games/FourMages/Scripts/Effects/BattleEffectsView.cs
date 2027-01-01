@@ -153,7 +153,7 @@ namespace ConceptGames.FourMages
         private void PlayLanding(ElementEffects element, in BattleEvent burst)
         {
             float share = ShareOf(burst.Slot);
-            float countShare = share * Mathf.Clamp(burst.Radius, 1f, LargestCountSize) *
+            float countShare = share * effects.LandingShare * Mathf.Clamp(burst.Radius, 1f, LargestCountSize) *
                 (SpellEffectsView.CoversBoss(battle, burst) ? effects.OverBossShare : 1f);
             foreach (ParticlePuff puff in element.Landing)
             {

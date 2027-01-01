@@ -32,6 +32,8 @@ namespace ConceptGames.FourMages
         private SpriteRenderer reviveRing;
         [SerializeField, Tooltip("Takes over the pictures when this is a warrior.")]
         private WarriorView warrior;
+        [SerializeField, Tooltip("The line around the figure, above everything, while something covers it.")]
+        private SpriteRenderer outline;
 
         private LookConfig look;
         private MageSheet sheet;
@@ -52,13 +54,15 @@ namespace ConceptGames.FourMages
             ownArrow.SetActive(isOwn);
             ring.sprite = isOwn ? look.OwnRing : look.FriendRing;
             ring.color = look.OfPlayer(slot);
+            outline.color = look.OfPlayer(slot);
             beacon.color = look.OfPlayer(slot);
             reviveRing.color = look.OfPlayer(slot);
             runePlate.color = look.OfPlayer(slot);
         }
 
         /// <param name="blend">How far between the last two steps of the fight, 0 to 1.</param>
-        public void Show(Mage mage, float blend)
+        /// <param name="isCovered">By the boss or by a large effect.</param>
+        public void Show(Mage mage, float blend, bool isCovered)
         {
             transform.localPosition = Vector2.Lerp(mage.PreviousPosition, mage.Position, blend);
             figure.localRotation = Quaternion.Euler(0f, 0f, mage.IsDown && mage.Warrior == null ? 90f : 0f);
@@ -67,6 +71,8 @@ namespace ConceptGames.FourMages
             Vector2 toAim = mage.AimPoint - mage.Position;
             bool isWalking = mage.Position != mage.PreviousPosition;
             body.sprite = mage.Warrior != null ? warrior.Show(mage, isWalking) : PickPose(mage, toAim, isWalking);
+            outline.enabled = isCovered && !mage.IsDown;
+            outline.sprite = body.sprite;
             wandLight.localPosition = WandTip.PlaceOf(mage);
             wandLight.gameObject.SetActive(!mage.IsDown && (mage.Warrior == null || mage.Warrior.IsCharged));
             ring.enabled = !mage.IsDown;
