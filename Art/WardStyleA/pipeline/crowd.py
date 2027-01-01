@@ -3,7 +3,7 @@ import os, sys
 from skeleton import *
 from foekit import *
 P = {**BONE, 'x': '606684', 'y': '434864', 'z': '2c2e46',                # runner: torn slate shroud
-     'l': '9a7e96', 'm': '69546e', 'n': '44324c', 'q': '9a6a40', 'Q': '5a3a30', 'g': 'c08a44',          # archer: dull plum cloak, brass cross
+     'l': 'ae92aa', 'm': '786280', 'n': '4c3954', 'q': '9a6a40', 'Q': '5a3a30', 'g': 'c08a44',          # archer: dull plum cloak, brass cross
      'w': 'c48a50', 'W': '7a4c34', 's': '8c7c84', 'a': 'd8ccc8',
      '5': 'b4b2c8', '1': '8a88a0', '2': '5a5872', '3': '38364e', '4': '242238', 'f': 'ffd070', 'F': 'f09038', 'e': 'f2b04a'}
 def small(w, h):
@@ -73,12 +73,12 @@ def archer(d, k):
             f.over(g(CLOAK[d], 9, 17+up)); f.over(g(hood, 9, 5+up)); f.over(arc(w, h, 25, 20+up, 4, 9, (1, 0))); f.over(sleeve([(19,19+up),(22,22+up),(24,20+up)], True)); f.over(sleeve([(10,19+up),(8,22+up),(9,25+up)])); return f
         f.over(g(CLOAK[d], 9, 17+up)); f.over(g(hood, 9, 5+up))
         f.over(sleeve([(9,18),(8,21),(13,23)])); f.over(sleeve([(21,18),(23,20),(17,19)], True))
-        b = arc(w, h, 15, 24, 5, 12, (0, 1)); f.over(b)                            # one unbroken bow in front of the chest
+        b = arc(w, h, 15, 23, 7, 12, (0, 1)); f.over(b)                            # one unbroken bow in front of the chest
         for x in range(4, 27):
             if not 13 < x < 18: f.put(x, 19, 's')
         q = Fig(w, h)
         for y in range(18, 27): q.put(15, y, 'H')
-        q.grid(['aaa', 'aaa', '.a.'], 14, 26); f.over(q); f.over(g(['BBK', 'BKK'], 14, 18)); return f
+        q.grid(['aaaaa', '.aaa.', '..a..'], 13, 26); f.over(q); f.over(g(['BBK', 'BKK'], 14, 18)); return f
     if not hot:
         f.over(arc(w, h, 6, 20+up, 4, 9, (-1, 0))); f.over(sleeve([(11,19+up),(9,22+up),(7,20+up)])); f.over(g(CLOAK[d], 9, 17+up)); f.over(g(hood, 9, 5+up))
         f.over(g([".a..", ".w.B", "qQQw", "qQQQ", "qQQQ", ".QQ."], 16, 14+up)); return f

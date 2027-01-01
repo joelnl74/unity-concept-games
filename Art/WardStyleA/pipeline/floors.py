@@ -52,9 +52,10 @@ def overgrow(im, seed, share=.2):
         if min(x, y, w-x, h-y) < 80 or R.random() < .2: isl.append((x, y, R.randrange(26, 60)))
     for x, y in joint:
         m = max(1-math.hypot((x-a)/1.4, y-b)/r for a, b, r in isl)
-        if m > 0 and R.random() < .1+m*.22:                                 # a cushion sits on the joint
-            rx, ry = R.uniform(2, 3+5*m), R.uniform(1.2, 1.6+1.6*m)
-            for j in range(-4, 5):
+        up = sum(px[x, y+d][:3]) < 82 and sum(px[x, y-d][:3]) < 82 if (d := 3) and 3 < y < h-4 else False
+        if m > 0 and R.random() < (.1+m*.22)*(.3 if up else 1):             # a cushion sits on the joint; few on upright joints, to one side
+            rx, ry = (R.uniform(1.2, 2.4), R.uniform(2, 4.5)) if up else (R.uniform(2, 3+5*m), R.uniform(1.2, 1.6+1.6*m)); x += R.choice((-1, 1, 2)) if up else 0
+            for j in range(-5, 6):
                 for i in range(-9, 10):
                     if (i/rx)**2+(j/ry)**2 < 1 and 0 <= x+i < w and 0 <= y+j < h: IN.add((x+i, y+j))
     for q in IN: px[q] = E

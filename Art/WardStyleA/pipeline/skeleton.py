@@ -69,17 +69,17 @@ def pose(d, k):
     ls, rs = (16, 18+up), (22, 18+up)
     if d == 'S':     # his right hand, on our left, holds the knife
         ka = dict(w0=[ls,(12,21),(13,25)], w1=[ls,(12,21),(12,24)], w2=[ls,(12,21),(12,23)], s0=[ls,(12,20),(10,14)], s1=[ls,(12,21),(12,23)], s2=[ls,(15,23),(20,25)], s3=[ls,(12,22),(13,26)])[k]
-        kn = dict(w0=(13,26,-3,5,6), w1=(12,25,-2,5,6), w2=(12,24,-2,5,6), s0=(10,13,0,-7,7), s1=(11,24,-4,7,9), s2=(21,26,8,2,8), s3=(13,27,-2,5,5))[k]
+        kn = dict(w0=(13,26,-3,5,6), w1=(12,25,-2,5,6), w2=(12,24,-2,5,6), s0=(10,13,0,-7,7), s1=(11,24,-4,7,8), s2=(21,26,8,2,8), s3=(13,27,-2,5,5))[k]
         fa = dict(w0=[rs,(25,21),(25,24)], w1=[rs,(25,21),(25,25)], w2=[rs,(25,21),(24,26)], s0=[rs,(26,20),(27,23)], s1=[rs,(26,21),(28,23)], s2=[rs,(26,22),(28,24)], s3=[rs,(25,21),(25,25)])[k]
         f.over(leg(L, 'S')); f.over(leg(R, 'S', 'BKD')); body(f, 'S', rib, hip); f.over(arm(fa, 'BKD'))
         if k == 's0': f.over(knife(*kn)); f.over(arm(ka)); f.over(skull('S', hot), sk[0], sk[1]+LOW)
         else: f.over(skull('S', hot), sk[0], sk[1]+LOW); f.over(knife(*kn)); f.over(arm(ka))
         return f
     ka = dict(w0=[rs,(26,21),(25,24)], w1=[rs,(26,21),(26,24)], w2=[rs,(26,21),(26,25)], s0=[rs,(26,20),(27,14)], s1=[rs,(26,17),(25,12)], s2=[rs,(24,15),(16,11)], s3=[rs,(26,22),(25,26)])[k]
-    kn = dict(w0=(26,25,3,5,6), w1=(27,25,2,5,6), w2=(27,26,2,5,6), s0=(27,13,1,-7,7), s1=(25,11,-2,-8,9), s2=(13,11,-8,-6,9), s3=(27,26,4,4,7))[k]
+    kn = dict(w0=(26,25,3,5,6), w1=(27,25,2,5,6), w2=(27,26,2,5,6), s0=(27,13,1,-7,7), s1=(25,11,-2,-8,9), s2=(11,12,-8,-6,8), s3=(27,26,4,4,6))[k]
     fa = dict(w0=[ls,(13,21),(13,25)], w1=[ls,(13,21),(13,24)], w2=[ls,(13,21),(14,24)], s0=[ls,(12,20),(11,23)], s1=[ls,(12,21),(10,23)], s2=[ls,(12,22),(11,25)], s3=[ls,(13,21),(13,24)])[k]
     f.over(knife(*kn, grip=k != 's2')); f.over(arm(ka, 'BKD')); f.over(leg(L, 'N')); f.over(leg(R, 'N', 'BKD')); body(f, 'N', rib, hip); f.over(arm(fa)); f.over(skull('N'), sk[0], sk[1]+LOW)
-    if k == 's2': f.over(Fig(W, H).grid(['.HB', 'HBK', '.K.'], 12, 12))           # the fist beside the skull
+    if k == 's2': f.over(Fig(W, H).grid(['.HB...', 'HBKHH.', '.KKBBH', '...KKB'], 10, 12))  # fist and forearm come out from behind the skull
     return f
 def get(d, k):
     """West is a mirror with the light put back on the upper left."""

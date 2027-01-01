@@ -53,24 +53,26 @@ def put(g, w, h, dx, foot):
         if 0 <= X < w and 0 <= Y < h: im.putpixel((X, Y), v)
         else: lost += 1
     return im, lost
-def iron_ball(g, i):
-    """The ball stays round when he falls: 6 pixels radius, lit from the upper left, standing on his lowest row."""
-    if i < 8: return g
-    low, cx, r = max(y for _, y in g), 14, 6; cy = low-r-1
-    for y in range(cy-r-1, cy+r+2):
-        for x in range(cx-r-1, cx+r+2):
-            a, b = x-cx, y-cy; d = (a*a+b*b)**.5; v = (a+b)/r
-            if d <= r+1.2: g[x, y] = INK if d > r+.3 else PAL[12] if -1.15 < v < -.8 and abs(a-b) < 3 else PAL[11] if v < -.55 else PAL[10] if v < .1 else PAL[9] if v < .7 else PAL[8]
-    return g
-ROWS = {'S': ('ws_2', 'ws_0', 'ws_5', 'raise_0', 'slamS2', 'call_0'), 'E': ('tw_0', 'tw_1', 'tw_2', 'raise_1', 'slam_1', 'callE2'), 'N': ('wn_2', 'wn_0', 'wn_6', 'raise_2', 'slamN2', 'call_2')}
-DX = {'S': -5, 'E': -2, 'N': -1}; OWN = {'raise_0': -3, 'slamS2': -5, 'slamN2': -3, 'tw_0': 0, 'tw_1': 0, 'tw_2': 0}     # shift to the middle of the cell
+ROWS = {'S': ('ws_2', 'ws_0', 'ws_5', 'raise_0', 'slamS2', 'call_0'), 'E': ('tw_0', 'tw_1', 'tw_2', 'raise_1', 'slam_1', 'callE3'), 'N': ('wn_2', 'wn_0', 'wn_6', 'raise_2', 'slamN3', 'call_2')}
+DX = {'S': -5, 'E': -2, 'N': -1}; OWN = {'raise_0': -3, 'slamS2': -5, 'slamN3': -3, 'tw_0': 0, 'tw_1': 0, 'tw_2': 0}     # shift to the middle of the cell
 if __name__ == '__main__':
     src, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); sheet = Image.new('RGBA', (480, 320))
     for r, d in enumerate('SWEN'):
         for c, n in enumerate(ROWS['E' if d == 'W' else d]):
             im, lost = put(clean(f'{src}/{n}.png'), 80, 80, OWN.get(n, DX['E' if d == 'W' else d]), 79)
+            if n == 'slamN3': [im.putpixel((x, y), PAL[10]) for x, y in [(31, y) for y in range(38, 48)]+[(29, 41), (30, 41), (32, 41), (33, 41)]]      # the cross on his cloak
             if d == 'W': im = im.transpose(Image.FLIP_LEFT_RIGHT)
             sheet.paste(im, (c*80, r*80)); print(d, n, 'outside', lost) if lost else None
     sheet.save(f'{out}/Boss.png'); fall = Image.new('RGBA', (576, 80))
-    for c, i in enumerate((6, 7, 8, 9, 10, 12)): im, lost = put(iron_ball(clean(f'{src}/fall_{i}.png'), i), 96, 80, 3, 74); fall.paste(im, (c*96, 0)); print('fall', i, lost) if lost else None
+    for c, i in enumerate((6, 7, 8, 9, 10, 12)):
+        im, lost = put(clean(f'{src}/fall_{i}.png'), 96, 80, 3, 74); print('fall', i, lost) if lost else None
+        if c == 0: iron = im.crop((9, 60, 25, 75)); S = iron.load(); [S.__setitem__((x, y), (0, 0, 0, 0)) for x in range(16) for y in range(15) if (x-7.5)**2+(y-7)**2 > 50]
+        if c > 1:                                                                 # the same ball stays beside him, on a short chain
+            for x in range(8, 24):
+                for y in range(58, 75): im.putpixel((x, y), (0, 0, 0, 0))
+            for k, (x, y) in enumerate(((24, 71), (26, 72), (28, 71), (30, 72))):
+                for a, b in ((0, -1), (0, 1), (-1, 0), (1, 0)): im.putpixel((x+a, y+b), INK)
+                im.putpixel((x, y), PAL[10+k % 2])
+            im.alpha_composite(iron, (9, 60))
+        fall.paste(im, (c*96, 0))
     fall.save(f'{out}/BossFall.png')
