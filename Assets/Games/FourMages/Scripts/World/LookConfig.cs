@@ -33,7 +33,7 @@ namespace ConceptGames.FourMages
         private SpriteStrip beacon;
         [SerializeField, Tooltip("How far a friend has helped a fallen mage up, from empty to full.")]
         private SpriteStrip reviveRing;
-        [SerializeField, Tooltip("Skeleton, Runner, Brute.")]
+        [SerializeField, Tooltip("Skeleton, Runner, Brute, Archer, Bomber, Boss.")]
         private EnemyLook[] enemies;
         [SerializeField] private Sprite dummySprite;
         [SerializeField, Min(0f), Tooltip("Height of a mark above the feet of a dummy, metres.")]

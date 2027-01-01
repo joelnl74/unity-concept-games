@@ -7,13 +7,15 @@ namespace ConceptGames.FourMages
     {
         private const float HiddenStrength = 0.6f;
         private const float BeaconFramesPerSecond = 6f;
+        private const int StaffInFront = 6;
+        private const int StaffBehind = -1;
         private const float PlateBorder = 0.25f;
 
         [SerializeField, Tooltip("Turns on its side when the mage falls.")]
         private Transform figure;
         [SerializeField] private SpriteRenderer body;
         [SerializeField, Tooltip("Points to where the mage aims.")]
-        private Transform staff;
+        private SpriteRenderer staff;
         [SerializeField, Tooltip("Under the feet, in the colour of the player.")]
         private SpriteRenderer ring;
         [SerializeField, Tooltip("Only above your own mage.")]
@@ -62,9 +64,12 @@ namespace ConceptGames.FourMages
             Vector2 toAim = mage.AimPoint - mage.Position;
             bool isWalking = mage.Position != mage.PreviousPosition;
             body.sprite = mage.IsCasting && !mage.IsDown
-                ? sheet.PickActing(toAim)
+                ? sheet.PickActing(toAim, mage.CastShare)
                 : sheet.Pick(mage.IsDown ? Vector2.down : toAim, isWalking, Time.time + walkOffset);
-            staff.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(toAim.y, toAim.x) * Mathf.Rad2Deg);
+            staff.transform.localPosition = WandHand.PlaceOf(mage);
+            staff.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(toAim.y, toAim.x) * Mathf.Rad2Deg);
+            // A mage that looks away from you holds it behind its own back
+            staff.sortingOrder = toAim.y > Mathf.Abs(toAim.x) ? StaffBehind : StaffInFront;
             staff.gameObject.SetActive(!mage.IsDown);
             ring.enabled = !mage.IsDown;
             ShowRunes(mage);

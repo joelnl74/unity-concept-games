@@ -114,6 +114,9 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.ChainJump:
                     PlayBolt(happened.From, happened.To, StrengthOf(happened.Slot));
                     break;
+                case BattleEventKind.ThreatLanded:
+                    impacts.Play(look.ImpactOf((SpellKind)ElementLike(happened.Enemy), happened.Radius), happened.To, Color.white, look.ImpactSeconds);
+                    break;
                 case BattleEventKind.EnemyDied when happened.Enemy != EnemyKind.Dummy:
                     falls.Play(look.OfEnemy(happened.Enemy).Fall, happened.To, look.Skeleton, look.FallSeconds);
                     break;
@@ -122,6 +125,9 @@ namespace ConceptGames.FourMages
                     break;
             }
         }
+
+        /// <summary>A bomb looks like fire, and what the boss does like breaking stone.</summary>
+        public static Element ElementLike(EnemyKind kind) => kind == EnemyKind.Bomber ? Element.Fire : Element.Earth;
 
         private void PlayBurst(in BattleEvent burst)
         {

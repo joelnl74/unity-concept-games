@@ -20,6 +20,9 @@ namespace ConceptGames.FourMages
         [SerializeField] private CameraFollow follow;
         [SerializeField] private BattleHudViewController hud;
 
+        /// <summary>The camera looks at the chest of the boss, metres above its feet.</summary>
+        private const float BossHeight = 2.5f;
+
         private readonly MageCommand[] commands = new MageCommand[Battle.PartySize];
         private AiParty friends;
         private DebugCommand[] debugCommands;
@@ -35,6 +38,7 @@ namespace ConceptGames.FourMages
             {
                 new DebugCommand("Start the swarm", OnStartRequested),
                 new DebugCommand("Hurt my mage", () => Battle.Mages[ownSlot].TryHurt(50f)),
+                new DebugCommand("Beat everybody", () => Battle.Crowd.BeatAll()),
                 new DebugCommand("Heal my mage", () => Battle.Mages[ownSlot].Heal(1f))
             };
             MakeBattle();
@@ -44,19 +48,22 @@ namespace ConceptGames.FourMages
         private void OnEnable()
         {
             input.StartRequested += OnStartRequested;
+            input.PauseRequested += OnPauseRequested;
+            input.DeviceChanged += OnDeviceChanged;
             hud.RestartRequested += OnRestartRequested;
         }
 
         private void Start()
         {
             view.Init(Battle, ownSlot, comboConfig.ToSettings().MarkSeconds);
-            follow.Init(Battle.ArenaHalfSize);
             hud.Bind(Battle, spellBook, view.Look, ownSlot);
+            OnDeviceChanged();
+            PadMenu.Prepare();
         }
 
         private void FixedUpdate()
         {
-            commands[ownSlot] = input.NextCommand(Battle.Mages[ownSlot]);
+            commands[ownSlot] = input.NextCommand(Battle.Mages[ownSlot], Battle.Crowd);
             friends.Think(Battle, commands, Time.fixedDeltaTime);
             Battle.Tick(commands, Time.fixedDeltaTime);
             view.PlayEvents();
@@ -64,13 +71,21 @@ namespace ConceptGames.FourMages
 
         private void Update()
         {
+            if (ConceptRuntime.Paused && input.Pad != null)
+            {
+                PadMenu.KeepSelection();
+            }
             follow.LookAt(Battle.Mages[ownSlot].AimPoint);
+            int boss = Battle.Crowd.FindBoss();
+            follow.KeepInView(boss < 0 ? null : Battle.Crowd.Enemies[boss].Position + Vector2.up * BossHeight);
             view.Show(Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime), Time.deltaTime);
         }
 
         private void OnDisable()
         {
             input.StartRequested -= OnStartRequested;
+            input.PauseRequested -= OnPauseRequested;
+            input.DeviceChanged -= OnDeviceChanged;
             hud.RestartRequested -= OnRestartRequested;
         }
 
@@ -85,7 +100,7 @@ namespace ConceptGames.FourMages
         public string DebugStatus()
         {
             BattleScore score = Battle.Score;
-            return $"{Battle.Phase}, wave {Battle.WaveNumber}, {Battle.Crowd.SkeletonCount} skeletons\n" +
+            return $"{Battle.Room.title}, {Battle.Phase}, wave {Battle.WaveNumber}, {Battle.Crowd.SkeletonCount} skeletons\n" +
                 $"Party combos: you finished {score.FinishedByPlayer}, you set up {score.SetUpByPlayer}, " +
                 $"AI only {score.BetweenAiMages}\n" +
                 $"Alone {score.Alone}, missed marks {score.MissedMarks}, " +
@@ -111,8 +126,18 @@ namespace ConceptGames.FourMages
                 OnRestartRequested();
                 return;
             }
+            if (Battle.Phase != BattlePhase.Practice && input.Pad != null)
+            {
+                // The same button of a controller is the menu during a fight, as in most games
+                OnPauseRequested();
+                return;
+            }
             Battle.StartSwarm();
         }
+
+        private void OnPauseRequested() => ConceptServices.Pause.Toggle();
+
+        private void OnDeviceChanged() => hud.ShowButtons(input.Pad == null ? null : PadButtons.NamesOf(input.Pad));
 
         private void OnRestartRequested() => ConceptRuntime.ReloadCurrentScene();
     }

@@ -15,6 +15,7 @@ namespace ConceptGames.FourMages
         private LookConfig look;
         private int ownSlot;
         private BattleHudView view;
+        private string[] buttonNames;
         private BattleHudPresenter presenter;
 
         public event Action RestartRequested;
@@ -32,6 +33,13 @@ namespace ConceptGames.FourMages
             }
         }
 
+        /// <summary>The names on the controller, in the order of PadButtons. Null for mouse and keyboard.</summary>
+        public void ShowButtons(string[] names)
+        {
+            buttonNames = names;
+            view?.ShowButtons(names);
+        }
+
         // UIDocument makes a new tree every time it is enabled, so the view is made anew as well
         private void OnEnable() => Open();
 
@@ -44,7 +52,8 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
-            view = new BattleHudView(document.rootVisualElement, texts, spells, look, battle.WaveCount, ownSlot);
+            view = new BattleHudView(document.rootVisualElement, texts, spells, look, ownSlot);
+            view.ShowButtons(buttonNames);
             presenter = new BattleHudPresenter(battle, view, ownSlot);
             presenter.RestartRequested += OnRestartRequested;
         }

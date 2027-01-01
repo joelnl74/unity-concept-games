@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="BattleHud.uss" />
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <ui:VisualElement name="fade" class="fade" picking-mode="Ignore" />
         <ui:VisualElement class="party" picking-mode="Ignore">
             <ui:VisualElement name="mage0" class="mage">
                 <ui:VisualElement name="portrait" class="mage__portrait" />
@@ -58,6 +59,12 @@
         <ui:VisualElement name="top" class="top" picking-mode="Ignore">
             <ui:Label name="title" class="top__title" />
             <ui:Label name="subtitle" class="top__subtitle" />
+        </ui:VisualElement>
+        <ui:VisualElement name="boss" class="boss is-hidden" picking-mode="Ignore">
+            <ui:Label name="bossName" class="boss__name" />
+            <ui:VisualElement class="boss__bar">
+                <ui:VisualElement name="bossFill" class="boss__fill" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="combo" class="combo combo--faded" picking-mode="Ignore">
             <ui:Label name="comboTitle" class="combo__title" />
@@ -137,28 +144,28 @@
                 <ui:VisualElement name="key0" class="key">
                     <ui:VisualElement class="key__head">
                         <ui:VisualElement name="shape" class="shape" />
-                        <ui:Label text="Q" class="key__label" />
+                        <ui:Label name="key" class="key__label" />
                     </ui:VisualElement>
                     <ui:Label name="next" class="key__next" />
                 </ui:VisualElement>
                 <ui:VisualElement name="key1" class="key">
                     <ui:VisualElement class="key__head">
                         <ui:VisualElement name="shape" class="shape" />
-                        <ui:Label text="E" class="key__label" />
+                        <ui:Label name="key" class="key__label" />
                     </ui:VisualElement>
                     <ui:Label name="next" class="key__next" />
                 </ui:VisualElement>
                 <ui:VisualElement name="key2" class="key">
                     <ui:VisualElement class="key__head">
                         <ui:VisualElement name="shape" class="shape" />
-                        <ui:Label text="R" class="key__label" />
+                        <ui:Label name="key" class="key__label" />
                     </ui:VisualElement>
                     <ui:Label name="next" class="key__next" />
                 </ui:VisualElement>
                 <ui:VisualElement name="key3" class="key">
                     <ui:VisualElement class="key__head">
                         <ui:VisualElement name="shape" class="shape" />
-                        <ui:Label text="F" class="key__label" />
+                        <ui:Label name="key" class="key__label" />
                     </ui:VisualElement>
                     <ui:Label name="next" class="key__next" />
                 </ui:VisualElement>
@@ -168,7 +175,7 @@
             <ui:VisualElement class="results__panel">
                 <ui:Label name="resultsTitle" class="results__title" />
                 <ui:Label name="resultsText" class="results__text" />
-                <ui:Button name="restart" text="Play again (Enter)" class="results__button" />
+                <ui:Button name="restart" class="results__button" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

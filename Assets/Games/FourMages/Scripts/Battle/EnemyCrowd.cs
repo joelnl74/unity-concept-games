@@ -10,17 +10,21 @@ namespace ConceptGames.FourMages
 
         private const float HurtFlashSeconds = 0.1f;
 
+        /// <summary>How long the weapon stays down after an attack.</summary>
+        public const float StrikeSeconds = 0.35f;
+
         private readonly EnemySettings settings;
-        private readonly Vector2 arenaHalfSize;
+        private readonly Arena arena;
         private readonly BattleScore score;
         private readonly System.Random random;
         private readonly Enemy[] enemies = new Enemy[Capacity];
         private readonly int[] attackers = new int[Battle.PartySize];
+        private EnemyMinds minds;
 
-        public EnemyCrowd(in EnemySettings settings, Vector2 arenaHalfSize, BattleScore score, System.Random random)
+        public EnemyCrowd(in EnemySettings settings, Arena arena, BattleScore score, System.Random random)
         {
             this.settings = settings;
-            this.arenaHalfSize = arenaHalfSize;
+            this.arena = arena;
             this.score = score;
             this.random = random;
         }
@@ -28,9 +32,15 @@ namespace ConceptGames.FourMages
         /// <summary>A mage was hit. The fight turns it into an event.</summary>
         public event Action<Mage> MageHit;
 
+        /// <summary>An enemy was beaten. Its place in the array still holds what it was.</summary>
+        public event Action<int> Died;
+
         /// <summary>Read it, never write to it. Places with IsAlive off are empty.</summary>
         public Enemy[] Enemies => enemies;
         public int SkeletonCount { get; private set; }
+
+        /// <summary>Called once: the minds need the crowd, and the crowd needs them.</summary>
+        public void Use(EnemyMinds enemyMinds) => minds = enemyMinds;
 
         public EnemyId IdOf(int index) => new EnemyId(index, enemies[index].Generation);
 
@@ -50,8 +60,8 @@ namespace ConceptGames.FourMages
                     IsAlive = true,
                     Kind = kind,
                     Radius = body.radius,
-                    Position = position,
-                    PreviousPosition = position,
+                    Position = arena.KeepInside(position, body.radius),
+                    PreviousPosition = arena.KeepInside(position, body.radius),
                     Health = isDummy ? settings.DummyHealth : body.health,
                     Speed = body.speed * (1f + spread),
                     SpeedShare = 1f,
@@ -71,6 +81,46 @@ namespace ConceptGames.FourMages
                 enemies[i].IsAlive = false;
             }
             SkeletonCount = 0;
+        }
+
+        /// <summary>Everybody who still stands falls.</summary>
+        public void BeatAll()
+        {
+            for (int i = 0; i < Capacity; i++)
+            {
+                Hurt(i, float.MaxValue);
+            }
+        }
+
+        /// <summary>It is gone by its own doing, so it does not count as beaten.</summary>
+        public void Remove(int index)
+        {
+            enemies[index].IsAlive = false;
+            SkeletonCount--;
+        }
+
+        /// <summary>How many of this kind are about to land an attack.</summary>
+        public int CountWarning(EnemyKind kind)
+        {
+            int count = 0;
+            for (int i = 0; i < Capacity; i++)
+            {
+                count += enemies[i].IsAlive && enemies[i].Kind == kind && enemies[i].WarningSeconds > 0f ? 1 : 0;
+            }
+            return count;
+        }
+
+        /// <summary>Index of the boss, or -1.</summary>
+        public int FindBoss()
+        {
+            for (int i = 0; i < Capacity; i++)
+            {
+                if (enemies[i].IsAlive && enemies[i].Kind == EnemyKind.Boss)
+                {
+                    return i;
+                }
+            }
+            return -1;
         }
 
         /// <summary>Index of the closest enemy whose body is within reach, or -1.</summary>
@@ -124,6 +174,7 @@ namespace ConceptGames.FourMages
             enemy.IsAlive = false;
             SkeletonCount--;
             score.CountKill();
+            Died?.Invoke(index);
             return true;
         }
 
@@ -176,10 +227,11 @@ namespace ConceptGames.FourMages
                 }
                 enemy.PreviousPosition = enemy.Position;
                 enemy.HurtSeconds -= deltaSeconds;
+                enemy.StrikeSeconds -= deltaSeconds;
                 TickMark(ref enemy, mages, deltaSeconds);
                 if (!enemy.IsDummy)
                 {
-                    TickSkeleton(ref enemy, mages, deltaSeconds);
+                    TickSkeleton(ref enemy, IdOf(i), mages, deltaSeconds);
                 }
                 enemy.SpeedShare = 1f;
                 enemy.HasJustUsedMark = false;
@@ -206,7 +258,7 @@ namespace ConceptGames.FourMages
             System.Array.Clear(attackers, 0, attackers.Length);
             foreach (Enemy enemy in enemies)
             {
-                if (enemy.IsAlive && enemy.WarningSeconds > 0f)
+                if (enemy.IsAlive && enemy.IsWalker && enemy.WarningSeconds > 0f)
                 {
                     attackers[enemy.TargetSlot]++;
                 }
@@ -226,7 +278,7 @@ namespace ConceptGames.FourMages
             }
         }
 
-        private void TickSkeleton(ref Enemy enemy, Mage[] mages, float deltaSeconds)
+        private void TickSkeleton(ref Enemy enemy, EnemyId id, Mage[] mages, float deltaSeconds)
         {
             enemy.AttackWaitSeconds -= deltaSeconds;
             Vector2 velocity = enemy.PushVelocity;
@@ -238,22 +290,28 @@ namespace ConceptGames.FourMages
             }
             else if (!isStaggered)
             {
-                velocity += Walk(ref enemy, mages);
+                Vector2 direction = Think(ref enemy, id, mages);
+                velocity += arena.WalkAround(enemy.Position, direction, enemy.Radius) * (enemy.Speed * enemy.SpeedShare);
             }
-            enemy.Position = KeepInside(enemy.Position + velocity * deltaSeconds);
+            enemy.Position = arena.KeepInside(enemy.Position + velocity * deltaSeconds, enemy.Radius);
         }
 
-        private Vector2 Walk(ref Enemy enemy, Mage[] mages)
+        /// <summary>Starts an attack when it can. Returns where it wants to walk.</summary>
+        private Vector2 Think(ref Enemy enemy, EnemyId id, Mage[] mages)
         {
             enemy.TargetSlot = FindTarget(enemy.Position, mages);
             if (enemy.TargetSlot < 0)
             {
                 return Vector2.zero;
             }
+            if (!enemy.IsWalker)
+            {
+                return minds.Think(ref enemy, id, mages);
+            }
             Vector2 toTarget = mages[enemy.TargetSlot].Position - enemy.Position;
             if (toTarget.magnitude > AttackDistance(enemy))
             {
-                return toTarget.normalized * (enemy.Speed * enemy.SpeedShare);
+                return toTarget.normalized;
             }
             if (enemy.AttackWaitSeconds <= 0f && attackers[enemy.TargetSlot] < settings.AttackersPerMage)
             {
@@ -270,7 +328,13 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
-            enemy.AttackWaitSeconds = settings.AttackWaitSeconds;
+            enemy.AttackWaitSeconds = settings.WaitOf(enemy.Kind);
+            enemy.StrikeSeconds = StrikeSeconds;
+            if (!enemy.IsWalker)
+            {
+                // Its attack has a place on the floor and lands by itself
+                return;
+            }
             Mage target = mages[enemy.TargetSlot];
             bool isInReach = (target.Position - enemy.Position).magnitude <= AttackDistance(enemy) + settings.Reach * 0.5f;
             if (isInReach && target.TryHurt(settings.Of(enemy.Kind).damage))
@@ -337,11 +401,11 @@ namespace ConceptGames.FourMages
             Vector2 correction = direction * (apart - distance);
             if (!first.IsDummy)
             {
-                first.Position = KeepInside(first.Position - correction * share);
+                first.Position = arena.KeepInside(first.Position - correction * share, first.Radius);
             }
             if (!second.IsDummy)
             {
-                second.Position = KeepInside(second.Position + correction * (1f - share));
+                second.Position = arena.KeepInside(second.Position + correction * (1f - share), second.Radius);
             }
         }
 
@@ -354,14 +418,7 @@ namespace ConceptGames.FourMages
                 return;
             }
             Vector2 direction = away.sqrMagnitude > 0.0001f ? away.normalized : Vector2.up;
-            enemy.Position = KeepInside(mage.Position + direction * apart);
-        }
-
-        private Vector2 KeepInside(Vector2 position)
-        {
-            return new Vector2(
-                Mathf.Clamp(position.x, -arenaHalfSize.x, arenaHalfSize.x),
-                Mathf.Clamp(position.y, -arenaHalfSize.y, arenaHalfSize.y));
+            enemy.Position = arena.KeepInside(mage.Position + direction * apart, enemy.Radius);
         }
     }
 }

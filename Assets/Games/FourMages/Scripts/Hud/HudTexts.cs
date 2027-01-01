@@ -21,11 +21,28 @@ namespace ConceptGames.FourMages
         private string controls =
             "Move: W A S D\nType up to three elements: Q E R F\nCast where you aim: left click\nCast around you: right click\n" +
             "Dodge: Space\nPoint at an enemy: middle click";
-        [SerializeField] private string restTitle = "Get ready";
+        [SerializeField, TextArea, Tooltip("The same with a controller. {0} starts the swarm.")]
+        private string padPracticeHint =
+            "Your friends mark the dummies. Hit a mark with a different element to finish it together.\nPress {0} when you are ready for the swarm.";
+        [SerializeField, TextArea, Tooltip("The same with a controller. {0} to {3} are the elements, {4} cast ahead, {5} cast around, {6} dodge, {7} point.")]
+        private string padControls =
+            "Move: left stick\nAim: right stick, or let go and it aims for you\nType up to three elements: {0} {1} {2} {3}, or the D-pad\n" +
+            "Cast where you aim: {4}\nCast around you: {5}\nDodge: {6}\nPoint at an enemy: {7}";
+        [SerializeField, Tooltip("The keys of the four elements.")]
+        private string[] keyNames = { "Q", "E", "R", "F" };
         [SerializeField, Tooltip("{0} is the wave, {1} the number of waves.")]
         private string waveTitle = "Wave {0} of {1}";
         [SerializeField, Tooltip("{0} is the number of skeletons.")]
         private string enemiesLeft = "Skeletons left: {0}";
+        [SerializeField, Tooltip("When the room is empty and there is more than one door.")]
+        private string chooseTitle = "Choose a door";
+        [SerializeField] private string chooseHint = "Left, the graveyard: archers.\nRight, the chapel: bombers.";
+        [SerializeField, Tooltip("When the room is empty and there is one door.")]
+        private string leaveTitle = "The door is open";
+        [SerializeField] private string leaveHint = "Walk into the light.";
+        [SerializeField] private string bossName = "The Bone Warden";
+        [SerializeField, Tooltip("During the fight with the boss.")]
+        private string bossHint = "Step out of the red";
 
         [Header("Casting")]
         [SerializeField, Tooltip("A mixed pair with one element doubled. {0} is the spell.")]
@@ -42,7 +59,10 @@ namespace ConceptGames.FourMages
         private string comboCreditsWithMarks = "{0} + {1}, {2} marks";
 
         [Header("End")]
-        [SerializeField] private string wonTitle = "The swarm is beaten";
+        [SerializeField] private string wonTitle = "The Bone Warden is beaten";
+        [SerializeField, Tooltip("{0} is the button or key.")]
+        private string restart = "Play again ({0})";
+        [SerializeField] private string restartKey = "Enter";
         [SerializeField] private string lostTitle = "All four mages are down";
         [SerializeField, TextArea, Tooltip("{0} finished by you, {1} set up by you, {2} between AI mages, {3} alone, {4} missed marks, {5} casts, {6} casts with nothing typed, {7} seconds, {8} most marks in one combo.")]
         private string results =
@@ -57,7 +77,16 @@ namespace ConceptGames.FourMages
         public string PracticeTitle => practiceTitle;
         public string PracticeHint => practiceHint;
         public string Controls => controls;
-        public string RestTitle => restTitle;
+        public string PadPracticeHint => padPracticeHint;
+        public string PadControls => padControls;
+        public string Restart => restart;
+        public string RestartKey => restartKey;
+        public string ChooseTitle => chooseTitle;
+        public string ChooseHint => chooseHint;
+        public string LeaveTitle => leaveTitle;
+        public string LeaveHint => leaveHint;
+        public string BossName => bossName;
+        public string BossHint => bossHint;
         public string WaveTitle => waveTitle;
         public string EnemiesLeft => enemiesLeft;
         public string ComboTitle => comboTitle;
@@ -65,6 +94,8 @@ namespace ConceptGames.FourMages
         public string WonTitle => wonTitle;
         public string LostTitle => lostTitle;
         public string Results => results;
+
+        public string KeyOf(Element element) => keyNames[(int)element];
 
         public string NameOf(int slot) => mageNames[slot];
     }

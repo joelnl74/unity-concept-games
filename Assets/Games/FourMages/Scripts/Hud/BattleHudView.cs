@@ -9,8 +9,11 @@ namespace ConceptGames.FourMages
     {
         private const string HiddenClass = "is-hidden";
         private const string AsideClass = "top--side";
+        private const string LowClass = "top--low";
         private const string DownClass = "mage--down";
         private const string FadedClass = "combo--faded";
+        private const string BelowBossClass = "combo--low";
+        private const string DarkClass = "fade--dark";
         private const string SharedClass = "casting--shared";
         private const long ComboMilliseconds = 1100;
         private const int ElementCount = 4;
@@ -18,11 +21,13 @@ namespace ConceptGames.FourMages
         private readonly HudTexts texts;
         private readonly SpellBook spells;
         private readonly LookConfig look;
-        private readonly int waveCount;
         private readonly int ownSlot;
         private readonly VisualElement[] rows = new VisualElement[Battle.PartySize];
         private readonly VisualElement[] fills = new VisualElement[Battle.PartySize];
         private readonly Label[] states = new Label[Battle.PartySize];
+        private readonly VisualElement fade;
+        private readonly VisualElement boss;
+        private readonly VisualElement bossFill;
         private readonly Label title;
         private readonly Label subtitle;
         private readonly Label controls;
@@ -32,6 +37,7 @@ namespace ConceptGames.FourMages
         private readonly VisualElement[] runes = new VisualElement[RecipeRules.LongestRecipe];
         private readonly VisualElement[] attuned = new VisualElement[Battle.PartySize];
         private readonly Label[] nextSpells = new Label[ElementCount];
+        private readonly Label[] keys = new Label[ElementCount];
         private readonly Label spellName;
         private readonly VisualElement combo;
         private readonly Label comboTitle;
@@ -41,18 +47,21 @@ namespace ConceptGames.FourMages
         private readonly Label resultsText;
         private readonly Button restart;
         private readonly IVisualElementScheduledItem comboFade;
+        private string practiceHint;
 
-        public BattleHudView(VisualElement root, HudTexts texts, SpellBook spells, LookConfig look, int waveCount, int ownSlot)
+        public BattleHudView(VisualElement root, HudTexts texts, SpellBook spells, LookConfig look, int ownSlot)
         {
             this.texts = texts;
             this.spells = spells;
             this.look = look;
-            this.waveCount = waveCount;
             this.ownSlot = ownSlot;
+            fade = root.Q("fade");
+            boss = root.Q("boss");
+            bossFill = root.Q("bossFill");
+            root.Q<Label>("bossName").text = texts.BossName;
             title = root.Q<Label>("title");
             subtitle = root.Q<Label>("subtitle");
             controls = root.Q<Label>("controls");
-            controls.text = texts.Controls;
             recipes = root.Q("recipes");
             top = root.Q("top");
             casting = root.Q("casting");
@@ -73,6 +82,7 @@ namespace ConceptGames.FourMages
             comboFade.Pause();
             PrepareParty(root);
             PrepareElements(root);
+            ShowButtons(null);
         }
 
         public event Action RestartRequested;
@@ -85,6 +95,25 @@ namespace ConceptGames.FourMages
                 RenderRow(i, viewModel.Party[i]);
             }
             RenderCasting(viewModel.Runes);
+        }
+
+        /// <param name="names">In the order of PadButtons. Null for mouse and keyboard.</param>
+        public void ShowButtons(string[] names)
+        {
+            bool isPad = names != null;
+            for (int i = 0; i < keys.Length; i++)
+            {
+                keys[i].text = isPad ? names[i] : texts.KeyOf((Element)i);
+            }
+            string start = isPad ? names[names.Length - 1] : texts.RestartKey;
+            controls.text = isPad ? string.Format(texts.PadControls, names) : texts.Controls;
+            restart.text = string.Format(texts.Restart, start);
+            string oldHint = practiceHint;
+            practiceHint = isPad ? string.Format(texts.PadPracticeHint, start) : texts.PracticeHint;
+            if (subtitle.text == oldHint)
+            {
+                subtitle.text = practiceHint;
+            }
         }
 
         public void Announce(in ComboViewModel announced)
@@ -131,6 +160,7 @@ namespace ConceptGames.FourMages
                 VisualElement key = root.Q($"key{i}");
                 RenderRune(key.Q("shape"), (Element)i);
                 nextSpells[i] = key.Q<Label>("next");
+                keys[i] = key.Q<Label>("key");
             }
             foreach (VisualElement recipe in recipes.Query(className: "recipe").ToList())
             {
@@ -182,19 +212,36 @@ namespace ConceptGames.FourMages
         {
             controls.EnableInClassList(HiddenClass, viewModel.Phase != BattlePhase.Practice);
             recipes.EnableInClassList(HiddenClass, viewModel.Phase != BattlePhase.Practice);
-            top.EnableInClassList(AsideClass, viewModel.Phase != BattlePhase.Practice);
+            bool isOnTheWay = viewModel.Phase == BattlePhase.Leaving || viewModel.Phase == BattlePhase.Travelling;
+            top.EnableInClassList(AsideClass, viewModel.Phase != BattlePhase.Practice && !isOnTheWay);
+            top.EnableInClassList(LowClass, isOnTheWay);
+            fade.EnableInClassList(DarkClass, viewModel.Phase == BattlePhase.Travelling);
+            bool hasBoss = viewModel.Level.BossPercent > 0;
+            boss.EnableInClassList(HiddenClass, !hasBoss);
+            combo.EnableInClassList(BelowBossClass, hasBoss);
+            bossFill.style.width = Length.Percent(viewModel.Level.BossPercent);
             switch (viewModel.Phase)
             {
                 case BattlePhase.Practice:
                     title.text = texts.PracticeTitle;
-                    subtitle.text = texts.PracticeHint;
+                    subtitle.text = practiceHint;
                     break;
                 case BattlePhase.Resting:
-                    title.text = texts.RestTitle;
-                    subtitle.text = string.Format(texts.WaveTitle, viewModel.Wave + 1, waveCount);
+                    title.text = viewModel.Level.Title;
+                    subtitle.text = string.Format(texts.WaveTitle, viewModel.Wave + 1, viewModel.Level.Waves);
+                    break;
+                case BattlePhase.Leaving:
+                case BattlePhase.Travelling:
+                    bool isChoice = viewModel.Level.Exits > 1;
+                    title.text = isChoice ? texts.ChooseTitle : texts.LeaveTitle;
+                    subtitle.text = isChoice ? texts.ChooseHint : texts.LeaveHint;
+                    break;
+                case BattlePhase.Fighting when hasBoss:
+                    title.text = texts.BossHint;
+                    subtitle.text = string.Format(texts.EnemiesLeft, viewModel.EnemiesLeft - 1);
                     break;
                 default:
-                    title.text = string.Format(texts.WaveTitle, viewModel.Wave, waveCount);
+                    title.text = string.Format(texts.WaveTitle, viewModel.Wave, viewModel.Level.Waves);
                     subtitle.text = string.Format(texts.EnemiesLeft, viewModel.EnemiesLeft);
                     break;
             }

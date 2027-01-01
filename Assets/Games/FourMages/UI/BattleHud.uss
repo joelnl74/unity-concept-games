@@ -5,6 +5,59 @@
     font-size: 30px;
 }
 
+.fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgb(12, 11, 20);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.35s;
+}
+
+.fade--dark {
+    opacity: 1;
+}
+
+.boss {
+    position: absolute;
+    top: 14px;
+    left: 0;
+    right: 0;
+    align-items: center;
+    text-shadow: 2px 2px 0 rgb(12, 11, 20);
+}
+
+.boss__name {
+    -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
+    color: rgb(255, 226, 150);
+    font-size: 48px;
+    padding: 0 24px;
+    background-color: rgba(12, 11, 20, 0.7);
+}
+
+.boss__bar {
+    width: 760px;
+    height: 30px;
+    padding: 6px;
+    background-image: url("../Art/HudBar.png");
+    -unity-slice-left: 3;
+    -unity-slice-right: 3;
+    -unity-slice-top: 3;
+    -unity-slice-bottom: 3;
+    -unity-slice-scale: 3px;
+}
+
+.boss__fill {
+    height: 100%;
+    background-image: url("../Art/HudFill.png");
+    -unity-background-image-tint-color: rgb(226, 214, 190);
+    transition-property: width;
+    transition-duration: 0.15s;
+}
+
 .recipes,
 .controls,
 .results__panel {
@@ -103,6 +156,10 @@
     -unity-text-align: upper-right;
 }
 
+.top--low {
+    top: 660px;
+}
+
 .results__title {
     -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
 }
@@ -135,6 +192,11 @@
 
 .combo--faded {
     opacity: 0;
+}
+
+/* The boss stands where the text would be */
+.combo--low {
+    top: 710px;
 }
 
 .combo__title {
@@ -176,7 +238,7 @@
 .controls {
     position: absolute;
     left: 20px;
-    bottom: 20px;
+    bottom: 170px;
     padding: 26px 32px;
 }
 

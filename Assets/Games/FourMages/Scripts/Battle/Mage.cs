@@ -37,6 +37,9 @@ namespace ConceptGames.FourMages
         public bool IsDodging => dodgingSeconds > 0f;
         public bool CanDodge => !IsDown && dodgeWaitSeconds <= 0f;
         public bool IsCasting => castingSeconds > 0f;
+
+        /// <summary>How far the cast is, 0 to 1.</summary>
+        public float CastShare => 1f - Mathf.Clamp01(castingSeconds / settings.CastSeconds);
         public bool CanCast => !IsDown && !IsCasting && !IsDodging;
 
         /// <summary>Stands in steam, so enemies cannot find this mage.</summary>
@@ -113,7 +116,16 @@ namespace ConceptGames.FourMages
             castingSeconds = settings.CastSeconds;
         }
 
-        public void Move(in MageCommand command, Vector2 arenaHalfSize, float deltaSeconds)
+        /// <summary>Puts the mage somewhere else at once, in a new room.</summary>
+        public void Place(Vector2 position)
+        {
+            Position = position;
+            PreviousPosition = position;
+            AimPoint = position + Vector2.up;
+            dodgingSeconds = 0f;
+        }
+
+        public void Move(in MageCommand command, Arena arena, float deltaSeconds)
         {
             PreviousPosition = Position;
             castingSeconds -= deltaSeconds;
@@ -132,9 +144,7 @@ namespace ConceptGames.FourMages
                 BeginDodge(direction);
             }
             Vector2 velocity = IsDodging ? dodgeDirection * settings.DodgeSpeed : direction * WalkingSpeed();
-            Vector2 limit = arenaHalfSize - Vector2.one * settings.Radius;
-            Vector2 next = Position + velocity * deltaSeconds;
-            Position = new Vector2(Mathf.Clamp(next.x, -limit.x, limit.x), Mathf.Clamp(next.y, -limit.y, limit.y));
+            Position = arena.KeepInside(Position + velocity * deltaSeconds, settings.Radius);
         }
 
         public void StandStill() => PreviousPosition = Position;

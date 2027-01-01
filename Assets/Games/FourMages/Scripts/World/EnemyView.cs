@@ -57,11 +57,12 @@ namespace ConceptGames.FourMages
             bool isWarning = enemy.WarningSeconds > 0f;
             ShowBody(enemy, isWarning);
             body.color = ColourOf(enemy);
-            warning.enabled = isWarning;
+            // The others have their own red area on the floor
+            warning.enabled = isWarning && enemy.IsWalker;
             // The mark steps aside, so that neither covers the other
             MoveMark(isWarning ? MarkBesideSign : 0f);
             warningSign.enabled = isWarning;
-            warningLine.enabled = isWarning;
+            warningLine.enabled = isWarning && enemy.IsWalker;
             mark.enabled = showsMark;
             markBar.enabled = showsMark;
             if (showsMark)
@@ -108,8 +109,25 @@ namespace ConceptGames.FourMages
             {
                 facing = step;
             }
+            if (isWarning && !enemy.IsWalker)
+            {
+                facing = enemy.AimDirection;
+            }
+            body.sprite = PickPose(enemy, isWarning, isWalking);
+        }
+
+        private Sprite PickPose(in Enemy enemy, bool isWarning, bool isWalking)
+        {
             WalkSheet sheet = look.OfEnemy(kind).Sheet;
-            body.sprite = isWarning ? sheet.PickActing(facing) : sheet.Pick(facing, isWalking, Time.time + walkOffset);
+            if (isWarning)
+            {
+                return enemy.Act == EnemyAct.Call ? sheet.PickCalling(facing) : sheet.PickActing(facing, 0f);
+            }
+            if (enemy.StrikeSeconds > 0f)
+            {
+                return sheet.PickStriking(facing, 1f - enemy.StrikeSeconds / EnemyCrowd.StrikeSeconds);
+            }
+            return sheet.Pick(facing, isWalking, Time.time + walkOffset);
         }
     }
 }

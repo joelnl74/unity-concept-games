@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ConceptGames.FourMages
 {
     /// <summary>
-    /// Lets the whole courtyard answer to the fight: big spells push the moon away and throw shadows, gates light up
+    /// Lets the whole room answer to the fight: big spells push the moon away and throw shadows, gates light up
     /// when enemies come. It carries no information of its own.
     /// </summary>
     public sealed class LightingView : MonoBehaviour
@@ -12,8 +12,6 @@ namespace ConceptGames.FourMages
         [SerializeField] private LightingConfig config;
         [SerializeField] private Moonlight moon;
         [SerializeField] private ThrownShadows shadows;
-        [SerializeField, Tooltip("One per door, in the order of the doors in SwarmConfig.")]
-        private GateLight[] gates;
         [SerializeField, Tooltip("Wide, weak lights. The oldest stops when a new one is needed.")]
         private FlashView[] washes;
         [SerializeField, Tooltip("One per mage: the light at its feet when it appears.")]
@@ -24,13 +22,15 @@ namespace ConceptGames.FourMages
         private Battle battle;
         private LookConfig look;
         private IReadOnlyList<FlashView> flashes;
+        private LevelView level;
         private int ownSlot;
         private int nextWash;
         private int nextMage;
         private float openingSeconds;
 
-        public void Init(Battle shownBattle, LookConfig lookConfig, int slot, IReadOnlyList<FlashView> spellFlashes)
+        public void Init(Battle shownBattle, LookConfig lookConfig, int slot, IReadOnlyList<FlashView> spellFlashes, LevelView levelView)
         {
+            level = levelView;
             battle = shownBattle;
             look = lookConfig;
             ownSlot = slot;
@@ -53,13 +53,18 @@ namespace ConceptGames.FourMages
                 {
                     Appear(happened.Slot);
                 }
+                else if (happened.Kind == BattleEventKind.RoomEntered)
+                {
+                    nextMage = 0;
+                    openingSeconds = 0f;
+                }
             }
         }
 
         /// <summary>An enemy came in here.</summary>
         public void ShowEntrance(Vector2 place)
         {
-            foreach (GateLight gate in gates)
+            foreach (GateLight gate in level.Current.Gates)
             {
                 if (Vector2.Distance(gate.Place, place) < config.GateReach)
                 {
@@ -80,7 +85,8 @@ namespace ConceptGames.FourMages
                 pillars[i].transform.localPosition = battle.Mages[i].Position;
                 pillars[i].Tick(deltaSeconds);
             }
-            for (int i = 0; i < gates.Length; i++)
+            IReadOnlyList<GateLight> gates = level.Current.Gates;
+            for (int i = 0; i < gates.Count; i++)
             {
                 gates[i].Tick(config, battle.IsNextDoor(i), deltaSeconds);
             }
@@ -131,7 +137,7 @@ namespace ConceptGames.FourMages
             AddAll(flashes);
             AddAll(mageFlashes);
             AddAll(washes);
-            foreach (GateLight gate in gates)
+            foreach (GateLight gate in level.Current.Gates)
             {
                 shadows.AddLight(new ShadowLight(gate.Place, config.GateReach * 2f, gate.Share));
             }

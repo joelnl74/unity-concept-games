@@ -6,6 +6,12 @@ namespace ConceptGames.FourMages
         public EnemyKindSettings Skeleton;
         public EnemyKindSettings Runner;
         public EnemyKindSettings Brute;
+        public EnemyKindSettings Archer;
+        public EnemyKindSettings Bomber;
+        public EnemyKindSettings Boss;
+        public BowSettings Bow;
+        public BombSettings Bomb;
+        public BossSettings BossAttacks;
         public float DummyHealth;
         public float SpeedSpread;
         public float Reach;
@@ -14,6 +20,17 @@ namespace ConceptGames.FourMages
         public float StaggerSpeed;
         public int AttackersPerMage;
 
+        /// <summary>From the end of an attack to the next warning, seconds.</summary>
+        public float WaitOf(EnemyKind kind)
+        {
+            return kind switch
+            {
+                EnemyKind.Archer => Bow.waitSeconds,
+                EnemyKind.Boss => BossAttacks.waitSeconds,
+                _ => AttackWaitSeconds
+            };
+        }
+
         /// <summary>A dummy has the body of a skeleton.</summary>
         public EnemyKindSettings Of(EnemyKind kind)
         {
@@ -21,6 +38,9 @@ namespace ConceptGames.FourMages
             {
                 EnemyKind.Runner => Runner,
                 EnemyKind.Brute => Brute,
+                EnemyKind.Archer => Archer,
+                EnemyKind.Bomber => Bomber,
+                EnemyKind.Boss => Boss,
                 _ => Skeleton
             };
         }

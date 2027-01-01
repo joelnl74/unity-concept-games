@@ -11,7 +11,8 @@ How we make a sprite or an effect, and why in this order. The rules every pictur
 5. **Movement.** Few clear poses. Check them side by side as a strip, then moving.
 6. **Effects as code.** Write the effect with [pixelfx](https://github.com/patch-gg/pixelfx), render all frames, look, correct, render again.
 7. **Test it in the game.** With a hundred skeletons, real light and the on-screen info. Most problems of this pass could only be seen there.
-8. **Somebody else looks.** A reviewer who did not make it gets a neutral set of pictures and answers questions ("where is your mage?", "what is about to hit you?"). No points: they say nothing. A word from a player counts for more than a reviewer.
+8. **After a generator, always a clean-up round by hand.** Bring the colours to our palette, line up the feet, draw the outline again, take out loose pixels, mend hands and faces. Then look at it again in the game.
+9. **Somebody else looks.** A reviewer who did not make it gets a neutral set of pictures and answers questions ("where is your mage?", "what is about to hit you?"). No points: they say nothing. A word from a player counts for more than a reviewer.
 
 ## Tools
 
@@ -19,6 +20,7 @@ How we make a sprite or an effect, and why in this order. The rules every pictur
 |---|---|---|
 | [Aseprite](https://www.aseprite.org) with the `aseprite-ai-artist` plugin | Editing and checking figures | Own licence each |
 | [pixelfx](https://github.com/patch-gg/pixelfx), commit `5294518` | All spell effects | MIT |
+| [PixelLab](https://www.pixellab.ai/docs) | Large figures that move (the boss), and many designs to choose from. Small figures are drawn here, so that the body stays exactly the same in every frame | Own terms, see [ART_SOURCES.md](ART_SOURCES.md) |
 | Python with Pillow | Figures, courtyard, interface | Open source |
 
 Looked at and not installed: [pixel-plugin](https://github.com/willibrandon/pixel-plugin) and [OpenScale](https://github.com/OpenScaleOrg/Aseprite-Plugin) (do what we already have), [aseprite-mcp by HaktanSaglam](https://github.com/HaktanSaglam/aseprite-mcp) (licence forbids selling).
@@ -32,6 +34,8 @@ Everything is in `Art/FourMages`. Run from the repo root and copy the result to 
 | Folder or file | Makes | Command |
 |---|---|---|
 | `characters` | Mages, skeletons, portraits, marks, dummy | `py Art/FourMages/characters/scripts/build.py <output>` |
+| `figures` | Casts, skeleton swing, archer, bomber, boss | `py Art/FourMages/figures/build.py <output> <folder with the current pictures>` |
+| `rooms` | Graveyard, chapel, boss hall, doors, signs, pillars, gravestones, falling bones (`bonedrop.py`) | `py Art/FourMages/rooms/build.py <output> <folder with the current pictures>` |
 | `places` | Courtyard and everything around it, lanterns, ravens, ghost lights, flags, water, rune circles, warnings, interface, particles | `py Art/FourMages/places/make_places.py Art/FourMages/Sources <output>` |
 | `effects` | All 42 effect strips | `node Art/FourMages/effects/build.mjs`, see the top of the file |
 | `extras.py` | Light beam, gate light, light on a mage who appears, mist, warning lines and sign | `py Art/FourMages/extras.py <folder with WarningFloor.png> <output>` |

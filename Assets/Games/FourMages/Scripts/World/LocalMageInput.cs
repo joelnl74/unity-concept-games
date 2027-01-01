@@ -12,23 +12,37 @@ namespace ConceptGames.FourMages
     public sealed class LocalMageInput : MonoBehaviour
     {
         private const int LongestQueue = 8;
-        private const float StickAimMetres = 7f;
-        private const float StickDeadZone = 0.3f;
+        private const string StartAction = "Start";
+        private const string PauseAction = "Pause";
+        private const string BackAction = "Back";
+        private const string PointerAction = "Pointer";
+        /// <summary>A mouse that lies still may tremble this much, pixels.</summary>
+        private const float PointerRest = 3f;
 
         [SerializeField] private InputActionAsset controls;
         [SerializeField] private Camera view;
+        [SerializeField] private PadAimConfig padAim;
 
         private readonly Queue<Press> presses = new Queue<Press>(LongestQueue);
         private InputActionMap map;
         private InputAction move;
         private InputAction aimStick;
         private InputAction pointer;
-        private Vector2 lastPointer;
-        private Vector2 stickDirection = Vector2.up;
-        private bool isAimingWithStick;
+        private Vector2? lastPointer;
+        private PadAim aim;
+        private int lastPauseFrame = -1;
 
         /// <summary>The key to start the swarm was pressed.</summary>
         public event Action StartRequested;
+
+        /// <summary>Open the menu, or close what is open.</summary>
+        public event Action PauseRequested;
+
+        /// <summary>You changed between a controller and mouse and keyboard.</summary>
+        public event Action DeviceChanged;
+
+        /// <summary>The controller you play with. Null with mouse and keyboard.</summary>
+        public Gamepad Pad { get; private set; }
 
         private enum Press
         {
@@ -47,7 +61,9 @@ namespace ConceptGames.FourMages
             map = controls.FindActionMap("Mage", true);
             move = map.FindAction("Move", true);
             aimStick = map.FindAction("AimStick", true);
-            pointer = map.FindAction("Pointer", true);
+            pointer = map.FindAction(PointerAction, true);
+            aim = new PadAim(padAim.ToSettings());
+            Pad = FindPadInUse();
         }
 
         private void OnEnable()
@@ -62,10 +78,33 @@ namespace ConceptGames.FourMages
             map.Disable();
         }
 
-        /// <summary>The command for the next step of the fight. Takes one press out of the line.</summary>
-        public MageCommand NextCommand(Mage mage)
+        // After a new start of the scene you still hold the same thing
+        private static Gamepad FindPadInUse()
         {
-            var command = new MageCommand { Move = move.ReadValue<Vector2>(), AimPoint = FindAimPoint(mage.Position) };
+            Gamepad pad = Gamepad.current;
+            if (pad == null || PadButtons.IsSteamDeck)
+            {
+                return pad;
+            }
+            double others = Math.Max(Keyboard.current?.lastUpdateTime ?? 0d, Mouse.current?.lastUpdateTime ?? 0d);
+            return pad.lastUpdateTime > others ? pad : null;
+        }
+
+        private void Use(Gamepad pad)
+        {
+            if (pad == Pad)
+            {
+                return;
+            }
+            Pad = pad;
+            DeviceChanged?.Invoke();
+        }
+
+        /// <summary>The command for the next step of the fight. Takes one press out of the line.</summary>
+        public MageCommand NextCommand(Mage mage, EnemyCrowd crowd)
+        {
+            Vector2 walk = move.ReadValue<Vector2>();
+            var command = new MageCommand { Move = walk, AimPoint = FindAimPoint(mage, crowd, walk) };
             if (presses.Count == 0)
             {
                 return command;
@@ -103,36 +142,52 @@ namespace ConceptGames.FourMages
 
         private void OnAction(InputAction.CallbackContext context)
         {
-            if (!context.performed || ConceptRuntime.Paused)
+            if (!context.performed)
             {
                 return;
             }
-            if (context.action.name == "Start")
+            string action = context.action.name;
+            if (action != PointerAction)
+            {
+                Use(context.control.device as Gamepad);
+            }
+            bool isPaused = ConceptRuntime.Paused;
+            if (action == PauseAction || (isPaused && (action == BackAction || (action == StartAction && Pad != null))))
+            {
+                lastPauseFrame = Time.frameCount;
+                PauseRequested?.Invoke();
+                return;
+            }
+            // The button that closed the menu does nothing else
+            if (isPaused || lastPauseFrame == Time.frameCount)
+            {
+                return;
+            }
+            if (action == StartAction)
             {
                 StartRequested?.Invoke();
                 return;
             }
-            if (presses.Count < LongestQueue && Enum.TryParse(context.action.name, out Press press))
+            if (presses.Count < LongestQueue && Enum.TryParse(action, out Press press))
             {
                 presses.Enqueue(press);
             }
         }
 
-        private Vector2 FindAimPoint(Vector2 from)
+        private Vector2 FindAimPoint(Mage mage, EnemyCrowd crowd, Vector2 walk)
         {
-            Vector2 stick = aimStick.ReadValue<Vector2>();
             Vector2 pointed = pointer.ReadValue<Vector2>();
-            if (stick.magnitude > StickDeadZone)
+            if (lastPointer.HasValue && (pointed - lastPointer.Value).magnitude > PointerRest)
             {
-                stickDirection = stick.normalized;
-                isAimingWithStick = true;
+                Use(null);
             }
-            else if (pointed != lastPointer)
+            if (!lastPointer.HasValue || Pad == null || (pointed - lastPointer.Value).magnitude > PointerRest)
             {
-                isAimingWithStick = false;
+                lastPointer = pointed;
             }
-            lastPointer = pointed;
-            return isAimingWithStick ? from + stickDirection * StickAimMetres : (Vector2)view.ScreenToWorldPoint(pointed);
+            return Pad != null
+                ? aim.Find(crowd, mage, aimStick.ReadValue<Vector2>(), walk)
+                : (Vector2)view.ScreenToWorldPoint(pointed);
         }
     }
 }

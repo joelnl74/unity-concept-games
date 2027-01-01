@@ -13,6 +13,12 @@ namespace ConceptGames.FourMages
         MageFell,
         MageRevived,
         WaveStarted,
+
+        /// <summary>An attack with a place on the floor came down.</summary>
+        ThreatLanded,
+        ArrowShot,
+        RoomCleared,
+        RoomEntered,
         Won,
         Lost
     }

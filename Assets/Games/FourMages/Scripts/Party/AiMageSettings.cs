@@ -26,6 +26,10 @@ namespace ConceptGames.FourMages
         public float LookAheadMetres;
         public float DecideSeconds;
         public float DangerWeight;
+        public float ThreatRoom;
+        public float ThreatWeight;
+        public float ThreatNoticeSeconds;
+        public int BossWorth;
         public float WallWeight;
         public float RoomWeight;
         public float AimLineWeight;

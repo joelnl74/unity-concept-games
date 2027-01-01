@@ -31,21 +31,49 @@ Three different elements give a big spell. It takes longer to type and lands a l
 
 The same element three times is the largest version of that element.
 
-The practice yard has dummies and no danger. Press Enter for five waves, up to 110 enemies at once. Runners are fast and weak, brutes slow and strong. At most three attack one mage at a time, and each shows a red warning first. A fallen mage gets up when a friend stands beside them for three seconds. The fight is lost when all four are down.
+## The level
+
+The practice yard has dummies and no danger. Press Enter (Start on a controller) to start the level: three rooms, about four minutes.
+
+1. **Courtyard.** Three waves of skeletons. Then two doors open and you choose.
+2. **Graveyard** (left, archers) or **chapel** (right, bombers). Three waves, up to 110 enemies at once, and things on the floor to walk around.
+3. **Hall of the Bone Warden.** The boss, and the skeletons it calls.
+
+Walk into the light of an open door to go on. The others come along, everybody is healed, and who was down gets up.
+
+| Enemy | What it does | What you do |
+|---|---|---|
+| Skeleton | Walks up and hits | Keep away, group them |
+| Runner | Fast and weak | The same, sooner |
+| Brute | Slow and strong | Step back when it lifts its arms |
+| Archer (graveyard) | Aims along a red line, a few at a time | Step out of the line |
+| Bomber (chapel) | Lights its fuse beside you and blows up, skeletons around it too | Walk away from it, or beat it between the others |
+| The Bone Warden | Slams a wedge in front of it; drops bones on a circle under each mage; calls twelve skeletons, twice | Step out of the red |
+
+At most three attack one mage at a time. Everything that will hurt shows red on the floor first. A fallen mage gets up when a friend stands beside them for three seconds. The fight is lost when all four are down.
+
+It is the first level, so it is meant to be won by somebody who joins in: in 30 simulated levels every player who joined in won, in three to five and a half minutes; a player who does nothing loses.
 
 ## Controls
 
-| Input | Gamepad | Action |
+| Mouse and keyboard | Controller | Action |
 |---|---|---|
-| WASD, mouse | Left and right stick | Move and aim |
-| Q, E, R, F | A, B, X, Y | Fire, Water, Storm, Earth |
+| WASD | Left stick | Move |
+| Mouse | Right stick, or let go of it | Aim |
+| Q, E, R, F | A, B, X, Y, or the D-pad: down, right, left, up | Fire, Water, Storm, Earth |
 | Left click | Right trigger | Cast where you aim |
 | Right click | Right bumper | Cast around you |
-| Space | Left trigger | Dodge |
-| Middle click | Left bumper | Point out an enemy, so the others aim at it |
+| Space | Left trigger, or press the left stick | Dodge |
+| Middle click | Left bumper, or press the right stick | Point out an enemy, so the others aim at it |
 | Enter | Start | Start the swarm, or play again |
-| Esc | | Pause |
+| Esc | View, or Start during a fight | Menu. B goes back |
 | F3 | | Debug panel: start the swarm, hurt or heal your mage, counts of every combo |
+
+**Aiming with a controller.** Push the right stick and you aim at an enemy in that direction. Let go and the aim stays on a good target by itself: the enemy you picked, a friend's mark you can finish, or the nearest. So your right thumb is free for A, B, X and Y. To keep aiming by hand, type with the D-pad. The numbers are in `PadAimConfig`.
+
+The names on screen follow what you hold: keys, Xbox buttons or PlayStation buttons. They change as soon as you press something on the other one.
+
+**Steam Deck.** Add `FourMages.exe` to Steam as a non-Steam game and choose Proton under Compatibility. The game shows the button names of the Deck. Tip: give the four back buttons A, B, X and Y in the controller settings of Steam, then you can type with your fingers and keep both thumbs on the sticks. The whole level was played with a simulated controller at the size of its screen (1280 x 800) and everything stays on screen; it has not been on a real Steam Deck yet.
 
 ## The AI mages
 
@@ -53,7 +81,7 @@ They use the same commands as a player, at human typing speed and with imperfect
 
 - They look at where you aim and put marks there for you to finish. An enemy you point out always comes first.
 - They leave a mark to you until it is almost gone and only then finish it themselves.
-- They stand around you with room between them, and step away from walls and warnings.
+- They stand around you with room between them, walk around gravestones and pillars, and step out of most red areas in time.
 - They rest between spells, so they cannot beat the swarm without you.
 
 ## Tuning
@@ -64,9 +92,11 @@ Every number and text is in `Assets/Games/FourMages/Config`:
 |---|---|
 | `SpellBook` | Name, damage, size and timing of each spell |
 | `ComboConfig` | How long a mark lasts, how much stronger a shared combo is |
-| `SwarmConfig` | The waves, doors and dummies |
-| `EnemyConfig`, `MageConfig` | Health, speed, damage, dodge, getting up |
+| `SwarmConfig` | The rooms: size, doors, obstacles, waves, which room is behind which exit; the dummies |
+| `EnemyConfig` | Health, speed and damage of each enemy; `Bow` for the archer, `Bomb` for the bomber, `Boss` for the three attacks of the boss |
+| `MageConfig` | Health, speed, dodge, getting up |
 | `AiMageConfig` | Typing speed, aim, how long they leave a mark to you |
+| `PadAimConfig` | How a controller picks what you aim at |
 | `EffectsConfig` | How many particles, how much light and how much camera shake each event gives. `Shake Per Metre` 0 turns shaking off |
 | `LightingConfig` | How far the moon dims for a big spell, the shadows that spells throw, the light of the gates, how the mages appear. `Darkness` and `Shadow Strength` 0 turn those off |
 | `FourMagesMood` | Glow, contrast and dark edges of the picture |
@@ -74,10 +104,10 @@ Every number and text is in `Assets/Games/FourMages/Config`:
 
 ## Code
 
-`Scripts/Battle`, `Scripts/Magic` and `Scripts/Party` are the rules in plain C#: no scene, no time of their own, one `MageCommand` per mage per step. That is what makes it possible to test whole fights, and it is the shape online play needs later. `Scripts/World` draws the fight, `Scripts/Effects` adds particles, light and shake and never carries information of its own, `Scripts/Lighting` lets the whole courtyard answer to big spells and shows at which gate the next wave comes in, `Scripts/Hud` is the on-screen info (presenter with a passive view).
+`Scripts/Battle`, `Scripts/Magic` and `Scripts/Party` are the rules in plain C#: no scene, no time of their own, one `MageCommand` per mage per step. That is what makes it possible to test whole fights, and it is the shape online play needs later. `Scripts/World` draws the fight, `Scripts/Rooms` shows the room you are in and its exits, `Scripts/Effects` adds particles, light and shake and never carries information of its own, `Scripts/Lighting` lets the whole courtyard answer to big spells and shows at which gate the next wave comes in, `Scripts/Hud` is the on-screen info (presenter with a passive view).
 
 The colour of a mage follows from the slot its peer ID gets (`PlayerSlots`), so every player sees the same colours.
 
 ## Not in this build
 
-Online play, friendly fire, shields, knight and archer, tank and melee roles, weapons, the boss, upgrades, sound and final art.
+Online play, friendly fire, shields, knight and archer, tank and melee roles, weapons, more levels, upgrades and talents, sound and final art.

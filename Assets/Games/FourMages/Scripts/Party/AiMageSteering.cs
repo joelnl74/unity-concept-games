@@ -4,7 +4,7 @@ namespace ConceptGames.FourMages
 {
     /// <summary>
     /// Where an AI mage walks. It looks at sixteen directions and at standing still, and takes the best place:
-    /// away from skeletons and walls, not on top of a friend, not in the way of the player's aim, and not too
+    /// out of a red area, away from skeletons and walls, not on top of a friend, not in the way of the player's aim, and not too
     /// far from the player. A fallen friend goes before all of that.
     /// </summary>
     public sealed class AiMageSteering
@@ -13,6 +13,8 @@ namespace ConceptGames.FourMages
         private const float CloseEnough = 1f;
         private const float TurnCost = 0.08f;
         private const float SmallestGain = 0.05f;
+        private const float BodyRadius = 0.5f;
+        private const float LastMomentSeconds = 0.3f;
 
         private readonly AiMageSettings settings;
         private readonly Mage self;
@@ -29,13 +31,13 @@ namespace ConceptGames.FourMages
 
         public Vector2 Steer(Battle battle, float deltaSeconds)
         {
-            WantsToDodge = self.CanDodge && CountBeside(battle) >= settings.DodgeCrowd;
+            WantsToDodge = self.CanDodge && (CountBeside(battle) >= settings.DodgeCrowd || IsAboutToBeHit(battle));
             Mage fallen = FindFallenToHelp(battle);
             if (fallen != null)
             {
                 Vector2 toFallen = fallen.Position - self.Position;
                 WantsToDodge &= toFallen.magnitude > CloseEnough;
-                return toFallen.magnitude > CloseEnough ? toFallen.normalized : Vector2.zero;
+                return toFallen.magnitude > CloseEnough ? WalkAround(battle, toFallen.normalized) : Vector2.zero;
             }
             waitSeconds -= deltaSeconds;
             if (waitSeconds <= 0f)
@@ -43,8 +45,10 @@ namespace ConceptGames.FourMages
                 waitSeconds = settings.DecideSeconds;
                 direction = PickDirection(battle);
             }
-            return direction;
+            return WalkAround(battle, direction);
         }
+
+        private Vector2 WalkAround(Battle battle, Vector2 wanted) => battle.Arena.WalkAround(self.Position, wanted, BodyRadius);
 
         private Vector2 PickDirection(Battle battle)
         {
@@ -69,7 +73,8 @@ namespace ConceptGames.FourMages
 
         private float CostOf(Battle battle, Mage leader, Vector2 place)
         {
-            float cost = settings.DangerWeight * DangerAt(battle, place) + settings.WallWeight * WallAt(battle.ArenaHalfSize, place);
+            float cost = settings.DangerWeight * DangerAt(battle, place) + settings.WallWeight * WallAt(battle.ArenaHalfSize, place) +
+                settings.ThreatWeight * ThreatAt(battle, place);
             foreach (Mage other in battle.Mages)
             {
                 if (other == self || other.IsDown)
@@ -107,6 +112,37 @@ namespace ConceptGames.FourMages
                 }
             }
             return danger;
+        }
+
+        /// <summary>0 outside every red area, more the longer the way out of it is.</summary>
+        private float ThreatAt(Battle battle, Vector2 place)
+        {
+            float worst = 0f;
+            Threat[] threats = battle.Threats;
+            for (int i = 0; i < threats.Length; i++)
+            {
+                ref readonly Threat threat = ref threats[i];
+                bool isSeen = threat.IsActive && !threat.IsHarmless &&
+                    threat.TotalSeconds - threat.RemainingSeconds >= settings.ThreatNoticeSeconds;
+                if (isSeen)
+                {
+                    float depth = threat.DepthAt(place, settings.ThreatRoom);
+                    worst = Mathf.Max(worst, depth > 0f ? 0.5f + depth : 0f);
+                }
+            }
+            return worst;
+        }
+
+        private bool IsAboutToBeHit(Battle battle)
+        {
+            foreach (Threat threat in battle.Threats)
+            {
+                if (threat.IsActive && !threat.IsHarmless && threat.RemainingSeconds < LastMomentSeconds && threat.Covers(self.Position, 0f))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private float WallAt(Vector2 arenaHalfSize, Vector2 place)

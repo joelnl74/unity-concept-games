@@ -34,15 +34,45 @@ MonoBehaviour:
     Dodge: Space
 
     Point at an enemy: middle click'
-  restTitle: Get ready
+  padPracticeHint: 'Your friends mark the dummies. Hit a mark with a different element to finish it together.
+
+    Press {0} when you are ready for the swarm.'
+  padControls: 'Move: left stick
+
+    Aim: right stick, or let go and it aims for you
+
+    Type up to three elements: {0} {1} {2} {3}, or the D-pad
+
+    Cast where you aim: {4}
+
+    Cast around you: {5}
+
+    Dodge: {6}
+
+    Point at an enemy: {7}'
+  keyNames:
+  - Q
+  - E
+  - R
+  - F
   waveTitle: Wave {0} of {1}
   enemiesLeft: 'Skeletons left: {0}'
+  chooseTitle: Choose a door
+  chooseHint: 'Left, the graveyard: archers.
+
+    Right, the chapel: bombers.'
+  leaveTitle: The door is open
+  leaveHint: Walk into the light.
+  bossName: The Bone Warden
+  bossHint: Step out of the red
   chargedSpell: Strong {0}
   foreseen: '{0} with {1}'
   comboTitle: '{0}!'
   comboCredits: '{0} + {1}'
   comboCreditsWithMarks: '{0} + {1}, {2} marks'
-  wonTitle: The swarm is beaten
+  wonTitle: The Bone Warden is beaten
+  restart: Play again ({0})
+  restartKey: Enter
   lostTitle: All four mages are down
   results: 'Friends'' marks you finished: {0}
 

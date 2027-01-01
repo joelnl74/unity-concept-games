@@ -2,14 +2,14 @@ using UnityEngine;
 
 namespace ConceptGames.FourMages
 {
-    /// <summary>The place and the waves, as the rules use them.</summary>
+    /// <summary>The rooms and what is the same in all of them, as the rules use them.</summary>
     public struct SwarmSettings
     {
-        public Vector2 ArenaHalfSize;
-        public Vector2[] Doors;
+        public RoomSettings[] Rooms;
         public float DoorSpread;
         public Vector2[] Dummies;
         public float RestSeconds;
-        public SwarmWave[] Waves;
+        public float ExitReach;
+        public float TravelSeconds;
     }
 }

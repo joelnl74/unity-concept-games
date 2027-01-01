@@ -15,20 +15,30 @@ namespace ConceptGames.FourMages.Tests
         private readonly AiMageSteering steering;
         private readonly Mage self;
         private readonly bool usesCombos;
+        private readonly int exitChoice;
         private float waitSeconds;
         private bool hasTyped;
 
-        public ScriptedPlayer(in AiMageSettings settings, Mage self, bool usesCombos)
+        /// <param name="exitChoice">Which exit it takes when there is a choice.</param>
+        public ScriptedPlayer(in AiMageSettings settings, Mage self, bool usesCombos, int exitChoice)
         {
             steering = new AiMageSteering(settings, self);
             this.self = self;
             this.usesCombos = usesCombos;
+            this.exitChoice = exitChoice;
         }
 
         public MageCommand Think(Battle battle, float deltaSeconds)
         {
             var command = new MageCommand { AimPoint = self.AimPoint, Move = steering.Steer(battle, deltaSeconds) };
             command.Dodge = steering.WantsToDodge;
+            if (battle.Phase == BattlePhase.Leaving)
+            {
+                RoomExit[] exits = battle.Room.exits;
+                Vector2 exit = exits[exitChoice % exits.Length].place;
+                command.Move = battle.Arena.WalkAround(self.Position, (exit - self.Position).normalized, 0.5f);
+                return command;
+            }
             waitSeconds -= deltaSeconds;
             int target = FindTarget(battle);
             if (target < 0 || self.IsDown)

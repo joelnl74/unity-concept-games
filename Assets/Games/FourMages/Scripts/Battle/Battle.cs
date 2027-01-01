@@ -18,8 +18,12 @@ namespace ConceptGames.FourMages
         private readonly BattleSettings settings;
         private readonly List<BattleEvent> events = new List<BattleEvent>(512);
         private readonly SpellField spells;
+        private readonly ThreatField threats;
+        private readonly Arena arena;
         private readonly WaveDirector waves;
         private float restSeconds;
+        private float travelSeconds;
+        private int nextRoom;
 
         /// <param name="humanSlots">Which of the four mages are players. The computer plays the others.</param>
         public Battle(BattleSettings settings, IReadOnlyList<int> humanSlots, int seed)
@@ -27,16 +31,20 @@ namespace ConceptGames.FourMages
             this.settings = settings;
             var random = new System.Random(seed);
             Score = new BattleScore();
+            arena = new Arena(Room);
             Mages = new Mage[PartySize];
             for (int i = 0; i < PartySize; i++)
             {
-                var place = new Vector2((i - 1.5f) * PartySpacing, -3f);
-                Mages[i] = new Mage(i, Contains(humanSlots, i), settings.Mage, place);
+                Mages[i] = new Mage(i, Contains(humanSlots, i), settings.Mage, EntranceOf(Room, i));
             }
-            Crowd = new EnemyCrowd(settings.Enemy, settings.Swarm.ArenaHalfSize, Score, random);
+            Crowd = new EnemyCrowd(settings.Enemy, arena, Score, random);
             Crowd.MageHit += OnMageHit;
+            Crowd.Died += OnEnemyDied;
+            threats = new ThreatField(settings.Enemy, arena, Crowd, events);
+            threats.MageHit += OnMageHit;
             spells = new SpellField(settings, Crowd, Mages, Score, events, random);
-            waves = new WaveDirector(settings.Swarm, Crowd, random);
+            waves = new WaveDirector(Room, settings.Swarm.DoorSpread, Crowd, random);
+            Crowd.Use(new EnemyMinds(settings.Enemy, arena, Crowd, threats, waves, random));
             foreach (Vector2 dummy in settings.Swarm.Dummies)
             {
                 Crowd.TrySpawn(dummy, EnemyKind.Dummy);
@@ -53,13 +61,31 @@ namespace ConceptGames.FourMages
         public IReadOnlyList<BattleEvent> Events => events;
         public SpellFlight[] Flights => spells.Flights;
         public SpellZone[] Zones => spells.Zones;
-        public Vector2 ArenaHalfSize => settings.Swarm.ArenaHalfSize;
+        public Threat[] Threats => threats.Threats;
+        public ArrowFlight[] Arrows => threats.Arrows;
+        public Arena Arena => arena;
+        public Vector2 ArenaHalfSize => arena.HalfSize;
 
-        /// <summary>From 1. 0 before the first wave.</summary>
+        /// <summary>The room the fight is in, counted from 0.</summary>
+        public int RoomNumber { get; private set; }
+        public RoomSettings Room => settings.Swarm.Rooms[RoomNumber];
+
+        /// <summary>Waves that have begun in all rooms together.</summary>
+        public int WavesBegun { get; private set; }
+
+        /// <summary>In this room, from 1. 0 before the first wave.</summary>
         public int WaveNumber => waves.Current + 1;
         public int WaveCount => waves.Count;
         public int EnemiesLeft => waves.Remaining;
         public bool IsOver => Phase == BattlePhase.Won || Phase == BattlePhase.Lost;
+
+        /// <summary>False when there is no boss.</summary>
+        public bool TryGetBossHealth(out float share)
+        {
+            int index = Crowd.FindBoss();
+            share = index >= 0 ? Crowd.Enemies[index].Health / settings.Enemy.Boss.health : 0f;
+            return index >= 0;
+        }
 
         /// <summary>The last spell that two mages finished together. Look at <see cref="PartyComboCount"/> to see that it is a new one.</summary>
         public BattleEvent LatestPartyCombo { get; private set; }
@@ -101,6 +127,7 @@ namespace ConceptGames.FourMages
                 TickMage(Mages[i], commands[i], deltaSeconds);
             }
             spells.Tick(deltaSeconds);
+            threats.Tick(Mages, deltaSeconds);
             Crowd.Tick(Mages, deltaSeconds);
             TickRevives(deltaSeconds);
             TickPhase(deltaSeconds);
@@ -144,7 +171,7 @@ namespace ConceptGames.FourMages
 
         private void TickMage(Mage mage, in MageCommand command, float deltaSeconds)
         {
-            mage.Move(command, ArenaHalfSize, deltaSeconds);
+            mage.Move(command, arena, deltaSeconds);
             if (mage.IsDown)
             {
                 return;
@@ -217,6 +244,20 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
+            if (Phase == BattlePhase.Leaving)
+            {
+                TryLeave();
+                return;
+            }
+            if (Phase == BattlePhase.Travelling)
+            {
+                travelSeconds -= deltaSeconds;
+                if (travelSeconds <= 0f)
+                {
+                    EnterRoom(nextRoom);
+                }
+                return;
+            }
             Score.AddFightTime(deltaSeconds);
             if (IsEveryoneDown())
             {
@@ -229,6 +270,7 @@ namespace ConceptGames.FourMages
                 if (restSeconds <= 0f)
                 {
                     waves.BeginNext();
+                    WavesBegun++;
                     Phase = BattlePhase.Fighting;
                     events.Add(new BattleEvent { Kind = BattleEventKind.WaveStarted });
                 }
@@ -244,7 +286,55 @@ namespace ConceptGames.FourMages
                 Rest();
                 return;
             }
-            End(BattlePhase.Won, BattleEventKind.Won);
+            threats.Clear();
+            if (Room.exits == null || Room.exits.Length == 0)
+            {
+                End(BattlePhase.Won, BattleEventKind.Won);
+                return;
+            }
+            GetEveryoneUp(1f);
+            Phase = BattlePhase.Leaving;
+            events.Add(new BattleEvent { Kind = BattleEventKind.RoomCleared });
+        }
+
+        /// <summary>The first player at an exit decides for everybody.</summary>
+        private void TryLeave()
+        {
+            foreach (Mage mage in Mages)
+            {
+                foreach (RoomExit exit in Room.exits)
+                {
+                    if (mage.IsHuman && (mage.Position - exit.place).sqrMagnitude <= settings.Swarm.ExitReach * settings.Swarm.ExitReach)
+                    {
+                        nextRoom = exit.room;
+                        travelSeconds = settings.Swarm.TravelSeconds;
+                        Phase = BattlePhase.Travelling;
+                        return;
+                    }
+                }
+            }
+        }
+
+        private void EnterRoom(int room)
+        {
+            RoomNumber = room;
+            arena.Enter(Room);
+            waves.Enter(Room);
+            Crowd.Clear();
+            spells.Clear();
+            threats.Clear();
+            PointedOut = default;
+            foreach (Mage mage in Mages)
+            {
+                mage.Place(EntranceOf(Room, mage.Slot));
+            }
+            events.Add(new BattleEvent { Kind = BattleEventKind.RoomEntered });
+            Rest();
+        }
+
+        private static Vector2 EntranceOf(in RoomSettings room, int slot)
+        {
+            return room.entrance + Vector2.right * ((slot - (PartySize - 1) * 0.5f) * PartySpacing);
         }
 
         /// <summary>Between two waves everybody gets up and catches their breath.</summary>
@@ -252,13 +342,18 @@ namespace ConceptGames.FourMages
         {
             Phase = BattlePhase.Resting;
             restSeconds = settings.Swarm.RestSeconds;
+            GetEveryoneUp(settings.Mage.WaveHealShare);
+        }
+
+        private void GetEveryoneUp(float healShare)
+        {
             foreach (Mage mage in Mages)
             {
                 if (mage.IsDown)
                 {
                     mage.StandUp(settings.Mage.RevivedHealthShare);
                 }
-                mage.Heal(settings.Mage.WaveHealShare);
+                mage.Heal(healShare);
             }
         }
 
@@ -288,6 +383,23 @@ namespace ConceptGames.FourMages
                 {
                     LatestPartyCombo = happened;
                 }
+            }
+        }
+
+        private void OnEnemyDied(int index)
+        {
+            Enemy enemy = Crowd.Enemies[index];
+            events.Add(new BattleEvent { Kind = BattleEventKind.EnemyDied, Enemy = enemy.Kind, To = enemy.Position });
+            if (enemy.Kind == EnemyKind.Bomber)
+            {
+                threats.BlowUp(enemy.Position);
+            }
+            else if (enemy.Kind == EnemyKind.Boss)
+            {
+                // Without it the others fall apart
+                waves.StopWave();
+                threats.Clear();
+                Crowd.BeatAll();
             }
         }
 

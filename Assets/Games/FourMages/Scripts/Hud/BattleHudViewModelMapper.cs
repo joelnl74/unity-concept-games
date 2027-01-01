@@ -10,8 +10,15 @@ namespace ConceptGames.FourMages
             var party = new PartyViewModel(
                 MapRow(battle.Mages[0]), MapRow(battle.Mages[1]), MapRow(battle.Mages[2]), MapRow(battle.Mages[3]));
             return new BattleHudViewModel(
-                battle.Phase, battle.WaveNumber, battle.EnemiesLeft, party, MapRunes(battle, battle.Mages[ownSlot]),
+                battle.Phase, MapLevel(battle), battle.WaveNumber, battle.EnemiesLeft, party, MapRunes(battle, battle.Mages[ownSlot]),
                 battle.PartyComboCount);
+        }
+
+        private static LevelViewModel MapLevel(Battle battle)
+        {
+            RoomSettings room = battle.Room;
+            int boss = battle.TryGetBossHealth(out float share) ? Mathf.CeilToInt(share * 100f) : 0;
+            return new LevelViewModel(room.title, battle.WaveCount, room.exits?.Length ?? 0, boss);
         }
 
         public static ComboViewModel MapCombo(in BattleEvent combo)

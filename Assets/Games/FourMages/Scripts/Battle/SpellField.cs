@@ -148,6 +148,13 @@ namespace ConceptGames.FourMages
             }
         }
 
+        /// <summary>Nothing of a fight comes along to the next room.</summary>
+        public void Clear()
+        {
+            System.Array.Clear(flights, 0, flights.Length);
+            System.Array.Clear(zones, 0, zones.Length);
+        }
+
         public float RadiusOf(in SpellRecipe recipe) => spells[(int)recipe.Spell].Radius * SizeOf(recipe);
 
         private static float DistanceOf(in SpellSettings settings, Vector2 toAim)
@@ -256,7 +263,7 @@ namespace ConceptGames.FourMages
                 // Each one in the zone gets the same chance, without a list
                 struck = zone.StrikesPerSecond > 0f && random.Next(standing) == 0 ? i : struck;
                 crowd.SlowDown(i, zone.SpeedShare);
-                Hurt(i, zone.DamagePerSecond * deltaSeconds, zone.OwnerSlot);
+                crowd.Hurt(i, zone.DamagePerSecond * deltaSeconds);
             }
             TickStrikes(ref zone, struck, deltaSeconds);
         }
@@ -278,7 +285,7 @@ namespace ConceptGames.FourMages
                 From = place + Vector2.up * StrikeHeight,
                 To = place
             });
-            Hurt(struck, zone.StrikeDamage, zone.OwnerSlot);
+            crowd.Hurt(struck, zone.StrikeDamage);
         }
 
         private void Burst(SpellKind spell, Mage caster, Vector2 centre, float radius, float power)
@@ -395,7 +402,7 @@ namespace ConceptGames.FourMages
                 {
                     crowd.SetMark(i, element, caster.Slot, combo.MarkSeconds);
                 }
-                Hurt(i, settings.Damage * power, caster.Slot);
+                crowd.Hurt(i, settings.Damage * power);
             }
         }
 
@@ -443,7 +450,7 @@ namespace ConceptGames.FourMages
                     // A spell that pulls has done so already, and a push would end that
                     crowd.PushAway(current, from, settings.Push);
                 }
-                Hurt(current, settings.Damage * power, caster.Slot);
+                crowd.Hurt(current, settings.Damage * power);
                 from = to;
                 current = FindNextJump(to, settings.ChainRange);
                 jumps--;
@@ -499,20 +506,6 @@ namespace ConceptGames.FourMages
                 StrikesPerSecond = settings.ZoneStrikesPerSecond,
                 StrikeDamage = settings.ZoneStrikeDamage * power
             };
-        }
-
-        private void Hurt(int index, float damage, int slot)
-        {
-            if (crowd.Hurt(index, damage))
-            {
-                events.Add(new BattleEvent
-                {
-                    Kind = BattleEventKind.EnemyDied,
-                    Slot = slot,
-                    Enemy = crowd.Enemies[index].Kind,
-                    To = crowd.Enemies[index].Position
-                });
-            }
         }
 
         private bool IsHit(in Enemy enemy, Vector2 centre, float radius)

@@ -9,8 +9,6 @@ namespace ConceptGames.FourMages
     /// </summary>
     public sealed class BattleEffectsView : MonoBehaviour
     {
-        private const float StaffMetres = 1.3f;
-        private const float StaffHeight = 0.3f;
         private const float FeetHeight = -0.35f;
         private const float LargestCountSize = 3f;
 
@@ -64,6 +62,9 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.Burst:
                     PlayBurst(happened);
                     break;
+                case BattleEventKind.ThreatLanded:
+                    PlayThreat(happened);
+                    break;
                 case BattleEventKind.ChainJump:
                     particles.Emit(effects.Of(Element.Storm).Casting, happened.To, 0.3f, ShareOf(happened.Slot));
                     break;
@@ -100,8 +101,7 @@ namespace ConceptGames.FourMages
         private void PlayCast(in BattleEvent cast)
         {
             Mage mage = battle.Mages[cast.Slot];
-            Vector2 tip = mage.Position + Vector2.up * StaffHeight +
-                (mage.AimPoint - mage.Position).normalized * StaffMetres;
+            Vector2 tip = WandHand.CastingTipOf(mage);
             foreach (Element element in RecipeRules.ElementsOf(cast.Spell))
             {
                 particles.Emit(effects.Of(element).Casting, tip, 0.15f, ShareOf(cast.Slot));
@@ -118,6 +118,17 @@ namespace ConceptGames.FourMages
             {
                 follow.Shake(burst.Radius * effects.ShakePerMetre);
             }
+        }
+
+        private void PlayThreat(in BattleEvent landed)
+        {
+            ElementEffects element = effects.Of(SpellEffectsView.ElementLike(landed.Enemy));
+            foreach (ParticlePuff puff in element.Landing)
+            {
+                particles.Emit(puff, landed.To, landed.Radius * 0.5f, Mathf.Clamp(landed.Radius, 1f, LargestCountSize));
+            }
+            Flash(element.Flash, landed.To, landed.Radius, 1f);
+            follow.Shake(landed.Radius * effects.ShakePerMetre);
         }
 
         private void PlayLanding(ElementEffects element, in BattleEvent burst)

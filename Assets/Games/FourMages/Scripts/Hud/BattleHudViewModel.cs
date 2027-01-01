@@ -6,9 +6,10 @@ namespace ConceptGames.FourMages
     public readonly struct BattleHudViewModel : IEquatable<BattleHudViewModel>
     {
         public BattleHudViewModel(
-            BattlePhase phase, int wave, int enemiesLeft, in PartyViewModel party, in RunesViewModel runes, int comboNumber)
+            BattlePhase phase, in LevelViewModel level, int wave, int enemiesLeft, in PartyViewModel party, in RunesViewModel runes, int comboNumber)
         {
             Phase = phase;
+            Level = level;
             Wave = wave;
             EnemiesLeft = enemiesLeft;
             Party = party;
@@ -17,6 +18,7 @@ namespace ConceptGames.FourMages
         }
 
         public BattlePhase Phase { get; }
+        public LevelViewModel Level { get; }
         public int Wave { get; }
         public int EnemiesLeft { get; }
         public PartyViewModel Party { get; }
@@ -27,12 +29,12 @@ namespace ConceptGames.FourMages
 
         public bool Equals(BattleHudViewModel other)
         {
-            return Phase == other.Phase && Wave == other.Wave && EnemiesLeft == other.EnemiesLeft &&
+            return Phase == other.Phase && Level.Equals(other.Level) && Wave == other.Wave && EnemiesLeft == other.EnemiesLeft &&
                 Party.Equals(other.Party) && Runes.Equals(other.Runes) && ComboNumber == other.ComboNumber;
         }
 
         public override bool Equals(object obj) => obj is BattleHudViewModel other && Equals(other);
 
-        public override int GetHashCode() => HashCode.Combine(Phase, Wave, EnemiesLeft, Party, Runes, ComboNumber);
+        public override int GetHashCode() => HashCode.Combine(Phase, Level, Wave, EnemiesLeft, Party, Runes, ComboNumber);
     }
 }

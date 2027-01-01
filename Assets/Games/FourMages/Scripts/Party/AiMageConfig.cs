@@ -41,6 +41,8 @@ namespace ConceptGames.FourMages
         private int bigSpellCrowd = 5;
         [SerializeField, Min(1), Tooltip("From this many enemies together they type their element three times.")]
         private int hugeSpellCrowd = 11;
+        [SerializeField, Min(1), Tooltip("The boss counts as this many enemies together.")]
+        private int bossWorth = 7;
         [SerializeField, Min(1f), Tooltip("Farthest target they pick, metres.")]
         private float castRange = 10f;
         [SerializeField, Min(0f), Tooltip("A mark of their own with more time left than this does not need renewing, seconds.")]
@@ -73,6 +75,12 @@ namespace ConceptGames.FourMages
         private float decideSeconds = 0.12f;
         [SerializeField, Min(0f), Tooltip("How much they mind enemies close by, compared with the other weights.")]
         private float dangerWeight = 3f;
+        [SerializeField, Min(0f), Tooltip("They step this far out of a red area, metres.")]
+        private float threatRoom = 0.7f;
+        [SerializeField, Min(0f), Tooltip("How much they mind standing in a red area.")]
+        private float threatWeight = 9f;
+        [SerializeField, Min(0f), Tooltip("How long a red area shows before they see it, seconds.")]
+        private float threatNoticeSeconds = 0.3f;
         [SerializeField, Min(0f), Tooltip("How much they mind a wall close by.")]
         private float wallWeight = 4f;
         [SerializeField, Min(0f), Tooltip("How much they mind standing close to you or another friend.")]
@@ -117,6 +125,10 @@ namespace ConceptGames.FourMages
                 LookAheadMetres = lookAheadMetres,
                 DecideSeconds = decideSeconds,
                 DangerWeight = dangerWeight,
+                ThreatRoom = threatRoom,
+                ThreatWeight = threatWeight,
+                ThreatNoticeSeconds = threatNoticeSeconds,
+                BossWorth = bossWorth,
                 WallWeight = wallWeight,
                 RoomWeight = roomWeight,
                 AimLineWeight = aimLineWeight,

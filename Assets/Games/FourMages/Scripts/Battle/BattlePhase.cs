@@ -6,6 +6,12 @@ namespace ConceptGames.FourMages
         Practice,
         Resting,
         Fighting,
+
+        /// <summary>The room is empty and its exits are open.</summary>
+        Leaving,
+
+        /// <summary>On the way through an exit.</summary>
+        Travelling,
         Won,
         Lost
     }

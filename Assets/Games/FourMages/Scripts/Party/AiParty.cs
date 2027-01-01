@@ -22,9 +22,9 @@ namespace ConceptGames.FourMages
         /// <summary>Fills in the commands of the AI mages and leaves those of the players alone.</summary>
         public void Think(Battle battle, MageCommand[] commands, float deltaSeconds)
         {
-            if (battle.WaveNumber != preparedWave)
+            if (battle.WavesBegun != preparedWave)
             {
-                Prepare(battle.WaveNumber);
+                Prepare(battle.WavesBegun);
             }
             for (int i = 0; i < brains.Length; i++)
             {

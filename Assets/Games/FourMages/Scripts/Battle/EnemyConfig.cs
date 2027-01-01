@@ -29,6 +29,37 @@ namespace ConceptGames.FourMages
             health = 320f, radius = 0.7f, speed = 2.2f, damage = 26f, warningSeconds = 0.9f, pushShare = 0.25f
         };
 
+        [SerializeField, Tooltip("Keeps away from you and shoots. Its damage is that of an arrow.")]
+        private EnemyKindSettings archer = new EnemyKindSettings
+        {
+            health = 30f, radius = 0.38f, speed = 2.6f, damage = 14f, warningSeconds = 1f, pushShare = 1f
+        };
+        [SerializeField]
+        private BowSettings bow = new BowSettings
+        {
+            aimDistance = 10f, tooClose = 5f, arrowSpeed = 17f, arrowRange = 18f, laneWidth = 0.35f, atOnce = 3, waitSeconds = 2.4f
+        };
+        [SerializeField, Tooltip("Runs at you and blows up. Its damage is that of the blast.")]
+        private EnemyKindSettings bomber = new EnemyKindSettings
+        {
+            health = 34f, radius = 0.4f, speed = 4.4f, damage = 24f, warningSeconds = 1.1f, pushShare = 1f
+        };
+        [SerializeField]
+        private BombSettings bomb = new BombSettings { lightDistance = 1.9f, radius = 2.7f, enemyDamage = 60f, push = 7f };
+
+        [Header("Boss")]
+        [SerializeField, Tooltip("Its damage is that of the slam.")]
+        private EnemyKindSettings boss = new EnemyKindSettings
+        {
+            health = 6000f, radius = 1.3f, speed = 1.7f, damage = 28f, warningSeconds = 1.25f, pushShare = 0f
+        };
+        [SerializeField]
+        private BossSettings bossAttacks = new BossSettings
+        {
+            waitSeconds = 1.6f, slamDistance = 4.5f, slamReach = 6.5f, slamAngle = 38f, rainSeconds = 1.5f, rainRadius = 1.9f,
+            rainDamage = 18f, rainExtra = 4, slamsBeforeRain = 2, calls = 2, called = 12, callSeconds = 1.4f
+        };
+
         [Header("Attack")]
         [SerializeField, Min(0f), Tooltip("Damage of a hit, points.")]
         private float damage = 8f;
@@ -63,6 +94,12 @@ namespace ConceptGames.FourMages
                 },
                 Runner = runner,
                 Brute = brute,
+                Archer = archer,
+                Bow = bow,
+                Bomber = bomber,
+                Bomb = bomb,
+                Boss = boss,
+                BossAttacks = bossAttacks,
                 DummyHealth = dummyHealth,
                 SpeedSpread = speedSpread,
                 Reach = reach,

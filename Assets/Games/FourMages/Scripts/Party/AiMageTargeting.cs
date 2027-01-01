@@ -148,7 +148,8 @@ namespace ConceptGames.FourMages
                 {
                     return -1;
                 }
-                count += enemy.Mark.RemainingSeconds < settings.FreshMarkSeconds ? 1 : 0;
+                int worth = enemy.Kind == EnemyKind.Boss ? settings.BossWorth : 1;
+                count += enemy.Mark.RemainingSeconds < settings.FreshMarkSeconds ? worth : 0;
             }
             return count;
         }

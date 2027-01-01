@@ -17,6 +17,22 @@ namespace ConceptGames.FourMages.Tests
 
         public static Battle Create(SpellSettings[] spells, SwarmWave[] waves, params Vector2[] dummies)
         {
+            return Create(spells, new[] { Room(waves) }, dummies);
+        }
+
+        /// <summary>A large empty room with one door and no exit.</summary>
+        public static RoomSettings Room(params SwarmWave[] waves)
+        {
+            return new RoomSettings
+            {
+                halfSize = new Vector2(20f, 20f), entrance = new Vector2(0f, -3f), doors = new[] { new Vector2(0f, 8f) }, waves = waves
+            };
+        }
+
+        public static Battle Create(RoomSettings[] rooms, params Vector2[] dummies) => Create(Spells(), rooms, dummies);
+
+        public static Battle Create(SpellSettings[] spells, RoomSettings[] rooms, params Vector2[] dummies)
+        {
             var mage = new MageSettings
             {
                 Health = 100f, Radius = 0.4f, Speed = 5f, CastSeconds = 0.1f, CastSpeedShare = 1f,
@@ -29,7 +45,21 @@ namespace ConceptGames.FourMages.Tests
             };
             var enemy = new EnemySettings
             {
-                Skeleton = skeleton, Runner = skeleton, Brute = skeleton, DummyHealth = 1000f, Reach = 0.5f,
+                Skeleton = skeleton, Runner = skeleton, Brute = skeleton,
+                Archer = new EnemyKindSettings { health = 10f, radius = 0.4f, speed = 2f, damage = 10f, warningSeconds = 0.5f },
+                Bow = new BowSettings
+                {
+                    aimDistance = 10f, tooClose = 3f, arrowSpeed = 15f, arrowRange = 20f, laneWidth = 0.3f, atOnce = 2, waitSeconds = 2f
+                },
+                Bomber = new EnemyKindSettings { health = 10f, radius = 0.4f, speed = 4f, damage = 20f, warningSeconds = 0.5f },
+                Bomb = new BombSettings { lightDistance = 1.5f, radius = 2.5f, enemyDamage = 5000f, push = 1f },
+                Boss = new EnemyKindSettings { health = 300f, radius = 1.2f, speed = 2f, damage = 30f, warningSeconds = 1f },
+                BossAttacks = new BossSettings
+                {
+                    waitSeconds = 1f, slamDistance = 4f, slamReach = 6f, slamAngle = 40f, rainSeconds = 1f, rainRadius = 1.5f,
+                    rainDamage = 10f, slamsBeforeRain = 2, calls = 2, called = 4, callSeconds = 1f
+                },
+                DummyHealth = 1000f, Reach = 0.5f,
                 AttackersPerMage = AttackersPerMage, AttackWaitSeconds = 1f, PushFadePerSecond = 6f, StaggerSpeed = 3f
             };
             var combo = new ComboSettings
@@ -39,8 +69,7 @@ namespace ConceptGames.FourMages.Tests
             };
             var swarm = new SwarmSettings
             {
-                ArenaHalfSize = new Vector2(20f, 20f), Doors = new[] { new Vector2(0f, 8f) },
-                Dummies = dummies, RestSeconds = 0.1f, Waves = waves
+                Rooms = rooms, Dummies = dummies, RestSeconds = 0.1f, ExitReach = 1.5f, TravelSeconds = 0.2f
             };
             return new Battle(new BattleSettings(mage, enemy, combo, swarm, spells), new[] { 0 }, 1);
         }

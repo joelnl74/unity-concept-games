@@ -17,6 +17,13 @@ namespace ConceptGames.FourMages
         [SerializeField, Min(0f), Tooltip("The farthest it moves that way, metres.")]
         private float largestAimShift = 2f;
 
+        [SerializeField, Min(0f), Tooltip("How far the picture moves toward a boss, as a share of the distance.")]
+        private float bossShare = 0.4f;
+        [SerializeField, Min(0f), Tooltip("The farthest it moves toward a boss, metres.")]
+        private float largestBossShift = 4f;
+        [SerializeField, Min(0.1f), Tooltip("Metres per second.")]
+        private float bossShiftSpeed = 5f;
+
         [SerializeField, Min(0f), Tooltip("The strongest shake, metres.")]
         private float largestShake = 0.35f;
         [SerializeField, Min(0.01f), Tooltip("Seconds until a shake is over.")]
@@ -28,6 +35,8 @@ namespace ConceptGames.FourMages
         private Vector2 centre;
         private float shake;
         private Vector2 aimPoint;
+        private Vector2? bossPlace;
+        private Vector2 bossShift;
 
         private void Awake()
         {
@@ -35,10 +44,14 @@ namespace ConceptGames.FourMages
             centre = transform.position;
         }
 
-        public void Init(Vector2 arenaHalfSize)
+        /// <summary>The picture jumps there, because the screen is dark between two rooms.</summary>
+        public void Enter(Vector2 arenaHalfSize, Vector2 place)
         {
             var visible = new Vector2(view.orthographicSize * view.aspect, view.orthographicSize);
             limit = Vector2.Max(Vector2.zero, arenaHalfSize + edge - visible);
+            centre = KeepInside(place);
+            velocity = Vector2.zero;
+            bossShift = Vector2.zero;
         }
 
         /// <summary>A stronger shake replaces a weaker one. They never add up, so a big fight stays calm.</summary>
@@ -47,15 +60,27 @@ namespace ConceptGames.FourMages
         /// <summary>You see a little more of the side you aim at.</summary>
         public void LookAt(Vector2 point) => aimPoint = point;
 
+        /// <summary>Keeps a boss in the picture as well. Null: there is none.</summary>
+        public void KeepInView(Vector2? boss) => bossPlace = boss;
+
         private void LateUpdate()
         {
             Vector2 wanted = target.position;
             wanted += Vector2.ClampMagnitude((aimPoint - wanted) * aimShare, largestAimShift);
-            wanted = new Vector2(Mathf.Clamp(wanted.x, -limit.x, limit.x), Mathf.Clamp(wanted.y, -limit.y, limit.y));
-            centre = Vector2.SmoothDamp(centre, wanted, ref velocity, catchUpSeconds);
+            Vector2 wantedShift = bossPlace is Vector2 boss
+                ? Vector2.ClampMagnitude((boss - (Vector2)target.position) * bossShare, largestBossShift)
+                : Vector2.zero;
+            bossShift = Vector2.MoveTowards(bossShift, wantedShift, bossShiftSpeed * Time.deltaTime);
+            wanted += bossShift;
+            centre = Vector2.SmoothDamp(centre, KeepInside(wanted), ref velocity, catchUpSeconds);
             shake = Mathf.MoveTowards(shake, 0f, largestShake / shakeSeconds * Time.deltaTime);
             Vector2 shown = Time.deltaTime > 0f ? centre + Random.insideUnitCircle * shake : centre;
             transform.position = new Vector3(shown.x, shown.y, transform.position.z);
+        }
+
+        private Vector2 KeepInside(Vector2 point)
+        {
+            return new Vector2(Mathf.Clamp(point.x, -limit.x, limit.x), Mathf.Clamp(point.y, -limit.y, limit.y));
         }
     }
 }

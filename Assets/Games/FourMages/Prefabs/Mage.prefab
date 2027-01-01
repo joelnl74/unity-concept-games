@@ -238,7 +238,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.MageView
   figure: {fileID: 3195923944124318518}
   body: {fileID: 2644413971080097177}
-  staff: {fileID: 3639548726812238168}
+  staff: {fileID: 4640847207834293656}
   ring: {fileID: 7712829100296533995}
   ownArrow: {fileID: 6864378824537723453}
   runes:
@@ -552,7 +552,7 @@ Transform:
   m_GameObject: {fileID: 5589176558545058444}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.15, y: 0, z: 0}
+  m_LocalPosition: {x: 0.85, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -576,7 +576,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 1085535764798243073
+    rid: 1085535765390164273
   m_FalloffIntensity: 0.55
   m_Color: {r: 1, g: 0.7529412, b: 0.4392157, a: 1}
   m_Intensity: 0.55
@@ -624,7 +624,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 1085535764798243073
+    - rid: 1085535765390164273
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
@@ -1258,7 +1258,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1.375, y: 0.4375}
+  m_Size: {x: 1.0625, y: 0.4375}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
