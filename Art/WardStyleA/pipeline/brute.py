@@ -59,8 +59,8 @@ def fall():
     f = brute('S', 1); g = Fig(W, H); g.p = {(x, y-6): c for (x, y), c in f.p.items() if y >= 6}; a.append(g)
     f = Fig(W, H); f.over(G(["uttttttttttttT", "uttttttttttttT", ".uttttttttttT."], 13, 34)); f.over(leg((15,33),(10,36),(7,40), 'S')); f.over(leg((25,33),(30,36),(32,40), 'S', Fr)); f.over(B(20, 27, 8, 7)); f.over(arm([(11,24),(7,29),(6,34)])); f.over(pauldron(11, 22)); f.over(pauldron(29, 23, '2234')); f.over(G(HELM['S'], 14, 10)); f.over(G(SHIELD['S'], 27, 26)); a.append(f)
     f = Fig(W, H); f.over(G(["..utttttttttttttT.", ".uttttttttttttttT.", "uttttttttttttttttT"], 9, 38)); f.over(T([(8,39),(14,37)], 2)); f.over(B(20, 34, 8, 6)); f.over(pauldron(11, 31)); f.over(pauldron(29, 34, '2234')); f.over(G(HELM['S'], 15, 20)); f.over(G(SHIELD['E'], 33, 27)); a.append(f)
-    f = Fig(W, H); f.over(G(["..utttttttttttttttttT.", "uttttttttttttttttttttT"], 7, 39)); f.over(B(14, 37, 8, 3.4)); f.over(pauldron(7, 36)); f.over(G(HELM['E'], 20, 29)); f.over(G(["1222222222224", "133333q333334", "1333qqqq3334.", ".2223q33344.."], 26, 37)); a.append(f)
-    f = Fig(W, H); f.over(G(["uttttttttttttttttttttT"], 7, 40)); f.over(B(12, 38, 7, 2.3)); f.over(B(6, 38, 3, 2.6)); f.over(G(HELM['E'][3:], 20, 32)); f.over(G(["12222222222.", "1333q333334.", ".2223q33344."], 28, 38)); a.append(f)
+    f = Fig(W, H); f.over(G(["..utttttttttttttttttT.", "uttttttttttttttttttttT"], 7, 39)); f.over(G(['uuttttttT', 'uttttttTT', 'uttTttTTT'], 4, 31)); f.over(B(15, 36, 8, 4.4)); f.over(pauldron(7, 36)); f.over(G(HELM['E'], 20, 29)); f.over(G(["1222222222224", "133333q333334", "1333qqqq3334.", ".2223q33344.."], 26, 37)); a.append(f)
+    f = Fig(W, H); f.over(G(["uttttttttttttttttttttT"], 7, 40)); f.over(G(['uutttttT', 'utttTtTT'], 4, 34)); f.over(B(13, 37.5, 8, 3.2)); f.over(B(6, 38, 3, 2.6)); f.over(G(HELM['E'][3:], 20, 32)); f.over(G(["12222222222.", "1333q333334.", ".2223q33344."], 28, 38)); a.append(f)
     for f in a[2:]: f.over(mace(12, 37, -1, 0, 3))
     for i, f in enumerate(a): out.paste(f.image(crowd.P), (i*W, 0))
     return out

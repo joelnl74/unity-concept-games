@@ -23,6 +23,19 @@ def courtyard(im):
             q = im.getpixel((x, y))
             if y > 44 and not sky(q): break
             if lum(q) < 34: im.putpixel((x, y), tuple(int(v*max(.72, 1-(y-40)*.03)) for v in wall))
+    each(im, (355, 44, 516, 100), lambda x, y, p, c: im.getpixel((x-14 if x < 440 else x+14, y)) if p[0] > p[2]*.95 and lum(p) < 34 and 424 < x < 456 else None)
+    dark = im.crop((578, 72, 589, 88))                                            # unlit windows in the bare rear walls
+    for x in (392, 424, 492): im.paste(dark.point(lambda v: int(v*.85)), (x, 46))
+    for y in range(36, 46):                                                       # no dither on the houses
+        for x in range(170, 516):
+            p = im.getpixel((x, y))
+            if lum(p) < 34 and p[2] > p[0] and im.getpixel((x, 37))[2] > 30: im.putpixel((x, y), tuple(int(v*(.95 if y < 41 else .88)) for v in im.getpixel((x, 37))))
+    for y in range(88, 100):
+        for x in range(526, 608):
+            p = im.getpixel((x, y))
+            if p[2] > p[0]*1.1 and lum(p) < 46: im.putpixel((x, y), (33, 35, 56) if y < 91 else (29, 31, 50) if y < 94 else (26, 27, 45) if y < 97 else (23, 23, 40))
+    each(im, (858, 686, 904, 768), lambda x, y, p, c: hls(.47, c[1]*.85, .22) if (.6 < c[0] or c[0] < .1) and c[2] > .05 and (y > 704 or c[1] < .2) else None)
+    mirror(im, (355, 36, 608, 100))
     for b in ((184, 127, 225, 292), (184, 498, 225, 524), (300, 136, 480, 192)): mirror(im, b)
 def graveyard(im):
     lit, mid, back = (132, 168, 156), (78, 110, 106), (44, 68, 68)
@@ -57,6 +70,8 @@ def chapel(im):
                 p = im.getpixel((x, y))
                 if p[0] > p[2]*1.15: im.putpixel((x, y), im.getpixel((x, 104)))
     for a in ((122, 88, 127, 116), (560, 72, 567, 82), (644, 72, 657, 82)): each(im, a, lambda x, y, p, c: hls(.8, min(c[1], .36), .15) if .25 < c[0] < .72 and c[2] > .28 else None)
+    for a in ((376, 105, 390, 132), (404, 100, 420, 132)): each(im, a, lambda x, y, p, c: hls(.8, min(.34, c[1]*.62), .15) if warm(c, .01, .14) and 70 < p[0] < 196 and p[2] > 40 and p[0] > p[2]*1.25 and not 388 < x < 404 else None)
+    for b in ((376, 105, 392, 132), (404, 100, 420, 132), (110, 480, 160, 512), (100, 622, 385, 682)): mirror(im, b)
     fill(im, (80, 294, 184, 334), 'chapel', 5, .6, 26); mirror(im, (80, 290, 192, 336))
     for b in ((90, 136, 448, 166), (116, 66, 340, 136)): 
         glass = im.crop((b[0], b[1], b[2], b[3])); mirror(im, b) if b[1] > 130 else None
@@ -72,6 +87,18 @@ def bosshall(im):
             if (100 <= x < 105 and 221 < y < 280 or x < 179 and 222 < y < 228) and lum(p) < 27: im.putpixel((x, y), im.getpixel((94, y)) if x < 105 else im.getpixel((x, 213)))
     for x in range(430, 444):
         for y in range(661, 666): im.putpixel((x, y), im.getpixel((x, 667)))
+    for y in range(558, 563):                                                     # iron bracket under the fire bowl, and its contact line
+        for x in range(262, 268): im.putpixel((x, y), (104, 100, 118) if x == 262 else (66, 62, 80) if x < 266 else (40, 36, 52))
+    for x in range(260, 270): im.putpixel((x, 563), (20, 16, 28))
+    old = im.copy()
+    for x in range(183, 410):                                                     # cloud edges behind the arches curve and run on from arch to arch
+        for y in range(586, 631):
+            p = old.getpixel((x, y)); d = round(3*math.sin(x/11)+2*math.sin(x/5+1)); q = old.getpixel((x, max(586, min(629, y+d))))
+            if all(v[2] > v[0]*1.5 and v[2] > 38 for v in (p, q)): im.putpixel((x, y), q)
+    for x in range(488, 502):
+        for y in range(659, 666): im.putpixel((x, y), im.getpixel((x, 667)))
+    each(im, (192, 160, 736, 544), lambda x, y, p, c: hls(.72, c[1], .13) if p[0] > p[2] and (x-464)**2+(y-304)**2 > 102**2 else None)
+    mirror(im, (183, 583, 410, 631))
     for y in range(103, 107): im.paste(im.crop((417, 101, 436, 102)), (417, y))
     for x in range(459, 470):
         for y in range(133, 139):

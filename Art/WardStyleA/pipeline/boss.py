@@ -53,14 +53,13 @@ def put(g, w, h, dx, foot):
         if 0 <= X < w and 0 <= Y < h: im.putpixel((X, Y), v)
         else: lost += 1
     return im, lost
-ROWS = {'S': ('ws_2', 'ws_0', 'ws_5', 'raise_0', 'slamS2', 'call_0'), 'E': ('tw_0', 'tw_1', 'tw_2', 'raise_1', 'slam_1', 'callE3'), 'N': ('wn_2', 'wn_0', 'wn_6', 'raise_2', 'slamN3', 'call_2')}
-DX = {'S': -5, 'E': -2, 'N': -1}; OWN = {'raise_0': -3, 'slamS2': -5, 'slamN3': -3, 'tw_0': 0, 'tw_1': 0, 'tw_2': 0}     # shift to the middle of the cell
+ROWS = {'S': ('ws_2', 'ws_0', 'ws_5', 'raise_0', 'slamS3', 'call_0'), 'E': ('tw_0', 'tw_1', 'tw_2', 'raise_1', 'slam_1', 'callE3'), 'N': ('wn_2', 'wn_0', 'wn_6', 'raise_2', 'slamN4', 'call_2')}
+DX = {'S': -5, 'E': -2, 'N': -1}; OWN = {'raise_0': -3, 'slamS3': -5, 'slamN4': -3, 'tw_0': 0, 'tw_1': 0, 'tw_2': 0}     # shift to the middle of the cell
 if __name__ == '__main__':
     src, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); sheet = Image.new('RGBA', (480, 320))
     for r, d in enumerate('SWEN'):
         for c, n in enumerate(ROWS['E' if d == 'W' else d]):
             im, lost = put(clean(f'{src}/{n}.png'), 80, 80, OWN.get(n, DX['E' if d == 'W' else d]), 79)
-            if n == 'slamN3': [im.putpixel((x, y), PAL[10]) for x, y in [(31, y) for y in range(38, 48)]+[(29, 41), (30, 41), (32, 41), (33, 41)]]      # the cross on his cloak
             if d == 'W': im = im.transpose(Image.FLIP_LEFT_RIGHT)
             sheet.paste(im, (c*80, r*80)); print(d, n, 'outside', lost) if lost else None
     sheet.save(f'{out}/Boss.png'); fall = Image.new('RGBA', (576, 80))
@@ -70,9 +69,9 @@ if __name__ == '__main__':
         if c > 1:                                                                 # the same ball stays beside him, on a short chain
             for x in range(8, 24):
                 for y in range(58, 75): im.putpixel((x, y), (0, 0, 0, 0))
-            for k, (x, y) in enumerate(((24, 71), (26, 72), (28, 71), (30, 72))):
-                for a, b in ((0, -1), (0, 1), (-1, 0), (1, 0)): im.putpixel((x+a, y+b), INK)
-                im.putpixel((x, y), PAL[10+k % 2])
+            link = [(x, 71+(x//3) % 2) for x in range(23, 33)]
+            for x, y in link: [im.putpixel((x+a, y+b), INK) for a, b in ((0, -1), (0, 1), (1, 0))]
+            for x, y in link: im.putpixel((x, y), PAL[11 if x % 3 == 0 else 9])     # connected links
             im.alpha_composite(iron, (9, 60))
         fall.paste(im, (c*96, 0))
     fall.save(f'{out}/BossFall.png')

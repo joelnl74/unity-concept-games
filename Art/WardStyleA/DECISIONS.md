@@ -13,4 +13,5 @@
 2027-01-01 | rooms | a picture made from a layout drawing moved gates | chapel tries | edit the old room piece by piece, floor in code inside the fixed mask, mirror the left half | layouts exact in all four rooms | 1.1
 2027-01-01 | rooms | cut lines where pieces meet | courtyard 76 in r02 | send the joined strip back with "repair the cut", paste only outside floor and walls | r03 | 1.1
 2027-01-01 | boss | skeleton king replaced by bell warden | nine candidates, one chosen | one picture turned, posed and animated, then one palette and contour in code | 76 in r02, slam redrawn in r03 | 1.1
-2027-01-01 | review | fresh reviewers differ by about five points on equal pictures | archer 79, 77, 76 while getting clearer | stop on faults repaired, not on a number | final is r05 | 1.1
+2027-01-01 | review | fresh reviewers differ by about five points on equal pictures | archer 79, 77, 76 while getting clearer | stop on faults repaired, not on a number | final was r05 | 1.1
+2027-01-01 | review | scores of different reviewers do not compare | three rounds | show old and new side by side without saying which is which, keep the winner per piece | caught three rooms that a repair made worse | 1.1

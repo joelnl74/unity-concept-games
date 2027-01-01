@@ -13,6 +13,6 @@ Rebuild: `cd pipeline`, then `python build.py <violet|blue|green|orange> <out fo
 # Enemies and rooms, Style A
 
 `enemies/` and `rooms/` replace the game's pictures one to one: same names, sizes, rows and pivots. `rooms/FLAMES.md` lists where the painted flames are.
-Round 5. The last independent scores were given for round 4: enemies 76 to 82, rooms 79 to 84, loose things 86 of 100; the faults named there are repaired, the result was not scored again.
+Round 8. Blind scores: boss hall 87, courtyard 86, chapel 86, boss 86, skeleton 85, runner 85, bomber 84, graveyard 84, brute 83, archer 82; loose things 86 (not blind). Table in `work/set_r08/REVIEW.md`.
 Round 3 was played in the real game: 61 tests pass, 214 frames per second on average with 109 enemies.
 Rebuild: `pipeline/skeleton.py`, `crowd.py`, `falls.py`, `brute.py`, `boss.py`, the four room scripts, then `touchup.py` and `props.py`; check with `setcheck.py`.
