@@ -68,6 +68,35 @@ namespace ConceptGames.FourMages.Online.Tests
         }
 
         [Test]
+        public void State_AtTheBoss_GoesOnTheSame()
+        {
+            BattleRunner first = DungeonRun.Create(4);
+            BattleRunner second = DungeonRun.Create(5);
+            var commands = new MageCommand[Battle.PartySize];
+            AutoPilot visitor = DungeonRun.Pilot(0, 4);
+            int i = 0;
+            for (; i < 20000 && !first.Battle.TryGetBossHealth(out _); i++)
+            {
+                // Quickly down to the last hall
+                first.Battle.Crowd.BeatAll();
+                commands[0] = visitor.Think(first.Battle, DungeonRun.Step);
+                first.Step(commands, 1);
+            }
+            Assert.IsTrue(first.Battle.TryGetBossHealth(out float before), $"No boss after {i} steps, floor {first.Battle.RoomNumber}");
+            second.Load(first.Save());
+            for (int step = 0; step < 1200 && !first.Battle.IsOver; step++)
+            {
+                commands[0] = visitor.Think(first.Battle, DungeonRun.Step);
+                first.Step(commands, 1);
+                second.Step(commands, 1);
+                Assert.AreEqual(first.Checksum(), second.Checksum(), $"{step} steps into the fight");
+            }
+            first.Battle.TryGetBossHealth(out float after);
+            UnityEngine.Debug.Log($"step boss after {i} steps, health {before} to {after}, {first.Battle.Phase}");
+            Assert.Less(after, before);
+        }
+
+        [Test]
         public void Party_OnABadConnection_PlaysTheSameFight([Values(0, 2, 5)] int delay, [Values(0d, 0.1d)] double lost)
         {
             var connection = new BadConnection(3, delay, 2, lost);

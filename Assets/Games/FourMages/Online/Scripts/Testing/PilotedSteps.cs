@@ -15,6 +15,10 @@ namespace ConceptGames.FourMages.Online
             this.stepSeconds = stepSeconds;
         }
 
+        /// <summary>Where the fight is, for the log of a test.</summary>
+        public string Report => battle == null ? string.Empty
+            : $"floor {battle.RoomNumber + 1} {battle.Phase}, {battle.Crowd.SkeletonCount} skeletons, boss {battle.Crowd.FindBoss() >= 0}";
+
         public void Offer(in MageCommand own) => steps.Offer(battle == null ? own : pilot.Think(battle, stepSeconds));
 
         public bool TryStep(BattleRunner runner)

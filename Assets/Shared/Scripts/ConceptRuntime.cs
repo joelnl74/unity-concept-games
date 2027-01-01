@@ -85,30 +85,15 @@ namespace ConceptGames
             {
                 Id = "four-mages-dungeon",
                 Title = "Four Mages: the dungeon",
-                Scene = "NorthWalk",
-                ScenePath = "Assets/Games/FourMages/NorthWalk.unity",
-                BootstrapType = "ConceptGames.FourMages.FourMagesGame, ConceptGames.FourMages",
-                SceneIsAuthored = true,
-                Pitch = "Three floors down into the catacombs, and a boss at the bottom.",
-                Description =
-                    "You and three AI mages go down into the catacombs. Every floor has a short, dangerous way and a longer one. " +
-                    "Upgrades go along to the next floor. Beat the Bone Warden at the bottom to get out.",
-                Controls = "WASD move   Q fire  E water  R storm  F earth   LMB cast, RMB around you   Space dodge   MMB point out",
-                Status = "Prototype",
-                Accent = new Color(0.72f, 0.52f, 1f)
-            },
-            new ConceptInfo
-            {
-                Id = "four-mages-online",
-                Title = "Four Mages: play together",
                 Scene = "Lobby",
                 ScenePath = "Assets/Games/FourMages/Lobby.unity",
                 BootstrapType = "ConceptGames.FourMages.Online.LobbyViewController, ConceptGames.FourMages.Online",
                 SceneIsAuthored = true,
-                Pitch = "The dungeon with up to four players online. The computer plays the empty places.",
+                Pitch = "Three floors down into the catacombs, and a boss at the bottom. Alone or online with friends.",
                 Description =
-                    "Make a party, give your friends the code, and go down into the catacombs together. Everybody needs the same " +
-                    "version of the game. Friends can come in later, and the computer takes over for whoever leaves.",
+                    "Go down into the catacombs with up to four people online, or alone. The computer plays the empty places. Every floor " +
+                    "has a short, dangerous way and a longer one. Upgrades go along to the next floor. Beat the Bone Warden at the " +
+                    "bottom to get out.",
                 Controls = "WASD move   Q fire  E water  R storm  F earth   LMB cast, RMB around you   Space dodge   MMB point out",
                 Status = "Prototype",
                 Accent = new Color(0.72f, 0.52f, 1f)

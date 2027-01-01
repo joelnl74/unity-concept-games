@@ -32,6 +32,7 @@ namespace ConceptGames.FourMages.Online
         private RelaySessions sessions;
         private PartyLink link;
         private SlowLink slowLink;
+        private PilotedSteps piloted;
         private bool awaitsDungeon;
         private bool isQuitting;
 
@@ -274,7 +275,8 @@ namespace ConceptGames.FourMages.Online
         {
             if (flags.IsPiloted)
             {
-                run.Steps = new PilotedSteps(run.Steps, config.MakePilot(run.OwnSlot, run.OwnSlot), Time.fixedDeltaTime);
+                piloted = new PilotedSteps(run.Steps, config.MakePilot(run.OwnSlot, run.OwnSlot), Time.fixedDeltaTime);
+                run.Steps = piloted;
             }
             run.Finished += Room.EndRun;
             PartyRun.Next = run;
@@ -312,7 +314,7 @@ namespace ConceptGames.FourMages.Online
             slowLink?.Deliver(Time.realtimeSinceStartupAsDouble);
             if (flags.IsPiloted && Time.frameCount % 600 == 0 && Room != null)
             {
-                Debug.Log($"Party: {Room.Report}, {1f / Time.smoothDeltaTime:0} frames per second");
+                Debug.Log($"Party: {Room.Report}, {piloted?.Report}, {1f / Time.smoothDeltaTime:0} frames per second");
             }
         }
 

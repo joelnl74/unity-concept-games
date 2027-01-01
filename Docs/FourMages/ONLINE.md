@@ -1,6 +1,6 @@
 # Four Mages online
 
-Up to four people play the dungeon together. The computer plays the empty places, and takes over for whoever leaves. Start the scene `Lobby`, or "Four Mages: play together" in the hub.
+Up to four people play the dungeon together. The computer plays the empty places, and takes over for whoever leaves. Start the scene `Lobby`, or "Four Mages: the dungeon" in the hub.
 
 ## How it works
 
