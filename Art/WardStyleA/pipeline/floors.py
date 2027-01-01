@@ -44,20 +44,20 @@ def floor(w, h, theme, seed, unit=(32, 16), worn=.16):
             put(X, Y, c['moss']); put(X+1, Y, c['moss']); X += R.choice((-1, 0, 1, 1)); Y += R.choice((-1, 0, 0, 1))
     return im
 def overgrow(im, seed, share=.2):
-    """Graveyard: earth and short grass between the slabs, mostly near the edges. Flat clusters of 3 to 6 pixels in two near tones."""
-    R = random.Random(seed); w, h = im.size; px = im.load(); E, G = rgb('1a2a29'), rgb('1f332f'); IN = set(); isl = []
-    while len(isl) < w*h*share/3600:
+    """Graveyard: moss grows out of the joints, mostly near the edges. Every slab stays visible; two near tones, no single dots."""
+    R = random.Random(seed); w, h = im.size; px = im.load(); E, G = rgb('1a2b28'), rgb('20362f'); IN = set()
+    joint = [(x, y) for y in range(2, h-2) for x in range(2, w-2) if sum(px[x, y][:3]) < 82]; isl = []
+    while len(isl) < w*h*share/3000:
         x, y = R.randrange(w), R.randrange(h)
-        if min(x, y, w-x, h-y) < 75 or R.random() < .18: isl.append((x, y, R.randrange(22, 54)))
-    for a, b, r in isl:                                                    # an island is a heap of small ellipses: ragged, never straight
-        for _ in range(r*2):
-            t, d = R.uniform(0, 6.283), r*R.random()**.6; cx, cy = a+1.5*d*math.cos(t), b+.8*d*math.sin(t); rx, ry = R.uniform(4, 11), R.uniform(2, 5)
-            for y in range(int(cy-ry), int(cy+ry)+1):
-                for x in range(int(cx-rx), int(cx+rx)+1):
-                    if 0 <= x < w and 0 <= y < h and ((x-cx)/rx)**2+((y-cy)/ry)**2 < 1: IN.add((x, y))
+        if min(x, y, w-x, h-y) < 80 or R.random() < .2: isl.append((x, y, R.randrange(26, 60)))
+    for x, y in joint:
+        m = max(1-math.hypot((x-a)/1.4, y-b)/r for a, b, r in isl)
+        if m > 0 and R.random() < .1+m*.22:                                 # a cushion sits on the joint
+            rx, ry = R.uniform(2, 3+5*m), R.uniform(1.2, 1.6+1.6*m)
+            for j in range(-4, 5):
+                for i in range(-9, 10):
+                    if (i/rx)**2+(j/ry)**2 < 1 and 0 <= x+i < w and 0 <= y+j < h: IN.add((x+i, y+j))
     for q in IN: px[q] = E
-    todo = sorted(IN); R.shuffle(todo)
-    for x, y in todo[:len(todo)//85]:                                     # leaf clusters
-        for dx, dy in ((0, 0), (1, 0), (2, 0), (1, -1), (2, -1), (3, -1))[:R.randrange(3, 7)]:
-            if (x+dx, y+dy) in IN: px[x+dx, y+dy] = G
+    for x, y in sorted(IN):                                                 # lit upper side of the cushions
+        if (x, y-1) not in IN and (x+1, y) in IN and (x-1, y) in IN and (x//3+y) % 2: px[x, y] = G
     return im

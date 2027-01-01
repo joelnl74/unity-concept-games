@@ -1,0 +1,60 @@
+"""python touchup.py <rooms in> <rooms out> : small repairs after the room scripts, each one named by a reviewer. Left side first, then mirrored."""
+import sys; from room import *
+INK = (26, 14, 34)
+C = dict(f=(255, 226, 140), F=(240, 156, 64), w=(222, 206, 178), W=(160, 138, 124), g=(44, 34, 46), G=(104, 92, 98), h=(146, 134, 138), o=INK)
+def draw(im, rows, x, y):
+    for j, r in enumerate(rows):
+        for i, c in enumerate(r):
+            if c in C: im.putpixel((x+i, y+j), C[c])
+CANDLES = ["......f......", "......F......", ".f....w....f.", ".F...owWo..F.", "owWo.owWo.owo", "owWo.owWo.oWo", "owWooowWoooWo", "oghhhhhhhhhgo", ".ooooooooooo."]
+BOWL = [".....f.....f.....", "..f..F..f..F..f..", "..F..w..F..w..F..", "..w..w..w..w..w..", "..wW.wW.wW.wW.wW.", ".owWowWowWowWowWo", "ohhhhhhhhhhhhhhho", "oGGGGGGGGGGGGGGgo", ".oGhGGhGGhGGhGgo.", "..ogGGGGGGGGGgo..", "...ooggggggoo....", ".....oGGGgo......", "....oGGGGGgo....."]
+def mirror(im, box):
+    a, b, c, d = box; im.paste(im.crop(box).transpose(Image.FLIP_LEFT_RIGHT), (im.width-c, b))
+warm = lambda c, lo=.02, hi=.17: lo < c[0] < hi
+def courtyard(im):
+    W = 1216; tex = im.crop((184, 516, 223, 604)); k = im.crop((184, 516, 223, 592))
+    im.paste(tex, (184, 129)); im.paste(k, (184, 217)); im.paste(im.crop((184, 514, 225, 523)), (184, 501))
+    for x in (305, 351): each(im, (x, 138, x+7, 186), lambda x, y, p, c: hls(.05, .2, .22) if warm(c) and p[0] > 90 else None)
+    for x in (320, 442): each(im, (x, 166, x+32, 176), lambda x, y, p, c: (206, 186, 156) if p[0] > 200 and y > 167 else None)
+    for b in ((184, 127, 225, 292), (184, 498, 225, 524), (300, 136, 480, 192)): mirror(im, b)
+def graveyard(im):
+    lit, mid, back = (132, 168, 156), (78, 110, 106), (44, 68, 68)
+    for y0, y1 in ((139, 228), (436, 531)):
+        for y in range(y0, y1):
+            r = (y-y0) % 8; row = {0: '.mlm.', 1: 'm.o.m', 2: 'l.o.m', 3: 'l.o.m', 4: '.mmm.', 5: '..l..', 6: '..l..', 7: '..m..'}[r]
+            for i, c in enumerate(row): im.putpixel((180+i, y), {'m': mid, 'l': lit, 'o': (20, 32, 36), '.': back}[c])
+    for x in range(100, 192):
+        for y in list(range(225, 231))+list(range(432, 438)):
+            if lum(im.getpixel((x, y))) < 16: im.putpixel((x, y), im.getpixel((x, 221 if y < 300 else 441)) if x < 176 else (24, 38, 42))
+    for y in range(225, 438):
+        for x in range(101, 108):
+            if lum(im.getpixel((x, y))) < 16 and not 312 <= y < 392: im.putpixel((x, y), im.getpixel((98, y)))
+    fill(im, (104, 310, 150, 393), 'graveyard', 31, .45, 16)
+    each(im, (436, 540, 460, 572), lambda x, y, p, c: [v*.62 for v in p] if warm(c, .04, .2) and 70 < p[0] < 205 else None)
+    each(im, (326, 545, 392, 548), lambda x, y, p, c: [min(150, v*1.7) for v in p])
+    for b in ((176, 136, 192, 232), (176, 432, 192, 534), (98, 222, 192, 440), (326, 540, 462, 574)): mirror(im, b)
+def chapel(im):
+    stone = lambda x, y, p, c: hls(.78, .15+.03*((x*7+y*3) % 5 == 0), .16) if warm(c, 0, .2) and (p[0] > 78 or c[2] > .3) else None
+    base, shaft = im.crop((160, 144, 185, 160)), im.crop((165, 130, 181, 144))          # a clean column foot replaces the smeared candle heap
+    for cx, wide in ((110, 25), (211, 25), (260, 25), (344, 16), (396, 25)):
+        im.paste(shaft.crop((0, 0, min(16, wide-5), 14)), (cx-7, 130)); im.paste(base.crop((0, 0, wide, 16)), (cx-12, 144)); draw(im, CANDLES, cx-6-(wide < 20)*3, 151)
+    for x in range(100, 121): im.putpixel((x, 160), im.getpixel((x+62, 160))); im.putpixel((x, 161), im.getpixel((x+62, 161)))
+    for a, b in (((156, 70, 172, 168), 0), ((244, 70, 252, 80), 0), ((328, 70, 336, 80), 0), ((120, 136, 130, 142), 0)): each(im, a, lambda x, y, p, c: hls(.77, min(c[1], .3), .14) if .42 < c[0] < .62 and c[2] > .15 else None)
+    for x in range(263, 294): im.putpixel((x, 71), (150, 104, 62)); im.putpixel((x, 72), (94, 62, 48))
+    for x in (262, 294): im.putpixel((x, 71), (214, 168, 92)); im.putpixel((x, 72), (150, 104, 62))
+    for a in ((203, 112, 210, 130), (286, 110, 294, 130)): each(im, a, lambda x, y, p, c: hls(.05, .24, .25) if warm(c) and p[0] > 90 else None)
+    for b in ((90, 136, 448, 166), (116, 66, 340, 136)): 
+        glass = im.crop((b[0], b[1], b[2], b[3])); mirror(im, b) if b[1] > 130 else None
+    for a in ((263, 70, 296, 74),): mirror(im, a)
+    for b in ((156, 70, 172, 136), (203, 112, 210, 130), (286, 110, 294, 130)): mirror(im, b)
+def bosshall(im):
+    im.paste(im.crop((206, 544, 232, 572)), (251, 544)); draw(im, BOWL, 256, 545)
+    each(im, (100, 224, 192, 276), lambda x, y, p, c: hls(.68, c[1]*.78, .13) if c[1] > .09 else None)
+    for y in range(103, 107): im.paste(im.crop((417, 101, 436, 102)), (417, y))
+    for x in range(459, 470):
+        for y in range(133, 139):
+            if (x-464)**2/22+(y-134)**2/14 < 1: im.putpixel((x, y), (214, 168, 84) if x < 464 and y < 136 else (150, 100, 56))
+    for b in ((250, 543, 278, 573), (100, 224, 192, 276), (416, 101, 437, 108)): mirror(im, b)
+if __name__ == '__main__':
+    for n, fn in (('Courtyard', courtyard), ('Graveyard', graveyard), ('Chapel', chapel), ('BossHall', bosshall)):
+        im = Image.open(f'{sys.argv[1]}/{n}.png').convert('RGB'); fn(im); im.save(f'{sys.argv[2]}/{n}.png')

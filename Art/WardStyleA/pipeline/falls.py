@@ -23,12 +23,12 @@ def runner_fall():
 def archer_fall():
     F, b, g = parts(); a = [up(archer('S', 0), -4, -5)]; bow = lambda y: g(["wWw.....wWw", ".wwWWwWWww."], 12, y)
     f = F(); f.over(g(["...lmmmmmn...", "..llmmmmmmn..", ".llmmmgmmmmn.", ".lmmmgggmmmn.", "llmmmmgmmmmnn", "lmmmmmgmmmmmn", "lmnmmmmmmnmmn"], 5, 18)).over(g(HOOD['S'], 5, 7)).over(bow(23)); a.append(f)
-    f = F(); f.over(g(["....lmmmmmn...", "..llmmmmmmmn..", ".lmmmmgmmmmmnn", "lmmnmmmmmmnmmn"], 4, 21)).over(g(HOOD['E'][2:], 6, 12)).over(bow(23)); a.append(f)
+    f = F(); f.over(g(["....lmmmmmn...", "..llmmmmmmmn..", ".lmmmmgmmmmmnn", "lmmnmmmmmmnmmn"], 4, 21)).over(g(HOOD['E'][1:], 6, 11)).over(bow(23)); a.append(f)
     f = F(); f.over(g(["..llmmmmmmmmn..", "llmmmmmmmmmmmnn", "lmmnmmmmnmmmnmn"], 1, 22)).over(g(DOWN, 11, 16)).over(bow(24)); a.append(f)
     f = F(); f.over(g([".llmmmmmmmn..", "lmmmnmmmmmmnn"], 1, 23)).over(g(DOWN, 11, 17)); f.over(g(["wWw", ".ww"], 20, 23)); a.append(f)
     return strip(a)
 def bomber_fall():
-    F, b, g = parts(); B = lambda x, y, r: up(ball(40, 40, x, y, r, r, '1234', (-.8, .05, .8)), 0, 0)
+    F, b, g = parts(); B = lambda x, y, r: up(ball(40, 40, x, y, r, r, '5123', (-.95, -.1, .7)).grid(['.wW', 'wW.'], x+2, y-r-1), 0, 0)
     a = [up(bomber('S', 0), -4, -5)]
     f = F(); f.over(b([(8,21),(4,21),(3,24)])).over(b([(14,21),(18,21),(19,24)], 'BKD')).over(g(SKULL['S'], 7, 8)).over(B(12, 19, 5)).over(b([(7,15),(3,14),(2,10)])); a.append(f)
     f = F(); f.over(b([(2,24),(7,23)])).over(g(RIBS['S'], 4, 18)).over(g(SKULL['E'], 4, 11)).over(B(17, 20, 5)); a.append(f)

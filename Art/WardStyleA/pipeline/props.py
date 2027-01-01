@@ -12,7 +12,10 @@ def fix(im):
             px[x, y] = (r, g, b, 255)
     return im
 for n in 'Gravestone1 Gravestone2 Pillar1 Angel DoorClosed DoorOpen SignGraveyard SignChapel SignBoss'.split():
-    o = Image.open(f'{old}/{n}.png'); im = Image.open(f'{src}/{n}.png').convert('RGBA').crop((0, 0)+o.size); fix(im).save(f'{out}/{n}.png')
+    o = Image.open(f'{old}/{n}.png'); im = Image.open(f'{src}/{n}.png').convert('RGBA').crop((0, 0)+o.size); im = fix(im)
+    if n == 'Pillar1':                                                        # dark contour like the stones and the angel
+        A = im.copy().load(); [im.putpixel((x, y), rgb('1a0c22')) for y in range(im.height) for x in range(im.width) if A[x, y][3] and any(not (0 <= x+a < im.width and 0 <= y+b < im.height) or not A[x+a, y+b][3] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    im.save(f'{out}/{n}.png')
 def ramp(n, cols, keep=lambda p: False):
     """Small things keep their drawing and take the style's ramp, dark to light."""
     im = Image.open(f'{old}/{n}.png').convert('RGBA'); px = im.load(); c = [rgb(v) for v in cols.split()]

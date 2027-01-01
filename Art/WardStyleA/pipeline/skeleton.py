@@ -68,17 +68,19 @@ def pose(d, k):
     rib, hip, sk = (16, 17+up), (16, 23+up), (15, 8+up)
     ls, rs = (16, 18+up), (22, 18+up)
     if d == 'S':     # his right hand, on our left, holds the knife
-        ka = dict(w0=[ls,(12,21),(13,25)], w1=[ls,(12,21),(12,24)], w2=[ls,(12,21),(12,23)], s0=[ls,(12,20),(10,14)], s1=[ls,(14,22),(19,22)], s2=[ls,(15,23),(20,25)], s3=[ls,(12,22),(13,26)])[k]
-        kn = dict(w0=(13,26,-3,5,6), w1=(12,25,-2,5,6), w2=(12,24,-2,5,6), s0=(10,13,0,-7,7), s1=(20,23,0,8,9), s2=(21,26,8,2,8), s3=(13,27,-2,5,5))[k]
+        ka = dict(w0=[ls,(12,21),(13,25)], w1=[ls,(12,21),(12,24)], w2=[ls,(12,21),(12,23)], s0=[ls,(12,20),(10,14)], s1=[ls,(12,21),(12,23)], s2=[ls,(15,23),(20,25)], s3=[ls,(12,22),(13,26)])[k]
+        kn = dict(w0=(13,26,-3,5,6), w1=(12,25,-2,5,6), w2=(12,24,-2,5,6), s0=(10,13,0,-7,7), s1=(11,24,-4,7,9), s2=(21,26,8,2,8), s3=(13,27,-2,5,5))[k]
         fa = dict(w0=[rs,(25,21),(25,24)], w1=[rs,(25,21),(25,25)], w2=[rs,(25,21),(24,26)], s0=[rs,(26,20),(27,23)], s1=[rs,(26,21),(28,23)], s2=[rs,(26,22),(28,24)], s3=[rs,(25,21),(25,25)])[k]
         f.over(leg(L, 'S')); f.over(leg(R, 'S', 'BKD')); body(f, 'S', rib, hip); f.over(arm(fa, 'BKD'))
         if k == 's0': f.over(knife(*kn)); f.over(arm(ka)); f.over(skull('S', hot), sk[0], sk[1]+LOW)
         else: f.over(skull('S', hot), sk[0], sk[1]+LOW); f.over(knife(*kn)); f.over(arm(ka))
         return f
     ka = dict(w0=[rs,(26,21),(25,24)], w1=[rs,(26,21),(26,24)], w2=[rs,(26,21),(26,25)], s0=[rs,(26,20),(27,14)], s1=[rs,(26,17),(25,12)], s2=[rs,(24,15),(16,11)], s3=[rs,(26,22),(25,26)])[k]
-    kn = dict(w0=(26,25,3,5,6), w1=(27,25,2,5,6), w2=(27,26,2,5,6), s0=(27,13,1,-7,7), s1=(25,11,-2,-8,9), s2=(13,11,-8,-6,9), s3=(26,27,2,5,5))[k]
+    kn = dict(w0=(26,25,3,5,6), w1=(27,25,2,5,6), w2=(27,26,2,5,6), s0=(27,13,1,-7,7), s1=(25,11,-2,-8,9), s2=(13,11,-8,-6,9), s3=(27,26,4,4,7))[k]
     fa = dict(w0=[ls,(13,21),(13,25)], w1=[ls,(13,21),(13,24)], w2=[ls,(13,21),(14,24)], s0=[ls,(12,20),(11,23)], s1=[ls,(12,21),(10,23)], s2=[ls,(12,22),(11,25)], s3=[ls,(13,21),(13,24)])[k]
-    f.over(knife(*kn, grip=k != 's2')); f.over(arm(ka, 'BKD')); f.over(leg(L, 'N')); f.over(leg(R, 'N', 'BKD')); body(f, 'N', rib, hip); f.over(arm(fa)); f.over(skull('N'), sk[0], sk[1]+LOW); return f
+    f.over(knife(*kn, grip=k != 's2')); f.over(arm(ka, 'BKD')); f.over(leg(L, 'N')); f.over(leg(R, 'N', 'BKD')); body(f, 'N', rib, hip); f.over(arm(fa)); f.over(skull('N'), sk[0], sk[1]+LOW)
+    if k == 's2': f.over(Fig(W, H).grid(['.HB', 'HBK', '.K.'], 12, 12))           # the fist beside the skull
+    return f
 def get(d, k):
     """West is a mirror with the light put back on the upper left."""
     if d != 'W': return pose(d, k).image(BONE)
@@ -103,16 +105,16 @@ def falls():
     def g(grid, x, y): return F().grid(grid, x, y)
     f = F()
     f.over(bone([(9,17),(6,20),(6,24)])).over(bone([(13,17),(16,20),(16,24)], 'BKD')).over(g(HIPS['S'], 8, 15)).over(g(RIBS['S'], 8, 10))
-    f.over(bone([(8,11),(4,10),(3,6)])).over(bone([(14,11),(18,11),(20,7)], 'BKD')).over(g(SKULL['S'], 8, 1)).over(knife(21, 11, 0, 1, 6)); a = [f]
-    f = F()
+    f.over(bone([(8,11),(4,10),(3,6)])).over(bone([(14,11),(18,11),(20,7)], 'BKD')).over(g(SKULL['S'], 8, 1)).over(knife(1, 10, 0, 1, 6)); a = [f]; sword = lambda: knife(8, 22, -1, 0, 7)
+    f = F().over(sword())
     f.over(bone([(9,21),(4,20),(3,24)])).over(bone([(14,21),(18,20),(19,24)], 'BKD')).over(g(HIPS['S'], 8, 19)).over(g(RIBS['S'], 8, 14))
     f.over(bone([(7,15),(3,14),(2,10)])).over(bone([(15,15),(19,16),(20,20)], 'BKD')).over(g(SKULL['S'], 8, 5)); a.append(f)
-    f = F()
+    f = F().over(knife(7, 21, -1, 0, 7))
     f.over(bone([(3,24),(8,23)])).over(bone([(15,23),(21,24)], 'BKD')).over(g(RIBS['S'], 7, 18)).over(bone([(14,20),(18,19),(20,22)], 'BKD')).over(g(SKULL['E'], 9, 10)); a.append(f)
     f = F()
-    f.over(bone([(1,24),(7,24)])).over(bone([(16,24),(21,23)], 'BKD')).over(g(RIBS['E'], 4, 19)).over(g(SKULL['E'], 11, 16)); a.append(f)
+    f.over(knife(6, 21, -1, 0, 6)).over(bone([(3,24),(7,24)])).over(bone([(16,24),(21,23)], 'BKD')).over(g(RIBS['E'], 4, 19)).over(g(SKULL['E'], 11, 16)); a.append(f)
     f = F()
-    f.over(bone([(0+1,24),(5,24)])).over(g([".HBBB..", "HBkkkB.", "BkBBBkB"], 5, 22)).over(bone([(18,24),(21,24)], 'BKD')).over(g(["..BHHBB..", ".BHHHHBB.", "BHHBBBBBB", "KBBBBkkBk", "KKBBBkkBk", ".KKKBBBB."], 10, 19)); a.append(f)
+    f.over(knife(6, 21, -1, 0, 6)).over(bone([(3,24),(5,24)])).over(g([".HBBB..", "HBkkkB.", "BkBBBkB"], 5, 22)).over(bone([(18,24),(21,24)], 'BKD')).over(g(["..BHHBB..", ".BHHHHBB.", "BHHBBBBBB", "KBBBBkkBk", "KKBBBkkBk", ".KKKBBBB."], 10, 19)); a.append(f)
     for i, f in enumerate(a): out.paste(f.image(BONE), (i*24, 0))
     return out
 DIRS = 'SWEN'

@@ -10,6 +10,8 @@ PAL = [rgb(c) for c in ('1a0c22 2a1c34 3f3048 5c4a62 7c667c a08a96 c4acac '     
                         'f2a03a ffd070').split()]                                 # light in the crack
 def near(p):
     r, g, b = p[:3]
+    cloth = r > g*1.45 and b > g*1.05 and r > 60
+    if not cloth and (b >= g or max(r, g, b)-min(r, g, b) < .3*max(r, g, b)): return min(PAL[:7], key=lambda c: abs(sum(c[:3])-(r+g+b)))     # plates stay iron, no brown specks
     if r > 190 and g < 150 and b < 90: return PAL[-2]                             # orange red of the crack turns amber
     if r > g*1.45 and b > g*1.05 and r > 60: return min(PAL[13:16], key=lambda c: abs(sum(c[:3])-(r+g+b)))
     return min(PAL[:13], key=lambda c: 2*(c[0]-r)**2+4*(c[1]-g)**2+3*(c[2]-b)**2)
@@ -24,6 +26,13 @@ def clean(path):
             for a, b in N8:
                 if (x+a, y+b) in left: left.remove((x+a, y+b)); c.add((x+a, y+b)); st.append((x+a, y+b))
         if len(c) < 12: [g.pop(q) for q in c]
+    for _ in range(2):                                                            # plates: calm planes, decided by the nine pixels around
+        n = dict(g)
+        for (x, y), v in g.items():
+            if v not in PAL[1:7]: continue
+            box = [g[x+a, y+b] for a in (-1, 0, 1) for b in (-1, 0, 1) if (x+a, y+b) in g and g[x+a, y+b] in PAL[1:7]]+[v]
+            box.sort(key=PAL.index); m = max(box, key=box.count); n[x, y] = m if box.count(m) > 3 else box[len(box)//2]
+        g = n
     for _ in range(2):                                                            # a pixel nobody shares a colour with joins its neighbours
         n = dict(g)
         for (x, y), v in g.items():
@@ -44,8 +53,17 @@ def put(g, w, h, dx, foot):
         if 0 <= X < w and 0 <= Y < h: im.putpixel((X, Y), v)
         else: lost += 1
     return im, lost
-ROWS = {'S': ('ws_2', 'ws_0', 'ws_5', 'raise_0', 'slamS2', 'call_0'), 'E': ('we_6', 'we_0', 'we_3', 'raise_1', 'slam_1', 'callE2'), 'N': ('wn_2', 'wn_0', 'wn_6', 'raise_2', 'slamN2', 'call_2')}
-DX = {'S': -5, 'E': -2, 'N': -1}; OWN = {'raise_0': -3, 'slamS2': -5, 'slamN2': -3}     # shift to the middle of the cell
+def iron_ball(g, i):
+    """The ball stays round when he falls: 6 pixels radius, lit from the upper left, standing on his lowest row."""
+    if i < 8: return g
+    low, cx, r = max(y for _, y in g), 14, 6; cy = low-r-1
+    for y in range(cy-r-1, cy+r+2):
+        for x in range(cx-r-1, cx+r+2):
+            a, b = x-cx, y-cy; d = (a*a+b*b)**.5; v = (a+b)/r
+            if d <= r+1.2: g[x, y] = INK if d > r+.3 else PAL[12] if -1.15 < v < -.8 and abs(a-b) < 3 else PAL[11] if v < -.55 else PAL[10] if v < .1 else PAL[9] if v < .7 else PAL[8]
+    return g
+ROWS = {'S': ('ws_2', 'ws_0', 'ws_5', 'raise_0', 'slamS2', 'call_0'), 'E': ('tw_0', 'tw_1', 'tw_2', 'raise_1', 'slam_1', 'callE2'), 'N': ('wn_2', 'wn_0', 'wn_6', 'raise_2', 'slamN2', 'call_2')}
+DX = {'S': -5, 'E': -2, 'N': -1}; OWN = {'raise_0': -3, 'slamS2': -5, 'slamN2': -3, 'tw_0': 0, 'tw_1': 0, 'tw_2': 0}     # shift to the middle of the cell
 if __name__ == '__main__':
     src, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); sheet = Image.new('RGBA', (480, 320))
     for r, d in enumerate('SWEN'):
@@ -54,5 +72,5 @@ if __name__ == '__main__':
             if d == 'W': im = im.transpose(Image.FLIP_LEFT_RIGHT)
             sheet.paste(im, (c*80, r*80)); print(d, n, 'outside', lost) if lost else None
     sheet.save(f'{out}/Boss.png'); fall = Image.new('RGBA', (576, 80))
-    for c, i in enumerate((6, 7, 8, 9, 10, 12)): im, lost = put(clean(f'{src}/fall_{i}.png'), 96, 80, 3, 74); fall.paste(im, (c*96, 0)); print('fall', i, lost) if lost else None
+    for c, i in enumerate((6, 7, 8, 9, 10, 12)): im, lost = put(iron_ball(clean(f'{src}/fall_{i}.png'), i), 96, 80, 3, 74); fall.paste(im, (c*96, 0)); print('fall', i, lost) if lost else None
     fall.save(f'{out}/BossFall.png')

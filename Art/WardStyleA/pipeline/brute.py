@@ -21,7 +21,7 @@ def mace(x, y, dx, dy, n=8):
     """Short shaft from the fist, round head with four spikes."""
     f = Fig(W, H); m = max(abs(dx), abs(dy))
     for k in range(-2, n): X, Y = round(x+dx/m*k), round(y+dy/m*k); f.put(X, Y, 'q'); f.put(X+(abs(dy) >= abs(dx)), Y+(abs(dx) > abs(dy)), 'Q')
-    hx, hy = round(x+dx/m*(n+2)), round(y+dy/m*(n+2)); f.over(B(hx, hy, 3, 3))
+    hx, hy = round(x+dx/m*(n+2)), round(y+dy/m*(n+2)); f.over(ball(W, H, hx, hy, 3, 3, '5123', (-.7, .1, .9)))
     for a, b in ((4, 0), (-4, 0), (0, 4), (0, -4)): f.put(hx+a, hy+b, 'a')
     for a, b in ((3, 3), (-3, 3), (3, -3), (-3, -3)): f.put(hx+a, hy+b, '1')
     return f
@@ -39,7 +39,7 @@ def brute(d, k):
         f.over(cape('E', up, (0, 1, 2, 2)[k])); f.over(leg(*far, 'E', Fr)); f.over(arm([(21,22+up),(24,26+up),(27,26+up)], Fr)); f.over(G(SHIELD['E'], 28, 20+up)); f.over(B(18, 24+up, 7, 7)); f.over(leg(*near, 'E'))
         f.over(G(["2qqqqqQ3", "uttttTT.", "uttttTT.", ".utttT..", "..utT..."], 14, 30+up))
         if hot: f.over(mace(9, 9, -1, -5, 1)); f.over(G(helm, 18, 9)); f.over(arm([(14,20),(8,17),(9,10)])); f.over(B(14, 19, 4, 4)); return f
-        f.over(G(helm, 17, 7+up)); hx, hy = [(14, 32), (17, 32), (20, 31)][k]; f.over(mace(hx, hy+up, (-2, 0, 2)[k], 5, 4)); f.over(arm([(14,22+up),(12+k,27+up),(hx,hy+up)])); f.over(B(14, 20+up, 4, 4)); return f
+        f.over(G(helm, 17, 7+up)); hx, hy = [(12, 31), (13, 31), (14, 31)][k]; f.over(mace(hx, hy+up, (-5, -4, -3)[k], 4, 4)); f.over(arm([(14,22+up),(12+k,27+up),(hx,hy+up)])); f.over(B(14, 20+up, 4, 4)); return f
     L, R = [((15,33),(13,38),(12,46)), ((15,32),(13,38),(12,46)), ((15,33),(13,37),(13,44)), ((15,34),(11,39),(10,46))][k], [((24,33),(26,37),(26,44)), ((24,32),(26,38),(27,46)), ((24,33),(26,38),(27,46)), ((24,34),(28,39),(29,46))][k]
     if d == 'S':
         f.over(cape('S', up)); f.over(leg(*L, 'S')); f.over(leg(*R, 'S', Fr)); f.over(B(20, 25+up, 8, 7)); f.over(G(["12qqqqqqqq34", "1.uttttttT.3", "..uttttttT..", "..uttqqttT..", "...utqqtT...", "...uttttT...", "....uttT....", ".....uT....."], 14, 30+up))
@@ -56,6 +56,7 @@ def fall():
     f = Fig(W, H); f.over(G(["..utttttttttttttT.", ".uttttttttttttttT.", "uttttttttttttttttT"], 9, 38)); f.over(T([(8,39),(14,37)], 2)); f.over(B(20, 34, 8, 6)); f.over(B(11, 31, 4, 4)); f.over(B(29, 34, 4, 4, '2234')); f.over(G(HELM['S'], 15, 20)); f.over(G(SHIELD['E'], 33, 27)); a.append(f)
     f = Fig(W, H); f.over(G(["..utttttttttttttttttT.", "uttttttttttttttttttttT"], 7, 39)); f.over(B(14, 37, 8, 3.4)); f.over(B(7, 36, 4, 4)); f.over(G(HELM['E'], 20, 29)); f.over(G(["1222222222224", "133333q333334", "1333qqqq3334.", ".2223q33344.."], 26, 37)); a.append(f)
     f = Fig(W, H); f.over(G(["uttttttttttttttttttttT"], 7, 40)); f.over(B(12, 38, 7, 2.3)); f.over(B(6, 38, 3, 2.6)); f.over(G(HELM['E'][3:], 20, 32)); f.over(G(["12222222222.", "1333q333334.", ".2223q33344."], 28, 38)); a.append(f)
+    for f in a[2:]: f.over(mace(12, 37, -1, 0, 3))
     for i, f in enumerate(a): out.paste(f.image(crowd.P), (i*W, 0))
     return out
 if __name__ == '__main__':
