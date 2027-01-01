@@ -8,6 +8,8 @@ namespace ConceptGames.FourMages
     {
         [SerializeField, Tooltip("In the order of the slots.")]
         private string[] mageNames = { "You", "Ember", "Brook", "Flint" };
+        [SerializeField, Tooltip("Your own row, whichever slot you have.")]
+        private string ownName = "You";
         [SerializeField, Tooltip("Beside a fallen friend.")]
         private string friendDownText = "down: stand beside them";
         [SerializeField, Tooltip("Beside your own name when you have fallen.")]
@@ -70,6 +72,8 @@ namespace ConceptGames.FourMages
         [SerializeField] private string wonTitle = "The Bone Warden is beaten";
         [SerializeField, Tooltip("{0} is the button or key.")]
         private string restart = "Play again ({0})";
+        [SerializeField, Tooltip("The same button online. {0} is the button or key.")]
+        private string toLobby = "Back to the lobby ({0})";
         [SerializeField] private string restartKey = "Enter";
         [SerializeField] private string lostTitle = "All four mages are down";
         [SerializeField, TextArea, Tooltip("{0} finished by you, {1} set up by you, {2} between AI mages, {3} alone, {4} missed marks, {5} casts, {6} casts with nothing typed, {7} seconds, {8} most marks in one combo.")]
@@ -88,6 +92,8 @@ namespace ConceptGames.FourMages
         public string PadPracticeHint => padPracticeHint;
         public string PadControls => padControls;
         public string Restart => restart;
+        public string ToLobby => toLobby;
+        public string OwnName => ownName;
         public string RestartKey => restartKey;
         public string ChooseTitle => chooseTitle;
         public string ChooseHint => chooseHint;

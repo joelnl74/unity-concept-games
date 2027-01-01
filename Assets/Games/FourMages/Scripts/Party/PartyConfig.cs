@@ -15,9 +15,10 @@ namespace ConceptGames.FourMages
         public HeroClass[] Classes => (HeroClass[])classes.Clone();
 
         /// <summary>The numbers for every place, as the rules use them.</summary>
-        public HeroSettings[] ToSettings(HeroClass[] chosen)
+        /// <param name="chosen">What the players chose in the lobby. Null: the party of this asset.</param>
+        public HeroSettings[] ToSettings(HeroClass[] chosen = null)
         {
-            return System.Array.ConvertAll(chosen, each => new HeroSettings(each, numbers[(int)each].ToSettings()));
+            return System.Array.ConvertAll(chosen ?? classes, each => new HeroSettings(each, numbers[(int)each].ToSettings()));
         }
     }
 }

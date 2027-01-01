@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 366d9207a0b2e7c4db376490e923cd04, type: 3}
+  m_Name: OnlineConfig
+  m_EditorClassIdentifier: ConceptGames.FourMages.Online::ConceptGames.FourMages.Online.OnlineConfig
+  environmentName: playtest
+  connectSeconds: 20
+  directPort: 7799
+  hasWarrior: 1
+  lobbyScene: Lobby
+  dungeonScene: NorthWalk
+  pilot: {fileID: 11400000, guid: e243190ce40191f4db0f1078562b7cde, type: 2}
+  floors:
+  - {fileID: 11400000, guid: ee96fa0b526412842a6c21678bc843af, type: 2}
+  - {fileID: 11400000, guid: d1fa0d8f87f3a4c45b3c7ca20700aa4b, type: 2}
+  - {fileID: 11400000, guid: 04b3b27bec8dceb488bef7c020923c24, type: 2}

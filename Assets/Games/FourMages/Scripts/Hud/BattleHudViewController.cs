@@ -15,6 +15,7 @@ namespace ConceptGames.FourMages
         private SpellBook spells;
         private LookConfig look;
         private int ownSlot;
+        private string[] names;
         private BattleHudView view;
         private string[] buttonNames;
         private BattleHudPresenter presenter;
@@ -22,12 +23,13 @@ namespace ConceptGames.FourMages
         public event Action RestartRequested;
 
         /// <summary>Called once by the component that puts the game together.</summary>
-        public void Bind(Battle shownBattle, SpellBook spellBook, LookConfig lookConfig, int slot)
+        public void Bind(Battle shownBattle, SpellBook spellBook, LookConfig lookConfig, int slot, string[] playerNames = null)
         {
             battle = shownBattle;
             spells = spellBook;
             look = lookConfig;
             ownSlot = slot;
+            names = playerNames;
             if (isActiveAndEnabled)
             {
                 Open();
@@ -39,6 +41,13 @@ namespace ConceptGames.FourMages
         {
             buttonNames = names;
             view?.ShowButtons(names);
+        }
+
+        /// <param name="playerNames">One per slot, only online. Null in it: the computer plays that mage.</param>
+        public void ShowNames(string[] playerNames)
+        {
+            names = playerNames;
+            view?.ShowNames(names);
         }
 
         // UIDocument makes a new tree every time it is enabled, so the view is made anew as well
@@ -54,8 +63,10 @@ namespace ConceptGames.FourMages
                 return;
             }
             view = new BattleHudView(
-                document.rootVisualElement, texts, warriorTexts, spells, look, Array.ConvertAll(battle.Mages, mage => mage.Class), ownSlot);
+                document.rootVisualElement, texts, warriorTexts, spells, look, Array.ConvertAll(battle.Mages, mage => mage.Class), ownSlot,
+                names == null);
             view.ShowButtons(buttonNames);
+            view.ShowNames(names);
             presenter = new BattleHudPresenter(battle, view, ownSlot);
             presenter.RestartRequested += OnRestartRequested;
         }

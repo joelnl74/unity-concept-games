@@ -43,7 +43,9 @@ namespace ConceptGames.FourMages
         /// <summary>The weapons of a warrior. Null for a mage.</summary>
         public WarriorStance Warrior { get; }
         public int Slot { get; }
-        public bool IsHuman { get; }
+
+        /// <summary>False while the computer plays this mage. It changes when somebody joins or leaves.</summary>
+        public bool IsHuman { get; set; }
         public Vector2 Position { get; private set; }
         public Vector2 PreviousPosition { get; private set; }
         public Vector2 AimPoint { get; private set; }

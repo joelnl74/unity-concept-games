@@ -131,6 +131,15 @@ namespace ConceptGames.FourMages
             Rest();
         }
 
+        /// <summary>Who is played by a person from now on. Bit 0 is slot 0, and the computer plays the others.</summary>
+        public void SetPeople(int people)
+        {
+            foreach (Mage mage in Mages)
+            {
+                mage.IsHuman = (people & (1 << mage.Slot)) != 0;
+            }
+        }
+
         /// <param name="commands">One per mage, at the index of its slot.</param>
         public void Tick(MageCommand[] commands, float deltaSeconds)
         {

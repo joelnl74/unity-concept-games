@@ -85,14 +85,15 @@ namespace ConceptGames
             {
                 Id = "four-mages-dungeon",
                 Title = "Four Mages: the dungeon",
-                Scene = "NorthWalk",
-                ScenePath = "Assets/Games/FourMages/NorthWalk.unity",
-                BootstrapType = "ConceptGames.FourMages.FourMagesGame, ConceptGames.FourMages",
+                Scene = "Lobby",
+                ScenePath = "Assets/Games/FourMages/Lobby.unity",
+                BootstrapType = "ConceptGames.FourMages.Online.LobbyViewController, ConceptGames.FourMages.Online",
                 SceneIsAuthored = true,
-                Pitch = "Three floors down into the catacombs, and a boss at the bottom.",
+                Pitch = "Three floors down into the catacombs, and a boss at the bottom. Alone or online with friends.",
                 Description =
-                    "You and three AI mages go down into the catacombs. Every floor has a short, dangerous way and a longer one. " +
-                    "Upgrades go along to the next floor. Beat the Bone Warden at the bottom to get out.",
+                    "Go down into the catacombs with up to four people online, or alone. The computer plays the empty places. Every floor " +
+                    "has a short, dangerous way and a longer one. Upgrades go along to the next floor. Beat the Bone Warden at the " +
+                    "bottom to get out.",
                 Controls = "WASD move   Q fire  E water  R storm  F earth   LMB cast, RMB around you   Space dodge   MMB point out",
                 Status = "Prototype",
                 Accent = new Color(0.72f, 0.52f, 1f)
@@ -167,6 +168,8 @@ namespace ConceptGames
         public static IConceptGame Current { get; private set; }
         public static bool Paused { get; private set; }
         public static float DebugTimeScale { get; private set; } = 1f;
+        /// <summary>For online play: the others go on while you are in the menu, so time does too.</summary>
+        public static bool KeepsRunningInMenu { get; set; }
         public static event Action<bool> PauseChanged;
 
         public static void Register(IConceptGame game)
@@ -184,8 +187,9 @@ namespace ConceptGames
         {
             if (Paused == paused) return;
             Paused = paused;
-            Time.timeScale = paused ? 0f : DebugTimeScale;
-            AudioListener.pause = paused;
+            bool stopsTime = paused && !KeepsRunningInMenu;
+            Time.timeScale = stopsTime ? 0f : DebugTimeScale;
+            AudioListener.pause = stopsTime;
             Current?.OnPauseChanged(paused);
             PauseChanged?.Invoke(paused);
         }
