@@ -34,7 +34,7 @@ Everything is in `Art/FourMages`. Run from the repo root and copy the result to 
 | `characters` | Mages, skeletons, portraits, marks, dummy | `py Art/FourMages/characters/scripts/build.py <output>` |
 | `places` | Courtyard and everything around it, lanterns, ravens, ghost lights, flags, water, rune circles, warnings, interface, particles | `py Art/FourMages/places/make_places.py Art/FourMages/Sources <output>` |
 | `effects` | All 42 effect strips | `node Art/FourMages/effects/build.mjs`, see the top of the file |
-| `extras.py` | Light beam, mist, warning lines and sign | `py Art/FourMages/extras.py <folder with WarningFloor.png> <output>` |
+| `extras.py` | Light beam, gate light, light on a mage who appears, mist, warning lines and sign | `py Art/FourMages/extras.py <folder with WarningFloor.png> <output>` |
 | `make_art.py` | Element icons, shadow, torch | `py Art/FourMages/make_art.py` |
 
 `places/places.json` says where each lantern, raven, ghost light, flag and piece of water stands in the scene, in metres from the middle.

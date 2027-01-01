@@ -36,6 +36,8 @@ namespace ConceptGames.FourMages
         private float walkOffset;
         private bool isOwn;
 
+        public SpriteRenderer Body => body;
+
         public void Init(LookConfig lookConfig, int slot, bool isOwnMage)
         {
             isOwn = isOwnMage;

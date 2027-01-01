@@ -32,6 +32,8 @@ namespace ConceptGames.FourMages
             walkOffset = clockOffset;
         }
 
+        public SpriteRenderer Body => body;
+
         /// <summary>Called when a new enemy takes this place.</summary>
         public void Begin(EnemyKind newKind)
         {

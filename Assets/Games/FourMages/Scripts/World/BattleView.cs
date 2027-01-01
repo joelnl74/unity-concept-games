@@ -12,6 +12,7 @@ namespace ConceptGames.FourMages
         [SerializeField] private Transform enemyParent;
         [SerializeField] private SpellEffectsView spells;
         [SerializeField] private BattleEffectsView effects;
+        [SerializeField] private LightingView lighting;
         [SerializeField] private AimView aim;
 
         private Battle battle;
@@ -40,6 +41,7 @@ namespace ConceptGames.FourMages
             }
             spells.Init(battle, look, ownSlot);
             effects.Init(battle, look, ownSlot);
+            lighting.Init(battle, look, ownSlot, effects.Flashes);
             aim.Init(battle, look, ownSlot);
         }
 
@@ -47,14 +49,17 @@ namespace ConceptGames.FourMages
         {
             spells.Play(battle.Events);
             effects.Play(battle.Events);
+            lighting.Play(battle.Events);
         }
 
         /// <param name="blend">How far between the last two steps of the fight, 0 to 1.</param>
         public void Show(float blend, float deltaSeconds)
         {
+            lighting.Show(deltaSeconds);
             for (int i = 0; i < mages.Length; i++)
             {
                 mages[i].Show(battle.Mages[i], blend);
+                lighting.AddFigure(mages[i].Body);
             }
             PickMarks(aim.Show());
             for (int i = 0; i < enemies.Length; i++)
@@ -70,10 +75,16 @@ namespace ConceptGames.FourMages
                     {
                         generations[i] = enemy.Generation;
                         enemies[i].Begin(enemy.Kind);
+                        if (!enemy.IsDummy)
+                        {
+                            lighting.ShowEntrance(enemy.Position);
+                        }
                     }
                     enemies[i].Show(enemy, blend, enemy.Mark.RemainingSeconds / markSeconds, showsMark[i]);
+                    lighting.AddFigure(enemies[i].Body);
                 }
             }
+            lighting.EndFigures();
             spells.Show(blend, deltaSeconds);
             effects.Show(deltaSeconds);
         }

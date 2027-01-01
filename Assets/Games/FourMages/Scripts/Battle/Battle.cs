@@ -73,6 +73,9 @@ namespace ConceptGames.FourMages
 
         public SpellSettings SettingsOf(SpellKind spell) => settings.Spells[(int)spell];
 
+        /// <summary>Before a wave: whether enemies will come through this door. The order is that of the config.</summary>
+        public bool IsNextDoor(int door) => Phase == BattlePhase.Resting && waves.WillUse(door);
+
         /// <summary>Ends the practice: the dummies go and the first wave gets ready.</summary>
         public void StartSwarm()
         {

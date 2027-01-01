@@ -25,6 +25,8 @@ namespace ConceptGames.FourMages
         private int ownSlot;
         private int nextFlash;
 
+        public IReadOnlyList<FlashView> Flashes => flashes;
+
         public void Init(Battle shownBattle, LookConfig lookConfig, int slot)
         {
             battle = shownBattle;

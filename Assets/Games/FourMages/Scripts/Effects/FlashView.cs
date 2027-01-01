@@ -9,14 +9,24 @@ namespace ConceptGames.FourMages
         [SerializeField] private Light2D glow;
 
         private float strength;
+        private float fullShare;
         private float totalSeconds;
         private float remainingSeconds;
 
-        public void Play(in LightFlash flash, Vector2 place, float size, float share)
+        public Vector2 Place => transform.localPosition;
+        public float Reach => glow.pointLightOuterRadius;
+        /// <summary>1 when it starts at full size, 0 when it is dark.</summary>
+        public float Share => glow.enabled ? fullShare * remainingSeconds / totalSeconds : 0f;
+
+        public void Play(in LightFlash flash, Vector2 place, float size, float share) =>
+            Play(flash, flash.Colour, place, size, share);
+
+        public void Play(in LightFlash flash, Color colour, Vector2 place, float size, float share)
         {
             transform.localPosition = place;
-            glow.color = flash.Colour;
+            glow.color = colour;
             glow.pointLightOuterRadius = size * flash.Reach;
+            fullShare = share;
             strength = flash.Strength * share;
             totalSeconds = flash.Seconds;
             remainingSeconds = flash.Seconds;

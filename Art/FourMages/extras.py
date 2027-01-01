@@ -87,3 +87,36 @@ warning_sign().save(output / "WarningSign.png")
 rune_plate().save(output / "RunePlate.png")
 only_line(Image.open(places / "WarningFloor.png")).save(output / "WarningLine.png")
 only_line(Image.open(places / "WarningFloorBig.png")).save(output / "WarningLineBig.png")
+
+
+def gate_light(width=160, height=176):
+    """Light that pours out of a gate and widens over the floor, in hard steps, split by three bars."""
+    light = Image.new("L", (width, height))
+    for y in range(height):
+        for x in range(width):
+            half = 22 + y * .3
+            across = (x + .5 - width / 2) / half
+            if abs(across) < 1:
+                bar = min(abs(across - at) for at in (-.5, 0, .5)) < .05
+                value = min(1, (1 - abs(across)) * 2.5) * (1 - y / height) ** 1.1 * (.55 if bar else 1)
+                light.putpixel((x, y), round(value * 7) * 36)
+    return Image.merge("RGBA", (light,) * 4)
+
+
+def pillar(width=24, height=128):
+    """Light from above on a mage who appears: brighter in the middle and near the floor."""
+    image = Image.new("RGBA", (width, height))
+    for y in range(height):
+        for x in range(width):
+            side = abs(x + .5 - width / 2) / (width / 2)
+            step = 3 if side < .3 else 2 if side < .65 else 1
+            if y > height - 4 and side > .8:
+                continue
+            shown = (y / height) ** .8 * step / 3
+            if shown * 4.99 >= 1 or (x + y) % 2:
+                image.putpixel((x, y), (255, 255, 255, round(shown * 5) * 36))
+    return image
+
+
+gate_light().save(output / "GateLight.png")
+pillar().save(output / "Pillar.png")

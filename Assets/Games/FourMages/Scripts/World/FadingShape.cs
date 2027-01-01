@@ -13,6 +13,7 @@ namespace ConceptGames.FourMages
         private float totalSeconds;
         private float remainingSeconds;
         private Vector3 endScale;
+        private bool grows;
 
         public bool IsShown => remainingSeconds > 0f;
 
@@ -21,7 +22,14 @@ namespace ConceptGames.FourMages
         {
             transform.localPosition = centre;
             transform.localRotation = Quaternion.identity;
-            Begin(Vector3.one * (radius * 2f), tint, seconds);
+            Begin(Vector3.one * (radius * 2f), true, tint, seconds);
+        }
+
+        /// <summary>Keeps the size the picture was drawn in.</summary>
+        public void ShowPicture(Vector2 place, Color tint, float seconds)
+        {
+            transform.localPosition = place;
+            Begin(Vector3.one, false, tint, seconds);
         }
 
         public void ShowLine(Vector2 from, Vector2 to, float width, Color tint, float seconds)
@@ -29,7 +37,7 @@ namespace ConceptGames.FourMages
             Vector2 along = to - from;
             transform.localPosition = (from + to) * 0.5f;
             transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg);
-            Begin(new Vector3(along.magnitude, width, 1f), tint, seconds);
+            Begin(new Vector3(along.magnitude, width, 1f), false, tint, seconds);
         }
 
         public void Tick(float deltaSeconds)
@@ -47,9 +55,10 @@ namespace ConceptGames.FourMages
             Apply();
         }
 
-        private void Begin(Vector3 scale, Color tint, float seconds)
+        private void Begin(Vector3 scale, bool isGrowing, Color tint, float seconds)
         {
             endScale = scale;
+            grows = isGrowing;
             colour = tint;
             totalSeconds = seconds;
             remainingSeconds = seconds;
@@ -60,8 +69,7 @@ namespace ConceptGames.FourMages
         private void Apply()
         {
             float left = remainingSeconds / totalSeconds;
-            bool isLine = !Mathf.Approximately(endScale.x, endScale.y);
-            transform.localScale = isLine ? endScale : endScale * Mathf.Lerp(1f, 0.8f, left);
+            transform.localScale = grows ? endScale * Mathf.Lerp(1f, 0.8f, left) : endScale;
             Color shown = colour;
             shown.a *= left;
             shape.color = shown;

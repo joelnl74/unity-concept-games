@@ -13,4 +13,5 @@ Palette (40). Use these; a step between two of them is fine inside an effect, no
 
 Light from the top left. Outline 1 px, outside only. No half-transparent pixels in figures. No noise, no lone pixels, no gradients in many tiny steps.
 Brightness on screen (0-255): floor median 30-45, skeletons 90-140, heroes 120-170, lingering clouds 50-80, core of a hit above 220 for two frames at most.
+Light: a spell that matters has its own light. It throws the shadow of every figure beside it, and the moon steps back for a moment (at most once per 1.6 seconds). Idea: [Octopath Traveler](https://www.unrealengine.com/en-US/spotlights/octopath-traveler-s-hd-2d-art-style-and-story-make-for-a-jrpg-dream-come-true). Warnings stay unlit, so they are as bright in the dark.
 Everything is drawn at the size it is used. Nothing gets scaled in the game.

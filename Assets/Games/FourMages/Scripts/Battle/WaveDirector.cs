@@ -12,6 +12,7 @@ namespace ConceptGames.FourMages
         private int runners;
         private int brutes;
         private int firstDoor;
+        private int nextFirstDoor;
         private float spawnCredit;
 
         public WaveDirector(in SwarmSettings settings, EnemyCrowd crowd, System.Random random)
@@ -19,6 +20,7 @@ namespace ConceptGames.FourMages
             this.settings = settings;
             this.crowd = crowd;
             this.random = random;
+            nextFirstDoor = random.Next(settings.Doors.Length);
         }
 
         /// <summary>The wave that is on, from 0. Before the first one it is -1.</summary>
@@ -33,8 +35,16 @@ namespace ConceptGames.FourMages
             toSpawn = settings.Waves[Current].total;
             runners = settings.Waves[Current].runners;
             brutes = settings.Waves[Current].brutes;
-            firstDoor = random.Next(settings.Doors.Length);
+            firstDoor = nextFirstDoor;
+            nextFirstDoor = random.Next(settings.Doors.Length);
             spawnCredit = 1f;
+        }
+
+        /// <summary>Whether enemies of the next wave come through this door.</summary>
+        public bool WillUse(int door)
+        {
+            int count = settings.Doors.Length;
+            return HasMore && (door - nextFirstDoor + count) % count < DoorsOf(settings.Waves[Current + 1]);
         }
 
         public void Tick(float deltaSeconds)
@@ -71,10 +81,14 @@ namespace ConceptGames.FourMages
 
         private Vector2 PickPlace(in SwarmWave wave)
         {
-            int doors = wave.doors > 0 ? Mathf.Min(wave.doors, settings.Doors.Length) : settings.Doors.Length;
-            Vector2 door = settings.Doors[(firstDoor + random.Next(doors)) % settings.Doors.Length];
+            Vector2 door = settings.Doors[(firstDoor + random.Next(DoorsOf(wave))) % settings.Doors.Length];
             var offset = new Vector2((float)random.NextDouble() * 2f - 1f, (float)random.NextDouble() * 2f - 1f);
             return door + offset * settings.DoorSpread;
+        }
+
+        private int DoorsOf(in SwarmWave wave)
+        {
+            return wave.doors > 0 ? Mathf.Min(wave.doors, settings.Doors.Length) : settings.Doors.Length;
         }
     }
 }

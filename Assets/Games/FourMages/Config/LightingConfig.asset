@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 702500390320ee74eaabc0bc265831c0, type: 3}
+  m_Name: LightingConfig
+  m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.LightingConfig
+  smallestRadius: 2.4
+  darkness: 0.45
+  friendsShare: 0.5
+  fallSeconds: 0.06
+  holdSeconds: 0.12
+  riseSeconds: 0.6
+  restSeconds: 1.6
+  wash:
+    colour: {r: 1, g: 1, b: 1, a: 1}
+    reach: 14
+    strength: 1.9
+    seconds: 0.75
+  repeatShare: 0.35
+  shadowColour: {r: 0.03, g: 0.02, b: 0.08, a: 1}
+  shadowStrength: 0.8
+  shortestShadow: 0.9
+  longestShadow: 2.6
+  flightReach: 5
+  gateReach: 5
+  gateStrength: 2.4
+  gateSeconds: 1.6
+  announceShare: 0.8
+  announcePulse: 0.8
+  openingSeconds: 2
+  mageSeconds: 0.3
+  mageFlash:
+    colour: {r: 1, g: 1, b: 1, a: 1}
+    reach: 6.5
+    strength: 1.5
+    seconds: 1.1
+  pillarSeconds: 0.9
