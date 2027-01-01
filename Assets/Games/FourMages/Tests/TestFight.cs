@@ -1,0 +1,81 @@
+using UnityEngine;
+
+namespace ConceptGames.FourMages.Tests
+{
+    /// <summary>A fight with round numbers and no waves, for tests of the rules.</summary>
+    internal static class TestFight
+    {
+        public const float Step = 0.02f;
+        public const float MarkSeconds = 2f;
+        public const float SpellDamage = 10f;
+
+        public static Battle Create(params Vector2[] dummies) => Create(new SwarmWave[0], dummies);
+
+        public static Battle Create(SwarmWave[] waves, params Vector2[] dummies)
+        {
+            var mage = new MageSettings
+            {
+                Health = 100f, Radius = 0.4f, Speed = 5f, CastSeconds = 0.1f, CastSpeedShare = 1f,
+                DodgeSpeed = 15f, DodgeSeconds = 0.2f, DodgeWaitSeconds = 1f,
+                ReviveSeconds = 3f, ReviveRange = 1.5f, RevivedHealthShare = 0.5f
+            };
+            var enemy = new EnemySettings
+            {
+                SkeletonHealth = 1000f, DummyHealth = 1000f, Radius = 0.4f, Speed = 2f, Damage = 1000f, Reach = 0.5f,
+                WarningSeconds = 0.2f, AttackWaitSeconds = 1f, PushFadePerSecond = 6f, StaggerSpeed = 3f
+            };
+            var combo = new ComboSettings { MarkSeconds = MarkSeconds, PartyPower = 2f, PartySizeShare = 1f };
+            var swarm = new SwarmSettings
+            {
+                ArenaHalfSize = new Vector2(20f, 20f), Doors = new[] { new Vector2(0f, 8f) },
+                Dummies = dummies, RestSeconds = 0.1f, Waves = waves
+            };
+            return new Battle(new BattleSettings(mage, enemy, combo, swarm, Spells()), new[] { 0 }, 1);
+        }
+
+        /// <summary>One mage types the elements and casts them forward at a point. Then the spell gets time to land.</summary>
+        public static void Cast(Battle battle, int slot, Vector2 at, params Element[] elements)
+        {
+            foreach (Element element in elements)
+            {
+                Tick(battle, slot, new MageCommand { AimPoint = at, Rune = element });
+            }
+            Tick(battle, slot, new MageCommand { AimPoint = at, CastForward = true });
+            Wait(battle, 0.5f);
+        }
+
+        public static void Wait(Battle battle, float seconds)
+        {
+            var commands = new MageCommand[Battle.PartySize];
+            for (float waited = 0f; waited < seconds; waited += Step)
+            {
+                battle.Tick(commands, Step);
+            }
+        }
+
+        public static void Tick(Battle battle, int slot, in MageCommand command)
+        {
+            var commands = new MageCommand[Battle.PartySize];
+            commands[slot] = command;
+            battle.Tick(commands, Step);
+        }
+
+        private static SpellSettings[] Spells()
+        {
+            var spells = new SpellSettings[RecipeRules.SpellCount];
+            for (int i = 0; i < spells.Length; i++)
+            {
+                spells[i] = new SpellSettings
+                {
+                    Kind = (SpellKind)i, Damage = SpellDamage, Radius = 1f, AroundRadius = 2f, Range = 30f,
+                    FlightSpeed = 20f, FliesOver = true, ZoneSpeedShare = 1f
+                };
+            }
+            spells[(int)SpellKind.ChainLightning].ChainJumps = 3;
+            spells[(int)SpellKind.ChainLightning].ChainRange = 2f;
+            spells[(int)SpellKind.Steam].Zone = ZoneKind.Steam;
+            spells[(int)SpellKind.Steam].ZoneSeconds = 30f;
+            return spells;
+        }
+    }
+}

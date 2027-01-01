@@ -81,6 +81,24 @@ namespace ConceptGames
                 Status = "Prototype",
                 Accent = new Color(1f, 0.48f, 0.14f)
             },
+            new ConceptInfo
+            {
+                Id = "four-mages",
+                Title = "Four Mages",
+                Scene = "FourMages",
+                ScenePath = "Assets/Games/FourMages/FourMages.unity",
+                BootstrapType = "ConceptGames.FourMages.FourMagesGame, ConceptGames.FourMages",
+                SceneIsAuthored = true,
+                Pitch = "Co-op magic roguelike, grey-box test: type elements and finish each other's spells.",
+                Description =
+                    "You and three AI mages against a growing swarm of skeletons. Every element leaves a mark. Hit a friend's " +
+                    "mark with a different element and the two of you set off a spell that is twice as strong.\n\n" +
+                    "This is the first test of the idea, in grey boxes: practise on the dummies, then face five waves, " +
+                    "up to a hundred skeletons at once.",
+                Controls = "WASD move   Q fire  E water  R storm  F earth   LMB cast, RMB around you   Space dodge   MMB point out   Enter start",
+                Status = "Prototype",
+                Accent = new Color(0.72f, 0.52f, 1f)
+            },
         };
     }
 

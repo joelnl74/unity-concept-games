@@ -17,4 +17,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Games/OrangutanSandbox/OrangutanSandbox.unity
     guid: e1214d0b55192cd4f90ef99a9550354c
+  - enabled: 1
+    path: Assets/Games/FourMages/FourMages.unity
+    guid: 906f4364fcdeebe469b3db0fc9a1927c
   m_configObjects: {}

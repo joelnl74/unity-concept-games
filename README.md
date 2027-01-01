@@ -7,6 +7,7 @@ One Unity project for testing game ideas quickly. It opens on a **hub**: a main 
 | [Clean The Flue](Docs/CleanTheFlue/README.md) | Chimney sweep incremental: scrub soot, sell it by the sack, buy better brushes, and find what's stuck in the flue. | Playtest |
 | [Clean The Flue: Rooftops](Docs/Rooftops/README.md) | First-person spin-off: walk the terrace roofs, sweep six flues, find lost things, and automate with rotary machines and a soot line of chutes and downpipes down to the merchant's cart. | Prototype |
 | [Orangutan Sandbox](Docs/OrangutanSandbox/README.md) | Third-person physics playground: leap from a moving golf cart, swing across the rooftops of a harbour town and drop back in. | Prototype |
+| [Four Mages](Docs/FourMages/README.md) | 2D co-op magic roguelike, first grey-box test: type elements and finish the spells of three AI mages while a skeleton swarm grows to a hundred. | Prototype |
 
 ## How to open it
 
@@ -49,6 +50,7 @@ Assets/
     CleanTheFlue/      Clean The Flue scripts, generated art/audio and scene
     Rooftops/          the first-person spin-off (reuses Clean The Flue's art and audio)
     OrangutanSandbox/  third-person playground, with play mode tests
+    FourMages/         2D co-op magic, grey-box test with edit mode tests
 Art/                   Blender sources and generator scripts
 Docs/                  code guidelines, per-game READMEs and design docs
 Tools/                 asset generators

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae46e5b909270474bb602720924e2219, type: 3}
+  m_Name: EnemyConfig
+  m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.EnemyConfig
+  skeletonHealth: 45
+  dummyHealth: 200
+  radius: 0.38
+  speed: 4
+  speedSpread: 0.25
+  damage: 9
+  reach: 0.5
+  warningSeconds: 0.45
+  attackWaitSeconds: 1.1
+  pushFadePerSecond: 6
+  staggerSpeed: 3

@@ -82,6 +82,14 @@ namespace ConceptGames.EditorTools
             if (info != null) OpenScene(info.ScenePath);
         }
 
+        [MenuItem("Concept Games/Open Four Mages", priority = 23)]
+        static void OpenFourMages()
+        {
+            CreateMissingScenes();
+            var info = ConceptCatalog.Games.Find(g => g.Id == "four-mages");
+            if (info != null) OpenScene(info.ScenePath);
+        }
+
         [MenuItem("Concept Games/Rebuild All Scenes", priority = 40)]
         static void RebuildAll()
         {

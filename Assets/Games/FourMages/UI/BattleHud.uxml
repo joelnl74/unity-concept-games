@@ -1,0 +1,118 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="BattleHud.uss" />
+    <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <ui:VisualElement class="party" picking-mode="Ignore">
+            <ui:VisualElement name="mage0" class="mage">
+                <ui:VisualElement class="mage__head">
+                    <ui:Label name="name" class="mage__name" />
+                    <ui:Label name="state" class="mage__state" />
+                </ui:VisualElement>
+                <ui:VisualElement class="mage__bar">
+                    <ui:VisualElement name="fill" class="mage__fill" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="mage1" class="mage">
+                <ui:VisualElement class="mage__head">
+                    <ui:Label name="name" class="mage__name" />
+                    <ui:Label name="state" class="mage__state" />
+                </ui:VisualElement>
+                <ui:VisualElement class="mage__bar">
+                    <ui:VisualElement name="fill" class="mage__fill" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="mage2" class="mage">
+                <ui:VisualElement class="mage__head">
+                    <ui:Label name="name" class="mage__name" />
+                    <ui:Label name="state" class="mage__state" />
+                </ui:VisualElement>
+                <ui:VisualElement class="mage__bar">
+                    <ui:VisualElement name="fill" class="mage__fill" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="mage3" class="mage">
+                <ui:VisualElement class="mage__head">
+                    <ui:Label name="name" class="mage__name" />
+                    <ui:Label name="state" class="mage__state" />
+                </ui:VisualElement>
+                <ui:VisualElement class="mage__bar">
+                    <ui:VisualElement name="fill" class="mage__fill" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="top" picking-mode="Ignore">
+            <ui:VisualElement class="top__panel" picking-mode="Ignore">
+                <ui:Label name="title" class="top__title" />
+                <ui:Label name="subtitle" class="top__subtitle" />
+            </ui:VisualElement>
+            <ui:VisualElement name="combo" class="combo combo--faded" picking-mode="Ignore">
+                <ui:Label name="comboTitle" class="combo__title" />
+                <ui:Label name="comboCredits" class="combo__credits" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="recipes" picking-mode="Ignore">
+            <ui:VisualElement name="Steam" class="recipe">
+                <ui:VisualElement name="first" class="shape shape--small" />
+                <ui:VisualElement name="second" class="shape shape--small" />
+                <ui:Label name="label" class="recipe__label" />
+            </ui:VisualElement>
+            <ui:VisualElement name="Blast" class="recipe">
+                <ui:VisualElement name="first" class="shape shape--small" />
+                <ui:VisualElement name="second" class="shape shape--small" />
+                <ui:Label name="label" class="recipe__label" />
+            </ui:VisualElement>
+            <ui:VisualElement name="Magma" class="recipe">
+                <ui:VisualElement name="first" class="shape shape--small" />
+                <ui:VisualElement name="second" class="shape shape--small" />
+                <ui:Label name="label" class="recipe__label" />
+            </ui:VisualElement>
+            <ui:VisualElement name="ChainLightning" class="recipe">
+                <ui:VisualElement name="first" class="shape shape--small" />
+                <ui:VisualElement name="second" class="shape shape--small" />
+                <ui:Label name="label" class="recipe__label" />
+            </ui:VisualElement>
+            <ui:VisualElement name="Mud" class="recipe">
+                <ui:VisualElement name="first" class="shape shape--small" />
+                <ui:VisualElement name="second" class="shape shape--small" />
+                <ui:Label name="label" class="recipe__label" />
+            </ui:VisualElement>
+            <ui:VisualElement name="Lodestone" class="recipe">
+                <ui:VisualElement name="first" class="shape shape--small" />
+                <ui:VisualElement name="second" class="shape shape--small" />
+                <ui:Label name="label" class="recipe__label" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="controls" class="controls" picking-mode="Ignore" />
+        <ui:VisualElement class="casting" picking-mode="Ignore">
+            <ui:Label name="spellName" class="casting__spell" />
+            <ui:VisualElement class="casting__runes">
+                <ui:VisualElement class="slot"><ui:VisualElement name="firstRune" class="shape" /></ui:VisualElement>
+                <ui:VisualElement class="slot"><ui:VisualElement name="secondRune" class="shape" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="casting__keys">
+                <ui:VisualElement name="key0" class="key">
+                    <ui:VisualElement name="shape" class="shape" />
+                    <ui:Label text="Q" class="key__label" />
+                </ui:VisualElement>
+                <ui:VisualElement name="key1" class="key">
+                    <ui:VisualElement name="shape" class="shape" />
+                    <ui:Label text="E" class="key__label" />
+                </ui:VisualElement>
+                <ui:VisualElement name="key2" class="key">
+                    <ui:VisualElement name="shape" class="shape" />
+                    <ui:Label text="R" class="key__label" />
+                </ui:VisualElement>
+                <ui:VisualElement name="key3" class="key">
+                    <ui:VisualElement name="shape" class="shape" />
+                    <ui:Label text="F" class="key__label" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="results" class="results is-hidden">
+            <ui:VisualElement class="results__panel">
+                <ui:Label name="resultsTitle" class="results__title" />
+                <ui:Label name="resultsText" class="results__text" />
+                <ui:Button name="restart" text="Play again (Enter)" class="results__button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
