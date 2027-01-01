@@ -22,6 +22,9 @@ def hue(im, box, turn):
 def lay(im, box, theme, seed):
     f = floor(box[2]-box[0], box[3]-box[1], theme, seed); im.paste(f.convert('RGB'), box[:2]); return im
 
+def stitch(im, new, x, y, clear=None):
+    """Lay a repaired piece over the picture. clear (x0, x1, y0, y1): inside the piece, which part may change."""
+    a, b, c, d = clear or (0, new.width, 0, new.height); im.paste(new.crop((a, c, b, d)), (x+a, y+c)); return im
 def lum(p): return .3*p[0]+.59*p[1]+.11*p[2]
 def each(im, box, fn):
     """Change pixels of box: fn(x, y, (r,g,b), (h,l,s)) gives a new colour or None."""
@@ -65,4 +68,4 @@ def inlay(im, cx, cy, kind, k=1.22, seed=3):
     keep = {q for q in IN if all(math.hypot(q[0]-a, q[1]-b) > r+R.uniform(-1, 1) for a, b, r in worn)}
     for x, y in keep:
         edge = (x, y+1) not in keep or (x+1, y) not in keep; lit = (x, y-1) not in keep or (x-1, y) not in keep
-        px[x, y] = tuple(min(78, round(v*(.72 if edge else k*1.18 if lit else k))) for v in px[x, y])
+        g = .72 if edge else k*1.18 if lit else k; g = min(g, 50/max(1, lum(px[x, y]))); px[x, y] = tuple(round(v*g) for v in px[x, y])

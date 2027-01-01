@@ -10,3 +10,6 @@
 2027-01-01 | all | supplied check passed on every strip | 48 strips, 0 errors, 0 warnings | own extra check for gaps, loose pixels and ground line | clean in the final round | 1.0
 
 2027-01-01 | style guide | nine gaps or conflicts found while making the mages | STYLE_PROPOSALS.md | added after the owner's yes | ART_STYLE 1.1 | 1.1
+2027-01-01 | rooms | a picture made from a layout drawing moved gates | chapel tries | edit the old room piece by piece, floor in code inside the fixed mask, mirror the left half | layouts exact in all four rooms | 1.1
+2027-01-01 | rooms | cut lines where pieces meet | courtyard 76 in r02 | send the joined strip back with "repair the cut", paste only outside floor and walls | r03 | 1.1
+2027-01-01 | boss | skeleton king replaced by bell warden | nine candidates, one chosen | one picture turned, posed and animated, then one palette and contour in code | 76 in r02, slam redrawn in r03 | 1.1

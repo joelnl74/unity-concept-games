@@ -3,7 +3,7 @@ import os, sys
 from skeleton import *
 from foekit import *
 P = {**BONE, 'x': '606684', 'y': '434864', 'z': '2c2e46',                # runner: torn slate shroud
-     'l': '7e6280', 'm': '5a4460', 'n': '3c2c46', 'g': 'c08a44',          # archer: dull plum cloak, brass cross
+     'l': '9a7e96', 'm': '69546e', 'n': '44324c', 'q': '9a6a40', 'Q': '5a3a30', 'g': 'c08a44',          # archer: dull plum cloak, brass cross
      'w': 'c48a50', 'W': '7a4c34', 's': '8c7c84', 'a': 'd8ccc8',
      '1': '8a88a0', '2': '5a5872', '3': '38364e', '4': '242238', 'f': 'ffd070', 'F': 'f09038', 'e': 'f2b04a'}
 def small(w, h):
@@ -19,16 +19,17 @@ def runner(d, k):
     w, h = 24, 32; f = Fig(w, h); lb, g, lg = small(w, h); hot = k == 3; up = (0, -1, 0, 0)[k]
     if d == 'E':
         hind = [([(8,23),(11,26),(8,30)], [(7,23),(5,26),(2,29)]), ([(8,22),(10,26),(8,30)], [(7,22),(9,26),(5,29)]), ([(8,23),(5,26),(2,29)], [(7,23),(11,26),(9,30)]), ([(7,23),(9,27),(6,30)], [(6,23),(4,27),(2,30)])][k]
-        fore = [([(13,20),(13,24),(11,28)], [(14,20),(18,24),(19,28)]), ([(13,19),(14,24),(14,29)], [(14,19),(16,24),(17,29)]), ([(13,20),(17,24),(19,28)], [(14,20),(14,24),(12,28)]), ([(11,17),(8,12),(10,7)], [(14,18),(18,23),(20,21)])][k]
+        fore = [([(13,20),(13,24),(11,28)], [(14,20),(18,24),(19,28)]), ([(13,19),(14,24),(14,28)], [(14,19),(16,24),(17,29)]), ([(13,20),(17,24),(19,28)], [(14,20),(14,24),(12,28)]), ([(11,17),(8,12),(10,7)], [(14,18),(17,23),(20,25)])][k]
         f.over(lg(hind[1], FAR, True)); f.over(claw(lb, fore[1], FAR, hot, w, h))
         f.over(g(["....a...a...", "..a.xx.xxx.a", "..xxxxxxyyx.", ".xxxyyyyyyyz", "xxyyyyyyyyzz", "xyyzyyyzzyz.", "yy.zyyz.zz..", "y..zz......."], 3, 14+up))
         f.over(lg(hind[0], NEAR, True)); f.over(g(SKULL['E'] if not hot else HOT['E'], 13 if hot else 14, 13+up-(3 if hot else 0))); f.over(claw(lb, fore[0], NEAR, hot, w, h)); return f
     L, R = [([(8,23),(6,26),(7,30)], [(15,23),(17,25),(16,28)]), ([(8,22),(6,26),(7,30)], [(15,22),(17,26),(16,30)]), ([(8,23),(6,25),(7,28)], [(15,23),(17,26),(16,30)]), ([(8,23),(5,26),(6,30)], [(15,23),(18,26),(17,30)])][k]
     la, ra = [([(6,17),(3,21),(3,27)], [(17,17),(20,20),(20,24)]), ([(6,16),(3,21),(3,26)], [(17,16),(20,21),(20,26)]), ([(6,17),(3,20),(3,24)], [(17,17),(20,21),(20,27)]), ([(6,17),(3,13),(2,8)], [(17,17),(20,13),(20,8)])][k]
     hump = ["....a..a....", ".a.xxxxxx.a.", ".xxxxyyyyyz.", "xxxyyyyyyyzz", "xxyyyyyyyyzz", "xyyyyyyyyzzz", ".yyzyyyzyzz.", ".y.zyyz.zz..", "....zz..z..."]
+    WIDE = ['.....a..a.....', '..a.xxxxxx.a..', '.axxxyyyyyzza.', '.xxxyyyyyyyzz.', 'xxyyyyyyyyyyzz', 'xyyyyyyyyyyzzz', 'yyyzyyyyzyyzzz', '.y.zyyy..zzz..', '.....zz...z...']
     f.over(lg(L)); f.over(lg(R, 'BKD'))
     if d == 'S':
-        f.over(g(hump, 6, 11+up)); f.over(claw(lb, la, NEAR, hot, w, h)); f.over(claw(lb, ra, 'BKD', hot, w, h)); f.over(g(HOT['S'] if hot else SKULL['S'], 7, 15+up))
+        f.over(g(WIDE, 5, 11+up)); f.over(claw(lb, la, NEAR, hot, w, h)); f.over(claw(lb, ra, 'BKD', hot, w, h)); f.over(g(HOT['S'] if hot else SKULL['S'], 7, 15+up))
     else:
         f.over(g(SKULL['N'][:5], 7, 9+up)); f.over(claw(lb, la, NEAR, hot, w, h)); f.over(claw(lb, ra, 'BKD', hot, w, h)); f.over(g(hump[:1]+hump[1:5]+["xyyyyyyyyzzz", "xyyyyyyyyzzz"]+hump[6:], 6, 13+up))
     return f
@@ -70,16 +71,18 @@ def archer(d, k):
         if not hot:
             f.over(g(CLOAK[d], 9, 17+up)); f.over(g(hood, 9, 5+up)); f.over(arc(w, h, 25, 20+up, 4, 9, (1, 0))); f.over(sleeve([(19,19+up),(22,22+up),(24,20+up)], True)); f.over(sleeve([(10,19+up),(8,22+up),(9,25+up)])); return f
         f.over(g(CLOAK[d], 9, 17+up)); f.over(g(hood, 9, 5+up))
-        f.over(sleeve([(10,19),(7,21),(12,22)])); f.over(sleeve([(20,19),(23,21),(17,22)], True)); b = arc(w, h, 15, 26, 4, 11, (0, 1))
-        for x in range(5, 26): b.put(x, 23 if 11 < x < 19 else 22, 's')
-        for y in range(23, 29): b.put(15, y, 'W' if y < 27 else 'a')
-        b.put(14, 27, 'a'); b.put(16, 27, 'a'); f.over(b); return f
+        b = arc(w, h, 15, 25, 5, 12, (0, 1))
+        for x in range(4, 27): b.put(x, round(18+2*abs(x-15)/11), 's')                # string drawn to the chest
+        for y in range(19, 27): b.put(15, y, 'w')
+        for y, n in ((26, 2), (27, 2), (28, 1), (29, 0)):                         # broad arrow head towards the viewer
+            for x in range(-n, n+1): b.put(15+x, y, 'a')
+        f.over(b); f.over(sleeve([(21,18),(24,20),(16,18)], True)); f.over(sleeve([(9,18),(8,22),(13,24)])); return f
     if not hot:
         f.over(arc(w, h, 6, 20+up, 4, 9, (-1, 0))); f.over(sleeve([(11,19+up),(9,22+up),(7,20+up)])); f.over(g(CLOAK[d], 9, 17+up)); f.over(g(hood, 9, 5+up))
-        f.over(g([".a.a", ".w.w", "wWWW", "wWWW", "wWWW", ".WW."], 16, 14+up)); return f
+        f.over(g([".a.a", ".Q.Q", "qQQQ", "qQQQ", "qQQQ", ".QQ."], 16, 14+up)); return f
     f.over(arc(w, h, 15, 5, 4, 10, (0, -1)))
     for y in range(1, 8): f.put(15, y, 'a' if y < 3 else 'W')
-    f.over(sleeve([(11,19),(7,15),(8,11)])); f.over(sleeve([(19,19),(23,16),(22,12)], True)); f.over(g(CLOAK[d], 9, 17+up)); f.over(g(hood, 9, 5+up)); f.over(g([".a.a", ".w.w", "wWWW", "wWWW", "wWWW", ".WW."], 16, 14+up)); return f
+    f.over(sleeve([(11,19),(7,15),(8,11)])); f.over(sleeve([(19,19),(23,16),(22,12)], True)); f.over(g(CLOAK[d], 9, 17+up)); f.over(g(hood, 9, 5+up)); f.over(g([".a.a", ".Q.Q", "qQQQ", "qQQQ", "qQQQ", ".QQ."], 16, 14+up)); return f
 # ------------------------------------------------ bomber 32 x 32, feet on row 30: small skeleton behind a great iron ball
 def bomb(cx, cy, r, hot, fuse=1, lit=0):
     f = ball(32, 32, cx, cy, r, r, '1234', (-.8, .05, .8)); f.put(cx-r//2, cy-r//2-1, 'a'); x, y = cx+fuse*2, cy-r
@@ -95,10 +98,10 @@ def bomber(d, k):
         if hot: f.over(lb([(17,20),(21,17),(20,11)], FAR)); f.over(bomb(15, 8, 5, True)); f.over(g(HOT['E'], 12, 13)); f.over(lb([(12,20),(8,17),(10,11)])); return f
         f.over(g(SKULL['E'], 11, 8+up)); f.over(bomb(23, 21+up, 6, False, 1, k)); f.over(lb([(13,19+up),(15,23+up),(19,24+up)])); return f
     L, R = [([(13,24),(11,27),(12,30)], [(18,24),(20,26),(19,28)]), ([(13,23),(11,27),(12,30)], [(18,23),(20,27),(19,30)]), ([(13,24),(11,26),(12,28)], [(18,24),(20,27),(19,30)]), ([(13,25),(10,27),(10,30)], [(18,25),(21,27),(21,30)])][k]
-    if d == 'N' and not hot: f.over(bomb(16, 20+up, 7, False, 1, k))
+    if d == 'N' and not hot: b = ball(32, 32, 16, 20+up, 9, 8, '1234', (-.8, .05, .8)); [b.put(x, y+up, c) for x, y, c in ((22, 13, 'W'), (23, 12, 'W'), (24, 11, 'f'), (24, 10, 'F'), (25, 10 if k % 2 else 11, 'F'))]; f.over(b)
     f.over(lg(L)); f.over(lg(R, 'BKD')); f.over(g(HIPS[d], 12, 22+up+hot)); f.over(g(RIBS[d], 12, 17+up+hot))
     if hot: f.over(bomb(15, 8, 5, True)); f.over(lb([(12,20),(8,16),(9,10)])); f.over(lb([(18,20),(23,16),(21,10)], 'BKD')); f.over(g(HOT['S'] if d == 'S' else SKULL['N'], 11, 13)); return f
-    if d == 'S': f.over(g(SKULL['S'], 11, 6+up)); f.over(bomb(16, 21+up, 6, False, 1, k)); f.over(lb([(11,18+up),(8,21+up),(10,24+up)])); f.over(lb([(20,18+up),(23,21+up),(21,24+up)], 'BKD')); return f
+    if d == 'S': f.over(g(SKULL['S'], 11, 6+up)); f.over(bomb(16, 21+up, 6, False, 1, k)); f.over(lb([(10,17+up),(7,21+up),(10,26+up)])); f.over(lb([(20,17+up),(24,21+up),(21,26+up)], 'BKD')); return f
     f.over(lb([(11,18+up),(8,20+up),(9,23+up)])); f.over(lb([(20,18+up),(23,20+up),(22,23+up)], 'BKD')); f.over(g(SKULL['N'], 11, 7+up)); return f
 def west(f):
     """Mirror a figure and turn every ramp back to light on the left."""

@@ -44,13 +44,13 @@ def put(g, w, h, dx, foot):
         if 0 <= X < w and 0 <= Y < h: im.putpixel((X, Y), v)
         else: lost += 1
     return im, lost
-ROWS = {'S': ('ws_2', 'ws_0', 'ws_5', 'raise_0', 'kneel_0', 'call_0'), 'E': ('we_6', 'we_0', 'we_3', 'raise_1', 'slam_1', 'call_1'), 'N': ('wn_2', 'wn_0', 'wn_6', 'raise_2', 'kneel_1', 'call_2')}
-DX = {'S': -5, 'E': -2, 'N': -1}
+ROWS = {'S': ('ws_2', 'ws_0', 'ws_5', 'raise_0', 'slamS2', 'call_0'), 'E': ('we_6', 'we_0', 'we_3', 'raise_1', 'slam_1', 'callE2'), 'N': ('wn_2', 'wn_0', 'wn_6', 'raise_2', 'slamN2', 'call_2')}
+DX = {'S': -5, 'E': -2, 'N': -1}; OWN = {'raise_0': -3, 'slamS2': -5, 'slamN2': -3}     # shift to the middle of the cell
 if __name__ == '__main__':
     src, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); sheet = Image.new('RGBA', (480, 320))
     for r, d in enumerate('SWEN'):
         for c, n in enumerate(ROWS['E' if d == 'W' else d]):
-            im, lost = put(clean(f'{src}/{n}.png'), 80, 80, DX['E' if d == 'W' else d], 79)
+            im, lost = put(clean(f'{src}/{n}.png'), 80, 80, OWN.get(n, DX['E' if d == 'W' else d]), 79)
             if d == 'W': im = im.transpose(Image.FLIP_LEFT_RIGHT)
             sheet.paste(im, (c*80, r*80)); print(d, n, 'outside', lost) if lost else None
     sheet.save(f'{out}/Boss.png'); fall = Image.new('RGBA', (576, 80))

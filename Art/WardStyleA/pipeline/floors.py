@@ -1,5 +1,5 @@
 """Quiet stone floors, drawn in code so that gates, edges and brightness stay exact. 16 px = 1 m."""
-import random
+import math, random
 from PIL import Image
 from kit import rgb
 THEMES = dict(chapel=dict(joint='18122a', low='241c37', mid='29203f', high='2c2343', edge='33294c', moss='26332f'),
@@ -43,24 +43,21 @@ def floor(w, h, theme, seed, unit=(32, 16), worn=.16):
         for _ in range(R.randrange(8, 30)): 
             put(X, Y, c['moss']); put(X+1, Y, c['moss']); X += R.choice((-1, 0, 1, 1)); Y += R.choice((-1, 0, 0, 1))
     return im
-def overgrow(im, seed, share=.26):
-    """Graveyard: earth and short grass come up between the slabs in large soft islands. Quiet: three near tones."""
-    R = random.Random(seed); w, h = im.size; px = im.load(); E, G, B = rgb('182625'), rgb('1f322e'), rgb('2a433a')
-    isl = [(R.randrange(w), R.randrange(h), R.randrange(26, 70)) for _ in range(round(w*h*share/5200))]
-    fuzz = {(i, j): R.uniform(-.22, .22) for i in range(w//6+2) for j in range(h//6+2)}; IN = set()
-    for y in range(h):
-        for x in range(w):
-            m = max(1-(((x-a)/1.5)**2+(y-b)**2)**.5/r for a, b, r in isl)+fuzz[x//6, y//6]*.5+fuzz[(x+3)//6, (y+3)//6]*.5
-            joint = sum(px[x, y][:3]) < 80
-            if m > .30 or (joint and m > .05): IN.add((x, y))
+def overgrow(im, seed, share=.2):
+    """Graveyard: earth and short grass between the slabs, mostly near the edges. Flat clusters of 3 to 6 pixels in two near tones."""
+    R = random.Random(seed); w, h = im.size; px = im.load(); E, G = rgb('1a2a29'), rgb('1f332f'); IN = set(); isl = []
+    while len(isl) < w*h*share/3600:
+        x, y = R.randrange(w), R.randrange(h)
+        if min(x, y, w-x, h-y) < 75 or R.random() < .18: isl.append((x, y, R.randrange(22, 54)))
+    for a, b, r in isl:                                                    # an island is a heap of small ellipses: ragged, never straight
+        for _ in range(r*2):
+            t, d = R.uniform(0, 6.283), r*R.random()**.6; cx, cy = a+1.5*d*math.cos(t), b+.8*d*math.sin(t); rx, ry = R.uniform(4, 11), R.uniform(2, 5)
+            for y in range(int(cy-ry), int(cy+ry)+1):
+                for x in range(int(cx-rx), int(cx+rx)+1):
+                    if 0 <= x < w and 0 <= y < h and ((x-cx)/rx)**2+((y-cy)/ry)**2 < 1: IN.add((x, y))
     for q in IN: px[q] = E
-    for x, y in IN:
-        if (x, y-1) not in IN and R.random() < .6: px[x, y] = rgb('101c20')
     todo = sorted(IN); R.shuffle(todo)
-    for x, y in todo[:len(todo)//26]:                                     # tufts: 2 to 4 blades of 2 to 3 pixels
-        for i in range(R.randrange(2, 5)):
-            t = R.randrange(2, 4)
-            for j in range(t):
-                q = (x+i*2+(j == t-1)*R.choice((0, 1)), y-j)
-                if 0 <= q[0] < w and 0 <= q[1] < h: px[q] = B if j == t-1 and R.random() < .5 else G
+    for x, y in todo[:len(todo)//85]:                                     # leaf clusters
+        for dx, dy in ((0, 0), (1, 0), (2, 0), (1, -1), (2, -1), (3, -1))[:R.randrange(3, 7)]:
+            if (x+dx, y+dy) in IN: px[x+dx, y+dy] = G
     return im
