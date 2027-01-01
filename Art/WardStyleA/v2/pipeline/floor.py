@@ -289,6 +289,7 @@ for k, x, y in sorted(L['props'], key=lambda p: p[2]):
             for t in range(w): q[t, b] = q[t, b][:3]+(int(a[t, b]*(b//6)/8),)
         im = l; e.update(y=by-h-80, h=h+80, layer='above'); LONG[k] = im
     props.append(e)
+    if k == 'banner': continue  # waves in the game, see animated
     if e['layer'] == 'ground': ground.alpha_composite(im, (e['x'], e['y']))
     if k in ('window', 'seal_shut', 'stair_light'):
         y0 = by
@@ -316,6 +317,18 @@ for e in sorted(props, key=lambda e: e['foot']):
         im = LONG.get(e['name']) or art(e['name']); im = mute(im) if e['name'] in MUTE else im
         im.save(f"{OUT}/props/{e['name']}.png"); full.alpha_composite(im, (e['x'], e['y']))
 if any(e['name'] == 'chest_locked' for e in props): art('chest_open').save(f'{OUT}/props/chest_open.png')
+# --- what moves: strips from ../animated, drawn over the still picture
+ALIVE = json.load(open(os.path.join(os.path.dirname(HERE), 'animated', 'animated.json'))); moving = []
+for e in props:
+    n = e['name'] if e['name'] == 'banner' else 'fire_'+e['name']
+    if n not in ALIVE: continue
+    i = ALIVE[n]; cw, ch = i['cell']; moving.append(dict(strip=n, layer='ground' if e['layer'] == 'ground' else 'sorted', foot=[e['x']+e['w']/2, e['foot']])); f = Image.open(os.path.join(os.path.dirname(HERE), 'animated', i['sheet'])); full.alpha_composite(f.crop((0, 0, cw, ch)), (e['x']+e['w']//2-cw//2, e['foot']-ch))
+pools = []
+for a, b, c, e in dict(L['surfaces']).get('pool', []):  # only open water, without the edges and the rows under a bridge
+    for run in [[y for y in range(b, e+1) if body.get((a, y)) == 'pool']]:
+        while run:
+            n = next((j for j in range(1, len(run)) if run[j] != run[j-1]+1), len(run)); u, v = run[0], run[n-1]; run = run[n:]
+            x0, x1 = a*T+7, c*T+9; y0 = u*T+(20 if body.get((a, u-1)) == 'bridge' else 12); y1 = (v+1)*T-(10 if body.get((a, v+1)) == 'bridge' else 7); pools.append([x0, y0, x1, y1])
 full.alpha_composite(light); full.convert('RGB').save(f'{OUT}/Preview.png')
 # --- file for the game: metres, x right, y up, origin bottom left
 LOW = {'pew', 'pew_broken', 'candles', 'candelabra', 'urns', 'desk', 'lectern', 'grave', 'coffin', 'chest_locked', 'pilgrim_closed', 'crate', 'barrel', 'scroll_crate', 'brazier'}
@@ -356,6 +369,9 @@ js['gates'] = [dict(id=k, kind=g['kind'], facing=g['facing'], points=[pt(c) for 
 js['weight'] = dict(chain=pt(L['weight']['prop']), landing=rc(L['weight']['danger']))
 js['props'] = [dict(name=e['name'], layer=e['layer'], foot=px(e['x']+e['w']/2, e['foot']), size=[e['w'], e['h']], blocks=[dict(x=a, y=H-b-1, w=1, h=1) for a, b in e['solid']], blocks_shots=bool(e['solid']) and e['name'] not in LOW) for e in props]
 js['lights'] = [dict(at=px(l['x'], l['y']), radius=round(l['r']/T, 2), colour=l['colour']) for l in LIGHTS]
+js['strips'] = {k: {q: v for q, v in i.items() if q != 'above'} for k, i in ALIVE.items() if any(m['strip'] == k for m in moving) or k == 'water' and pools}
+js['animated'] = [dict(m, foot=px(*m['foot'])) for m in moving]
+js['water'] = [dict(x=round(a/T, 4), y=round(H-e/T, 4), w=round((c-a)/T, 4), h=round((e-b)/T, 4)) for a, b, c, e in pools]
 js['walk'] = dict(cell=.5, rows_from='top', meaning='1 everybody, 2 enemies only, 0 blocked', rows=[''.join(('0' if block[x, y] else '2' if body.get((x, y)) == 'dark' else '1')*2 for x in range(W)) for y in range(H) for _ in (0, 1)])
 json.dump(js, open(f'{OUT}/floor.json', 'w'), indent=1)
 print('props', len(props), 'size m', W, H)

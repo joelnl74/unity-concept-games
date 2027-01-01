@@ -1,0 +1,90 @@
+{
+ "fire_brazier": {
+  "sheet": "fire_brazier.png",
+  "cell": [
+   32,
+   56
+  ],
+  "frames": 12,
+  "ms": 85,
+  "lit": false,
+  "above": 8
+ },
+ "fire_sconce": {
+  "sheet": "fire_sconce.png",
+  "cell": [
+   16,
+   28
+  ],
+  "frames": 10,
+  "ms": 85,
+  "lit": false,
+  "above": 4
+ },
+ "fire_candles": {
+  "sheet": "fire_candles.png",
+  "cell": [
+   16,
+   24
+  ],
+  "frames": 8,
+  "ms": 110,
+  "lit": false,
+  "above": 8
+ },
+ "fire_candelabra": {
+  "sheet": "fire_candelabra.png",
+  "cell": [
+   24,
+   48
+  ],
+  "frames": 8,
+  "ms": 110,
+  "lit": false,
+  "above": 8
+ },
+ "fire_waypost": {
+  "sheet": "fire_waypost.png",
+  "cell": [
+   40,
+   48
+  ],
+  "frames": 8,
+  "ms": 120,
+  "lit": false,
+  "above": 0
+ },
+ "banner": {
+  "sheet": "banner.png",
+  "cell": [
+   24,
+   40
+  ],
+  "frames": 8,
+  "ms": 170,
+  "lit": true,
+  "above": 0
+ },
+ "water": {
+  "sheet": "water.png",
+  "cell": [
+   64,
+   64
+  ],
+  "frames": 12,
+  "ms": 150,
+  "lit": true,
+  "above": 0
+ },
+ "fire_small": {
+  "sheet": "fire_small.png",
+  "cell": [
+   5,
+   8
+  ],
+  "frames": 8,
+  "ms": 110,
+  "lit": false,
+  "above": 0
+ }
+}

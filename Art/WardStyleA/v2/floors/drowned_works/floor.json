@@ -2737,6 +2737,292 @@
    "colour": "#ff963c"
   }
  ],
+ "strips": {
+  "fire_brazier": {
+   "sheet": "fire_brazier.png",
+   "cell": [
+    32,
+    56
+   ],
+   "frames": 12,
+   "ms": 85,
+   "lit": false
+  },
+  "fire_sconce": {
+   "sheet": "fire_sconce.png",
+   "cell": [
+    16,
+    28
+   ],
+   "frames": 10,
+   "ms": 85,
+   "lit": false
+  },
+  "fire_candles": {
+   "sheet": "fire_candles.png",
+   "cell": [
+    16,
+    24
+   ],
+   "frames": 8,
+   "ms": 110,
+   "lit": false
+  },
+  "fire_candelabra": {
+   "sheet": "fire_candelabra.png",
+   "cell": [
+    24,
+    48
+   ],
+   "frames": 8,
+   "ms": 110,
+   "lit": false
+  },
+  "fire_waypost": {
+   "sheet": "fire_waypost.png",
+   "cell": [
+    40,
+    48
+   ],
+   "frames": 8,
+   "ms": 120,
+   "lit": false
+  },
+  "banner": {
+   "sheet": "banner.png",
+   "cell": [
+    24,
+    40
+   ],
+   "frames": 8,
+   "ms": 170,
+   "lit": true
+  },
+  "water": {
+   "sheet": "water.png",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "ms": 150,
+   "lit": true
+  }
+ },
+ "animated": [
+  {
+   "strip": "banner",
+   "layer": "ground",
+   "foot": [
+    51.5,
+    68.875
+   ]
+  },
+  {
+   "strip": "fire_sconce",
+   "layer": "ground",
+   "foot": [
+    54.5,
+    68.875
+   ]
+  },
+  {
+   "strip": "banner",
+   "layer": "ground",
+   "foot": [
+    57.5,
+    68.875
+   ]
+  },
+  {
+   "strip": "fire_sconce",
+   "layer": "ground",
+   "foot": [
+    77.5,
+    65.875
+   ]
+  },
+  {
+   "strip": "fire_brazier",
+   "layer": "sorted",
+   "foot": [
+    87.5,
+    61.125
+   ]
+  },
+  {
+   "strip": "fire_brazier",
+   "layer": "sorted",
+   "foot": [
+    97.5,
+    61.125
+   ]
+  },
+  {
+   "strip": "fire_candelabra",
+   "layer": "sorted",
+   "foot": [
+    72.5,
+    58.125
+   ]
+  },
+  {
+   "strip": "fire_sconce",
+   "layer": "ground",
+   "foot": [
+    51.5,
+    47.875
+   ]
+  },
+  {
+   "strip": "fire_candles",
+   "layer": "sorted",
+   "foot": [
+    84.5,
+    46.125
+   ]
+  },
+  {
+   "strip": "fire_brazier",
+   "layer": "sorted",
+   "foot": [
+    60.5,
+    45.125
+   ]
+  },
+  {
+   "strip": "fire_candles",
+   "layer": "sorted",
+   "foot": [
+    53.5,
+    45.125
+   ]
+  },
+  {
+   "strip": "fire_sconce",
+   "layer": "ground",
+   "foot": [
+    81.5,
+    41.875
+   ]
+  },
+  {
+   "strip": "fire_brazier",
+   "layer": "sorted",
+   "foot": [
+    86.5,
+    39.125
+   ]
+  },
+  {
+   "strip": "fire_brazier",
+   "layer": "sorted",
+   "foot": [
+    93.5,
+    39.125
+   ]
+  },
+  {
+   "strip": "fire_brazier",
+   "layer": "sorted",
+   "foot": [
+    24.5,
+    37.125
+   ]
+  },
+  {
+   "strip": "fire_sconce",
+   "layer": "ground",
+   "foot": [
+    29.5,
+    37.875
+   ]
+  },
+  {
+   "strip": "fire_brazier",
+   "layer": "sorted",
+   "foot": [
+    12.5,
+    36.125
+   ]
+  },
+  {
+   "strip": "fire_waypost",
+   "layer": "sorted",
+   "foot": [
+    24.5,
+    29.125
+   ]
+  },
+  {
+   "strip": "fire_candles",
+   "layer": "sorted",
+   "foot": [
+    23.5,
+    26.125
+   ]
+  },
+  {
+   "strip": "fire_brazier",
+   "layer": "sorted",
+   "foot": [
+    60.5,
+    24.125
+   ]
+  },
+  {
+   "strip": "fire_candelabra",
+   "layer": "sorted",
+   "foot": [
+    24.5,
+    11.125
+   ]
+  }
+ ],
+ "water": [
+  {
+   "x": 47.4375,
+   "y": 44.625,
+   "w": 3.125,
+   "h": 1.625
+  },
+  {
+   "x": 47.4375,
+   "y": 33.625,
+   "w": 3.125,
+   "h": 3.125
+  },
+  {
+   "x": 47.4375,
+   "y": 24.4375,
+   "w": 3.125,
+   "h": 1.3125
+  },
+  {
+   "x": 79.4375,
+   "y": 26.4375,
+   "w": 4.125,
+   "h": 1.8125
+  },
+  {
+   "x": 37.4375,
+   "y": 66.4375,
+   "w": 2.125,
+   "h": 0.8125
+  },
+  {
+   "x": 43.4375,
+   "y": 66.4375,
+   "w": 2.125,
+   "h": 0.8125
+  },
+  {
+   "x": 62.4375,
+   "y": 66.4375,
+   "w": 2.125,
+   "h": 0.8125
+  }
+ ],
  "walk": {
   "cell": 0.5,
   "rows_from": "top",
