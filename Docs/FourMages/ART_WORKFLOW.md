@@ -33,15 +33,16 @@ Everything is in `Art/FourMages`. Run from the repo root and copy the result to 
 
 | Folder or file | Makes | Command |
 |---|---|---|
+| `Art/WardStyleA` on the branch `claude/project-thread-k7cb6h` | All enemies, the boss, the four rooms, doors, signs, pillars, gravestones and torches in Style A. The finished set is in `work/set_r03` | see `pipeline` there |
+| `sounds` | All sounds and music | `py Art/FourMages/sounds/build.py Assets/Games/FourMages/Audio` |
+| `rooms/lights` | No pictures: where each light, lantern, raven, ghost light, flag and piece of water stands, in metres from the middle of the room | |
 | `mages` | The four mages in Style A and their faces in the HUD | `py Art/FourMages/mages/build.py Assets/Games/FourMages/Art` |
-| `characters` | Skeletons, marks, dummy; the mages and portraits it also makes are the old ones | `py Art/FourMages/characters/scripts/build.py <output>` |
-| `figures` | Skeleton swing, the old casts, archer, bomber, boss | `py Art/FourMages/figures/build.py <output> <folder with the current pictures>` |
-| `rooms` | Graveyard, chapel, boss hall, doors, signs, pillars, gravestones, falling bones (`bonedrop.py`) | `py Art/FourMages/rooms/build.py <output> <folder with the current pictures>` |
-| `places` | Courtyard and everything around it, lanterns, ravens, ghost lights, flags, water, rune circles, warnings, interface, particles | `py Art/FourMages/places/make_places.py Art/FourMages/Sources <output>` |
+| `characters` | The marks. Everything else it makes is the old style | `py Art/FourMages/characters/scripts/build.py <output>` |
+| `figures` | The old figures, no longer in the game | `py Art/FourMages/figures/build.py <output> <folder with the current pictures>` |
+| `rooms` | The old rooms, no longer in the game | `py Art/FourMages/rooms/build.py <output> <folder with the current pictures>` |
+| `places` | The old courtyard, and what is still in use: lanterns, ravens, ghost lights, flags, water, rune circles, warnings, interface, particles | `py Art/FourMages/places/make_places.py Art/FourMages/Sources <output>` |
 | `effects` | All 42 effect strips | `node Art/FourMages/effects/build.mjs`, see the top of the file |
 | `extras.py` | Light beam, gate light, light on a mage who appears, mist, warning lines and sign | `py Art/FourMages/extras.py <folder with WarningFloor.png> <output>` |
-| `make_art.py` | Element icons, shadow, torch | `py Art/FourMages/make_art.py` |
-
-`places/places.json` says where each lantern, raven, ghost light, flag and piece of water stands in the scene, in metres from the middle.
+| `make_art.py` | Element icons, shadow | `py Art/FourMages/make_art.py` |
 
 The `.aseprite` files are for drawing by hand. The scripts do not read them: after a change by hand, export the picture yourself and say so here. The brute is darker in its `.aseprite` file than in the game, because `build.py` lightens it at the end.

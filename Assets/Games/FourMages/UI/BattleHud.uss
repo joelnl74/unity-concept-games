@@ -156,8 +156,15 @@
     -unity-text-align: upper-right;
 }
 
+/* Nobody needs the spells on the way to a door, so the text takes their place */
 .top--low {
-    top: 660px;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: 24px;
+    align-self: center;
+    padding: 10px 36px 14px 36px;
+    background-color: rgba(14, 12, 24, 0.75);
 }
 
 .results__title {
@@ -179,9 +186,10 @@
 
 .combo {
     position: absolute;
-    top: 150px;
-    left: 0;
-    right: 0;
+    top: 14px;
+    align-self: center;
+    padding: 2px 24px 4px 24px;
+    background-color: rgba(14, 12, 24, 0.75);
     flex-direction: row;
     align-items: flex-end;
     justify-content: center;
@@ -194,9 +202,9 @@
     opacity: 0;
 }
 
-/* The boss stands where the text would be */
+/* Under the name and the health of the boss */
 .combo--low {
-    top: 710px;
+    top: 112px;
 }
 
 .combo__title {

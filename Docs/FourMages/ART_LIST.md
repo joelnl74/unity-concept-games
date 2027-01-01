@@ -16,7 +16,7 @@ Rows: down, left, right, up. Columns: step, standing, other step, then the attac
 | `Brute` | 40 x 48 | 4 | arms up | 5 | |
 | `Archer` | 32 x 32 | 4 | bow drawn | 7 | |
 | `Bomber` | 32 x 32 | 4 | fuse burning, bomb held out | 12 | |
-| `Boss` | 80 x 80 | 6 | hammer up, hammer down, calling skeletons | 4 | |
+| `Boss` | 80 x 80 | 6 | ball up, ball down, calling skeletons | 4 | |
 | `SkeletonFall`, `RunnerFall`, `ArcherFall`, `BomberFall` | 24 x 32 | 5 | | 0.6 s in all | 7 px |
 | `BruteFall` | 40 x 48 | 5 | | 0.6 s in all | 7 px |
 | `BossFall` | 96 x 80 | 6 | | 0.6 s in all | 7 px |
@@ -32,7 +32,7 @@ One picture per room with floor, walls and everything beyond them, in one piece.
 
 | File | Pixels | Floor, metres | Gates where skeletons come in | Doors to the next room | Things on the floor (place, radius) |
 |---|---|---|---|---|---|
-| `Courtyard` | 1216 x 832 | 48 x 28 | (-24, 0) (24, 0) (0, 14) | the same west and east gate | none; six torches on the wall at y 15.1, x -21 -14 -7 7 14 21 |
+| `Courtyard` | 1216 x 832 | 48 x 28 | (-24, 0) (24, 0) (0, 14) | the same west and east gate | none; four torches on the wall at y 15.1, x -21 -7 7 21, beside the painted candles |
 | `Graveyard` | 960 x 704 | 36 x 24 | (-18, 0) (18, 0) | (0, 12) | `Gravestone1` (-10, 5) (6, -5); `Gravestone2` (-5, -4) (10, 4) (-12, -6), radius 1.1; `Angel` (0, 4.5), 1.3 |
 | `Chapel` | 896 x 736 | 32 x 26 | (-16, 0) (16, 0) | (0, 13) | `Pillar1` at x -8, 0, 8 and y 4.5, -4.5, radius 1 |
 | `BossHall` | 928 x 704 | 34 x 24 | (-17, 0) (17, 0) | none | `Pillar1` at x -10, 10 and y 6, -6, radius 1.1; the boss starts at (0, 3) on a seal in the floor |

@@ -215,6 +215,7 @@ namespace ConceptGames.FourMages
             bool isOnTheWay = viewModel.Phase == BattlePhase.Leaving || viewModel.Phase == BattlePhase.Travelling;
             top.EnableInClassList(AsideClass, viewModel.Phase != BattlePhase.Practice && !isOnTheWay);
             top.EnableInClassList(LowClass, isOnTheWay);
+            casting.EnableInClassList(HiddenClass, isOnTheWay);
             fade.EnableInClassList(DarkClass, viewModel.Phase == BattlePhase.Travelling);
             bool hasBoss = viewModel.Level.BossPercent > 0;
             boss.EnableInClassList(HiddenClass, !hasBoss);

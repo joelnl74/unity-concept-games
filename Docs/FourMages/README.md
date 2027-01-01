@@ -75,6 +75,8 @@ The names on screen follow what you hold: keys, Xbox buttons or PlayStation butt
 
 **Steam Deck.** Add `FourMages.exe` to Steam as a non-Steam game and choose Proton under Compatibility. The game shows the button names of the Deck. Tip: give the four back buttons A, B, X and Y in the controller settings of Steam, then you can type with your fingers and keep both thumbs on the sticks. The whole level was played with a simulated controller at the size of its screen (1280 x 800) and everything stays on screen; it has not been on a real Steam Deck yet.
 
+**Sound.** You hear your own typing, and a bomb that burns, a bow and the boss that lifts its ball before they land. Master volume, music and sound effects are in the settings of the menu. Turning screen shake off there also turns the vibration of the controller off.
+
 ## The AI mages
 
 They use the same commands as a player, at human typing speed and with imperfect aim. Each has a favourite element (Fire, Water, Earth), so Storm is free for you.
@@ -99,15 +101,17 @@ Every number and text is in `Assets/Games/FourMages/Config`:
 | `PadAimConfig` | How a controller picks what you aim at |
 | `EffectsConfig` | How many particles, how much light and how much camera shake each event gives. `Shake Per Metre` 0 turns shaking off |
 | `LightingConfig` | How far the moon dims for a big spell, the shadows that spells throw, the light of the gates, how the mages appear. `Darkness` and `Shadow Strength` 0 turn those off |
+| `SoundConfig` | How loud every sound is, how often it may play, how soft your friends are beside you, the music of each room |
+| `RumbleConfig` | How strong the controller shakes when you are hit, when you fall, when the boss slams and for a shared combo. 0 turns a part off |
 | `FourMagesMood` | Glow, contrast and dark edges of the picture |
 | `LookConfig`, `HudTexts` | Pictures, colours and everything the player reads |
 
 ## Code
 
-`Scripts/Battle`, `Scripts/Magic` and `Scripts/Party` are the rules in plain C#: no scene, no time of their own, one `MageCommand` per mage per step. That is what makes it possible to test whole fights, and it is the shape online play needs later. `Scripts/World` draws the fight, `Scripts/Rooms` shows the room you are in and its exits, `Scripts/Effects` adds particles, light and shake and never carries information of its own, `Scripts/Lighting` lets the whole courtyard answer to big spells and shows at which gate the next wave comes in, `Scripts/Hud` is the on-screen info (presenter with a passive view).
+`Scripts/Battle`, `Scripts/Magic` and `Scripts/Party` are the rules in plain C#: no scene, no time of their own, one `MageCommand` per mage per step. That is what makes it possible to test whole fights, and it is the shape online play needs later. `Scripts/World` draws the fight, `Scripts/Rooms` shows the room you are in and its exits, `Scripts/Effects` adds particles, light and shake and never carries information of its own, `Scripts/Lighting` lets the whole courtyard answer to big spells and shows at which gate the next wave comes in, `Scripts/Sound` picks a sound for everything that happens and plays the music of the room, `Scripts/Hud` is the on-screen info (presenter with a passive view).
 
 The colour of a mage follows from the slot its peer ID gets (`PlayerSlots`), so every player sees the same colours.
 
 ## Not in this build
 
-Online play, friendly fire, shields, knight and archer, tank and melee roles, weapons, more levels, upgrades and talents, sound and final art.
+Online play, friendly fire, shields, knight and archer, tank and melee roles, weapons, more levels, upgrades and talents and final art.

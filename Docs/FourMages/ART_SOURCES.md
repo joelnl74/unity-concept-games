@@ -9,13 +9,13 @@ Every picture and font that did not start in this project is listed here. Add a 
 
 | Used for | Source | Author | Licence | Status |
 |---|---|---|---|---|
-| Statues by the gate, the practice dummy, the torches | [Dungeon Crawl 32x32 tiles supplemental](https://opengameart.org/content/dungeon-crawl-32x32-tiles-supplemental), recoloured | Dungeon Crawl Stone Soup artists | CC0 | Keep |
 | The code that draws the spell effects | [pixelfx](https://github.com/patch-gg/pixelfx) | Patch, Hugo Duprez ([Sprite Fusion](https://www.spritefusion.com/pixel-art-vfx)), rehan-remade | MIT | Keep |
 | Titles | [Jacquard 24](https://fonts.google.com/specimen/Jacquard+24) | The Soft Type Project Authors | OFL 1.1 | Keep |
 | All other text | [Jersey 10](https://fonts.google.com/specimen/Jersey+10) | The Soft Type Project Authors | OFL 1.1 | Keep |
-| The boss (`Boss`, `BossFall`) | Generated with [PixelLab](https://www.pixellab.ai), then cleaned up, recoloured and partly redrawn here | | [PixelLab terms](https://www.pixellab.ai/termsofservice) of 30 October 2026: you keep the ownership and may use it commercially; not for training other models | Keep |
-| Archer and bomber | Drawn for this project with Claude, after choosing a design from PixelLab pictures | | as above | Keep |
-| Mages, skeletons, all rooms and surroundings, all effect pictures, marks, interface, icons, particles | Made for this project with Claude | | | Keep |
+| The boss, the four rooms and the loose things in them | Generated with [PixelLab](https://www.pixellab.ai), then cleaned up, recoloured and partly redrawn for this project | | [PixelLab terms](https://www.pixellab.ai/termsofservice) of 30 October 2026: you keep the ownership and may use it commercially; not for training other models | Keep |
+| The four mages and all other enemies | Drawn for this project with Claude and PixelLab | | as above | Keep |
+| All effect pictures, marks, interface, icons, particles | Made for this project with Claude | | | Keep |
+| All sounds and music | Calculated by `Art/FourMages/sounds/build.py`, no recordings or samples | | | Keep |
 
 The first playtest used more packs from OpenGameArt (mages, skeletons, spells by ansimuz and DevWizard). None of those pictures are in the game any more.
 

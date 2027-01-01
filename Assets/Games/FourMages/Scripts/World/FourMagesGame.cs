@@ -19,6 +19,8 @@ namespace ConceptGames.FourMages
         [SerializeField] private BattleView view;
         [SerializeField] private CameraFollow follow;
         [SerializeField] private BattleHudViewController hud;
+        [SerializeField] private SoundView sound;
+        [SerializeField] private PadRumble rumble;
 
         /// <summary>The camera looks at the chest of the boss, metres above its feet.</summary>
         private const float BossHeight = 2.5f;
@@ -56,6 +58,7 @@ namespace ConceptGames.FourMages
         private void Start()
         {
             view.Init(Battle, ownSlot, comboConfig.ToSettings().MarkSeconds);
+            sound.Init(Battle, ownSlot);
             hud.Bind(Battle, spellBook, view.Look, ownSlot);
             OnDeviceChanged();
             PadMenu.Prepare();
@@ -67,10 +70,14 @@ namespace ConceptGames.FourMages
             friends.Think(Battle, commands, Time.fixedDeltaTime);
             Battle.Tick(commands, Time.fixedDeltaTime);
             view.PlayEvents();
+            sound.PlayEvents();
+            rumble.Play(Battle.Events, ownSlot);
         }
 
         private void Update()
         {
+            sound.Show(Time.unscaledDeltaTime);
+            rumble.Show(input.Pad, Time.unscaledDeltaTime);
             if (ConceptRuntime.Paused && input.Pad != null)
             {
                 PadMenu.KeepSelection();
