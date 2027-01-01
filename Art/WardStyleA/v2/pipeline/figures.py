@@ -101,10 +101,17 @@ def cloth(im,k=.86):   # every red cloth pixel of the brute in one wine, gold st
             elif a and b>90 and b>1.45*r: l=int(lum((r,g,b))); p[x,y]=(l,l,int(l*1.25),a)
     return im
 knW=cloth
+def trail(im):  # the swing trail is violet grey and broken, not the brightest thing on screen
+    im=im.copy();p=im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r,g,b,a=p[x,y]
+            if a and min(r,g,b)>185 and x>im.width//2-4: p[x,y]=(0,0,0,0) if (x+y)%7==0 else (142,136,168,a)
+    return im
 k=T('knight'); c=lambda i:cell(k,i,64)
 E=[c(i) for i in (6,7,8,9,10,11,13,14,15)]+[cloth(P('ekEs',0),1.3),c(26)]
 S=[P('kSw4',i) for i in (1,2,3,5,7,8)]+[shift(P('kSu',0),0,1),P('kSu',0),P('ekS',1),P('ekS',1),shift(P('ekS',0),0,-2)]
-N=[P('knNw',i) for i in (1,2,0,7,8,0)]+[P('knNa',2),P('knNa',4),P('kNh3',0),P('kNh3',0),shift(P('knNw',0),0,2)]
+N=[P('knNw',i) for i in (1,2,0,7,8,0)]+[P('knNa',2),P('knNa',4),trail(P('kNh3',0)),trail(P('kNh3',0)),shift(P('knNw',0),0,2)]
 rows=[[knW(f) for f in r] for r in (S,mir(E),E,N)]
 sheet('Brute',rows,64,A)
 # --- archer
