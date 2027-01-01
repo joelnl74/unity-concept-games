@@ -21,6 +21,7 @@ namespace ConceptGames.FourMages
         private readonly ThreatField threats;
         private readonly Arena arena;
         private readonly WaveDirector waves;
+        private readonly System.Random random;
         private float restSeconds;
         private float travelSeconds;
         private int nextRoom;
@@ -31,11 +32,13 @@ namespace ConceptGames.FourMages
             this.settings = settings;
             var random = new System.Random(seed);
             Score = new BattleScore();
-            arena = new Arena(Room, settings.Floor?.Grid);
+            bool hasFloors = settings.Floors.Length > 0;
+            arena = new Arena(Room, hasFloors ? settings.Floors[0].Grid : null);
             Mages = new Mage[PartySize];
             for (int i = 0; i < PartySize; i++)
             {
-                Mages[i] = new Mage(i, Contains(humanSlots, i), settings.Mage, settings.Floor?.StartPlaces[i] ?? EntranceOf(Room, i));
+                Mages[i] = new Mage(i, Contains(humanSlots, i), settings.Mage,
+                    hasFloors ? settings.Floors[0].StartPlaces[i] : EntranceOf(Room, i));
             }
             Crowd = new EnemyCrowd(settings.Enemy, arena, Score, random);
             Crowd.MageHit += OnMageHit;
@@ -44,14 +47,11 @@ namespace ConceptGames.FourMages
             threats.MageHit += OnMageHit;
             spells = new SpellField(settings, arena, Crowd, Mages, Score, events, random);
             waves = new WaveDirector(Room, settings.Swarm.DoorSpread, Crowd, random);
-            Crowd.Use(new EnemyMinds(settings.Enemy, arena, Crowd, threats, waves, random));
-            if (settings.Floor != null)
+            Crowd.Use(new EnemyMinds(settings.Enemy, arena, Crowd, threats, CallSkeletons, random));
+            this.random = random;
+            if (hasFloors)
             {
-                Floor = new FloorRun(settings.Floor, Crowd, random);
-                Weight = new HangingWeight(settings.Floor.Weight, threats);
-                Paths = new PartyPaths(settings.Floor.Grid, Mages);
-                Crowd.Use(Paths);
-                Phase = BattlePhase.Exploring;
+                BeginFloor();
                 return;
             }
             foreach (Vector2 dummy in settings.Swarm.Dummies)
@@ -76,11 +76,11 @@ namespace ConceptGames.FourMages
         public Vector2 ArenaHalfSize => arena.HalfSize;
 
         /// <summary>Null when the fight goes from room to room, as are the two below.</summary>
-        public FloorRun Floor { get; }
-        public HangingWeight Weight { get; }
-        public PartyPaths Paths { get; }
+        public FloorRun Floor { get; private set; }
+        public HangingWeight Weight { get; private set; }
+        public PartyPaths Paths { get; private set; }
 
-        /// <summary>The room the fight is in, counted from 0.</summary>
+        /// <summary>The room or the dungeon floor the fight is in, counted from 0.</summary>
         public int RoomNumber { get; private set; }
         public RoomSettings Room => settings.Swarm.Rooms[RoomNumber];
 
@@ -296,11 +296,7 @@ namespace ConceptGames.FourMages
             }
             if (Phase == BattlePhase.Travelling)
             {
-                travelSeconds -= deltaSeconds;
-                if (travelSeconds <= 0f)
-                {
-                    EnterRoom(nextRoom);
-                }
+                TickTravel(deltaSeconds);
                 return;
             }
             Score.AddFightTime(deltaSeconds);
@@ -342,8 +338,36 @@ namespace ConceptGames.FourMages
             events.Add(new BattleEvent { Kind = BattleEventKind.RoomCleared });
         }
 
+        private FloorSettings FloorNumbers => settings.Floors[RoomNumber];
+        private bool IsLastFloor => RoomNumber == settings.Floors.Length - 1;
+
+        /// <summary>Upgrades and what is left to choose from go along to the next floor.</summary>
+        private void BeginFloor()
+        {
+            Floor = new FloorRun(FloorNumbers, Crowd, random, Floor?.Boons);
+            Weight = new HangingWeight(FloorNumbers.Weight, threats);
+            Paths = new PartyPaths(FloorNumbers.Grid, Mages);
+            Crowd.Use(Paths);
+            Phase = BattlePhase.Exploring;
+        }
+
+        private void CallSkeletons(int count)
+        {
+            if (Floor != null)
+            {
+                Floor.Call(count);
+                return;
+            }
+            waves.Call(count);
+        }
+
         private void TickFloor(float deltaSeconds)
         {
+            if (Phase == BattlePhase.Travelling)
+            {
+                TickTravel(deltaSeconds);
+                return;
+            }
             Score.AddFightTime(deltaSeconds);
             if (IsEveryoneDown())
             {
@@ -358,7 +382,7 @@ namespace ConceptGames.FourMages
             }
             if (Phase == BattlePhase.Exploring && Floor.TryOpenChest(Mages))
             {
-                events.Add(new BattleEvent { Kind = BattleEventKind.ChestOpened, To = settings.Floor.Chest });
+                events.Add(new BattleEvent { Kind = BattleEventKind.ChestOpened, To = FloorNumbers.Chest });
                 return;
             }
             if (Floor.TryBegin(Mages))
@@ -378,16 +402,21 @@ namespace ConceptGames.FourMages
             }
             else if (Phase == BattlePhase.Exploring && Floor.IsStairOpen && IsPlayerAtStair())
             {
-                End(BattlePhase.Won, BattleEventKind.Won);
+                if (IsLastFloor)
+                {
+                    End(BattlePhase.Won, BattleEventKind.Won);
+                    return;
+                }
+                Travel(RoomNumber + 1);
             }
         }
 
         private bool IsPlayerAtStair()
         {
-            float reach = settings.Floor.StairReach * settings.Floor.StairReach;
+            float reach = FloorNumbers.StairReach * FloorNumbers.StairReach;
             foreach (Mage mage in Mages)
             {
-                if (mage.IsHuman && !mage.IsDown && (mage.Position - settings.Floor.Stair).sqrMagnitude <= reach)
+                if (mage.IsHuman && !mage.IsDown && (mage.Position - FloorNumbers.Stair).sqrMagnitude <= reach)
                 {
                     return true;
                 }
@@ -404,29 +433,53 @@ namespace ConceptGames.FourMages
                 {
                     if (mage.IsHuman && (mage.Position - exit.place).sqrMagnitude <= settings.Swarm.ExitReach * settings.Swarm.ExitReach)
                     {
-                        nextRoom = exit.room;
-                        travelSeconds = settings.Swarm.TravelSeconds;
-                        Phase = BattlePhase.Travelling;
+                        Travel(exit.room);
                         return;
                     }
                 }
             }
         }
 
+        private void Travel(int room)
+        {
+            nextRoom = room;
+            travelSeconds = settings.Swarm.TravelSeconds;
+            Phase = BattlePhase.Travelling;
+        }
+
+        private void TickTravel(float deltaSeconds)
+        {
+            travelSeconds -= deltaSeconds;
+            if (travelSeconds <= 0f)
+            {
+                EnterRoom(nextRoom);
+            }
+        }
+
         private void EnterRoom(int room)
         {
             RoomNumber = room;
-            arena.Enter(Room);
-            waves.Enter(Room);
+            bool isFloor = Floor != null;
+            arena.Enter(Room, isFloor ? FloorNumbers.Grid : null);
+            if (!isFloor)
+            {
+                waves.Enter(Room);
+            }
             Crowd.Clear();
             spells.Clear();
             threats.Clear();
             PointedOut = default;
             foreach (Mage mage in Mages)
             {
-                mage.Place(EntranceOf(Room, mage.Slot));
+                mage.Place(isFloor ? FloorNumbers.StartPlaces[mage.Slot] : EntranceOf(Room, mage.Slot));
             }
             events.Add(new BattleEvent { Kind = BattleEventKind.RoomEntered });
+            if (isFloor)
+            {
+                GetEveryoneUp(1f);
+                BeginFloor();
+                return;
+            }
             Rest();
         }
 
@@ -496,6 +549,7 @@ namespace ConceptGames.FourMages
             {
                 // Without it the others fall apart
                 waves.StopWave();
+                Floor?.StopFight();
                 threats.Clear();
                 Crowd.BeatAll();
             }

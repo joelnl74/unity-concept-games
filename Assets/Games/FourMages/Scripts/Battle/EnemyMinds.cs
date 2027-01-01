@@ -12,13 +12,13 @@ namespace ConceptGames.FourMages
         private readonly BossMind boss;
 
         public EnemyMinds(
-            in EnemySettings settings, Arena arena, EnemyCrowd crowd, ThreatField threats, WaveDirector waves, System.Random random)
+            in EnemySettings settings, Arena arena, EnemyCrowd crowd, ThreatField threats, System.Action<int> call, System.Random random)
         {
             this.settings = settings;
             this.arena = arena;
             this.crowd = crowd;
             this.threats = threats;
-            boss = new BossMind(settings, arena, threats, waves, random);
+            boss = new BossMind(settings, arena, threats, call, random);
         }
 
         /// <summary>Starts an attack when it is time. Returns where the enemy wants to walk, as a direction.</summary>

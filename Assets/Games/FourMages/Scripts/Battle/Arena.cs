@@ -12,17 +12,17 @@ namespace ConceptGames.FourMages
         /// <param name="grid">Only on a dungeon floor: its walls. A room has straight sides and round things.</param>
         public Arena(in RoomSettings room, WalkGrid grid = null)
         {
-            Grid = grid;
-            Enter(room);
+            Enter(room, grid);
         }
 
         /// <summary>Null in a room.</summary>
-        public WalkGrid Grid { get; }
+        public WalkGrid Grid { get; private set; }
 
         public Vector2 HalfSize { get; private set; }
 
-        public void Enter(in RoomSettings room)
+        public void Enter(in RoomSettings room, WalkGrid grid = null)
         {
+            Grid = grid;
             HalfSize = room.halfSize;
             obstacles = room.obstacles ?? new RoomObstacle[0];
         }

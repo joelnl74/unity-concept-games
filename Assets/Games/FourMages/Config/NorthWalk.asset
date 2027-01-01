@@ -247,6 +247,7 @@ MonoBehaviour:
       brutes: 0
       archers: 0
       bombers: 0
+      bosses: 0
     - gate: fork_right
       points:
       - {x: -1.5, y: -3}
@@ -259,6 +260,7 @@ MonoBehaviour:
       brutes: 0
       archers: 0
       bombers: 0
+      bosses: 0
     guardsTheStair: 0
     offersBoon: 1
   - title: Glass gallery
@@ -283,6 +285,7 @@ MonoBehaviour:
       brutes: 0
       archers: 3
       bombers: 0
+      bosses: 0
     - gate: gallery_north
       points:
       - {x: 11.5, y: 21}
@@ -295,6 +298,7 @@ MonoBehaviour:
       brutes: 1
       archers: 1
       bombers: 0
+      bosses: 0
     guardsTheStair: 0
     offersBoon: 0
   - title: Bell hall
@@ -319,6 +323,7 @@ MonoBehaviour:
       brutes: 0
       archers: 2
       bombers: 0
+      bosses: 0
     - gate: bell_east
       points:
       - {x: 37.5, y: -8}
@@ -333,6 +338,7 @@ MonoBehaviour:
       brutes: 1
       archers: 0
       bombers: 2
+      bosses: 0
     - gate: bell_south
       points:
       - {x: 22.5, y: -21}
@@ -347,6 +353,7 @@ MonoBehaviour:
       brutes: 0
       archers: 0
       bombers: 3
+      bosses: 0
     - gate: bell_south
       points:
       - {x: 22.5, y: -21}
@@ -361,6 +368,7 @@ MonoBehaviour:
       brutes: 0
       archers: 1
       bombers: 0
+      bosses: 0
     guardsTheStair: 1
     offersBoon: 0
   weight:
@@ -400,6 +408,14 @@ MonoBehaviour:
     title: Helping hands
     text: Fallen friends get up 40% sooner
     share: 0.4
+  - kind: 2
+    title: Iron prayer
+    text: 20% more health for everybody
+    share: 0.2
+  - kind: 4
+    title: Sworn bond
+    text: Combos with a friend hit 20% harder
+    share: 0.2
   boonLockSeconds: 0.8
   chest: {x: 12.5, y: 15.925}
   chestReach: 1.9

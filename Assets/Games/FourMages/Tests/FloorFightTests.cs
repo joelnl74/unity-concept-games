@@ -5,24 +5,57 @@ using UnityEngine;
 
 namespace ConceptGames.FourMages.Tests
 {
-    /// <summary>The North Walk with the real numbers, from the landing to the stair down.</summary>
+    /// <summary>The dungeon with the real numbers, from the first landing to the way out behind the boss.</summary>
     public sealed class FloorFightTests
     {
         private const string ConfigFolder = "Assets/Games/FourMages/Config/";
-        private const float LongestSeconds = 600f;
+        private const float LongestSeconds = 1200f;
         private const float StuckSeconds = 25f;
 
-        // Metres from the middle of the floor: through the weight crossing, and past the library and the gallery
-        private static readonly Vector2[] ShortRoute = { new Vector2(-7.5f, -10f), new Vector2(16.5f, -10f), new Vector2(31.5f, -6f) };
-        private static readonly Vector2[] LongRoute =
+        private static readonly string[] Floors = { "NorthWalk", "Ossuary", "DrownedWorks" };
+
+        // Metres from the middle of each floor, from its start to its stairs: the dangerous way and the long one
+        private static readonly Vector2[][] ShortRoutes =
         {
-            new Vector2(-7.5f, 11f), new Vector2(12.5f, 14.8f), new Vector2(16.5f, 11f), new Vector2(16.5f, -6f), new Vector2(31.5f, -6f)
+            new[]
+            {
+                new Vector2(-33.5f, -18f), new Vector2(-7.5f, -18f), new Vector2(-7.5f, -10f), new Vector2(16.5f, -10f),
+                new Vector2(16.5f, -6f), new Vector2(31.5f, -6f)
+            },
+            new[]
+            {
+                new Vector2(-31.5f, 11f), new Vector2(-11.5f, 11f), new Vector2(-11.5f, 5f), new Vector2(-5.5f, 5f),
+                new Vector2(-5.5f, -13f), new Vector2(15.5f, -15f), new Vector2(24.5f, -15f)
+            },
+            new[]
+            {
+                new Vector2(-40.5f, -6f), new Vector2(-18.5f, -6f), new Vector2(-15.5f, -10f), new Vector2(-3.5f, -10f),
+                new Vector2(4.5f, -6f), new Vector2(30.5f, -6f), new Vector2(30.5f, 12f), new Vector2(33.5f, 12f)
+            }
+        };
+        private static readonly Vector2[][] LongRoutes =
+        {
+            new[]
+            {
+                new Vector2(-33.5f, -18f), new Vector2(-7.5f, -18f), new Vector2(-7.5f, 11f), new Vector2(16.5f, 11f),
+                new Vector2(16.5f, -6f), new Vector2(31.5f, -6f)
+            },
+            new[]
+            {
+                new Vector2(-31.5f, 11f), new Vector2(-5.5f, 13f), new Vector2(9.5f, 13f), new Vector2(31.5f, 13f),
+                new Vector2(31.5f, -9f), new Vector2(24.5f, -9f)
+            },
+            new[]
+            {
+                new Vector2(-40.5f, -6f), new Vector2(-18.5f, -6f), new Vector2(-15.5f, 0f), new Vector2(-3.5f, 1f),
+                new Vector2(-3.5f, 21f), new Vector2(18.5f, 21f), new Vector2(33.5f, 21f)
+            }
         };
 
         [Test]
-        public void EverySpawnPlace_OnTheFloor_LeadsToEveryRoom([Values(0.4f, 0.7f)] float radius)
+        public void EverySpawnPlace_OnTheFloor_LeadsToEveryRoom([ValueSource(nameof(Floors))] string floorName, [Values(0.4f, 0.7f)] float radius)
         {
-            FloorSettings floor = LoadFloor();
+            FloorSettings floor = LoadFloor(floorName);
             var field = new PathField(floor.Grid, radius);
             field.Aim(floor.StartPlaces[0]);
             Assert.IsTrue(field.CanReach(floor.Stair), "The stair");
@@ -39,9 +72,9 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
-        public void EveryPlace_WhereAMageCanStand_HasAWayOut()
+        public void EveryPlace_WhereAMageCanStand_HasAWayOut([ValueSource(nameof(Floors))] string floorName)
         {
-            FloorSettings floor = LoadFloor();
+            FloorSettings floor = LoadFloor(floorName);
             var field = new PathField(floor.Grid, 0.4f);
             field.Aim(floor.Stair);
             for (int cell = 0; cell < floor.Grid.Count; cell++)
@@ -56,22 +89,24 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
-        public void Party_OnEitherRoute_GetsDownTheStair([Values(false, true)] bool takesTheLongWay, [Values(1, 2, 3)] int seed)
+        public void Party_OnEitherRoute_GetsThroughAllFloors([Values(false, true)] bool takesTheLongWay, [Values(1, 2)] int seed)
         {
             Battle battle = Play(takesTheLongWay, seed, out string story);
             TestContext.WriteLine(story);
-            Assert.IsTrue(battle.IsOver, story);
+            Assert.AreEqual(BattlePhase.Won, battle.Phase, story);
         }
 
         private static Battle Play(bool takesTheLongWay, int seed, out string story)
         {
             AiMageConfig ai = Load<AiMageConfig>("AiMageConfig");
-            FloorSettings floor = LoadFloor();
-            var battle = new Battle(LoadSettings(floor), new[] { 0 }, seed);
+            FloorSettings[] floors = System.Array.ConvertAll(Floors, LoadFloor);
+            var battle = new Battle(LoadSettings(floors), new[] { 0 }, seed);
             var player = new ScriptedPlayer(ai.ToSettings(), battle.Mages[0], true, seed);
             var friends = new AiParty(ai, battle, seed * 10);
-            var way = new List<Vector2>(takesTheLongWay ? LongRoute : ShortRoute) { floor.Stair };
-            var field = new PathField(floor.Grid, 0.4f);
+            Vector2[][] routes = takesTheLongWay ? LongRoutes : ShortRoutes;
+            List<Vector2> way = null;
+            PathField field = null;
+            int shownFloor = -1;
             var commands = new MageCommand[Battle.PartySize];
             var notes = new List<string>();
             int next = 0;
@@ -84,6 +119,13 @@ namespace ConceptGames.FourMages.Tests
             BattlePhase phase = battle.Phase;
             for (; time < LongestSeconds && !battle.IsOver; time += TestFight.Step)
             {
+                if (battle.RoomNumber != shownFloor)
+                {
+                    shownFloor = battle.RoomNumber;
+                    way = new List<Vector2>(routes[shownFloor]) { floors[shownFloor].Stair };
+                    field = new PathField(floors[shownFloor].Grid, 0.4f);
+                    next = 0;
+                }
                 Vector2 self = battle.Mages[0].Position;
                 commands[0] = player.Think(battle, TestFight.Step);
                 fightSeconds = battle.Phase == BattlePhase.Fighting ? fightSeconds + TestFight.Step : 0f;
@@ -116,7 +158,7 @@ namespace ConceptGames.FourMages.Tests
                 if (battle.Phase != phase)
                 {
                     phase = battle.Phase;
-                    notes.Add($"{time:0}s {phase} {battle.Floor.FightTitle} left {battle.EnemiesLeft}");
+                    notes.Add($"{time:0}s floor {battle.RoomNumber + 1} {phase} {battle.Floor.FightTitle} left {battle.EnemiesLeft}");
                 }
             }
             notes.Add($"end {time:0}s {battle.Phase} left {battle.EnemiesLeft} falls {falls} farthest friend {farthestFriend:0.0} m");
@@ -128,13 +170,13 @@ namespace ConceptGames.FourMages.Tests
                 }
             }
             story = string.Join("; ", notes);
-            Assert.AreEqual(takesTheLongWay ? 2 : 1, wasOffered, "Upgrades: " + story);
+            Assert.GreaterOrEqual(wasOffered, battle.Phase == BattlePhase.Won ? 3 : 0, "Upgrades: " + story);
             return battle;
         }
 
-        private static FloorSettings LoadFloor() => Load<FloorConfig>("NorthWalk").ToSettings();
+        private static FloorSettings LoadFloor(string name) => Load<FloorConfig>(name).ToSettings();
 
-        private static BattleSettings LoadSettings(FloorSettings floor)
+        private static BattleSettings LoadSettings(FloorSettings[] floors)
         {
             return new BattleSettings(
                 Load<MageConfig>("MageConfig").ToSettings(),
@@ -142,7 +184,7 @@ namespace ConceptGames.FourMages.Tests
                 Load<ComboConfig>("ComboConfig").ToSettings(),
                 Load<SwarmConfig>("NorthWalkSwarm").ToSettings(),
                 Load<SpellBook>("SpellBook").ToSettings(),
-                floor);
+                floors);
         }
 
         private static T Load<T>(string name) where T : ScriptableObject

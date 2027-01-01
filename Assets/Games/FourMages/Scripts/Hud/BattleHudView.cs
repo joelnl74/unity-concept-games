@@ -270,10 +270,11 @@ namespace ConceptGames.FourMages
                     title.text = viewModel.Level.Title;
                     subtitle.text = viewModel.Level.IsStairOpen ? texts.StairOpenHint : texts.ExploreHint;
                     break;
-                case BattlePhase.Fighting when viewModel.Level.Waves == 0:
+                case BattlePhase.Fighting when viewModel.Level.Waves == 0 && !hasBoss:
                     title.text = viewModel.Level.Title;
                     subtitle.text = string.Format(texts.EnemiesLeft, viewModel.EnemiesLeft);
                     break;
+                case BattlePhase.Travelling when viewModel.Level.Waves == 0:
                 case BattlePhase.Won when viewModel.Level.Waves == 0:
                 case BattlePhase.Lost when viewModel.Level.Waves == 0:
                     title.text = viewModel.Level.Title;

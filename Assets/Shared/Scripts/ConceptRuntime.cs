@@ -84,15 +84,15 @@ namespace ConceptGames
             new ConceptInfo
             {
                 Id = "four-mages-dungeon",
-                Title = "Four Mages: the North Walk",
+                Title = "Four Mages: the dungeon",
                 Scene = "NorthWalk",
                 ScenePath = "Assets/Games/FourMages/NorthWalk.unity",
                 BootstrapType = "ConceptGames.FourMages.FourMagesGame, ConceptGames.FourMages",
                 SceneIsAuthored = true,
-                Pitch = "The first dungeon floor: one fork, two routes, and a stair down.",
+                Pitch = "Three floors down into the catacombs, and a boss at the bottom.",
                 Description =
-                    "You and three AI mages go down into the catacombs. Take the short way past the hanging weight, or the longer way " +
-                    "through the Glass gallery for a second upgrade. Win the Bell hall and take the stair.",
+                    "You and three AI mages go down into the catacombs. Every floor has a short, dangerous way and a longer one. " +
+                    "Upgrades go along to the next floor. Beat the Bone Warden at the bottom to get out.",
                 Controls = "WASD move   Q fire  E water  R storm  F earth   LMB cast, RMB around you   Space dodge   MMB point out",
                 Status = "Prototype",
                 Accent = new Color(0.72f, 0.52f, 1f)

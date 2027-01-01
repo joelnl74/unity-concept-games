@@ -65,14 +65,16 @@ MonoBehaviour:
   leaveHint: Walk into the light.
   bossName: The Bone Warden
   bossHint: Step out of the red
-  exploreHint: Find the stair down
-  stairOpenHint: The stair down is open
+  exploreHint: Find the stairs
+  stairOpenHint: The stairs are open
+  boonsTitle: Choose one for the whole party
+  boonsSwap: '{0}: show three others, once'
   chargedSpell: Strong {0}
   foreseen: '{0} with {1}'
   comboTitle: '{0}!'
   comboCredits: '{0} + {1}'
   comboCreditsWithMarks: '{0} + {1}, {2} marks'
-  wonTitle: You reached the skull stair
+  wonTitle: The Bone Warden is beaten. You are out!
   restart: Play again ({0})
   restartKey: Enter
   lostTitle: All four mages are down

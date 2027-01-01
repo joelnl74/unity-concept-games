@@ -85,6 +85,47 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
+        public void Stair_WithAFloorBelow_TakesThePartyAndItsUpgradesAlong()
+        {
+            FloorSettings top = MakeFloor(new SpawnGroup { points = new[] { new Vector2(5f, 4f) }, skeletons = 1 });
+            top.Boons = new BoonSettings[BoonOffer.Choices];
+            FloorSettings below = MakeFloor(new SpawnGroup { points = new[] { new Vector2(5f, 4f) }, skeletons = 2 });
+            Battle battle = TestFight.Create(new[] { top, below }, new[] { 0 });
+            BoonOffer boons = battle.Floor.Boons;
+            battle.Mages[0].Place(new Vector2(5f, 0f));
+            TestFight.Wait(battle, 0.5f);
+            battle.Crowd.BeatAll();
+            TestFight.Wait(battle, 0.1f);
+            battle.Mages[0].Place(new Vector2(5f, -4f));
+            TestFight.Wait(battle, 0.1f);
+            Assert.AreEqual(BattlePhase.Travelling, battle.Phase);
+            TestFight.Wait(battle, 0.3f);
+            Assert.AreEqual(BattlePhase.Exploring, battle.Phase);
+            Assert.AreEqual(1, battle.RoomNumber);
+            Assert.AreSame(boons, battle.Floor.Boons);
+            Assert.AreEqual(0, battle.Floor.Begun);
+            Assert.Less((battle.Mages[0].Position - below.StartPlaces[0]).magnitude, 0.5f);
+        }
+
+        [Test]
+        public void Boss_WhenItFalls_TakesEverybodyAlongAndNobodyElseComes()
+        {
+            var hall = new SpawnGroup { points = new[] { new Vector2(5f, 2f) }, bosses = 1 };
+            var gate = new SpawnGroup { points = new[] { new Vector2(8f, 4f) }, skeletons = 9 };
+            Battle battle = TestFight.Create(MakeFloor(hall, gate), new[] { 0 });
+            battle.Mages[0].Place(new Vector2(2f, -4f));
+            TestFight.Wait(battle, 0.5f);
+            int boss = battle.Crowd.FindBoss();
+            Assert.GreaterOrEqual(boss, 0);
+            battle.Floor.Call(3);
+            Assert.AreEqual(13, battle.EnemiesLeft);
+            battle.Crowd.BeatAll();
+            TestFight.Wait(battle, 0.1f);
+            Assert.AreEqual(0, battle.EnemiesLeft);
+            Assert.IsTrue(battle.Floor.IsStairOpen);
+        }
+
+        [Test]
         public void Weight_WhenASpellHitsTheChain_FallsOnTheEnemiesBelow()
         {
             Battle battle = CreateFloor();
@@ -97,8 +138,13 @@ namespace ConceptGames.FourMages.Tests
 
         private static Battle CreateFloor(params int[] players)
         {
-            var group = new SpawnGroup { points = new[] { new Vector2(5f, 4f) }, skeletons = 3 };
-            var floor = new FloorSettings
+            FloorSettings floor = MakeFloor(new SpawnGroup { points = new[] { new Vector2(5f, 4f) }, skeletons = 3 });
+            return TestFight.Create(floor, players.Length == 0 ? new[] { 0 } : players);
+        }
+
+        private static FloorSettings MakeFloor(params SpawnGroup[] groups)
+        {
+            return new FloorSettings
             {
                 Grid = new WalkGrid(TwoRooms, 0.5f),
                 StartPlaces = new[] { new Vector2(-5f, -4f), new Vector2(-6f, -4f), new Vector2(-4f, -4f), new Vector2(-3f, -4f) },
@@ -108,14 +154,13 @@ namespace ConceptGames.FourMages.Tests
                 Areas = new FloorArea[0],
                 Encounters = new[]
                 {
-                    new FloorEncounter { title = "Hall", zone = new Rect(1f, -5f, 9f, 10f), groups = new[] { group }, guardsTheStair = true }
+                    new FloorEncounter { title = "Hall", zone = new Rect(1f, -5f, 9f, 10f), groups = groups, guardsTheStair = true }
                 },
                 Weight = new WeightSettings
                 {
                     isThere = true, place = new Vector2(-5f, 2f), radius = 1.5f, fallSeconds = 0.5f, enemyDamage = 5000f, liftSeconds = 10f
                 }
             };
-            return TestFight.Create(floor, players.Length == 0 ? new[] { 0 } : players);
         }
 
         private static string[] MakeTwoRooms()

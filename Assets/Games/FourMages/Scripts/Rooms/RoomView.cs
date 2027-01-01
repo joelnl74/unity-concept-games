@@ -16,6 +16,10 @@ namespace ConceptGames.FourMages
         private FlameView[] flames;
         [SerializeField, Tooltip("Dust, mist and drops.")]
         private DriftSpot[] drifts;
+        [SerializeField, Tooltip("Only on a dungeon floor that has one.")]
+        private WeightView weight;
+        [SerializeField, Tooltip("Only on a dungeon floor that has one.")]
+        private ChestView chest;
 
         public IReadOnlyList<GateLight> Gates => gates;
         public IReadOnlyList<FlameView> Flames => flames;
@@ -30,6 +34,18 @@ namespace ConceptGames.FourMages
             foreach (ExitView exit in exits)
             {
                 exit.Show(canLeave);
+            }
+        }
+
+        public void ShowFloor(FloorRun floor, HangingWeight hanging, float deltaSeconds)
+        {
+            if (chest != null)
+            {
+                chest.Show(floor.IsChestOpen);
+            }
+            if (weight != null)
+            {
+                weight.Show(hanging, deltaSeconds);
             }
         }
     }

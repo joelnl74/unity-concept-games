@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace ConceptGames.FourMages
@@ -14,20 +15,21 @@ namespace ConceptGames.FourMages
         private readonly BossSettings attacks;
         private readonly Arena arena;
         private readonly ThreatField threats;
-        private readonly WaveDirector waves;
+        private readonly Action<int> call;
         private readonly System.Random random;
         private int generation = -1;
         private int slams;
         private int calls;
 
+        /// <param name="call">Brings so many skeletons.</param>
         public BossMind(
-            in EnemySettings settings, Arena arena, ThreatField threats, WaveDirector waves, System.Random random)
+            in EnemySettings settings, Arena arena, ThreatField threats, Action<int> call, System.Random random)
         {
             this.settings = settings;
             attacks = settings.BossAttacks;
             this.arena = arena;
             this.threats = threats;
-            this.waves = waves;
+            this.call = call;
             this.random = random;
         }
 
@@ -52,7 +54,7 @@ namespace ConceptGames.FourMages
                 calls++;
                 boss.Act = EnemyAct.Call;
                 boss.WarningSeconds = attacks.callSeconds;
-                waves.Call(attacks.called);
+                call(attacks.called);
             }
             else if (isNear && slams < attacks.slamsBeforeRain)
             {

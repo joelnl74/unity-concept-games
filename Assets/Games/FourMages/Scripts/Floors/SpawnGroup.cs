@@ -18,5 +18,6 @@ namespace ConceptGames.FourMages
         [Min(0)] public int brutes;
         [Min(0)] public int archers;
         [Min(0)] public int bombers;
+        [Min(0), Tooltip("When it falls, everybody else falls too.")] public int bosses;
     }
 }

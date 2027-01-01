@@ -34,7 +34,12 @@ namespace ConceptGames.FourMages.Tests
         /// <summary>A dungeon floor without dummies.</summary>
         public static Battle Create(FloorSettings floor, int[] players)
         {
-            return Create(Spells(), new[] { Room() }, new Vector2[0], floor, players);
+            return Create(new[] { floor }, players);
+        }
+
+        public static Battle Create(FloorSettings[] floors, int[] players)
+        {
+            return Create(Spells(), System.Array.ConvertAll(floors, each => Room()), new Vector2[0], floors, players);
         }
 
         public static Battle Create(SpellSettings[] spells, RoomSettings[] rooms, params Vector2[] dummies)
@@ -42,7 +47,7 @@ namespace ConceptGames.FourMages.Tests
             return Create(spells, rooms, dummies, null, new[] { 0 });
         }
 
-        private static Battle Create(SpellSettings[] spells, RoomSettings[] rooms, Vector2[] dummies, FloorSettings floor, int[] players)
+        private static Battle Create(SpellSettings[] spells, RoomSettings[] rooms, Vector2[] dummies, FloorSettings[] floors, int[] players)
         {
             var mage = new MageSettings
             {
@@ -82,7 +87,7 @@ namespace ConceptGames.FourMages.Tests
             {
                 Rooms = rooms, Dummies = dummies, RestSeconds = 0.1f, ExitReach = 1.5f, TravelSeconds = 0.2f
             };
-            return new Battle(new BattleSettings(mage, enemy, combo, swarm, spells, floor), players, 1);
+            return new Battle(new BattleSettings(mage, enemy, combo, swarm, spells, floors), players, 1);
         }
 
         /// <summary>One mage types the elements and casts them forward at a point. Then the spell gets time to land.</summary>

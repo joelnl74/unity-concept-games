@@ -21,6 +21,22 @@ MonoBehaviour:
     obstacles: []
     exits: []
     waves: []
+  - title: The Ossuary
+    halfSize: {x: 50, y: 37.5}
+    entrance: {x: -31.5, y: 15}
+    doors: []
+    bossPlace: {x: 0, y: 0}
+    obstacles: []
+    exits: []
+    waves: []
+  - title: The Drowned Works
+    halfSize: {x: 59, y: 40.5}
+    entrance: {x: -40.5, y: -2}
+    doors: []
+    bossPlace: {x: 0, y: 0}
+    obstacles: []
+    exits: []
+    waves: []
   doorSpread: 2
   dummies: []
   restSeconds: 4

@@ -14,13 +14,14 @@ namespace ConceptGames.FourMages
         private float seconds;
         private bool owesBoon;
 
-        public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random)
+        /// <param name="boons">The upgrades of the whole run. Null: this floor has its own.</param>
+        public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random, BoonOffer boons = null)
         {
             this.settings = settings;
             this.crowd = crowd;
             this.random = random;
             hasBegun = new bool[settings.Encounters.Length];
-            Boons = new BoonOffer(settings.Boons, settings.BoonLockSeconds, random);
+            Boons = boons ?? new BoonOffer(settings.Boons, settings.BoonLockSeconds, random);
         }
 
         public BoonOffer Boons { get; }
@@ -105,6 +106,29 @@ namespace ConceptGames.FourMages
             return false;
         }
 
+        /// <summary>Plain skeletons on top of the fight that is on. They come through its gates.</summary>
+        public void Call(int count)
+        {
+            SpawnGroup[] groups = settings.Encounters[Current].groups;
+            for (int i = 0; i < count; i++)
+            {
+                SpawnGroup group = groups[random.Next(groups.Length)];
+                if (group.bosses > 0)
+                {
+                    group = groups[groups.Length - 1];
+                }
+                arrivals.Add(new Arrival
+                {
+                    Kind = EnemyKind.Skeleton,
+                    Place = group.points[random.Next(group.points.Length)],
+                    At = seconds + i / settings.SpawnPerSecond
+                });
+            }
+        }
+
+        /// <summary>Nobody else comes in this fight.</summary>
+        public void StopFight() => arrivals.Clear();
+
         public void Tick(float deltaSeconds)
         {
             seconds += deltaSeconds;
@@ -139,6 +163,7 @@ namespace ConceptGames.FourMages
             foreach (SpawnGroup group in settings.Encounters[encounter].groups)
             {
                 int first = arrivals.Count;
+                Add(group, EnemyKind.Boss, group.bosses);
                 Add(group, EnemyKind.Brute, group.brutes);
                 Add(group, EnemyKind.Runner, group.runners);
                 Add(group, EnemyKind.Archer, group.archers);
