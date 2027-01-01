@@ -1,0 +1,89 @@
+{
+ "cell": [
+  96,
+  96
+ ],
+ "pivot": [
+  48,
+  72
+ ],
+ "facings": "S E N W",
+ "clips": {
+  "idle": [
+   140,
+   140,
+   140,
+   140
+  ],
+  "walk": [
+   90,
+   90,
+   90,
+   90,
+   90,
+   90
+  ],
+  "sweep": [
+   90,
+   45,
+   45,
+   60,
+   210
+  ],
+  "guard": [
+   50,
+   200,
+   200,
+   200
+  ],
+  "slam": [
+   150,
+   130,
+   60,
+   180,
+   280
+  ],
+  "throw": [
+   90,
+   70,
+   120,
+   120,
+   100
+  ],
+  "spin": [
+   55,
+   55,
+   55,
+   55,
+   55,
+   55,
+   55,
+   55
+  ],
+  "fall": [
+   120,
+   120,
+   0
+  ]
+ },
+ "glow": "<clip>_<facing>_glow.png, same frames, grey, one for all colours",
+ "hold": {
+  "guard": "frames 2 to 4 repeat while the guard is up",
+  "fall": "last frame stays",
+  "throw": "frame 3 stays while the chain is out"
+ },
+ "cut": {
+  "cell": [
+   112,
+   112
+  ],
+  "middle": "point on the ground between the feet, 8 pixels higher",
+  "ms": [
+   45,
+   45,
+   50,
+   60
+  ],
+  "starts": "second frame of sweep or spin"
+ }
+}

@@ -1,7 +1,7 @@
 """Builds one floor: layer pictures, floor.json and a picture with everything in it.
 python floor.py <package folder> <layout module> <out folder>"""
 import sys, os, json, importlib, random, math
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 V, MOD, OUT = sys.argv[1:4]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stone as S
 from floorlife import dress
@@ -50,12 +50,24 @@ cap = {c for c, e in top.items() if e == 1}
 # --- wall tops: one closed mass, a coping along every edge, fading into the dark
 VOID = (15, 12, 27)
 def mix(c, k): return tuple(int(v+(w-v)*k) for v, w in zip(c, VOID))
-for (x, y), e in top.items():
-    k = {1: 0, 2: .8}.get(e, 1); px, py = x*T, y*T
-    if k == 1: continue
-    d.rectangle((px, py, px+15, py+15), fill=mix(S.RGB[3], k)); q = random.Random(x//2*31+y//2*77); o = 8 if y//2 % 2 else 0
-    if y % 2 == 0: d.line((px, py, px+15, py), fill=mix(S.RGB[2], k)); d.line((px, py+1, px+15, py+1), fill=mix(S.RGB[4], k))
-    if (x+y//2) % 2 == 0: d.line((px, py, px, py+15), fill=mix(S.RGB[2], k))
+# rough core of the wall behind the coping: uneven courses that sink into the dark in dithered steps
+BAYER = (0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
+depth = Image.new('L', ground.size, 255); near = Image.new('L', ground.size, 0); q = ImageDraw.Draw(near)
+for (x, y) in kept | cap: q.rectangle((x*T, y*T, x*T+15, y*T+15), fill=255)
+for i in range(14): wide = near.filter(ImageFilter.MaxFilter(7)); depth.paste(i, mask=ImageChops.subtract(wide, near)); near = wide
+deep = depth.load(); g_ = ground.load(); q = random.Random(4711); y = 0
+while y < ground.height:
+    h_ = q.choice((7, 8, 9, 11)); x = -q.randrange(14)
+    while x < ground.width:
+        w_ = q.choice((8, 11, 13, 17, 21)); t = q.choice((2, 3, 3, 4)); cut = q.choice((0, 1, 1, 2))
+        for v in range(y, min(y+h_, ground.height)):
+            for u in range(max(x, 0), min(x+w_, ground.width)):
+                if deep[u, v] > 13 or (u//T, v//T) not in top: continue
+                i, j = u-x, v-y; side = min(i, w_-2-i); up = min(j, h_-2-j); c = 1 if side < 0 or up < 0 or side+up < cut else t+1 if j == 0 else t-1 if j == h_-2 else t
+                k = int((1-deep[u, v]/14)**1.5*5+BAYER[v % 4*4+u % 4]/16)/5*.5
+                if k > 0: g_[u, v] = mix(S.RGB[c], 1-k)+(255,)
+        x += w_
+    y += h_
 # --- floors
 for (x, y), t in body.items():
     tile('water' if t == 'pool' else 'slate', x, y, 1 if t == 'pool' else 1.02 if t == 'bridge' else .87)
@@ -95,11 +107,14 @@ for x0, y0, x1, y1 in dict(L['surfaces']).get('rug', []):
     a, b, c, e = x0*T, y0*T, x1*T+15, y1*T+15; q = random.Random(a+b); d.rectangle((a, b, c, e), fill='#1d1929'); wine = ('#26142b', '#351a31', '#452138', '#562a42', '#6b3a4b')
     for v in range(b+3, e-2):
         for u in range(a+1, c):
-            g_ = math.sin(v*.13+(u-a)*.09+math.sin(v*.05+a)*2.2)*math.sin(v*.041+(u-a)*.17+b); k = 2+(g_ > .72)-(g_ < -.66); dx = min(u-a, c-u); dy = min(v-b-3, e-3-v); i = min(dx, dy)
+            dx = min(u-a, c-u); dy = min(v-b-3, e-3-v); i = min(dx, dy)
             if i in (3, 7): col = '#7d5a3c' if (u+v) % 6 else '#a67e4a'
             elif 3 < i < 7: col = wine[1] if (u+v) % 4 else wine[3]
             elif i < 1: col = wine[0]
-            else: col = wine[3] if (u-a) % 16 == 8 and (v-b) % 16 == 8 or ((u-a) % 16 in (7, 9) and (v-b) % 16 == 8) or ((u-a) % 16 == 8 and (v-b) % 16 in (7, 9)) else wine[k]
+            else:  # woven lozenges with a small flower, cloth worn paler along the middle
+                mu, mv = (u-a-(c-a)//2) % 16-8, (v-(b+e)//2) % 24-12; z = abs(mu)*3+abs(mv)*2; worn = abs(u-(a+c)/2) < (c-a)*.17+math.sin(v*.11+a)*3
+                col = wine[2] if z in (23, 24, 25) else wine[3] if abs(abs(mu)-8)+abs(abs(mv)-12) in (1, 2) else wine[1] if abs(abs(mu)-8)+abs(abs(mv)-12) == 0 else None
+                if col is None: col = '#3e1e35' if not worn or (u+v) % 2 else '#4a2540'
             d.point((u, v), fill=col)
     for u in range(a+1, c, 2): d.line((u, b+1, u, b+2), fill='#7d5a3c'); d.line((u, e-2, u, e-1), fill='#7d5a3c')
 dress(ground, body, L)
