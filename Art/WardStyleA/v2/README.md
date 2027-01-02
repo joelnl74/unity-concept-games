@@ -17,7 +17,7 @@ Changed from the package's North Walk: wider rooms and passages (at least 5 m), 
 - `rooms/` holds the first four rooms and their ruined pillar with the same one metre slabs (`pipeline/oldrooms.py`); same names and sizes as before.
 
 ## Where the pictures come from
-- Drawn by our own code: wall fronts, copings, portals, floor slabs, abbey tiles, carpets, passages, bridge, water edges, columns (whole and ruined), ivy on the walls, the floors of the first rooms.
+- Drawn by our own code: wall fronts, copings, portals, floor slabs, abbey tiles, carpets, passages, all landmarks, bridge, water edges, columns (whole and ruined), ivy on the walls, the floors of the first rooms.
 - Package pictures reworked with PixelLab: doors (`iron_open`, `oak_shut`, `seal_shut`), stairs (`stair_skull`, `stair_light`, `stair_up`, `stair_down`), `chest_open`; likewise the boss, brute and archer.
 - Package pictures with only their colours adjusted: all other props, windows, banners, the water texture.
 - The maps are reworked from the package's maps.
@@ -35,5 +35,5 @@ Changed from the package's North Walk: wider rooms and passages (at least 5 m), 
 
 ## Light on the floor
 - Every patch of cool light belongs to an opening you can see: `throw()` in `floor.py` draws the shape of a `window` on the floor in front of it, sill at the wall, pointed top farthest away, always slanted the same way because the moon stands still. The stairs to daylight (`stair_light`) throw a straight one.
-- No moonlight from windows outside the picture any more (Joeru, 2027-01-02: it looked randomly placed). A passage or room that needs cool light gets a window in its wall. `floorcheck.py` counts a cool light without an opening as a fault.
+- No moonlight from windows outside the picture any more (Joeru, 2027-01-02: it looked randomly placed). A passage or room that needs cool light gets a window in its wall. The rose window throws its own round shape. `floorcheck.py` counts a cool light without an opening as a fault.
 - Fire lights dry slabs in rings (`catch()`), strongest on the edges that face it. No mirror streaks: the floor is not wet.

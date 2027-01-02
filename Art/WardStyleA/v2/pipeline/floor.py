@@ -5,6 +5,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 V, MOD, OUT = sys.argv[1:4]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stone as S
 from floorlife import dress
+import landmarks as LM
 L = importlib.import_module(MOD).L; W, H = L['size']; PX, PY, PR, PB = L['pad']; T = 16; R = random.Random(7)
 def sh4(r): return [r[0]+PX, r[1]+PY, r[2]+PX, r[3]+PY]
 def sh2(p): return (p[0]+PX, p[1]+PY)
@@ -14,6 +15,7 @@ L['surfaces'] = [(z, [sh4(r) for r in rs]) for z, rs in L['surfaces']]; L['props
 for k in ('start', 'exit'): L[k] = sh2(L[k])
 for k in ('roses', 'graves'): L[k] = [sh2(p) for p in L.get(k, ())]
 L['seals'] = [(x+PX, y+PY, r) for x, y, r in L.get('seals', ())]
+L['landmarks'] = [dict(m, at=sh2(m['at']), **({'gable': (m['gable'][0]+PX, m['gable'][1]+PX, m['gable'][2]+PY)} if 'gable' in m else {})) for m in L.get('landmarks', ())]; GHOSTS = {(k, x+PX, y+PY) for k, x, y in L.get('ghosts', ())}; L['props'] += sorted(GHOSTS)
 for k in ('route_long', 'route_short'): L[k] = [sh2(p) for p in L[k]]
 for r in L['rooms']: r['rect'] = sh4(r['rect']); r['entry'] = sh2(r['entry'])
 for r in L['openings']: r['rect'] = sh4(r['rect'])
@@ -87,8 +89,8 @@ def bell(cx, cy):
             z = (u+w*.38)/w; c = 5 if abs(z) < .13 else 4 if abs(z) < .34 else 3 if z < .62 and z > -.5 else 2 if z < 1 else 1
             if v in (-17, -16, 6, 12): c = max(1, c-1) if v in (-17, 12) else min(5, c+1)
             if -8 < v < 2 and abs(u+1) < 2 or v == -5 and abs(u+1) < 5: c = max(1, c-2)
-            put(u, v, B[0] if e > 0 or crack else B[c], .26)
-    for a in range(-20, 21): put(a, 21, B[2 if a < 4 else 1], .26); put(a, 22, B[0])
+            put(u, v, B[0] if e > 0 or crack else B[c], .42)
+    for a in range(-20, 21): put(a, 21, B[2 if a < 4 else 1], .42); put(a, 22, B[0])
 BAYW, STOREY = 52, 124
 MIST = ((24, 19, 41), (33, 27, 56), (45, 36, 76), (60, 48, 100), (80, 64, 128)); GLASS = ((46, 46, 102), (60, 62, 134), (82, 90, 176))
 def pointed(a, half, rise): return rise*(1-(min(1, abs(a)/half))**1.7)**.62 if abs(a) <= half else -1
@@ -155,7 +157,7 @@ for (x, y) in sorted(free, key=lambda c: (c[1], c[0])):
     if z < .16 and (x+1, y) in free-used and body[x+1, y] == body[x, y]: w = 2
     elif z < .26 and (x, y+1) in free-used and body[x, y+1] == body[x, y]: h = 2
     used |= {(x+a, y+b) for a in range(w) for b in range(h)}; x0, y0, x1, y1 = x*T, y*T, (x+w)*T-1, (y+h)*T-1
-    up = .03 if body[x, y] != 'bridge' else -.2; z = q.random(); f = .15+up if z < .6 else .22+up if z < .8 else .08+up if z < .93 else .28+up; m = lambda i, e=0: (lambda c: (int(c[0]*.95), int(c[1]*.97), min(255, int(c[2]*1.2))))(S.mix(i, f+e))
+    up = .03 if body[x, y] != 'bridge' else -.32; z = q.random(); f = .15+up if z < .6 else .22+up if z < .8 else .08+up if z < .93 else .28+up; m = lambda i, e=0: (lambda c: (int(c[0]*.95), int(c[1]*.97), min(255, int(c[2]*1.2))))(S.mix(i, f+e))
     d.rectangle((x0, y0, x1, y1), fill=m(3)); d.line((x0, y0, x1, y0), fill='#201c33'); d.line((x0, y0, x0, y1), fill='#201c33'); d.line((x0+1, y0+1, x1-1, y0+1), fill=m(4, .06)); d.line((x0+1, y0+1, x0+1, y1-1), fill=m(3, -.06)); d.line((x0+2, y1, x1, y1), fill=m(2, -.02)); d.line((x1, y0+2, x1, y1), fill=m(2, -.02))
     if q.random() < .35:
         a, b = q.randrange(x0+3, x1-6), q.randrange(y0+4, y1-4); c = m(3, q.choice((.07, -.05))); d.rectangle((a, b, a+q.randrange(3, 6), b+1), fill=c); d.rectangle((a+1, b+2, a+q.randrange(2, 4), b+2), fill=c)
@@ -197,6 +199,8 @@ for cx, cy, rad in L.get('seals', ()):
             if on == 1 and n > .14: ground.putpixel((u, v), ((104, 80, 66) if n > .55 else (82, 64, 62))+(255,)); g_[u, v+1] = (24, 20, 36, 255) if g_[u, v+1][0] < 80 else g_[u, v+1]
             elif on == 2: g_[u, v] = (34, 27, 48, 255)
 dress(ground, body, L)
+for m in L['landmarks']:
+    if m['art'] in LM.FLOOR: LM.FLOOR[m['art']](ground, int(m['at'][0]*T), int(m['at'][1]*T))
 # --- wall fronts, drawn per run so that the courses go on without a seam
 left = set(front)
 while left:
@@ -306,14 +310,40 @@ for x0, y0, x1, y1 in dict(L['surfaces']).get('bridge', []):
         for u in range(a+20, c-8, 20): d.line((u, t+1, u, t+4), fill=S.RAMP[3])
         for u in (a-4, c-7):
             d.rectangle((u, t-6, u+11, t+15), fill=S.RAMP[0]); S.block(d, u+1, t+3, u+10, t+14, 4, R); d.rectangle((u+1, t-5, u+10, t+2), fill=S.RAMP[6]); d.line((u+1, t-5, u+10, t-5), fill=S.RAMP[9]); d.rectangle((u+4, t-3, u+7, t), fill=S.RAMP[8])
+# --- landmarks: one large thing per room. The wall steps up behind it where the room has nothing above
+def gable(x0, x1, top_, foot):
+    """the wall between two cells rises to a low point, with the same coping as everywhere"""
+    a, c, b, e = x0*T, x1*T+15, foot*T-1, (foot-3)*T; m_ = (a+c)/2; w = c-a+1; h = b-top_*T+1; im = Image.new('RGBA', (w, h)); S.face(im, 0, -24, w-1, h-1, R, mould=False); rise = min(20, (c-a)//7)
+    sh_ = Image.new('L', (w, h)); q = ImageDraw.Draw(sh_); q.polygon(((0, h-1), (0, rise), (w*.3, rise*.45), (w/2-5, 0), (w/2+4, 0), (w*.7, rise*.45), (w-1, rise), (w-1, h-1)), fill=255)
+    for v in range(h):  # over the old coping and above: new coping along the edge
+        for u in range(w):
+            if sh_.getpixel((u, v)) and v+top_*T < e:
+                o = next((j for j in range(10) if u-j < 0 or u+j >= w or v-j < 0 or not sh_.getpixel((u, v-j)) or not sh_.getpixel((max(0, u-j), v)) or not sh_.getpixel((min(w-1, u+j), v))), 99)
+                if o < 11: side = u-o <= 0 or u+o >= w-1; joint = (v if side and v > rise+9 else u) % 17 == 5; im.putpixel((u, v), S.RGB[1 if o < 2 else 8 if o == 2 else 2 if o == 9 or joint else 7 if o == 8 else 5]+(255,))
+    ground.paste(im, (a, top_*T), sh_); SOLID.append((a, top_*T, c, b))
+for x, y in L.get('hooks', ()):  # a beam in the wall that carries a chain
+    x = int((x+PX)*T); y = (y+PY)*T; d.rectangle((x-13, y-9, x+12, y+3), fill=S.RGB[0]); S.block(d, x-12, y-8, x+11, y+1, 5, R); d.rectangle((x-4, y+2, x+3, y+9), fill=S.RGB[0]); d.rectangle((x-3, y+2, x+2, y+7), outline=S.BRONZE[5]); d.line((x-3, y+2, x-3, y+7), fill=S.BRONZE[6])
+SOLID = []; SKULL = Image.open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'masonry', 'stair_skull.png')).convert('RGBA')
+for m in L['landmarks']:
+    if m['art'] in LM.FLOOR or m['art'] == 'seal': continue  # the seal of the boss is drawn with the floor
+    x, y = m['at']; im = LM.skull_stair(SKULL.crop((18, 40, 54, 96))) if m['art'] == 'skull_stair' else LM.WALL[m['art']]()
+    if 'gable' in m: gable(*m['gable'], y)
+    u, v = int(x*T)-im.width//2, int((y-m.get('lift', 0))*T)-im.height+m.get('drop', 0)
+    sh_ = Image.new('RGBA', im.size, (8, 6, 16, 0)); sh_.putalpha(im.getchannel('A').point(lambda v: v*110//255))  # its shadow on the wall
+    for o in ((2, 3), (4, 5)):
+        if not m.get('drop') and not m.get('flat'): ground.alpha_composite(sh_.crop((0, 0, im.width, im.height-o[1])), (u+o[0], v+o[1]))
+    ground.alpha_composite(im, (u, v))
 # --- enemy passages: stairs that go down into the dark, with a stone sill at the room
 for x0, y0, x1, y1 in dict(L['surfaces'])['dark']:
     my, mx = (y0+y1)//2, (x0+x1)//2; side = next(k for k, c in enumerate(((mx, y0-1), (x1+1, my), (mx, y1+1), (x0-1, my))) if body.get(c) not in (None, 'dark', 'pool'))
     a, b, c, e = x0*T, y0*T, x1*T+15, y1*T+15; deep = (c-a if side in (1, 3) else e-b)+1; n = 0; at = 0
     while at < deep:
-        w = 9 if at == 0 else 7; k = max(0, 1-at/(deep*.8)); col = lambda i: mix(S.RGB[i], 1-k); u, v = at, min(at+w, deep)-1
+        w = 9 if at == 0 else 7; k = max(0, 1-at/(deep*.92)); col = lambda i: mix(S.RGB[i], 1-k); u, v = at, min(at+w, deep)-1
         r = lambda u, v: {3: (a+u, b, a+v, e), 1: (c-v, b, c-u, e), 0: (a, b+u, c, b+v), 2: (a, e-v, c, e-u)}[side]
-        d.rectangle(r(u, v), fill=col(6 if at == 0 else 4)); d.rectangle(r(u, u), fill=col(8 if at == 0 else 6)); d.rectangle(r(v-1, v), fill=col(1) if k else VOID)
+        d.rectangle(r(u, v), fill=col(6 if at == 0 else 3)); d.rectangle(r(u, u+1), fill=col(8 if at == 0 else 7)); d.rectangle(r(v-1, v), fill=col(1) if k else VOID)
+        q = min(15, 2+n*3)  # the walls close in on the lower steps
+        if n:
+            for o in (0, 1): u_ = r(u, v); d.rectangle((u_[0], u_[1] if not o else u_[3]-q, u_[2], u_[1]+q if not o else u_[3]) if side in (1, 3) else (u_[0] if not o else u_[2]-q, u_[1], u_[0]+q if not o else u_[2], u_[3]), fill=mix(S.RGB[1], .4))
         for z in range(13+n*5 % 11, (e-b if side in (1, 3) else c-a), 23):
             q = r(u+1, v-2); d.line((q[0], b+z, q[2], b+z) if side in (1, 3) else (a+z, q[1], a+z, q[3]), fill=col(2))
         at += w; n += 1
@@ -356,7 +386,8 @@ def portal(cx, by, w, h):
         while v > y0-8: w = max(v-random.Random(v).choice((11, 14, 18)), y0-8); w = y0-8 if w-(y0-8) < 6 else w; S.block(d, u+1, w, u+14, v-1, 5, R); v = w
     return True
 def lit(u, v, col, f):
-    if body.get((u//T, v//T)) in ('stone', 'tiles') and v % 16 and u % 16: c = ground.getpixel((u, v)); ground.putpixel((u, v), tuple(int(a+(b-a)*f) for a, b in zip(c, col))+(255,))
+    t = body.get((u//T, v//T))
+    if t == 'tiles' or t == 'stone' and v % 16 and u % 16: c = ground.getpixel((u, v)); ground.putpixel((u, v), tuple(int(a+(b-a)*f) for a, b in zip(c, col))+(255,))
 def catch(cx, cy, reach, col, k):
     """firelight on dry slabs: rings that fade from the fire outwards, strongest on the slab edges that face it. Nothing mirrors: the stones are not wet"""
     for v in range(int(cy-reach*.3), int(cy+reach*.8)+1):
@@ -364,7 +395,7 @@ def catch(cx, cy, reach, col, k):
             e = math.hypot((u-cx)/reach, (v-cy)/(reach*.8))
             if e >= 1: continue
             f = math.floor((1-e)**1.5*6+BAYER[v % 4*4+u % 4]/16)/6*k; x, y = u % 16, v % 16
-            if y == 1 and v > cy or x == 1 and u > cx+6 or x == 15 and u < cx-6: f = min(.5, f*1.9+.05*(1-e))
+            if body.get((u//T, v//T)) == 'stone' and (y == 1 and v > cy or x == 1 and u > cx+6 or x == 15 and u < cx-6): f = min(.5, f*1.9+.05*(1-e))
             if f > 0: lit(u, v, col, f)
 SLANT = .3  # the moon stands in the same place for the whole abbey: every window throws its light a little to the right
 def throw(cx, y0, half, rise, length, slant, k, panes, col=(112, 142, 226)):
@@ -395,7 +426,7 @@ def litter():
             elif kind == 'petals': d.line((u, v, u+1, v), fill=q.choice(('#54283c', '#6a3346', '#472338'))); d.point((u+1, v+1), fill='#1d1526')
             else: d.line((u, v, u+q.randrange(1, 4), v), fill=q.choice(('#26332c', '#31422f', '#1f2a29'))); d.point((u, v-1), fill='#3c4f35')
 litter()
-LONG = {}; props = []; light = Image.new('RGBA', ground.size); LIGHTS = []
+MAT_W = LM.MAT['water'][0]; LONG = {}; props = []; light = Image.new('RGBA', ground.size); LIGHTS = []
 def glow(x, y, r, c, top=62):
     global light
     LIGHTS.append(dict(x=x, y=y, r=r, colour='#%02x%02x%02x' % c))
@@ -410,16 +441,16 @@ for k, x, y in sorted(L['props'], key=lambda p: p[2]):
     wallp = k in WALL or k.startswith(('iron_', 'oak_', 'seal_', 'stair_')) and not k.endswith('_side') or k in ('bookcase', 'burial_bay', 'ossuary')
     if wallp: by = y*T+(6 if k not in WALL else 2)
     if k.endswith('_side'): by += 21
-    im = art(k); w, h = im.size
+    im = art(k); w, h = im.size; ghost = (k, x, y) in GHOSTS
     hang = k == 'weight_raised'
     if k in MUTE: im = mute(im)
-    if k.startswith(('iron_', 'oak_', 'seal_', 'stair_skull', 'stair_light')) and not k.endswith('_side') and not portal(cx, by, w, h):  # no room above: shorter posts
+    if k.startswith(('iron_', 'oak_', 'seal_', 'stair_skull', 'stair_light')) and not ghost and not k.endswith('_side') and not portal(cx, by, w, h):  # no room above: shorter posts
         n_ = Image.new('RGBA', (w, h)); n_.paste(im.crop((0, 0, w, h-30)), (0, 8)); n_.paste(im.crop((0, h-22, w, h)), (0, h-22)); im = n_
     if k not in FLAT and not hang and not ('_open' in k or k.startswith('stair')):
         half = 1 if w >= 48 else 0
         for a in range(-half, half+1):
             if stone((x+a, y)): block[x+a, y] = True; solidc.append([x+a, y])
-    e = dict(name=k, x=cx-w//2, y=by-h, w=w, h=h, foot=by, solid=solidc, layer='ground' if k in FLAT or wallp else 'sorted')
+    e = dict(name=k, x=cx-w//2, y=by-h, w=w, h=h, foot=by, solid=solidc, layer='ground' if k in FLAT or wallp or ghost else 'sorted')
     if hang:  # the chain runs up into the dark, so the weight can hang high before it falls
         c = im.crop((0, 17, w, 27)); l = Image.new('RGBA', (w, h+80)); l.paste(im.crop((0, 17, w, h)), (0, 97))
         for i in range(10): l.paste(c, (0, 87-10*i))
@@ -429,7 +460,14 @@ for k, x, y in sorted(L['props'], key=lambda p: p[2]):
         im = l; e.update(y=by-h-80, h=h+80, layer='above'); LONG[k] = im
     props.append(e)
     if k == 'banner': continue  # waves in the game, see animated
-    if e['layer'] == 'ground': ground.alpha_composite(im, (e['x'], e['y']))
+    if e['layer'] == 'ground' and not ghost: ground.alpha_composite(im, (e['x'], e['y']))
+    if k == 'spout':  # its water falls all the way into the pool
+        q_ = MAT_W; y1 = by
+        while body.get((cx//T, y1//T)) != 'pool' and y1 < by+40: y1 += 1
+        y1 += 13
+        for u in range(-3, 3):
+            for v in range(by-3, y1+1): ground.putpixel((cx+u, v), q_[2 if u in (-3, 2) else 5 if (v*3+u*5) % 11 < 3 else 4]+(255,))
+        d.line((cx-7, y1+1, cx+6, y1+1), fill=q_[4]); d.line((cx-4, y1, cx+3, y1), fill=q_[6]); d.line((cx-9, y1+3, cx-4, y1+3), fill=q_[3]); d.line((cx+3, y1+3, cx+9, y1+3), fill=q_[3])
     floor0 = by  # first row of floor in front of a thing on the wall
     while floor0 < by+60 and (cx//T, floor0//T) not in body: floor0 += 1
     if k == 'window':
@@ -442,10 +480,20 @@ for k, x, y in sorted(L['props'], key=lambda p: p[2]):
     fire = dict(brazier=(50, .3), candelabra=(34, .26), waypost=(32, .24), bell_frame=(30, .2), sconce=(36, .26), candles=(24, .24)).get(k)
     if fire: catch(cx, floor0+2 if k == 'sconce' else by-2, fire[0], (255, 150, 74), fire[1])
     if k in ('sconce', 'brazier', 'candles', 'candelabra', 'waypost', 'bell_frame'): glow(cx, by-12, (84 if k == 'brazier' else 52), (255, 150, 60), 78 if k == 'brazier' else 62)
+for m_ in L['landmarks']:  # the round window throws its own shape: petals of light, a little to the right like every other
+    if m_['art'] != 'rose_window': continue
+    im = LM.rose_window(); n = im.width; cx, y0 = int(m_['at'][0]*T), m_['at'][1]*T+8; hit = []
+    for v in range(72):
+        for u in range(-50, 51):
+            a, b = int(n/2+u), int(n-1-v*n/72); r_, g, b_, al = im.getpixel((min(n-1, max(0, a)), b)); x, y = cx+u+int(v*SLANT), y0+v
+            if not al or b_ < 100 or b_ < r_*1.25 or body.get((x//T, y//T)) not in ('stone', 'tiles', 'rug'): continue
+            k = math.floor(.6*(1-.45*v/72)*20)/20*(.5 if x % 16 == 0 or y % 16 == 0 else 1); o = ground.getpixel((x, y)); ground.putpixel((x, y), tuple(int(p_+(q_-p_)*k) for p_, q_ in zip(o, (112, 142, 226) if g > r_ else (140, 122, 206)))+(255,)); hit.append((x, y))
+    glow(sum(x for x, y in hit)//len(hit), sum(y for x, y in hit)//len(hit), 84, (104, 134, 232), 54)
 os.makedirs(OUT, exist_ok=True); ground.convert('RGB').save(f'{OUT}/Ground.png')
 # light falls on floor and walls only, not into the void
 m = Image.new('L', ground.size, 0); q = ImageDraw.Draw(m)
 for (x, y) in list(kept)+list(cap): q.rectangle((x*T, y*T, x*T+15, y*T+15), fill=255)
+for s_ in SOLID: q.rectangle(s_, fill=255)
 blank = Image.new('RGBA', ground.size); light = Image.composite(light, blank, m); light.save(f'{OUT}/Light.png')
 full = ground.copy(); os.makedirs(f'{OUT}/props', exist_ok=True)
 for e in sorted(props, key=lambda e: e['foot']):
@@ -507,6 +555,7 @@ js['props'] = [dict(name=e['name'], layer=e['layer'], foot=px(e['x']+e['w']/2, e
 js['lights'] = [dict(at=px(l['x'], l['y']), radius=round(l['r']/T, 2), colour=l['colour']) for l in LIGHTS]
 js['strips'] = {k: {q: v for q, v in i.items() if q != 'above'} for k, i in ALIVE.items() if any(m['strip'] == k for m in moving) or k == 'water' and pools}
 js['animated'] = [dict(m, foot=px(*m['foot'])) for m in moving]
+js['landmarks'] = [dict(name=m['art'], room=m['room'], foot=[round(float(m['at'][0]), 3), round(float(H-m['at'][1]), 3)]) for m in L['landmarks']]
 js['water'] = [dict(x=round(a/T, 4), y=round(H-e/T, 4), w=round((c-a)/T, 4), h=round((e-b)/T, 4)) for a, b, c, e in pools]
 js['walk'] = dict(cell=.5, rows_from='top', meaning='1 everybody, 2 enemies only, 0 blocked', rows=[''.join(('0' if block[x, y] else '2' if body.get((x, y)) == 'dark' else '1')*2 for x in range(W)) for y in range(H) for _ in (0, 1)])
 # half cells under the stone kerb of a pool: people may stand there, puddles and spells may not be drawn there

@@ -93,6 +93,6 @@ def dress(im, body, L):
     for i, (x, y) in enumerate(L.get('graves', ())): grave(im, x*T-4, y*T+4, i+1)
     taken = [(x, y, 5) for x, y in L.get('roses', ())]+[(x, y+1, 3) for x, y in L.get('graves', ())]; spots = []
     for c in q.sample(sorted(edge-rug), len(edge-rug)):
-        if all(math.hypot(c[0]-a, c[1]-b) > r for a, b, r in taken) and all(math.hypot(c[0]-a, c[1]-b) > 2.2 for a, b in props) and all(math.hypot(c[0]-a, c[1]-b) > 9 for a, b in spots): spots.append(c)
+        if all(math.hypot(c[0]-a, c[1]-b) > r for a, b, r in taken) and all(math.hypot(c[0]-a, c[1]-b) > 2.2 for a, b in props) and all(math.hypot(c[0]-a, c[1]-b) > 13 for a, b in spots): spots.append(c)
     for i, (x, y) in enumerate(spots): rubble(im, x*T+8, y*T+8, i*7+3, free)
     moss(im, free, lambda x, y: .32 if (x, y) in damp else .1 if (x, y) in edge else .012, 5)

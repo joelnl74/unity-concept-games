@@ -955,48 +955,6 @@
    "blocks_shots": false
   },
   {
-   "name": "banner",
-   "layer": "ground",
-   "foot": [
-    51.5,
-    68.875
-   ],
-   "size": [
-    24,
-    40
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
-   "name": "sconce",
-   "layer": "ground",
-   "foot": [
-    54.5,
-    68.875
-   ],
-   "size": [
-    16,
-    24
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
-   "name": "banner",
-   "layer": "ground",
-   "foot": [
-    57.5,
-    68.875
-   ],
-   "size": [
-    24,
-    40
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
    "name": "spout",
    "layer": "ground",
    "foot": [
@@ -1015,20 +973,6 @@
    "layer": "ground",
    "foot": [
     41.5,
-    67.875
-   ],
-   "size": [
-    40,
-    56
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
-   "name": "window",
-   "layer": "ground",
-   "foot": [
-    47.5,
     67.875
    ],
    "size": [
@@ -1242,20 +1186,6 @@
    "blocks_shots": false
   },
   {
-   "name": "planks",
-   "layer": "ground",
-   "foot": [
-    51.5,
-    63.125
-   ],
-   "size": [
-    32,
-    24
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
    "name": "angel",
    "layer": "sorted",
    "foot": [
@@ -1330,20 +1260,6 @@
      "h": 1
     }
    ],
-   "blocks_shots": false
-  },
-  {
-   "name": "moss",
-   "layer": "ground",
-   "foot": [
-    43.5,
-    60.125
-   ],
-   "size": [
-    24,
-    24
-   ],
-   "blocks": [],
    "blocks_shots": false
   },
   {
@@ -1504,20 +1420,6 @@
    "blocks_shots": false
   },
   {
-   "name": "sconce",
-   "layer": "ground",
-   "foot": [
-    51.5,
-    47.875
-   ],
-   "size": [
-    16,
-    24
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
    "name": "pillar",
    "layer": "sorted",
    "foot": [
@@ -1616,20 +1518,6 @@
    "size": [
     72,
     88
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
-   "name": "window",
-   "layer": "ground",
-   "foot": [
-    44.5,
-    46.875
-   ],
-   "size": [
-    40,
-    56
    ],
    "blocks": [],
    "blocks_shots": false
@@ -1777,20 +1665,6 @@
      "h": 1
     }
    ],
-   "blocks_shots": false
-  },
-  {
-   "name": "sconce",
-   "layer": "ground",
-   "foot": [
-    81.5,
-    41.875
-   ],
-   "size": [
-    16,
-    24
-   ],
-   "blocks": [],
    "blocks_shots": false
   },
   {
@@ -2091,20 +1965,6 @@
    "blocks_shots": false
   },
   {
-   "name": "planks",
-   "layer": "ground",
-   "foot": [
-    57.5,
-    36.125
-   ],
-   "size": [
-    32,
-    24
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
    "name": "window",
    "layer": "ground",
    "foot": [
@@ -2147,20 +2007,6 @@
    "blocks_shots": false
   },
   {
-   "name": "planks",
-   "layer": "ground",
-   "foot": [
-    83.5,
-    32.125
-   ],
-   "size": [
-    32,
-    24
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
    "name": "moss",
    "layer": "ground",
    "foot": [
@@ -2169,20 +2015,6 @@
    ],
    "size": [
     24,
-    24
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
-   "name": "planks",
-   "layer": "ground",
-   "foot": [
-    15.5,
-    30.125
-   ],
-   "size": [
-    32,
     24
    ],
    "blocks": [],
@@ -2512,20 +2344,6 @@
    "blocks_shots": false
   },
   {
-   "name": "window",
-   "layer": "ground",
-   "foot": [
-    13.5,
-    19.875
-   ],
-   "size": [
-    40,
-    56
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
    "name": "crate",
    "layer": "sorted",
    "foot": [
@@ -2589,20 +2407,6 @@
    "blocks_shots": false
   },
   {
-   "name": "coins",
-   "layer": "ground",
-   "foot": [
-    20.5,
-    14.125
-   ],
-   "size": [
-    32,
-    24
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
    "name": "scroll_crate",
    "layer": "sorted",
    "foot": [
@@ -2648,23 +2452,7 @@
  "lights": [
   {
    "at": [
-    54.5,
-    69.625
-   ],
-   "radius": 3.25,
-   "colour": "#ff963c"
-  },
-  {
-   "at": [
     42.0,
-    65.75
-   ],
-   "radius": 3.12,
-   "colour": "#6886e8"
-  },
-  {
-   "at": [
-    48.0,
     65.75
    ],
    "radius": 3.12,
@@ -2744,24 +2532,8 @@
   },
   {
    "at": [
-    51.5,
-    48.625
-   ],
-   "radius": 3.25,
-   "colour": "#ff963c"
-  },
-  {
-   "at": [
     36.0,
     44.75
-   ],
-   "radius": 3.12,
-   "colour": "#6886e8"
-  },
-  {
-   "at": [
-    44.938,
-    44.812
    ],
    "radius": 3.12,
    "colour": "#6886e8"
@@ -2794,14 +2566,6 @@
    "at": [
     53.5,
     45.875
-   ],
-   "radius": 3.25,
-   "colour": "#ff963c"
-  },
-  {
-   "at": [
-    81.5,
-    42.625
    ],
    "radius": 3.25,
    "colour": "#ff963c"
@@ -2912,14 +2676,6 @@
   },
   {
    "at": [
-    14.0,
-    17.75
-   ],
-   "radius": 3.12,
-   "colour": "#6886e8"
-  },
-  {
-   "at": [
     24.5,
     11.875
    ],
@@ -3001,30 +2757,6 @@
  },
  "animated": [
   {
-   "strip": "banner",
-   "layer": "ground",
-   "foot": [
-    51.5,
-    68.875
-   ]
-  },
-  {
-   "strip": "fire_sconce",
-   "layer": "ground",
-   "foot": [
-    54.5,
-    68.875
-   ]
-  },
-  {
-   "strip": "banner",
-   "layer": "ground",
-   "foot": [
-    57.5,
-    68.875
-   ]
-  },
-  {
    "strip": "fire_sconce",
    "layer": "ground",
    "foot": [
@@ -3073,14 +2805,6 @@
    ]
   },
   {
-   "strip": "fire_sconce",
-   "layer": "ground",
-   "foot": [
-    51.5,
-    47.875
-   ]
-  },
-  {
    "strip": "fire_candles",
    "layer": "sorted",
    "foot": [
@@ -3102,14 +2826,6 @@
    "foot": [
     53.5,
     45.125
-   ]
-  },
-  {
-   "strip": "fire_sconce",
-   "layer": "ground",
-   "foot": [
-    81.5,
-    41.875
    ]
   },
   {
@@ -3182,6 +2898,56 @@
    "foot": [
     24.5,
     11.125
+   ]
+  }
+ ],
+ "landmarks": [
+  {
+   "name": "floor_anchor",
+   "room": "landing",
+   "foot": [
+    18.5,
+    33.5
+   ]
+  },
+  {
+   "name": "sluice",
+   "room": "sluice",
+   "foot": [
+    49.0,
+    47.0
+   ]
+  },
+  {
+   "name": "water_wheel",
+   "room": "pumps",
+   "foot": [
+    54.5,
+    68.0
+   ]
+  },
+  {
+   "name": "pipes",
+   "room": "valves",
+   "foot": [
+    82.0,
+    41.0
+   ]
+  },
+  {
+   "name": "seal",
+   "room": "court",
+   "foot": [
+    92.5,
+    54.5
+   ]
+  },
+  {
+   "name": "tools",
+   "room": "store",
+   "foot": [
+    13.5,
+    20.0
    ]
   }
  ],

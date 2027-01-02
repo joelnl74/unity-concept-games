@@ -17,7 +17,7 @@ The goal is about 90 of 100 from an independent reviewer, for the way from the s
 Differences under about 3 points are noise. The named defects are worth more than the points.
 
 The reviewer's three large steps, and how far they are after round 12:
-1. Rooms as stages, with a landmark, a quiet floor and a rich frame: 74%. Ordinary rooms lack one dominant landmark.
+1. Rooms as stages, with a landmark, a quiet floor and a rich frame: 74% in round 12, before the landmarks.
 2. Fixed brightness bands, floor darkest, enemies in the middle, heroes brightest: 66%. The boss's armour and bell are brighter than the heroes.
 3. One language for effects, solid shapes with one strong peak and a quick end: 58%.
 
@@ -32,6 +32,21 @@ The reviewer of round 11 expected 86 to 88 from all three together, not 90.
 - The small and middle spells of `pipeline/elements.py`.
 - Pivots that do not fit their picture: see the table at the end of `effects/README.md`.
 
+## Landmarks, one per room (2 January, branch `claude/project-thread-9nk17b`)
+
+| Floor | Room: landmark |
+|---|---|
+| North Walk | landing: gate with a bell; fork: book in the floor; library: wall of books; gallery: rose window; crossing: wheel that holds the weight; store: cask; bell hall: bell in the floor; stairs: skull |
+| Ossuary | landing: organ; nave: wall of skulls; vigil: angel with a sword; cisterns: stone face that spouts water; relics: sun in the floor; stairs: clock |
+| Drowned Works | landing: anchor in the floor; sluice: sluice gate; pumps: water wheel; valves: pipes with a hand wheel; store: giant tools; court: the seal that was there |
+
+- All of them are painted into `Ground.png`. `landmarks.py` draws them, `relief.py` shades them, the layouts place them (`landmarks`).
+- `walk`, `kerb`, `gates`, `encounters`, `rooms` and every blocked cell are the same as before.
+- For the game: take the new `Ground.png`, and place lights, flames and banners again from `floor.json`. Gone: 3 wall torches on North Walk (two others moved), 1 in the Ossuary, 3 in the Drowned Works, 2 banners in the pump gallery, and the two columns in the Ossuary landing (the organ stands there now). Their cells still block.
+- `ghosts` in a layout are props that block but are not drawn; in `floor.json` they have the layer `ground`.
+- The camera shows 11 m above the heroes. In a deep room the wall pieces come into view in its northern half; the Sluice hall is the deepest.
+- Two blind reviewers saw the rooms without heroes. The second one named all 19 ordinary rooms, 18 clearly; the clock was doubtful and got a paler face and no carpet beside it since. Not seen in the running game yet.
+
 ## Open list for the game (handed over after round 12, no answer yet)
 
 1. The boss's shadow is so large and black that it reads as a hole. At most half the figure's height, and weaker.
@@ -45,7 +60,8 @@ The reviewer of round 11 expected 86 to 88 from all three together, not 90.
 
 ## Open list for the drawings
 
-- One landmark for each ordinary room, and about a third fewer repeated wheels, window lights and rubble there (Pump gallery, Bone nave).
+- Landmarks: done, see below. Repeated props that block (gears, winches, pools, bone carts) are still there, because removing them changes where people can walk.
+- Bone nave and Flooded graves look alike once their north wall is out of view: both have a pool, a bone cart and an open coffin.
 - Boss: reviewers call the armour round and pinkish. Joeru said that the characters look good, so ask before changing figures.
 - Later, if wanted: a holy look for the warrior.
 
@@ -54,6 +70,7 @@ The reviewer of round 11 expected 86 to 88 from all three together, not 90.
 | Script | Draws |
 |---|---|
 | `floor.py <package> <layout> <out>` | a whole floor with `Ground.png`, `Light.png`, `Preview.png`, `floor.json`; layouts are `north_walk.py`, `ossuary.py`, `drowned_works.py` |
+| `landmarks.py <out.png>` | all landmarks on one sheet |
 | `floorcheck.py <out>` | checks a floor; must say `FAULTS 0` |
 | `burst.py <out>` | steam, steam that stays, whirlpool |
 | `party.py <out>` | large spells of the whole party, both meteors |

@@ -872,20 +872,6 @@
    "name": "sconce",
    "layer": "ground",
    "foot": [
-    49.5,
-    59.875
-   ],
-   "size": [
-    16,
-    24
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
-   "name": "sconce",
-   "layer": "ground",
-   "foot": [
     55.5,
     59.875
    ],
@@ -941,34 +927,6 @@
    "size": [
     24,
     40
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
-   "name": "window",
-   "layer": "ground",
-   "foot": [
-    46.5,
-    58.875
-   ],
-   "size": [
-    40,
-    56
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
-   "name": "window",
-   "layer": "ground",
-   "foot": [
-    52.5,
-    58.875
-   ],
-   "size": [
-    40,
-    56
    ],
    "blocks": [],
    "blocks_shots": false
@@ -1091,20 +1049,6 @@
    "blocks_shots": true
   },
   {
-   "name": "stair_skull",
-   "layer": "ground",
-   "foot": [
-    83.5,
-    53.625
-   ],
-   "size": [
-    72,
-    96
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
    "name": "burial_bay",
    "layer": "ground",
    "foot": [
@@ -1169,6 +1113,20 @@
     }
    ],
    "blocks_shots": true
+  },
+  {
+   "name": "stair_skull",
+   "layer": "ground",
+   "foot": [
+    83.5,
+    53.625
+   ],
+   "size": [
+    72,
+    96
+   ],
+   "blocks": [],
+   "blocks_shots": false
   },
   {
    "name": "chest_locked",
@@ -1419,6 +1377,20 @@
    "blocks_shots": false
   },
   {
+   "name": "window",
+   "layer": "ground",
+   "foot": [
+    26.5,
+    42.875
+   ],
+   "size": [
+    40,
+    56
+   ],
+   "blocks": [],
+   "blocks_shots": false
+  },
+  {
    "name": "bookcase",
    "layer": "ground",
    "foot": [
@@ -1452,20 +1424,6 @@
    "blocks_shots": true
   },
   {
-   "name": "window",
-   "layer": "ground",
-   "foot": [
-    20.5,
-    42.875
-   ],
-   "size": [
-    40,
-    56
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
    "name": "bookcase",
    "layer": "ground",
    "foot": [
@@ -1497,20 +1455,6 @@
     }
    ],
    "blocks_shots": true
-  },
-  {
-   "name": "window",
-   "layer": "ground",
-   "foot": [
-    26.5,
-    42.875
-   ],
-   "size": [
-    40,
-    56
-   ],
-   "blocks": [],
-   "blocks_shots": false
   },
   {
    "name": "scroll_crate",
@@ -1747,20 +1691,6 @@
    "blocks_shots": false
   },
   {
-   "name": "pages",
-   "layer": "ground",
-   "foot": [
-    23.5,
-    33.125
-   ],
-   "size": [
-    24,
-    24
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
    "name": "bones",
    "layer": "ground",
    "foot": [
@@ -1813,7 +1743,7 @@
    "name": "sconce",
    "layer": "ground",
    "foot": [
-    57.5,
+    55.5,
     30.875
    ],
    "size": [
@@ -1827,7 +1757,7 @@
    "name": "sconce",
    "layer": "ground",
    "foot": [
-    61.5,
+    63.5,
     30.875
    ],
    "size": [
@@ -1894,34 +1824,6 @@
    "blocks_shots": false
   },
   {
-   "name": "sconce",
-   "layer": "ground",
-   "foot": [
-    15.5,
-    25.875
-   ],
-   "size": [
-    16,
-    24
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
-   "name": "sconce",
-   "layer": "ground",
-   "foot": [
-    21.5,
-    25.875
-   ],
-   "size": [
-    16,
-    24
-   ],
-   "blocks": [],
-   "blocks_shots": false
-  },
-  {
    "name": "weight_raised",
    "layer": "above",
    "foot": [
@@ -1934,39 +1836,6 @@
    ],
    "blocks": [],
    "blocks_shots": false
-  },
-  {
-   "name": "oak_shut",
-   "layer": "ground",
-   "foot": [
-    18.5,
-    24.625
-   ],
-   "size": [
-    72,
-    88
-   ],
-   "blocks": [
-    {
-     "x": 17,
-     "y": 24,
-     "w": 1,
-     "h": 1
-    },
-    {
-     "x": 18,
-     "y": 24,
-     "w": 1,
-     "h": 1
-    },
-    {
-     "x": 19,
-     "y": 24,
-     "w": 1,
-     "h": 1
-    }
-   ],
-   "blocks_shots": true
   },
   {
    "name": "column",
@@ -2030,6 +1899,39 @@
     }
    ],
    "blocks_shots": false
+  },
+  {
+   "name": "oak_shut",
+   "layer": "ground",
+   "foot": [
+    18.5,
+    24.625
+   ],
+   "size": [
+    72,
+    88
+   ],
+   "blocks": [
+    {
+     "x": 17,
+     "y": 24,
+     "w": 1,
+     "h": 1
+    },
+    {
+     "x": 18,
+     "y": 24,
+     "w": 1,
+     "h": 1
+    },
+    {
+     "x": 19,
+     "y": 24,
+     "w": 1,
+     "h": 1
+    }
+   ],
+   "blocks_shots": true
   },
   {
    "name": "sconce",
@@ -2279,20 +2181,6 @@
      "h": 1
     }
    ],
-   "blocks_shots": false
-  },
-  {
-   "name": "window",
-   "layer": "ground",
-   "foot": [
-    60.5,
-    17.875
-   ],
-   "size": [
-    40,
-    56
-   ],
-   "blocks": [],
    "blocks_shots": false
   },
   {
@@ -2552,14 +2440,6 @@
  "lights": [
   {
    "at": [
-    49.5,
-    60.625
-   ],
-   "radius": 3.25,
-   "colour": "#ff963c"
-  },
-  {
-   "at": [
     55.5,
     60.625
    ],
@@ -2569,22 +2449,6 @@
   {
    "at": [
     41.0,
-    56.75
-   ],
-   "radius": 3.12,
-   "colour": "#6886e8"
-  },
-  {
-   "at": [
-    47.0,
-    56.75
-   ],
-   "radius": 3.12,
-   "colour": "#6886e8"
-  },
-  {
-   "at": [
-    53.0,
     56.75
    ],
    "radius": 3.12,
@@ -2640,14 +2504,6 @@
   },
   {
    "at": [
-    21.0,
-    40.75
-   ],
-   "radius": 3.12,
-   "colour": "#6886e8"
-  },
-  {
-   "at": [
     27.0,
     40.75
    ],
@@ -2688,7 +2544,7 @@
   },
   {
    "at": [
-    57.5,
+    55.5,
     31.625
    ],
    "radius": 3.25,
@@ -2696,7 +2552,7 @@
   },
   {
    "at": [
-    61.5,
+    63.5,
     31.625
    ],
    "radius": 3.25,
@@ -2708,22 +2564,6 @@
     28.875
    ],
    "radius": 5.25,
-   "colour": "#ff963c"
-  },
-  {
-   "at": [
-    15.5,
-    26.625
-   ],
-   "radius": 3.25,
-   "colour": "#ff963c"
-  },
-  {
-   "at": [
-    21.5,
-    26.625
-   ],
-   "radius": 3.25,
    "colour": "#ff963c"
   },
   {
@@ -2800,14 +2640,6 @@
   },
   {
    "at": [
-    61.0,
-    15.75
-   ],
-   "radius": 3.12,
-   "colour": "#6886e8"
-  },
-  {
-   "at": [
     53.5,
     13.875
    ],
@@ -2821,6 +2653,14 @@
    ],
    "radius": 3.25,
    "colour": "#ff963c"
+  },
+  {
+   "at": [
+    50.062,
+    56.312
+   ],
+   "radius": 5.25,
+   "colour": "#6886e8"
   }
  ],
  "strips": {
@@ -2896,14 +2736,6 @@
   }
  },
  "animated": [
-  {
-   "strip": "fire_sconce",
-   "layer": "ground",
-   "foot": [
-    49.5,
-    59.875
-   ]
-  },
   {
    "strip": "fire_sconce",
    "layer": "ground",
@@ -2988,7 +2820,7 @@
    "strip": "fire_sconce",
    "layer": "ground",
    "foot": [
-    57.5,
+    55.5,
     30.875
    ]
   },
@@ -2996,7 +2828,7 @@
    "strip": "fire_sconce",
    "layer": "ground",
    "foot": [
-    61.5,
+    63.5,
     30.875
    ]
   },
@@ -3006,22 +2838,6 @@
    "foot": [
     65.5,
     28.125
-   ]
-  },
-  {
-   "strip": "fire_sconce",
-   "layer": "ground",
-   "foot": [
-    15.5,
-    25.875
-   ]
-  },
-  {
-   "strip": "fire_sconce",
-   "layer": "ground",
-   "foot": [
-    21.5,
-    25.875
    ]
   },
   {
@@ -3086,6 +2902,72 @@
    "foot": [
     58.5,
     10.125
+   ]
+  }
+ ],
+ "landmarks": [
+  {
+   "name": "abbey_gate",
+   "room": "landing",
+   "foot": [
+    18.5,
+    25.0
+   ]
+  },
+  {
+   "name": "floor_book",
+   "room": "fork",
+   "foot": [
+    44.5,
+    23.5
+   ]
+  },
+  {
+   "name": "books",
+   "room": "library",
+   "foot": [
+    20.5,
+    43.0
+   ]
+  },
+  {
+   "name": "rose_window",
+   "room": "gallery",
+   "foot": [
+    49.5,
+    59.0
+   ]
+  },
+  {
+   "name": "hoist_wheel",
+   "room": "crossing",
+   "foot": [
+    59.5,
+    30.0
+   ]
+  },
+  {
+   "name": "cask",
+   "room": "storage",
+   "foot": [
+    60.3,
+    18.0
+   ]
+  },
+  {
+   "name": "floor_bell",
+   "room": "bell_hall",
+   "foot": [
+    76.5,
+    27.5
+   ]
+  },
+  {
+   "name": "skull_stair",
+   "room": "stair_room",
+   "foot": [
+    83.5,
+    54.0
    ]
   }
  ],
