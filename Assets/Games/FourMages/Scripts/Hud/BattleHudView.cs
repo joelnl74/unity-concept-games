@@ -29,6 +29,7 @@ namespace ConceptGames.FourMages
         private readonly bool canChangeClass;
         private readonly SpellBook spells;
         private readonly LookConfig look;
+        private readonly FoundSpells found;
         private readonly int ownSlot;
         private readonly VisualElement[] rows = new VisualElement[Battle.PartySize];
         private readonly VisualElement[] fills = new VisualElement[Battle.PartySize];
@@ -74,7 +75,8 @@ namespace ConceptGames.FourMages
 
         /// <param name="classes">One per slot.</param>
         public BattleHudView(
-            VisualElement root, HudTexts texts, WarriorTexts warriorTexts, SpellBook spells, LookConfig look, HeroClass[] classes, int ownSlot, bool canChangeClass)
+            VisualElement root, HudTexts texts, WarriorTexts warriorTexts, SpellBook spells, LookConfig look, HeroClass[] classes, int ownSlot, bool canChangeClass,
+            FoundSpells found)
         {
             this.warriorTexts = warriorTexts;
             this.classes = classes;
@@ -83,6 +85,7 @@ namespace ConceptGames.FourMages
             this.texts = texts;
             this.spells = spells;
             this.look = look;
+            this.found = found;
             this.ownSlot = ownSlot;
             fade = root.Q("fade");
             boss = root.Q("boss");
@@ -226,6 +229,15 @@ namespace ConceptGames.FourMages
             comboFade.ExecuteLater(ComboMilliseconds * 2);
         }
 
+        public void AnnounceFound(SpellKind secret, int foundCount)
+        {
+            comboTitle.text = string.Format(texts.ComboTitle, spells.NameOf(secret));
+            comboCredits.text = string.Format(texts.FoundSpell, foundCount, HiddenRecipes.SecretCount);
+            combo.RemoveFromClassList(FadedClass);
+            spellName.visible = false;
+            comboFade.ExecuteLater(ComboMilliseconds * 2);
+        }
+
         public void ShowResults(bool isWon, in ResultsViewModel shown)
         {
             resultsTitle.text = isWon ? texts.WonTitle : texts.LostTitle;
@@ -333,16 +345,24 @@ namespace ConceptGames.FourMages
         }
 
         /// <summary>Above a key there is less room.</summary>
-        private string ShortNameOf(in SpellRecipe recipe)
+        private string ShortNameOf(in SpellRecipe typed)
         {
+            SpellRecipe recipe = Known(typed);
             string plain = spells.NameOf(recipe.Spell);
             return recipe.IsCharged ? string.Format(texts.ChargedKey, plain) : plain;
         }
 
-        private string NameOf(in SpellRecipe recipe)
+        private string NameOf(in SpellRecipe typed)
         {
+            SpellRecipe recipe = Known(typed);
             string plain = spells.NameOf(recipe.Spell);
             return recipe.IsCharged ? string.Format(texts.ChargedSpell, plain) : plain;
+        }
+
+        /// <summary>A secret spell keeps its name to itself until you have made it once.</summary>
+        private SpellRecipe Known(in SpellRecipe recipe)
+        {
+            return HiddenRecipes.IsHidden(recipe.Spell) && !found.Has(recipe.Spell) ? HiddenRecipes.PlainOf(recipe.Spell) : recipe;
         }
 
         private void RenderBoons(in BoonsViewModel viewModel)

@@ -20,5 +20,12 @@ namespace ConceptGames.FourMages
         public float ZoneStrikesPerSecond;
         public float ZoneStrikeDamage;
         public float FuseSeconds;
+        public float RestSeconds;
+        public int AroundArms;
+        public float ArmShare;
+        public bool IsLine;
+        public float FloorShare;
+        public RepeatSettings Repeat;
+        public RoamSettings Roam;
     }
 }

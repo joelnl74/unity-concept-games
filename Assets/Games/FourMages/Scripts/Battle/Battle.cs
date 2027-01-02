@@ -190,6 +190,9 @@ namespace ConceptGames.FourMages
             return spells.TryForesee(mage, out enemyIndex, out made);
         }
 
+        /// <summary>A player has made this spell on the floor before in this run.</summary>
+        public bool HasShown(SpellKind reaction) => spells.HasShown(reaction);
+
         /// <summary>Where this spell would land if the mage cast it now.</summary>
         public Vector2 FindLanding(Mage mage, in SpellRecipe recipe) => spells.FindLanding(mage, recipe);
 

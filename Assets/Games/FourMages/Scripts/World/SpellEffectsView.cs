@@ -46,6 +46,9 @@ namespace ConceptGames.FourMages
         private const float BoltStep = 0.9f;
         private const float BoltBend = 0.35f;
         private const int LongestBolt = 9;
+        private const float ShotSeconds = 0.35f;
+        private const float ShotGlowWidth = 0.5f;
+        private const float ShotCoreWidth = 0.1875f;
         private const float GuardRingRadius = 1.2f;
         private const int FallCount = 96;
         private const int PartsOfHuge = 6;
@@ -145,7 +148,7 @@ namespace ConceptGames.FourMages
             }
             for (int i = 0; i < zones.Length; i++)
             {
-                zones[i].Show(battle.Zones[i], look, effects, StrengthOf(battle.Zones[i]), LightShareOf(battle.Zones[i]));
+                zones[i].Show(battle.Zones[i], look, effects, StrengthOf(battle.Zones[i]), LightShareOf(battle.Zones[i]), blend);
             }
             impacts.Tick(deltaSeconds);
             grounds.Tick(deltaSeconds);
@@ -176,6 +179,12 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.ChainJump:
                     PlayBolt(happened.From, happened.To, StrengthOf(happened.Slot));
                     break;
+                case BattleEventKind.LineShot:
+                    PlayShot(happened);
+                    break;
+                case BattleEventKind.Reaction:
+                    ShowRing(happened.To, happened.Radius, look.OfPlayer(happened.Slot), look.ComboSeconds);
+                    break;
                 case BattleEventKind.ThreatLanded:
                     PlayThreat(happened);
                     break;
@@ -203,7 +212,7 @@ namespace ConceptGames.FourMages
             // A large picture goes behind the boss, a small one stays in front of it and gets fainter
             bool isSunk = CoversBoss(battle, burst) && burst.Radius >= SmallestReaction;
             strength *= CoversBoss(battle, burst) && !isSunk ? look.OverBossStrength : 1f;
-            SpriteStrip picture = look.ImpactOf(burst.Spell, burst.Radius);
+            SpriteStrip picture = look.ImpactOf(burst.Spell, burst.Radius, burst.Hit);
             if (burst.Radius >= SmallestReaction)
             {
                 impacts.Weaken(burst.To, burst.Radius, SunkUnderNewer);
@@ -217,7 +226,7 @@ namespace ConceptGames.FourMages
             player.Play(picture, burst.To, shown, seconds, isSunk, player == impacts ? 1f : ScaleOnFloor(picture, burst));
             if (burst.Radius > HugeRadius && picture.Width < burst.Radius * FilledShare)
             {
-                PlayAround(player, burst, look.ImpactOf(burst.Spell, burst.Radius * 0.5f), Faded(shown, CopyStrength));
+                PlayAround(player, burst, look.ImpactOf(burst.Spell, burst.Radius * 0.5f, burst.Hit), Faded(shown, CopyStrength));
             }
         }
 
@@ -283,9 +292,10 @@ namespace ConceptGames.FourMages
         }
 
         /// <summary>Pictures that are drawn flat on the floor.</summary>
-        private static bool IsGround(SpellKind spell)
+        private bool IsGround(SpellKind spell)
         {
-            return spell == SpellKind.Steam || spell == SpellKind.Maelstrom || spell == SpellKind.Meteor;
+            return HiddenRecipes.IsSecret(spell) ? look.Secrets.Of(spell).IsFlat :
+                spell == SpellKind.Steam || spell == SpellKind.Maelstrom || spell == SpellKind.Meteor;
         }
 
         private static bool IsWater(SpellKind spell)
@@ -441,6 +451,16 @@ namespace ConceptGames.FourMages
                 lines.Take().ShowLine(
                     from + along * at, from + along * (at + TrailPiece), ComboWidth, Faded(colour, Mathf.Lerp(0.25f, 1f, at / length)), seconds);
             }
+        }
+
+        /// <summary>A stone that lightning shoots through everybody: a straight line, lightning around it, and where it ends.</summary>
+        private void PlayShot(in BattleEvent shot)
+        {
+            float strength = StrengthOf(shot.Slot);
+            lines.Take().ShowLine(shot.From, shot.To, ShotGlowWidth, Faded(look.OfElement(Element.Storm), strength), ShotSeconds);
+            cores.Take().ShowLine(shot.From, shot.To, ShotCoreWidth, Faded(Color.white, strength), ShotSeconds);
+            PlayBolt(shot.From, shot.To, strength);
+            impacts.Play(look.ImpactOf(shot.Spell, 1f), shot.To, Faded(Color.white, strength), look.ImpactSeconds);
         }
 
         /// <summary>A bolt is a row of short lines that bend left and right, with a white heart.</summary>

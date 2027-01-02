@@ -39,6 +39,8 @@ namespace ConceptGames.FourMages
         private SpriteRenderer reviveRing;
         [SerializeField, Tooltip("Takes over the pictures when this is a warrior.")]
         private WarriorView warrior;
+        [SerializeField, Tooltip("The dodge of a mage. A warrior rolls.")]
+        private BlinkView blink;
         [SerializeField, Tooltip("The line around the figure, above everything, while something covers it.")]
         private SpriteRenderer outline;
 
@@ -94,7 +96,10 @@ namespace ConceptGames.FourMages
             Vector2 toAim = mage.AimPoint - mage.Position;
             bool isWalking = mage.Position != mage.PreviousPosition;
             body.sprite = mage.Warrior != null ? warrior.Show(mage, isWalking) : PickPose(mage, toAim, isWalking);
-            outline.enabled = (isBehindBoss || isInCrowd || (isOwn && isInEffect)) && !mage.IsDown;
+            bool isAway = mage.IsDodging && mage.Warrior == null;
+            blink.Show(isAway, transform.localPosition, body.sprite, ring.color);
+            body.enabled = !isAway;
+            outline.enabled = !isAway && (isBehindBoss || isInCrowd || (isOwn && isInEffect)) && !mage.IsDown;
             outline.sharedMaterial = !isBehindBoss ? lineOnly : isOwn ? filled : dimmed;
             outline.color = isBehindBoss && !isOwn ? ring.color : Color.Lerp(ring.color, Color.white, CrowdLineLight);
             outline.sprite = body.sprite;

@@ -183,6 +183,9 @@ namespace ConceptGames.FourMages
             return true;
         }
 
+        /// <summary>Takes it along at this speed, as long as it is called in every step.</summary>
+        public void Carry(int index, Vector2 velocity) => SetPush(index, velocity);
+
         public void PushAway(int index, Vector2 centre, float speed)
         {
             Vector2 away = enemies[index].Position - centre;

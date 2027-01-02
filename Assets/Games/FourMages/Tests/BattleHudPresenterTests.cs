@@ -34,6 +34,43 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
+        public void SecretSpell_MadeTwice_IsAnnouncedOnce()
+        {
+            Battle battle = TestFight.Create();
+            var view = new FakeView();
+            using var presenter = new BattleHudPresenter(battle, view, 0);
+            TestFight.Cast(battle, 1, Target, Element.Storm, Element.Water, Element.Storm);
+            Assert.AreEqual(0, view.FoundCount, "Somebody else made it");
+            TestFight.Cast(battle, 0, Target, Element.Fire, Element.Water, Element.Fire);
+            TestFight.Cast(battle, 0, Target, Element.Fire, Element.Water, Element.Fire);
+            Assert.AreEqual(SpellKind.Pressure, view.LastFound);
+            Assert.AreEqual(1, view.FoundCount);
+            TestFight.Cast(battle, 0, Target, Element.Earth, Element.Fire, Element.Earth);
+            Assert.AreEqual(2, view.FoundCount);
+        }
+
+        [Test]
+        public void NextKey_WhileTheHiddenSpellRests_ShowsThePlainOne()
+        {
+            SpellSettings[] spells = TestFight.Spells();
+            spells[(int)SpellKind.Pressure].RestSeconds = 3f;
+            Battle battle = TestFight.Create(spells, new SwarmWave[0]);
+            TestFight.Cast(battle, 0, Target, Element.Fire, Element.Water, Element.Fire);
+            Assert.AreEqual(SpellKind.Steam, AfterFireWater(battle).Spell);
+            TestFight.Wait(battle, 3f);
+            Assert.AreEqual(SpellKind.Pressure, AfterFireWater(battle).Spell);
+        }
+
+        private static SpellRecipe AfterFireWater(Battle battle)
+        {
+            foreach (Element element in new[] { Element.Storm, Element.Fire, Element.Water })
+            {
+                TestFight.Tick(battle, 0, new MageCommand { AimPoint = Target, Rune = element });
+            }
+            return BattleHudViewModelMapper.Map(battle, 0).Runes.After(Element.Fire);
+        }
+
+        [Test]
         public void Dispose_ThenAChange_IsNotShown()
         {
             Battle battle = TestFight.Create();
@@ -51,6 +88,8 @@ namespace ConceptGames.FourMages.Tests
             public int Renders { get; private set; }
             public int Announcements { get; private set; }
             public ComboViewModel LastCombo { get; private set; }
+            public SpellKind LastFound { get; private set; }
+            public int FoundCount { get; private set; }
 
             public void Render(in BattleHudViewModel viewModel) => Renders++;
 
@@ -62,6 +101,12 @@ namespace ConceptGames.FourMages.Tests
 
             public void AnnounceTeamUp(SpellKind spell)
             {
+            }
+
+            public void AnnounceFound(SpellKind secret, int foundCount)
+            {
+                LastFound = secret;
+                FoundCount = foundCount;
             }
 
             public void ShowResults(bool isWon, in ResultsViewModel results)

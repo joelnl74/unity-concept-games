@@ -16,6 +16,7 @@ namespace ConceptGames.FourMages
         private LookConfig look;
         private int ownSlot;
         private string[] names;
+        private FoundSpells found;
         private BattleHudView view;
         private string[] buttonNames;
         private BattleHudPresenter presenter;
@@ -25,13 +26,15 @@ namespace ConceptGames.FourMages
         public event Action RestartRequested;
 
         /// <summary>Called once by the component that puts the game together.</summary>
-        public void Bind(Battle shownBattle, SpellBook spellBook, LookConfig lookConfig, int slot, string[] playerNames = null)
+        /// <param name="isTest">Then nothing that the player finds is kept.</param>
+        public void Bind(Battle shownBattle, SpellBook spellBook, LookConfig lookConfig, int slot, string[] playerNames = null, bool isTest = false)
         {
             battle = shownBattle;
             spells = spellBook;
             look = lookConfig;
             ownSlot = slot;
             names = playerNames;
+            found = new FoundSpells(!isTest);
             if (isActiveAndEnabled)
             {
                 Open();
@@ -89,10 +92,10 @@ namespace ConceptGames.FourMages
             }
             view = new BattleHudView(
                 document.rootVisualElement, texts, warriorTexts, spells, look, Array.ConvertAll(battle.Mages, mage => mage.Class), ownSlot,
-                names == null);
+                names == null, found);
             view.ShowButtons(buttonNames);
             view.ShowNames(names);
-            presenter = new BattleHudPresenter(battle, view, ownSlot);
+            presenter = new BattleHudPresenter(battle, view, ownSlot, found);
             presenter.RestartRequested += OnRestartRequested;
         }
 

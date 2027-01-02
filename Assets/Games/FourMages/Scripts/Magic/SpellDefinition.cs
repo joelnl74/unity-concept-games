@@ -52,6 +52,20 @@ namespace ConceptGames.FourMages
         [SerializeField, Min(0f), Tooltip("Damage of such a strike, points.")]
         private float zoneStrikeDamage;
 
+        [Header("Hidden spells and what the floor makes")]
+        [SerializeField, Min(0f), Tooltip("The same mage has to wait this long for the same hidden spell, seconds. Until then the elements make the plain one.")]
+        private float restSeconds;
+        [SerializeField, Min(0), Tooltip("Cast around yourself it goes in this many directions. 0: it stays around you.")]
+        private int aroundArms;
+        [SerializeField, Range(0f, 1f), Tooltip("Strength of each of those, as a share.")]
+        private float armShare = 0.5f;
+        [SerializeField, Tooltip("A straight line through everybody. The size of the hit is half its width.")]
+        private bool isLine;
+        [SerializeField, Min(0f), Tooltip("Only on the floor: how large it gets, as a share of what lay there. 0: its own size.")]
+        private float floorShare;
+        [SerializeField] private RepeatSettings repeat;
+        [SerializeField] private RoamSettings roam;
+
         public string Id => id;
         public string DisplayName => displayName;
         public SpellKind Kind => kind;
@@ -77,7 +91,14 @@ namespace ConceptGames.FourMages
                 ZoneSpeedShare = zoneSpeedShare,
                 ZoneStrikesPerSecond = zoneStrikesPerSecond,
                 ZoneStrikeDamage = zoneStrikeDamage,
-                FuseSeconds = fuseSeconds
+                FuseSeconds = fuseSeconds,
+                RestSeconds = restSeconds,
+                AroundArms = aroundArms,
+                ArmShare = armShare,
+                IsLine = isLine,
+                FloorShare = floorShare,
+                Repeat = repeat,
+                Roam = roam
             };
         }
     }

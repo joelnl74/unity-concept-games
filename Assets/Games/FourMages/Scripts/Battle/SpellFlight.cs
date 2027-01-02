@@ -23,6 +23,9 @@ namespace ConceptGames.FourMages
         public float DelaySeconds;
         public float Power;
 
+        /// <summary>Which hit of a spell that hits more than once, from 0.</summary>
+        public int Repeat;
+
         /// <summary>A shield sent it another way. That happens once.</summary>
         public bool IsRedirected;
 

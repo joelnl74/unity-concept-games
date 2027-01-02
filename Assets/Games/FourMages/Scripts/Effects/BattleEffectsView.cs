@@ -11,6 +11,10 @@ namespace ConceptGames.FourMages
     {
         private const float FeetHeight = -0.35f;
         private const float LargestCountSize = 3f;
+        /// <summary>A shot shakes the camera like a burst of this size.</summary>
+        private const float ShotShakeMetres = 3f;
+        private const float BlinkRadius = 0.4f;
+        private const float BlinkHeight = 0.6f;
 
         [SerializeField] private EffectsConfig effects;
         [SerializeField] private ParticleStage particles;
@@ -22,6 +26,7 @@ namespace ConceptGames.FourMages
         private LookConfig look;
         private int ownSlot;
         private int nextFlash;
+        private readonly bool[] wasBlinking = new bool[Battle.PartySize];
 
         public IReadOnlyList<FlashView> Flashes => flashes;
 
@@ -81,6 +86,13 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.Combo when happened.IsPartyCombo:
                     PlayPartyCombo(happened);
                     break;
+                case BattleEventKind.Reaction:
+                    Flash(effects.ComboFlash, happened.To, happened.Radius, BossShareOf(happened));
+                    follow.Shake(happened.Slot == ownSlot ? happened.Radius * effects.ShakePerMetre : 0f);
+                    break;
+                case BattleEventKind.LineShot:
+                    PlayShot(happened);
+                    break;
                 case BattleEventKind.TeamUpCast:
                     particles.Emit(effects.ComboBurst, happened.To, happened.Radius * 0.6f, look.OfPlayer(happened.Slot), 2f);
                     Flash(effects.ComboFlash, happened.To, happened.Radius, BossShareOf(happened));
@@ -135,6 +147,17 @@ namespace ConceptGames.FourMages
             }
         }
 
+        private void PlayShot(in BattleEvent shot)
+        {
+            ElementEffects storm = effects.Of(Element.Storm);
+            SprinkleLine(shot.From, shot.To, Color.white, storm.Casting);
+            Flash(storm.Flash, shot.To, 1f, ShareOf(shot.Slot));
+            if (shot.Slot == ownSlot)
+            {
+                follow.Shake(ShotShakeMetres * effects.ShakePerMetre);
+            }
+        }
+
         private void PlayWeapon(in BattleEvent landed)
         {
             PlayLanding(effects.Of(landed.Charge ?? Element.Earth), landed);
@@ -176,18 +199,18 @@ namespace ConceptGames.FourMages
             Color finisher = look.OfPlayer(combo.Slot);
             particles.Emit(effects.ComboBurst, combo.To, combo.Radius * 0.6f, setter);
             particles.Emit(effects.ComboBurst, combo.To, combo.Radius * 0.6f, finisher);
-            SprinkleLine(battle.Mages[combo.SetterSlot].Position, combo.To, setter);
-            SprinkleLine(combo.From, combo.To, finisher);
+            SprinkleLine(battle.Mages[combo.SetterSlot].Position, combo.To, setter, effects.ComboBurst);
+            SprinkleLine(combo.From, combo.To, finisher, effects.ComboBurst);
             Flash(effects.ComboFlash, combo.To, combo.Radius, BossShareOf(combo));
         }
 
-        private void SprinkleLine(Vector2 from, Vector2 to, Color tint)
+        private void SprinkleLine(Vector2 from, Vector2 to, Color tint, in ParticlePuff puff)
         {
             int count = Mathf.CeilToInt(Vector2.Distance(from, to) * effects.ComboSparklesPerMetre);
-            float share = 1f / Mathf.Max(1, effects.ComboBurst.Count);
+            float share = 1f / Mathf.Max(1, puff.Count);
             for (int i = 0; i < count; i++)
             {
-                particles.Emit(effects.ComboBurst, Vector2.Lerp(from, to, (i + 0.5f) / count), 0.05f, tint, share);
+                particles.Emit(puff, Vector2.Lerp(from, to, (i + 0.5f) / count), 0.05f, tint, share);
             }
         }
 
@@ -225,7 +248,7 @@ namespace ConceptGames.FourMages
         {
             foreach (SpellZone zone in battle.Zones)
             {
-                if (zone.IsActive && zone.Kind < ZoneKind.StoneRing)
+                if (zone.IsActive && !zone.IsCircle)
                 {
                     ZoneEffects rising = effects.Of(zone.Kind);
                     float squareMetres = Mathf.PI * zone.Radius * zone.Radius;
@@ -239,13 +262,39 @@ namespace ConceptGames.FourMages
         {
             foreach (Mage mage in battle.Mages)
             {
-                if (mage.IsDown || mage.Position == mage.PreviousPosition)
+                ShowBlink(mage, deltaSeconds);
+                if (mage.IsDown || IsBlinking(mage) || mage.Position == mage.PreviousPosition)
                 {
                     continue;
                 }
                 float perSecond = mage.IsDodging ? effects.DodgePuffsPerSecond : effects.StepsPerSecond;
                 particles.Emit(effects.Step, mage.Position + Vector2.up * FeetHeight, 0.15f, perSecond * deltaSeconds);
             }
+        }
+
+        private static bool IsBlinking(Mage mage) => mage.IsDodging && mage.Warrior == null;
+
+        private void ShowBlink(Mage mage, float deltaSeconds)
+        {
+            bool isBlinking = IsBlinking(mage);
+            Vector2 chest = mage.Position + Vector2.up * BlinkHeight;
+            Color colour = look.OfPlayer(mage.Slot);
+            if (isBlinking != wasBlinking[mage.Slot])
+            {
+                wasBlinking[mage.Slot] = isBlinking;
+                particles.Emit(effects.Blink, chest, BlinkRadius, colour, ShareOf(mage.Slot));
+                Flash(effects.BlinkFlash, colour, chest, 1f, ShareOf(mage.Slot));
+            }
+            if (isBlinking)
+            {
+                particles.Emit(effects.BlinkTrail, chest, BlinkRadius, colour, effects.BlinkTrailsPerSecond * deltaSeconds * ShareOf(mage.Slot));
+            }
+        }
+
+        private void Flash(in LightFlash flash, Color colour, Vector2 place, float size, float share)
+        {
+            flashes[nextFlash].Play(flash, colour, place, size, share);
+            nextFlash = (nextFlash + 1) % flashes.Length;
         }
 
         private void Flash(in LightFlash flash, Vector2 place, float size, float share)

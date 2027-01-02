@@ -37,6 +37,12 @@ namespace ConceptGames.FourMages
         TeamUpReady,
         TeamUpOpened,
         TeamUpJoined,
-        TeamUpCast
+        TeamUpCast,
+
+        /// <summary>A spell went in a straight line through everybody.</summary>
+        LineShot,
+
+        /// <summary>A spell changed what lay on the floor.</summary>
+        Reaction
     }
 }

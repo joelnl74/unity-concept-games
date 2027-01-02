@@ -21,6 +21,7 @@ namespace ConceptGames.FourMages
         private bool isFinishing;
         private readonly WarriorHelp help;
         private readonly AiWarrior warrior;
+        private readonly AiReaction reaction;
         private Mage helped;
         private float waitSeconds;
 
@@ -32,6 +33,7 @@ namespace ConceptGames.FourMages
             Favourite = favourite;
             steering = new AiMageSteering(settings, self);
             targeting = new AiMageTargeting(settings, self);
+            reaction = new AiReaction(settings, self);
             random = new System.Random(seed);
             waitSeconds = Between(0.3f, 1.5f);
             warrior = self.Warrior != null ? new AiWarrior(settings, self, random) : null;
@@ -63,6 +65,10 @@ namespace ConceptGames.FourMages
             if (!isPlanning && helped != null)
             {
                 command.AimPoint = help.AimPast(self, helped);
+            }
+            else if (!isPlanning && reaction.IsPlanned)
+            {
+                command.AimPoint = reaction.Place;
             }
             else if (!isPlanning && target.IsAlive(enemies))
             {
@@ -117,6 +123,11 @@ namespace ConceptGames.FourMages
                 PlanHelp();
                 return;
             }
+            if (reaction.TryPlan(battle, Favourite))
+            {
+                PlanHelp();
+                return;
+            }
             isFinishing = targeting.TryFindMarkToFinish(battle, Favourite, out target, out nextRune);
             int crowd = 1;
             if (!isFinishing)
@@ -167,9 +178,10 @@ namespace ConceptGames.FourMages
                 return;
             }
             isPlanning = true;
-            if (helped != null)
+            if (helped != null || reaction.IsPlanned)
             {
                 helped = null;
+                reaction.Finish();
                 command.CastForward = true;
                 waitSeconds = Between(settings.RestSecondsMin, settings.RestSecondsMax);
                 return;

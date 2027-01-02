@@ -9,6 +9,8 @@ namespace ConceptGames.FourMages
     {
         [SerializeField] private Sprite[] frames;
 
+        public bool IsEmpty => frames == null || frames.Length == 0;
+
         /// <summary>Metres.</summary>
         public float Width => frames[0].bounds.size.x;
 

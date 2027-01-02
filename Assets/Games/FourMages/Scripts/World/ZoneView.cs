@@ -12,15 +12,21 @@ namespace ConceptGames.FourMages
         private const float FramesPerSecond = 6f;
         private const float CircleLight = 0.5f;
         private const float StrengthPerSecond = 4f;
+        /// <summary>Over the pools, under the figures.</summary>
+        private const int UprightOrder = -20;
 
         [SerializeField] private SpriteRenderer picture;
         [SerializeField] private Light2D glow;
 
         private float shownStrength;
+        private int floorOrder;
+
+        private void Awake() => floorOrder = picture.sortingOrder;
 
         /// <param name="strength">1 is plain, less is fainter.</param>
         /// <param name="lightShare">Less where its light would fall on the boss.</param>
-        public void Show(in SpellZone zone, LookConfig look, EffectsConfig effects, float strength, float lightShare)
+        /// <param name="blend">How far between the last two steps of the fight, 0 to 1.</param>
+        public void Show(in SpellZone zone, LookConfig look, EffectsConfig effects, float strength, float lightShare, float blend)
         {
             picture.enabled = zone.IsActive;
             if (!zone.IsActive)
@@ -30,11 +36,14 @@ namespace ConceptGames.FourMages
                 return;
             }
             shownStrength = Mathf.MoveTowards(shownStrength, strength, StrengthPerSecond * Time.deltaTime);
-            transform.localPosition = zone.Position;
+            transform.localPosition = Vector2.Lerp(zone.PreviousPosition, zone.Position, blend);
             float share = Mathf.Clamp01(zone.RemainingSeconds / FadeSeconds);
             float left = share * shownStrength;
             picture.transform.localScale = Vector3.one;
-            if (zone.Kind >= ZoneKind.StoneRing)
+            bool isUpright = look.IsUpright(zone.Kind);
+            picture.maskInteraction = isUpright ? SpriteMaskInteraction.None : SpriteMaskInteraction.VisibleInsideMask;
+            picture.sortingOrder = isUpright ? UprightOrder : floorOrder;
+            if (zone.IsCircle)
             {
                 ShowCircle(zone, look, left);
                 return;

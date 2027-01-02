@@ -8,13 +8,15 @@ namespace ConceptGames.FourMages
         private readonly Battle battle;
         private readonly IBattleHudView view;
         private readonly int ownSlot;
+        private readonly FoundSpells found;
         private BattleHudViewModel shown;
 
-        public BattleHudPresenter(Battle battle, IBattleHudView view, int ownSlot)
+        public BattleHudPresenter(Battle battle, IBattleHudView view, int ownSlot, FoundSpells found = null)
         {
             this.battle = battle;
             this.view = view;
             this.ownSlot = ownSlot;
+            this.found = found ?? new FoundSpells(false);
             battle.Changed += OnBattleChanged;
             view.RestartRequested += OnRestartRequested;
             shown = BattleHudViewModelMapper.Map(battle, ownSlot);
@@ -31,6 +33,7 @@ namespace ConceptGames.FourMages
 
         private void OnBattleChanged()
         {
+            LookForSecrets();
             BattleHudViewModel next = BattleHudViewModelMapper.Map(battle, ownSlot);
             if (next.Equals(shown))
             {
@@ -54,6 +57,20 @@ namespace ConceptGames.FourMages
             if (isNowOver)
             {
                 view.ShowResults(battle.Phase == BattlePhase.Won, BattleHudViewModelMapper.MapResults(battle.Score, ownSlot));
+            }
+        }
+
+        private void LookForSecrets()
+        {
+            for (int i = 0; i < battle.Events.Count; i++)
+            {
+                BattleEvent happened = battle.Events[i];
+                bool isMade = happened.Kind == BattleEventKind.Reaction ||
+                    (happened.Kind == BattleEventKind.Cast && HiddenRecipes.IsHidden(happened.Spell));
+                if (isMade && happened.Slot == ownSlot && found.TryAdd(happened.Spell))
+                {
+                    view.AnnounceFound(happened.Spell, found.Count);
+                }
             }
         }
 

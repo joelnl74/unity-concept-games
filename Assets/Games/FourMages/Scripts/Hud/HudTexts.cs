@@ -70,6 +70,10 @@ namespace ConceptGames.FourMages
         [SerializeField, Tooltip("When more than one mark went into it. {0} set it up, {1} finished it, {2} is the number of marks.")]
         private string comboCreditsWithMarks = "{0} + {1}, {2} marks";
 
+        [Header("Secret spells")]
+        [SerializeField, Tooltip("Under the name of a spell that you made for the first time. {0} is how many you found, {1} how many there are.")]
+        private string foundSpell = "You found a secret spell: {0} of {1}";
+
         [Header("Team-up")]
         [SerializeField] private string teamUpTitle = "Team-up";
         [SerializeField, Tooltip("When the meter is full. {0} is the button.")]
@@ -96,6 +100,7 @@ namespace ConceptGames.FourMages
             "Friends' marks you finished: {0}\nYour marks that friends finished: {1}\nCombos between the others: {2}\n" +
             "Combos made alone: {3}\nMost marks in one combo: {8}\nMarks nobody used: {4}\nYour casts: {5}, with nothing typed: {6}\nTime: {7} seconds";
 
+        public string FoundSpell => foundSpell;
         public string TeamUpTitle => teamUpTitle;
         public string TeamUpReady => teamUpReady;
         public string TeamUpJoin => teamUpJoin;

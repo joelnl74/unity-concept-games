@@ -17,6 +17,9 @@ namespace ConceptGames.FourMages
         private float dodgeWaitSeconds;
         private float safeSeconds;
 
+        /// <summary>Until the same hidden spell works again, one for each.</summary>
+        private readonly float[] restingSeconds = new float[HiddenRecipes.Count];
+
         /// <param name="warrior">Only for a warrior.</param>
         public Mage(int slot, bool isHuman, in HeroSettings hero, Vector2 position, WarriorStance warrior = null)
         {
@@ -158,13 +161,23 @@ namespace ConceptGames.FourMages
             }
             recipe = RuneCount switch
             {
-                3 => RecipeRules.Combine(runes[0], runes[1], runes[2]),
+                3 => Settle(RecipeRules.Typed(runes[0], runes[1], runes[2])),
                 2 => new SpellRecipe(RecipeRules.Combine(runes[0], runes[1]), false),
                 1 => new SpellRecipe(RecipeRules.Single(runes[0]), false),
                 _ => default
             };
             return RuneCount > 0;
         }
+
+        /// <summary>While a hidden spell rests, the same elements make the plain one.</summary>
+        public SpellRecipe Settle(in SpellRecipe recipe)
+        {
+            return HiddenRecipes.IsHidden(recipe.Spell) && IsResting(recipe.Spell) ? HiddenRecipes.PlainOf(recipe.Spell) : recipe;
+        }
+
+        public bool IsResting(SpellKind hidden) => restingSeconds[HiddenRecipes.IndexOf(hidden)] > 0f;
+
+        public void Rest(SpellKind hidden, float seconds) => restingSeconds[HiddenRecipes.IndexOf(hidden)] = seconds;
 
         /// <param name="extraSeconds">On top of the usual time.</param>
         public void BeginCast(float extraSeconds = 0f)
@@ -201,6 +214,10 @@ namespace ConceptGames.FourMages
             dodgingSeconds -= deltaSeconds;
             dodgeWaitSeconds -= deltaSeconds;
             safeSeconds -= deltaSeconds;
+            for (int i = 0; i < restingSeconds.Length; i++)
+            {
+                restingSeconds[i] = Mathf.Max(0f, restingSeconds[i] - deltaSeconds);
+            }
             if (IsDown)
             {
                 return;

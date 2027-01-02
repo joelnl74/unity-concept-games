@@ -14,6 +14,20 @@ namespace ConceptGames.FourMages
         StoneRing,
 
         /// <summary>Heals whoever stands in it.</summary>
-        HealingCircle
+        HealingCircle,
+        FireWhirl,
+        Mudslide,
+        BallLightning,
+        StormMantle,
+
+        /// <summary>Waits under the floor for somebody to step on it.</summary>
+        BuriedEmber,
+        Sinkhole,
+
+        /// <summary>Steam full of lightning. Hides like steam.</summary>
+        StormFog,
+
+        /// <summary>Mud that was burnt hard: it holds on to feet.</summary>
+        BakedClay
     }
 }

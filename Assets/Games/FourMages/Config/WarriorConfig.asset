@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.WarriorConfig
   forward:
   - shape: 0
-    damage: 24
+    damage: 30
     reach: 2.6
     width: 120
     ahead: 0
@@ -32,7 +32,7 @@ MonoBehaviour:
     push: 0
     pullTo: 0
   - shape: 1
-    damage: 28
+    damage: 38
     reach: 1.9
     width: 0
     ahead: 1.6
@@ -41,7 +41,7 @@ MonoBehaviour:
     push: 8
     pullTo: 0
   - shape: 2
-    damage: 10
+    damage: 13
     reach: 6
     width: 0.4
     ahead: 0
@@ -51,7 +51,7 @@ MonoBehaviour:
     pullTo: 1.2
   around:
   - shape: 1
-    damage: 16
+    damage: 20
     reach: 2.6
     width: 0
     ahead: 0
@@ -60,7 +60,7 @@ MonoBehaviour:
     push: 2
     pullTo: 0
   - shape: 1
-    damage: 6
+    damage: 8
     reach: 1.8
     width: 0
     ahead: 0
@@ -69,7 +69,7 @@ MonoBehaviour:
     push: 5
     pullTo: 0
   - shape: 1
-    damage: 20
+    damage: 27
     reach: 2.8
     width: 0
     ahead: 0
@@ -78,7 +78,7 @@ MonoBehaviour:
     push: 8
     pullTo: 0
   - shape: 1
-    damage: 6
+    damage: 8
     reach: 4
     width: 0
     ahead: 0
