@@ -11,6 +11,7 @@ One test version that the owner, the second tester and two computer friends play
 - Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 plain and 18 secret spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
 - Public: [playtest 10](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-10), commit c7d9e20. Older versions cannot join it.
+- Combined for playtest 11, not public yet: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991; water, geyser, whirlpool and boiling pool follow). Tests and a full run as mage and as warrior passed on one PC; this version was not played online yet.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
 - New in playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Combined but not public yet: fights that are easier to read. Next: the gold frame interface, a tutorial and a test room. The task list has the order.
 - Playtest 10 was won online by two computer-played windows on one PC, over the real connection, without getting out of step. A guest who was closed by force came back in 3 of 3 cases, once only at the second try.

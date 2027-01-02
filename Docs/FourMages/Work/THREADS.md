@@ -19,7 +19,7 @@ FRIENDS, SPELLS and the online repairs are in playtest 10, and their threads are
 
 READ ("Make fights easier to read") is finished. What it changed and where to tune it stands in [HANDOFF](HANDOFF.md), under "How a crowded fight stays readable". EFFECTS (steam, storm clouds, magma, lightning closer to the references) is for the art review thread. It also takes seven points on the hidden spells and the violet ring at a hit. It only draws, and no merge waits for it.
 
-Who draws, changes pictures. Who codes, changes code, config and scenes, and never redraws.
+Who draws, changes pictures. Who codes, changes code, config and scenes, and never redraws. The art branch is never merged into the combined version: that would bring in the whole workshop, over 2,000 files and 120 MB. The art thread names a commit, and the combining thread copies the game files of that commit, everything outside `Art/WardStyleA`.
 
 ## One thread at a time
 
