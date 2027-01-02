@@ -1,5 +1,5 @@
-"""python critters.py <out folder>: runner and bomber with their falls. The side views of the runner start from small traced frames that are not in the repository (folder in the variable CRITTERS); everything else is drawn here."""
-import os,sys
+"""python critters.py <out folder>: runner and bomber with their falls. Everything is drawn here; no other picture is read."""
+import sys
 import numpy as np
 from PIL import Image
 INK=(18,10,26)
@@ -7,10 +7,6 @@ BONE=[(226,207,189),(199,178,162),(160,137,130),(112,87,97),(72,50,66)]; CLOTH=[
 def edge(im):
     """closed one pixel dark outline"""
     a=np.pad(np.array(im),((1,1),(1,1),(0,0))); col=(a[...,3]>0)&(a[...,:3].sum(2)>70); p=np.pad(col,1); n=p[:-2,1:-1]|p[2:,1:-1]|p[1:-1,:-2]|p[1:-1,2:]; z=n&~col; a[z]=(*INK,255); m=a[...,3]>0; a[m&~col&~n]=0; return Image.fromarray(a).crop(Image.fromarray(a).getbbox())
-HERE=os.path.dirname(os.path.abspath(__file__)); SRC=os.environ.get('CRITTERS',os.path.join(HERE,'critters'))
-def traced(*t):
-    """a frame of the study, already reduced to our palette at game size"""
-    return Image.open(SRC+'/%s_%s_%s_%s_%s.png'%t).convert('RGBA')
 OUT=sys.argv[1] if len(sys.argv)>1 else 'out1'
 WARM=[(222,200,174),(192,167,145),(152,126,116),(108,82,88),(70,48,62)]
 TO=dict(zip(BONE,WARM))
