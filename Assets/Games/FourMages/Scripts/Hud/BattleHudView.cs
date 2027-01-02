@@ -55,6 +55,7 @@ namespace ConceptGames.FourMages
         private readonly VisualElement boons;
         private readonly Label boonsSwap;
         private readonly Label[] boonKeys = new Label[BoonOffer.Choices];
+        private readonly Label[] talentKeys = new Label[BoonOffer.Choices];
         private readonly Label[] boonTitles = new Label[BoonOffer.Choices];
         private readonly Label[] boonTexts = new Label[BoonOffer.Choices];
         private readonly VisualElement[] runes = new VisualElement[RecipeRules.LongestRecipe];
@@ -104,6 +105,7 @@ namespace ConceptGames.FourMages
             {
                 VisualElement card = root.Q($"boon{i}");
                 boonKeys[i] = card.Q<Label>("key");
+                talentKeys[i] = root.Q($"talent{i}").Q<Label>("key");
                 boonTitles[i] = card.Q<Label>("title");
                 boonTexts[i] = card.Q<Label>("text");
             }
@@ -163,6 +165,7 @@ namespace ConceptGames.FourMages
             for (int i = 0; i < boonKeys.Length; i++)
             {
                 boonKeys[i].text = keys[i].text;
+                talentKeys[i].text = keys[i].text;
             }
             boonsSwap.text = string.Format(texts.BoonsSwap, keys[BoonOffer.Choices].text);
             string start = isPad ? names[names.Length - 1] : texts.RestartKey;
@@ -208,7 +211,9 @@ namespace ConceptGames.FourMages
         {
             comboTitle.text = string.Format(texts.ComboTitle, spells.NameOf(spell));
             comboCredits.text = texts.TeamUpCredits;
-            combo.RemoveFromClassList(FadedClass);
+            // First you see the spell come down, then its name
+            combo.AddToClassList(FadedClass);
+            combo.schedule.Execute(() => combo.RemoveFromClassList(FadedClass)).ExecuteLater(ComboMilliseconds / 2);
             comboFade.ExecuteLater(ComboMilliseconds * 2);
         }
 

@@ -21,6 +21,7 @@ Nearly everything else is drawn for this project. The boss comes from PixelLab, 
 | The three dungeon floors: walls, door portals, floors, carpets, enemy stairs, water edges, columns and ivy (`Art/Floors/NorthWalk`), and the floors and pillar of the arena rooms | Drawn by our own code for this project | | Our own work | Keep |
 | The three dungeon floors: doors, skull stair, open chest | From the package "Ward Catacombs v2" supplied by the project owner, reworked with PixelLab | | Licence and maker not stated in the package | Confirm |
 | The three dungeon floors: all other things, windows, banners, water texture, and the map layout | From the same package, colours or layout adjusted | | Licence and maker not stated in the package | Confirm |
+| The warrior, his weapon effects and icons, the portraits, the frames and bars of the screen, the circle of the team-up | Drawn by our own code for this project | | Our own work | Keep |
 | Moving flames, banners, water and the light below the windows (`Art/Floors/Animated`) | Flames and light drawn for this project; banners and water texture from the same package | | as above | Keep the flames and light. Confirm the banners and water |
 | All sounds and music | Calculated by `Art/FourMages/sounds/build.py`, no recordings or samples | | | Keep |
 

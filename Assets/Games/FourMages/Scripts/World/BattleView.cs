@@ -71,7 +71,7 @@ namespace ConceptGames.FourMages
             lighting.Show(deltaSeconds);
             for (int i = 0; i < mages.Length; i++)
             {
-                mages[i].Show(battle.Mages[i], blend, spells.Covers(battle.Mages[i].Position) || IsBehindBoss(battle.Mages[i].Position));
+                mages[i].Show(battle.Mages[i], blend, IsBehindBoss(battle.Mages[i].Position), spells.Covers(battle.Mages[i].Position));
                 lighting.AddFigure(mages[i].Body);
             }
             PickMarks(aim.Show());

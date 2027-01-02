@@ -64,6 +64,9 @@ namespace ConceptGames.FourMages
             progress = new ProgressPresenter(progressView, config, save, hero, gained);
         }
 
+        /// <summary>A button instead of a click on a card.</summary>
+        public void ChooseTalent(int path) => progressView?.Choose(path);
+
         private void CloseProgress()
         {
             progress?.Dispose();

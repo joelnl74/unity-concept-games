@@ -16,7 +16,9 @@ namespace ConceptGames.FourMages
         private const int ImpactCount = 48;
         private const float ChainWidth = 0.1875f;
         private const float CoreWidth = 0.0625f;
-        private const float ComboWidth = 0.0625f;
+        private const float ComboWidth = 0.125f;
+        private const float TrailPiece = 0.3f;
+        private const float TrailStart = 0.8f;
         private const float BoltStep = 0.9f;
         private const float BoltBend = 0.35f;
         private const int LongestBolt = 9;
@@ -144,7 +146,7 @@ namespace ConceptGames.FourMages
                     PlayPartyCombo(happened);
                     break;
                 case BattleEventKind.TeamUpJoined:
-                    lines.Take().ShowLine(happened.From, happened.To, ComboWidth, look.OfPlayer(happened.Slot), look.ComboSeconds);
+                    ShowTrail(happened.From, happened.To, look.OfPlayer(happened.Slot), look.ComboSeconds);
                     break;
                 case BattleEventKind.TeamUpCast:
                     PlayTeamUp(happened);
@@ -229,12 +231,12 @@ namespace ConceptGames.FourMages
 
         private void PlayTeamUp(in BattleEvent cast)
         {
+            ShowRing(cast.To, cast.Radius, look.OfPlayer(cast.Slot), look.ComboSeconds * 2f);
             for (int i = 0; i < battle.Mages.Length; i++)
             {
                 if (battle.TeamUp.HasJoined(i))
                 {
-                    lines.Take().ShowLine(battle.Mages[i].Position, cast.To, ComboWidth, look.OfPlayer(i), look.ComboSeconds * 2f);
-                    ShowRing(cast.To, cast.Radius * (1f - 0.15f * i), look.OfPlayer(i), look.ComboSeconds * 2f);
+                    ShowTrail(battle.Mages[i].Position, cast.To, look.OfPlayer(i), look.ComboSeconds);
                 }
             }
         }
@@ -254,12 +256,24 @@ namespace ConceptGames.FourMages
             Color setter = look.OfPlayer(combo.SetterSlot);
             Color finisher = look.OfPlayer(combo.Slot);
             Vector2 setterPlace = battle.Mages[combo.SetterSlot].Position;
-            lines.Take().ShowLine(setterPlace, combo.To, ComboWidth, setter, look.ComboSeconds);
-            lines.Take().ShowLine(combo.From, combo.To, ComboWidth, finisher, look.ComboSeconds);
+            ShowTrail(setterPlace, combo.To, setter, look.ComboSeconds);
+            ShowTrail(combo.From, combo.To, finisher, look.ComboSeconds);
             ShowRing(combo.To, combo.Radius, setter, look.ComboSeconds);
             if (combo.Slot == ownSlot || combo.SetterSlot == ownSlot)
             {
                 seals.Play(look.SealOf(combo.Radius), combo.To, finisher, look.SealSeconds);
+            }
+        }
+
+        /// <summary>Who helped: short pieces that get weaker away from the spell, so that it never looks like a ruler.</summary>
+        private void ShowTrail(Vector2 from, Vector2 to, Color colour, float seconds)
+        {
+            float length = Vector2.Distance(from, to);
+            Vector2 along = length > 0f ? (to - from) / length : Vector2.zero;
+            for (float at = TrailStart; at + TrailPiece < length; at += TrailPiece * 2f)
+            {
+                lines.Take().ShowLine(
+                    from + along * at, from + along * (at + TrailPiece), ComboWidth, Faded(colour, Mathf.Lerp(0.25f, 1f, at / length)), seconds);
             }
         }
 

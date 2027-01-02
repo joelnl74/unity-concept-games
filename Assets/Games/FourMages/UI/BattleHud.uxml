@@ -202,14 +202,17 @@
                     <ui:Label name="choose" class="progress__next" />
                     <ui:VisualElement class="progress__talents">
                         <ui:Button name="talent0" class="talent">
+                            <ui:Label name="key" class="boon__key" picking-mode="Ignore" />
                             <ui:Label name="title" class="talent__title" picking-mode="Ignore" />
                             <ui:Label name="text" class="talent__text" picking-mode="Ignore" />
                         </ui:Button>
                         <ui:Button name="talent1" class="talent">
+                            <ui:Label name="key" class="boon__key" picking-mode="Ignore" />
                             <ui:Label name="title" class="talent__title" picking-mode="Ignore" />
                             <ui:Label name="text" class="talent__text" picking-mode="Ignore" />
                         </ui:Button>
                         <ui:Button name="talent2" class="talent">
+                            <ui:Label name="key" class="boon__key" picking-mode="Ignore" />
                             <ui:Label name="title" class="talent__title" picking-mode="Ignore" />
                             <ui:Label name="text" class="talent__text" picking-mode="Ignore" />
                         </ui:Button>

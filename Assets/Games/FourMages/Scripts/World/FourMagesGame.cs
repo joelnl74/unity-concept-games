@@ -28,6 +28,7 @@ namespace ConceptGames.FourMages
         [SerializeField] private PadRumble rumble;
 
         /// <summary>The camera looks at the chest of the boss, metres above its feet.</summary>
+        private const float ChooseWaitSeconds = 1f;
         private const float BossHeight = 4.2f;
 
         private BattleRunner runner;
@@ -37,6 +38,7 @@ namespace ConceptGames.FourMages
         private int ownSlot;
         private float lastStepTime;
         private bool isRewarded;
+        private float rewardTime;
 
         public Battle Battle => runner.Battle;
         public string Title => "Four Mages";
@@ -61,6 +63,7 @@ namespace ConceptGames.FourMages
             input.PauseRequested += OnPauseRequested;
             input.DeviceChanged += OnDeviceChanged;
             input.ClassRequested += OnClassRequested;
+            input.RunePressed += OnRunePressed;
             hud.RestartRequested += OnRestartRequested;
             if (online != null)
             {
@@ -94,6 +97,7 @@ namespace ConceptGames.FourMages
             if (Battle.IsOver && !isRewarded)
             {
                 isRewarded = true;
+                rewardTime = Time.unscaledTime;
                 Reward();
             }
         }
@@ -118,6 +122,7 @@ namespace ConceptGames.FourMages
             input.PauseRequested -= OnPauseRequested;
             input.DeviceChanged -= OnDeviceChanged;
             input.ClassRequested -= OnClassRequested;
+            input.RunePressed -= OnRunePressed;
             hud.RestartRequested -= OnRestartRequested;
             if (online != null)
             {
@@ -223,6 +228,15 @@ namespace ConceptGames.FourMages
             else if (input.Pad != null)
             {
                 OnPauseRequested();
+            }
+        }
+
+        /// <summary>After a run the same buttons choose a talent. Not at once: you may still be fighting.</summary>
+        private void OnRunePressed(int button)
+        {
+            if (isRewarded && Time.unscaledTime - rewardTime > ChooseWaitSeconds)
+            {
+                hud.ChooseTalent(button);
             }
         }
 

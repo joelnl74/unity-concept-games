@@ -46,6 +46,9 @@ namespace ConceptGames.FourMages
         /// <summary>Play the other class. Means something before the first fight only.</summary>
         public event Action ClassRequested;
 
+        /// <summary>One of the four buttons for elements or weapons, 0 to 3. The fight gets it as well.</summary>
+        public event Action<int> RunePressed;
+
         /// <summary>You changed between a controller and mouse and keyboard.</summary>
         public event Action DeviceChanged;
 
@@ -202,6 +205,10 @@ namespace ConceptGames.FourMages
             if (presses.Count < LongestQueue && Enum.TryParse(action, out Press press))
             {
                 presses.Enqueue(press);
+                if (press <= Press.Earth)
+                {
+                    RunePressed?.Invoke((int)press);
+                }
             }
         }
 

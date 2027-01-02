@@ -69,7 +69,7 @@ MonoBehaviour:
   restart: Play again ({0})
   toLobby: Back to the lobby ({0})
   restartKey: Enter
-  lostTitle: All four mages are down
+  lostTitle: All four of you are down
   results: 'Friends'' marks you finished: {0}
 
     Your marks that friends finished: {1}

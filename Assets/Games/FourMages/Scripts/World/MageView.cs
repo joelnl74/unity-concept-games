@@ -8,6 +8,8 @@ namespace ConceptGames.FourMages
         private const float HiddenStrength = 0.6f;
         private const float BeaconFramesPerSecond = 6f;
         private const float PlateBorder = 0.25f;
+        private const int ForwardOrders = 20;
+        private const float WeaponRuneScale = 0.67f;
 
         [SerializeField, Tooltip("Turns on its side when the mage falls.")]
         private Transform figure;
@@ -35,11 +37,15 @@ namespace ConceptGames.FourMages
         [SerializeField, Tooltip("The line around the figure, above everything, while something covers it.")]
         private SpriteRenderer outline;
 
+        [SerializeField, Tooltip("The figure and everything it holds. Comes forward when a large effect lies over it.")]
+        private SpriteRenderer[] upright;
+
         private LookConfig look;
         private MageSheet sheet;
         private float lastCastTime = float.NegativeInfinity;
         private float walkOffset;
         private bool isOwn;
+        private bool isForward;
 
         public SpriteRenderer Body => body;
 
@@ -61,9 +67,11 @@ namespace ConceptGames.FourMages
         }
 
         /// <param name="blend">How far between the last two steps of the fight, 0 to 1.</param>
-        /// <param name="isCovered">By the boss or by a large effect.</param>
-        public void Show(Mage mage, float blend, bool isCovered)
+        /// <param name="isBehindBoss">Only its line shows.</param>
+        /// <param name="isInEffect">A large effect lies over it: then it stands in front of that.</param>
+        public void Show(Mage mage, float blend, bool isBehindBoss, bool isInEffect)
         {
+            BringForward(isInEffect && !isBehindBoss);
             transform.localPosition = Vector2.Lerp(mage.PreviousPosition, mage.Position, blend);
             figure.localRotation = Quaternion.Euler(0f, 0f, mage.IsDown && mage.Warrior == null ? 90f : 0f);
             bool isFaint = !mage.IsDown && (mage.IsHidden || mage.IsDodging);
@@ -71,13 +79,26 @@ namespace ConceptGames.FourMages
             Vector2 toAim = mage.AimPoint - mage.Position;
             bool isWalking = mage.Position != mage.PreviousPosition;
             body.sprite = mage.Warrior != null ? warrior.Show(mage, isWalking) : PickPose(mage, toAim, isWalking);
-            outline.enabled = isCovered && !mage.IsDown;
+            outline.enabled = isBehindBoss && !mage.IsDown;
             outline.sprite = body.sprite;
             wandLight.localPosition = WandTip.PlaceOf(mage);
             wandLight.gameObject.SetActive(!mage.IsDown && (mage.Warrior == null || mage.Warrior.IsCharged));
             ring.enabled = !mage.IsDown;
             ShowRunes(mage);
             ShowFallen(mage);
+        }
+
+        private void BringForward(bool isWanted)
+        {
+            if (isWanted == isForward)
+            {
+                return;
+            }
+            isForward = isWanted;
+            foreach (SpriteRenderer part in upright)
+            {
+                part.sortingOrder += isForward ? ForwardOrders : -ForwardOrders;
+            }
         }
 
         private Sprite PickPose(Mage mage, Vector2 toAim, bool isWalking)
@@ -108,7 +129,8 @@ namespace ConceptGames.FourMages
                 if (isTyped)
                 {
                     runes[i].sprite = mage.Warrior != null ? warrior.Pictures.ShapeOf((WeaponKind)mage.RuneAt(i))
-                        : isOwn ? look.ShapeOf(mage.RuneAt(i)) : look.MarkOf(mage.RuneAt(i));
+                        : look.MarkOf(mage.RuneAt(i));
+                    runes[i].transform.localScale = Vector3.one * (mage.Warrior != null ? WeaponRuneScale : 1f);
                     Vector3 place = runes[i].transform.localPosition;
                     place.x = (i - (mage.RuneCount - 1) * 0.5f) * spacing;
                     runes[i].transform.localPosition = place;

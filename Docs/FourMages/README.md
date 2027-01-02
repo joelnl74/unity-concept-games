@@ -77,6 +77,22 @@ The names on screen follow what you hold: keys, Xbox buttons or PlayStation butt
 
 **Sound.** You hear your own typing, and a bomb that burns, a bow and the boss that lifts its ball before they land. Master volume, music and sound effects are in the settings of the menu. Turning screen shake off there also turns the vibration of the controller off.
 
+## Team-up
+
+Finishing each other's marks fills the meter under the party. When it is full, hold C (left shoulder button, or press the right stick) to open a circle on the floor. Whoever casts or strikes into it joins, and all those elements become one big spell. The others help by themselves when the computer plays them. Code: `Scripts/Battle/TeamUp.cs`, numbers in `ComboConfig`.
+
+## Levels and talents
+
+Every run gives experience, also when you lose: 100, 150 and 250 for the three floors, and half of that for the fights won on a floor you did not finish. Level 2 to 4 give 1.5% health, 1% damage and one talent each. You choose it on the screen after a run with the same buttons as an upgrade, for the class you played.
+
+| Mage | Warrior |
+|---|---|
+| Elements: marks last 2 seconds longer | Weapon master: magic stays in the weapon 2 hits longer |
+| Ward: earth around you leaves a ring that stops arrows | Paladin: blocking puts light in your weapon, which heals friends through their marks |
+| Bond: marks you finish fill the team-up 50% more | Priest: the hammer hits softer and leaves a circle that heals |
+
+Friends played by the computer get the lowest level of the players and no talents. Numbers and texts are in `ProgressConfig`, the code is in `Scripts/Progress`. It is saved on your own computer.
+
 ## The AI mages
 
 They use the same commands as a player, at human typing speed and with imperfect aim. Each has a favourite element (Fire, Water, Earth), so Storm is free for you.

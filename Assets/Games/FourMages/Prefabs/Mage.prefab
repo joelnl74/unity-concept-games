@@ -248,12 +248,18 @@ MonoBehaviour:
   - {fileID: 1975740748131967589}
   - {fileID: 1784018732734172280}
   runePlate: {fileID: 6141549763427554281}
-  runeSpacing: 1
+  runeSpacing: 0.75
   friendRuneSpacing: 0.75
   beacon: {fileID: 4723573871941283210}
   reviveRing: {fileID: 77637805546013812}
   warrior: {fileID: 2428888741598298734}
   outline: {fileID: 1956192222334611214}
+  upright:
+  - {fileID: 2644413971080097177}
+  - {fileID: 8160791750661060024}
+  - {fileID: 4887298795535282935}
+  - {fileID: 5951249348630727609}
+  - {fileID: 1410251892091710919}
 --- !u!114 &2428888741598298734
 MonoBehaviour:
   m_ObjectHideFlags: 0

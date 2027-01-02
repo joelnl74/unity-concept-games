@@ -88,7 +88,7 @@ namespace ConceptGames.FourMages
         [SerializeField, Tooltip("The same button online. {0} is the button or key.")]
         private string toLobby = "Back to the lobby ({0})";
         [SerializeField] private string restartKey = "Enter";
-        [SerializeField] private string lostTitle = "All four mages are down";
+        [SerializeField] private string lostTitle = "All four of you are down";
         [SerializeField, TextArea, Tooltip("{0} finished by you, {1} set up by you, {2} between AI mages, {3} alone, {4} missed marks, {5} casts, {6} casts with nothing typed, {7} seconds, {8} most marks in one combo.")]
         private string results =
             "Friends' marks you finished: {0}\nYour marks that friends finished: {1}\nCombos between the other mages: {2}\n" +

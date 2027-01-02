@@ -12,6 +12,9 @@ namespace ConceptGames.FourMages
         private const float DropShare = 0.7f;
         private const float DropMetres = 9f;
 
+        /// <summary>Not from the feet of an archer, but from the bow in front.</summary>
+        private const float BowMetres = 0.7f;
+
         [SerializeField, Tooltip("The whole area.")]
         private MeshFilter area;
         [SerializeField, Tooltip("The part that is already full.")]
@@ -107,7 +110,7 @@ namespace ConceptGames.FourMages
                         : OnCircle(Mathf.Lerp(-threat.Width, threat.Width, (share * CurvePoints - 1f) / (CurvePoints - 2f)), threat.Reach);
                 default:
                     bool isFar = share >= 0.25f && share < 0.75f;
-                    return new Vector3(isFar ? threat.Reach : 0f, share < 0.5f ? -threat.Width : threat.Width);
+                    return new Vector3(isFar ? threat.Reach : BowMetres, share < 0.5f ? -threat.Width : threat.Width);
             }
         }
 

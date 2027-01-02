@@ -33,6 +33,15 @@ namespace ConceptGames.FourMages
 
         public event Action<int> Chosen;
 
+        /// <summary>The same as a click. Does nothing for a card that is not there or cannot be chosen.</summary>
+        public void Choose(int path)
+        {
+            if (path < cards.Length && cards[path].enabledSelf)
+            {
+                Chosen?.Invoke(path);
+            }
+        }
+
         public void Render(in ProgressViewModel viewModel)
         {
             root.RemoveFromClassList(HiddenClass);
@@ -46,6 +55,7 @@ namespace ConceptGames.FourMages
                 cards[i].Q<Label>("title").text = talent.Title;
                 cards[i].Q<Label>("text").text = talent.Text;
                 cards[i].SetEnabled(talent.CanLearn);
+                cards[i].Q("key").EnableInClassList(HiddenClass, !talent.CanLearn);
                 cards[i].EnableInClassList(LearnedClass, talent.IsLearned);
             }
         }

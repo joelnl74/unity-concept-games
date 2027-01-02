@@ -55,7 +55,7 @@ namespace ConceptGames.FourMages
         [Header("Enemies")]
         [SerializeField] private Color skeleton = Color.gray;
         [SerializeField, Tooltip("Keeps his iron from turning white between the fires.")]
-        private Color boss = new Color(0.64f, 0.64f, 0.68f);
+        private Color boss = new Color(0.76f, 0.76f, 0.79f);
         [SerializeField, Tooltip("The light of a paladin and the healing circle of a priest.")]
         private Color lightColour = new Color(1f, 0.86f, 0.45f);
         [SerializeField, Tooltip("The ring that stops arrows.")]
