@@ -611,6 +611,34 @@ MonoBehaviour:
     share: 1
     amount: 3
     reach: 0
+  - kind: 10
+    user: 0
+    title: Burning steps
+    text: Your dodge leaves fire where you stood
+    share: 0.5
+    amount: 12
+    reach: 1.3
+  - kind: 11
+    user: 1
+    title: Kind steam
+    text: Your steam also heals everybody in it
+    share: 0.05
+    amount: 0
+    reach: 0
+  - kind: 12
+    user: 1
+    title: Last spark
+    text: When an enemy falls with your storm mark, lightning strikes the next ones
+    share: 0.7
+    amount: 3
+    reach: 4
+  - kind: 13
+    user: 1
+    title: Gathering stone
+    text: Your stones pull enemies together instead of pushing them away
+    share: 0.6
+    amount: 0
+    reach: 1.5
   boonLockSeconds: 0.8
   boonWaitSeconds: 15
   chest: {x: 12.5, y: 15.925}

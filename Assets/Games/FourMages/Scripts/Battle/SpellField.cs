@@ -158,10 +158,13 @@ namespace ConceptGames.FourMages
             Leave(zone);
         }
 
-        /// <summary>Lightning leaves a fallen enemy with the storm mark of somebody who has the upgrade for it.</summary>
+        /// <summary>
+        /// Lightning leaves a fallen enemy with the storm mark of somebody who has the upgrade for it, also when a friend
+        /// finished that mark just now.
+        /// </summary>
         public void OnEnemyDied(in Enemy enemy)
         {
-            if (enemy.Mark.IsActive && enemy.Mark.Element == Element.Storm && mages[enemy.Mark.OwnerSlot].Boons.Spark.share > 0f)
+            if ((enemy.Mark.IsActive || enemy.HasJustUsedMark) && enemy.Mark.Element == Element.Storm && mages[enemy.Mark.OwnerSlot].Boons.Spark.share > 0f)
             {
                 sparks.Add(new LastSpark { OwnerSlot = enemy.Mark.OwnerSlot, Place = enemy.Position });
             }
@@ -792,9 +795,14 @@ namespace ConceptGames.FourMages
                 {
                     crowd.Pull(i, centre, -settings.Push);
                 }
-                else if (!isGathering)
+                else
                 {
                     crowd.PushAway(i, centre, settings.Push);
+                    if (isGathering)
+                    {
+                        // The push stops an attack as ever, but then they come to the middle
+                        crowd.Pull(i, centre, caster.Boons.Stone.share);
+                    }
                 }
                 // An enemy whose mark just went into a combo does not get a new one from the same hit
                 if (leavesMark && !enemy.HasJustUsedMark)
@@ -903,7 +911,7 @@ namespace ConceptGames.FourMages
                 Position = centre,
                 Radius = radius,
                 RemainingSeconds = settings.ZoneSeconds,
-                HealPerSecond = settings.Zone == ZoneKind.Steam ? caster.Boons.Steam.share : 0f,
+                HealPerSecond = settings.Kind == SpellKind.Steam ? caster.Boons.Steam.share : 0f,
                 DamagePerSecond = settings.ZoneDamagePerSecond * power * caster.DamageShare,
                 SpeedShare = Mathf.Clamp(1f - (1f - settings.ZoneSpeedShare) * power, SlowestShare, 1f),
                 StrikesPerSecond = settings.ZoneStrikesPerSecond,

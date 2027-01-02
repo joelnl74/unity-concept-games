@@ -222,7 +222,8 @@ namespace ConceptGames.FourMages
 
         public void UseUpMark(int index)
         {
-            enemies[index].Mark = default;
+            // Whose mark it was stays known until the next step
+            enemies[index].Mark.RemainingSeconds = 0f;
             enemies[index].HasJustUsedMark = true;
         }
 
