@@ -95,10 +95,10 @@ Shader "Concept Games/Four Mages/Lit figure"
                 half4 lit = CommonLitFragment(input, input.color);
                 half3 own = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).rgb * input.color.rgb;
                 half light = dot(own, half3(0.2126, 0.7152, 0.0722));
-                // Bright stone and bones would compete with a skeleton. Stone is cool and has hardly any colour, a pool of firelight is warm
+                // Bright stone and bones would compete with a skeleton. Stone is mauve and has little colour, a pool of firelight is warm
                 half strongest = max(own.r, max(own.g, own.b));
                 half colour = (strongest - min(own.r, min(own.g, own.b))) / max(strongest, 0.01);
-                half pale = smoothstep(_PaleFrom, _PaleFrom + 0.08, light) * (1 - smoothstep(0.35, 0.45, colour)) * smoothstep(0, 0.02, own.b - own.r);
+                half pale = smoothstep(_PaleFrom, _PaleFrom + 0.08, light) * (1 - smoothstep(0.37, 0.43, colour)) * smoothstep(0, 0.02, own.b - own.r);
                 half most = lerp(_Most, _MostOfBright, smoothstep(_BrightFrom, _BrightFrom + 0.16, light));
                 most = lerp(most, min(most, _MostOfPale), pale);
                 half3 shown = clamp(lit.rgb, own * _Least, own * most);
