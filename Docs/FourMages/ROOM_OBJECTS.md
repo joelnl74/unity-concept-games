@@ -1,6 +1,6 @@
 # Every object in the rooms has a reason
 
-Review of 2 January 2027, on the redrawn rooms (commit c18fb2f6). **The owner agreed on 2 January, floor 1 first.** Floors 1 and 2 are in the scene, on the version after playtest 14. Floor 3 waits for DEPTH. The owner asked for this, because objects sometimes feel placed without thought.
+Review of 2 January 2027, on the redrawn rooms (commit c18fb2f6). **The owner agreed on 2 January, floor 1 first.** All three floors are in the scene; only the Bell court (3e) is still open and belongs to DEPTH. The owner asked for this, because objects sometimes feel placed without thought.
 
 ## What is wrong now
 
@@ -29,7 +29,7 @@ The numbers are our own starting points. Sources are below.
 
 ## What it changes
 
-Of the 124 objects, 58 stay, 44 join a group, 9 move, 12 go, 1 is replaced, and 8 are added. Objects with nothing within 3.2 metres go from 88 of 124 to 47 of 120; most of those left belong to something that is no loose object: fires and columns at doors, angels, chests, sign posts, a winch or gear at its machine. New places are in metres, in the scene.
+Of the 124 objects, 58 stay, 44 join a group, 9 move, 12 go, 1 is replaced, and 7 are added. Objects with nothing within 3.2 metres go from 88 of 124 to 48 of 119; most of those left belong to something that is no loose object: fires and columns at doors, angels, chests, sign posts, a winch or gear at its machine. New places are in metres, in the scene.
 
 ## What the reviewers said about the change
 
@@ -58,6 +58,18 @@ Floor 2 went the same way. Both reviewers chose the new version in all 10 pictur
 | The same, average time for four kinds of party | 366, 406, 344, 312 s | 339, 396, 324, 310 s |
 | One full run in the game, as mage and as warrior | 282 and 290 s | 251 and 276 s |
 | Online, two windows on one PC, without and with lag | both won, 0 out of step | both won, 0 out of step |
+
+Floor 3 came after the boss room had got its depth. OBJECTS changed five rooms; the Bell court (3e) is left to DEPTH. The first version was not good enough: of two blind reviewers one preferred the old Sluice hall and the old Tool store, because pump, barrel, winch, frame, gear and fire stood in one line "like a shop shelf". That line is broken up, and two fresh reviewers then chose the new version in all 8 pictures. Repaired after that: the gear in the Tool store covered the saw, and the gear at the water wheel stood in the light of a window. These two small moves have not been judged again.
+
+| Floor 3 | Before (boss room with depth) | After |
+|---|---|---|
+| Tests of Four Mages | 330 pass | 330 pass |
+| 48 simulated dungeons, won | not run | 48 |
+| The same, average time for four kinds of party | floor 2: 339, 396, 324, 310 s | 349, 418, 321, 315 s |
+| One full run in the game, as mage and as warrior | both won | 305 and 252 s, no falls |
+| Online, two windows on one PC, without and with lag | | both won, 0 out of step |
+
+Named by all four reviewers and not repaired: barrels, crates and winches have almost no shadow on the floor, while gears and fires have one. That belongs to DEPTH.
 
 The benches in front of the organ now have a picture from behind (`pew_back.png`), so they face it. Not repaired, and also named by the reviewers, older than this change: the light under some fires starts at a straight tile line, and the wet floor round the pools has visible edges.
 
@@ -240,7 +252,7 @@ Found on the way, older than this change, and repaired for playtest 16: in about
 | brazier 28 | move to (-46.5, -3.38) | stood one metre lower than the other fire |
 | waypost 30 | keep | sign post where ways split |
 | barrel 31 | keep | cargo |
-| crate 32 | keep | cargo |
+| crate 32 | group to (-45.5, -13.38) | cargo, pushed into the corner with the barrel |
 | candles 33 | remove | the lantern of the sign post already lights this |
 
 **3b Sluice hall.** Sluice hall: the lower gate is being repaired. Landmark: sluice gate with the fall.
@@ -248,12 +260,12 @@ Found on the way, older than this change, and repaired for playtest 16: in about
 | Object | Verdict | Why |
 |---|---|---|
 | brazier 16 | keep | fire at the way north |
-| valve 18 | move to (-19.5, -15.38) | hid a window; now the pump of the repair |
+| valve 18 | move to (-24, -15.38) | hid a window; now it stands in the corner, where the barrel stood alone |
 | winch 34 | keep | winch of the lower gate |
-| brazier 39 | group to (1.5, -15.38) | light for the repair |
-| hoist 35 | group to (-5.5, -15.38) | lifting frame right at the channel |
-| gear 37 | group to (-2.5, -15.38) | lay alone in a corner; now the part to be lifted in |
-| barrel 36 | group to (-15.5, -15.38) | stands with the winch |
+| brazier 39 | group to (3, -15.38) | light for the repair, clear of the wall |
+| hoist 35 | keep | lifting frame at the channel |
+| gear 37 | group to (-2, -16.38) | lay alone in a corner; now the part to be lifted in, leaning at the frame |
+| barrel 36 | group to (-15.5, -16.38) | stands with the winch |
 | candles 17 | remove | candles in the spray of a waterfall |
 | urns 19 | remove | grave urns in a machine hall |
 
@@ -264,8 +276,8 @@ Found on the way, older than this change, and repaired for playtest 16: in about
 | column 1 | keep | carries the wall |
 | barrel 10 | keep | stands with the pump |
 | valve 11 | keep | pump at the wall |
-| gear 7 | group to (-0.5, 25.62) | lay in the middle of nothing; spare gear beside the wheel |
-| winch 9 | group to (-4.5, 26.62) | winch to lift that gear |
+| gear 7 | group to (-1, 25.62) | lay in the middle of nothing; spare gear beside the wheel |
+| winch 9 | group to (-4, 25.62) | winch to lift that gear |
 | candelabra 8 | remove | church light in a machine hall |
 
 **3d Valve house.** Valve house: here the water is shut off. Landmark: great valve.
@@ -277,7 +289,7 @@ Found on the way, older than this change, and repaired for playtest 16: in about
 | valve 23 | keep | pipe of the great valve |
 | crate 26 | keep | supplies at the wall |
 | hoist 22 | move to (-45.5, -29.38) | hid the great valve; goes to the tool store |
-| gear 38 | group to (23.5, -1.38) | spare gear beside the great valve |
+| gear 38 | group to (23.5, -2.38) | spare gear in front of the great valve, clear of its wheel |
 | barrel 40 | group to (39.5, -3.38) | stands with the crate |
 
 **3e Bell court.** Court of the bell keeper. Landmark: seal in the floor and the lit stairs.
@@ -302,9 +314,8 @@ Found on the way, older than this change, and repaired for playtest 16: in about
 | barrel 42 | group to (-35.5, -21.38) | stock at the bare wall, so the tools stay in view |
 | crate 41 | group to (-34.5, -21.38) | stands with the barrel |
 | scroll crate 44 | remove | paper in a wet workshop |
-| candelabra 45 | replace by a brazier at (-42.5, -29.38) | a smith needs a fire, not a church light |
-| gear | add at (-39.5, -29.38) | the gear that is being mended, at the fire |
-| winch | add at (-36.5, -29.38) | waits for its turn, off the floor of the fight |
+| candelabra 45 | replace by a brazier at (-34.5, -29.38) | a smith needs a fire, not a church light |
+| gear | add at (-45.5, -23.38) | the gear that is being mended, under the tools |
 
 ## To remember when the scene changes
 
@@ -312,7 +323,8 @@ Found on the way, older than this change, and repaired for playtest 16: in about
 - **The warm spot under a fire is painted into `Ground.png`.** A fire that moves leaves it behind. `glow.py` takes it away and paints it at the new place, orange and never red. The steps are in `tools/rooms/objects/README.md`.
 - Broken pillar 4 in the Glass gallery stops arrows. Without it the west side has no cover: look at the archers there.
 - The chest is one thing with `chest` in `Config`. None of them moves.
-- Floor signs for SIGNS, middle and free space around them: Moon (-7.5, -13) in Scribe's fork; Bell (24.6, -9.5) in Bell hall; Sun (-31.5, -10.5) in the Relic room; Anchor (-40.5, -7) on the works landing. Nothing in this plan stands on them.
+- Floor signs for SIGNS, middle and free space around them: Moon (-7.5, -13) in Scribe's fork; Bell (24.6, -9.5) in Bell hall; Sun (-31.5, -10.5) in the Relic room; Anchor (-40.5, -7) on the works landing. Nothing in this plan stands on them. At the anchor the nearest object of the plan is 7 m away.
+- The Bell court (3e) is done by DEPTH, together with its new floor: `apply.py DrownedWorks tree.txt 3e`. Without that step the tomb and its candles stay where they are.
 
 ## New drawings that would help
 
