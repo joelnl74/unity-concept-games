@@ -1,5 +1,5 @@
 """python critters.py <out folder>: runner and bomber with their falls. Everything is drawn here; no other picture is read."""
-import sys
+import os,sys
 import numpy as np
 from PIL import Image
 INK=(18,10,26)
