@@ -8,6 +8,7 @@ namespace ConceptGames.FourMages.Online
     /// and pass the code through the file of -fmCodeFile. -fmStart 2 begins the run when two people are there.
     /// -fmPlay lets a pilot play, -fmSilent without sound, -fmWarrior as a warrior. -fmLag 80 makes every message 80 to 120 milliseconds late. -fmProfile b is a second player.
     /// -fmLevel 3 plays with that level and as many talents, whatever was earned.
+    /// -fmBack 20 goes back to the lobby so many seconds after the end of a run.
     /// </summary>
     internal sealed class OnlineFlags
     {
@@ -24,6 +25,7 @@ namespace ConceptGames.FourMages.Online
         public string Name => ValueOf("-fmName");
         public string Profile => ValueOf("-fmProfile") ?? string.Empty;
         public int PeopleToStart => NumberOf("-fmStart");
+        public int BackSeconds => NumberOf("-fmBack");
         public int Level => NumberOf("-fmLevel");
         public int Lag => NumberOf("-fmLag");
 
