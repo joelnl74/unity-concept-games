@@ -7,11 +7,11 @@ One Unity project for testing game ideas quickly. It opens on a **hub**: a main 
 | [Clean The Flue](Docs/CleanTheFlue/README.md) | Chimney sweep incremental: scrub soot, sell it by the sack, buy better brushes, and find what's stuck in the flue. | Playtest |
 | [Clean The Flue: Rooftops](Docs/Rooftops/README.md) | First-person spin-off: walk the terrace roofs, sweep six flues, find lost things, and automate with rotary machines and a soot line of chutes and downpipes down to the merchant's cart. | Prototype |
 | [Orangutan Sandbox](Docs/OrangutanSandbox/README.md) | Third-person physics playground: leap from a moving golf cart, swing across the rooftops of a harbour town and drop back in. | Prototype |
-| [Four Mages](Docs/FourMages/README.md) | 2D co-op magic roguelike, first playable test: type elements and finish the spells of three AI mages while a skeleton swarm grows to a hundred. | Prototype |
+| [Four Mages](Docs/FourMages/README.md) | 2D co-op roguelike in pixel art: go down three dungeon floors as a mage or a warrior, finish each other's spells and beat the boss. Alone or online with up to four; the computer plays the empty places. | Prototype |
 
 ## How to open it
 
-1. Install **Unity 6.5** (`6000.5.2f1`) with Unity Hub. Newer Unity 6 versions should also work, so let Hub upgrade the project if asked.
+1. Install **Unity 6.7** (`6000.7.1f1`) with Unity Hub. Newer Unity 6 versions should also work, so let Hub upgrade the project if asked.
 2. In Unity Hub, choose **Add > Add project from disk** and pick this folder (the repo root).
 3. Open it. On first import, a setup script creates the scenes, adds them to Build Settings with the Hub first, and opens `Assets/Hub/Hub.unity`.
 4. Press **Play**.
@@ -50,7 +50,7 @@ Assets/
     CleanTheFlue/      Clean The Flue scripts, generated art/audio and scene
     Rooftops/          the first-person spin-off (reuses Clean The Flue's art and audio)
     OrangutanSandbox/  third-person playground, with play mode tests
-    FourMages/         2D co-op magic, first playable test with edit mode tests
+    FourMages/         2D co-op dungeon with online play and edit mode tests
 Art/                   Blender sources and generator scripts
 Docs/                  code guidelines, per-game READMEs and design docs
 Tools/                 asset generators
