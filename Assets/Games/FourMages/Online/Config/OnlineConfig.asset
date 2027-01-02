@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.FourMages.Online::ConceptGames.FourMages.Online.OnlineConfig
   environmentName: playtest
   connectSeconds: 20
+  connectTries: 3
+  againSeconds: 3
   directPort: 7799
   hasWarrior: 1
   progress: {fileID: 11400000, guid: c8d96ed21f734394989624f7c43cb3bd, type: 2}

@@ -757,7 +757,7 @@ MonoBehaviour:
   plainCutStrength: 1
   chainDelay: 0.1
   chainSeconds: 0.34
-  handHeight: 0.6
+  handHeight: 0.725
   weaponShapes:
   - {fileID: 21300000, guid: 6935c56d8c6dbfd40b143fd2d79403ac, type: 3}
   - {fileID: 21300000, guid: f4fdcf21b5ab5074d876e1f5646ae6e9, type: 3}

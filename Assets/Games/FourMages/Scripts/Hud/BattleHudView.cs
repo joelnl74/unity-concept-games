@@ -10,7 +10,9 @@ namespace ConceptGames.FourMages
         private const string HiddenClass = "is-hidden";
         private const string AsideClass = "top--side";
         private const string LowClass = "top--low";
-        private const string GatherClass = "top--gather";
+        private const string MiddleClass = "top--middle";
+        private const string OverClass = "hud--over";
+        private const string PageClass = "hud--page";
         private const string DownClass = "mage--down";
         private const string ClosedClass = "key--closed";
         private const string FadedClass = "combo--faded";
@@ -42,6 +44,7 @@ namespace ConceptGames.FourMages
         private bool isOnline;
         private string startButton;
         private readonly Label[] states = new Label[Battle.PartySize];
+        private readonly VisualElement hud;
         private readonly VisualElement fade;
         private readonly VisualElement boss;
         private readonly VisualElement bossFill;
@@ -96,6 +99,7 @@ namespace ConceptGames.FourMages
             this.look = look;
             this.found = found;
             this.ownSlot = ownSlot;
+            hud = root.Q("hud");
             fade = root.Q("fade");
             boss = root.Q("boss");
             bossFill = root.Q("bossFill");
@@ -271,7 +275,11 @@ namespace ConceptGames.FourMages
                 texts.Results, shown.FinishedByPlayer, shown.SetUpByPlayer, shown.BetweenAiMages, shown.Alone,
                 shown.MissedMarks, shown.Casts, shown.Miscasts, shown.Seconds, shown.MostMarks);
             results.RemoveFromClassList(HiddenClass);
+            hud.AddToClassList(OverClass);
         }
+
+        /// <summary>A page over the whole screen is open: the panels of the fight would show beside it.</summary>
+        public void CoverWithPage(bool isCovered) => hud.EnableInClassList(PageClass, isCovered);
 
         public void Dispose() => restart.clicked -= OnRestartClicked;
 
@@ -421,7 +429,7 @@ namespace ConceptGames.FourMages
             bool isGathering = viewModel.Phase == BattlePhase.Exploring && viewModel.Level.AtStair > 0;
             top.EnableInClassList(AsideClass, !isLearning && !isOnTheWay && !isGathering);
             top.EnableInClassList(LowClass, isOnTheWay);
-            top.EnableInClassList(GatherClass, isGathering);
+            top.EnableInClassList(MiddleClass, !isOnTheWay && (isLearning || isGathering));
             // The title hangs in the middle then
             combo.EnableInClassList(LowerComboClass, isLearning || isGathering);
             casting.EnableInClassList(HiddenClass, isOnTheWay);

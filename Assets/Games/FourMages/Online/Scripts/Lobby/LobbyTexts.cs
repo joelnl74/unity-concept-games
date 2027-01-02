@@ -19,6 +19,8 @@ namespace ConceptGames.FourMages.Online
         [SerializeField] private string alone = "Play alone";
         [SerializeField] private string back = "Back to all games";
         [SerializeField] private string connecting = "Connecting...";
+        [SerializeField, Tooltip("{0} is the number of this try, {1} the most there will be.")]
+        private string tryingAgain = "That did not work yet. Trying again ({0} of {1})...";
 
         [Header("In a party")]
         [SerializeField] private string partyTitle = "Your party";
@@ -61,6 +63,7 @@ namespace ConceptGames.FourMages.Online
         public string Alone => alone;
         public string Back => back;
         public string Connecting => connecting;
+        public string TryingAgain => tryingAgain;
         public string PartyTitle => partyTitle;
         public string CodeHint => codeHint;
         public string Copy => copy;

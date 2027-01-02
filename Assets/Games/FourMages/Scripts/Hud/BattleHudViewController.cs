@@ -83,9 +83,17 @@ namespace ConceptGames.FourMages
         public void ChooseTalent(int path) => progressView?.Choose(path);
 
         /// <summary>The page with what this player has found. Nothing on it changes while it is open.</summary>
-        public void ShowSpells() => spellsPage?.Render(SpellsPageViewModelMapper.Map(found));
+        public void ShowSpells()
+        {
+            view?.CoverWithPage(true);
+            spellsPage?.Render(SpellsPageViewModelMapper.Map(found));
+        }
 
-        public void HideSpells() => spellsPage?.Hide();
+        public void HideSpells()
+        {
+            view?.CoverWithPage(false);
+            spellsPage?.Hide();
+        }
 
         private void CloseProgress()
         {
