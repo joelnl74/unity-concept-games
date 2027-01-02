@@ -11,3 +11,16 @@ Made by `pipeline/circle.py`. All pictures are 112 x 112, white and grey, pivot 
 # Meteor
 
 `MeteorTarget.png` (`pipeline/meteor.py`): 4 frames of 96 x 64, loops, same size as before. It brings its own fire colours: no tint. Let it grow from half size in whole steps or fade in while the stone falls.
+
+# Large spells
+
+All strips have 8 frames and lie under the figures.
+
+| File | Frame | Use |
+|---|---|---|
+| `ImpactSteam.png` | 80 x 72 | steam up to 6 m radius, replaces the old one |
+| `ImpactSteamBig.png` | 240 x 168 | steam above 6 m: one picture, no copies around it |
+| `ImpactMaelstromBig.png` | 240 x 168 | maelstrom above 6 m: one picture, no copies around it |
+| `ImpactEarth1` to `3.png` | 48, 80 x 72, 128 x 112 | as before, frames 5 and 6 now break into pieces |
+
+Made by `pipeline/burst.py` and `pipeline/crumble.py` (the latter reads the strips of the game before this change).
