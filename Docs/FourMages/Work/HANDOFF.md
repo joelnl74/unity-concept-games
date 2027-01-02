@@ -69,7 +69,7 @@ The seven points of the last art review are in the game since READ. Where to cha
 - Red on the floor means one thing: an attack that is about to land.
 - Where the signs on the floor (SIGNS, see below) belong in the code, where nothing for them exists yet: a list with a kind and a place per sign in `FloorConfig`, copied into `FloorSettings` like `chest`, and the state of each sign in `FloorRun`, so that it travels to a guest who joins later. Add that state to `BattleChecksum`.
 - Builds come regularly and do not wait for final art, mechanics or playtests. Merge one finished task at a time, as soon as its tests pass. What is not finished moves to the next build. Playtest 10 carries both FRIENDS and SPELLS.
-- New test versions may be published and posted in Discord without asking each time.
+- New test versions may be published and posted in Discord without asking each time. Each gets one new post that says which version it replaces. Old posts stay as they are: every edit asks the owner for an approval, and the owner asked on 2 January to stop that. Put several pieces of news in one message.
 - Redrawing the warrior, brute, archer and boss is approved, as the same characters. The warrior follows the knight with the lion shield in `Heroes.png`, with a sword. It has the lowest priority of the figures: its design as a character is not finished.
 - The first talent of the paladin and of the priest stays a talent. Their bigger steps come from the town, as a specialisation.
 - The first level stays short. Winning the first level opens the town, and nobody has to repeat that level every session.
