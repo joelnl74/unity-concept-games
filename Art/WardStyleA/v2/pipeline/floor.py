@@ -55,7 +55,7 @@ def mix(c, k): return tuple(int(v+(w-v)*k) for v, w in zip(c, VOID))
 BAYER = (0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
 depth = Image.new('L', ground.size, 255); near = Image.new('L', ground.size, 0); q = ImageDraw.Draw(near)
 for (x, y) in kept | cap: q.rectangle((x*T, y*T, x*T+15, y*T+15), fill=255)
-DEEP = 27
+DEEP = 44
 for i in range(DEEP): wide = near.filter(ImageFilter.MaxFilter(7)); depth.paste(i, mask=ImageChops.subtract(wide, near)); near = wide
 deep = depth.load(); g_ = ground.load(); q = random.Random(4711); y = 0
 while y < ground.height:
@@ -89,26 +89,47 @@ def bell(cx, cy):
             if -8 < v < 2 and abs(u+1) < 2 or v == -5 and abs(u+1) < 5: c = max(1, c-2)
             put(u, v, B[0] if e > 0 or crack else B[c], .26)
     for a in range(-20, 21): put(a, 21, B[2 if a < 4 else 1], .26); put(a, 22, B[0])
-for cx, cy in L.get('bells', ()): cx, cy = int((cx+PX)*T), int((cy+PY)*T); arches.append((cx, cy)); bell(cx, cy)
-for _ in range(9000):
-    cx, cy = q.randrange(30, ground.width-30), q.randrange(40, ground.height-30)
-    if not 9 <= deep[cx, cy] <= 15 or any(abs(cx-a) < 92 and abs(cy-b) < 74 for a, b in arches): continue
-    if any(deep[cx+a, cy+b] < 3 or deep[cx+a, cy+b] >= DEEP or ((cx+a)//T, (cy+b)//T) not in top for a in (-19, 0, 19) for b in (-27, 0, 23)): continue
-    arches.append((cx, cy)); kind = (0, 2, 1, 3)[len(arches) % 4]; far_ = [(-9, 5, 3), (2, 9, 4)]
-    for b in range(-27, 24):
-        for a in range(-19, 20):
-            w = 12 if b > -6 else 12*math.sqrt(max(0, 1-((-6-b)/17)**1.5)); k = max(0, 1-deep[cx+a, cy+b]/DEEP)*.62
-            if kind == 3 and abs(a) > w-1 and a > 2 and b < 2+(a*5 % 7)-3: continue  # the right half has fallen out
-            if abs(a) <= w and kind == 1:  # a window with a little light behind it
-                bar = abs(a) == 4 or (b+2) % 9 == 0 or (a == 0 and b < -8); col = (38, 32, 62) if bar or abs(a) > w-1.5 else [(66, 62, 138), (84, 82, 172), (104, 108, 204)][(a//4+b//9*2) % 3]; g_[cx+a, cy+b] = mix(col, .25+.5*(b+27)/51)+(255,)
-            elif abs(a) <= w and kind in (2, 3):  # open: violet mist, and the arches of another wing far behind it
-                h = (b+27)/51+.09*math.sin(a*.5+b*.21)+(BAYER[(cy+b) % 4*4+(cx+a) % 4]/16-.5)*.16; col = ((30, 24, 50), (43, 34, 70), (60, 47, 96), (80, 64, 124))[max(0, min(3, int(h*4)))]
-                for x0, half, top_ in far_:
-                    if abs(a-x0) == half and b > -6 or half > abs(a-x0) and b == -6-int((half-abs(a-x0))*.8): col = (28, 22, 46)
-                g_[cx+a, cy+b] = mix(col, .12)+(255,)
-            elif abs(a) <= w: g_[cx+a, cy+b] = mix(S.RGB[1], 1-k*.35)+(255,)
-            elif abs(a) <= w+5 and b > -25 and (b <= 20): c = 6 if a < 0 and abs(a) > w+3.4 else 2 if (b+30) % 9 == 0 or abs(a) <= w+1 else 4; g_[cx+a, cy+b] = mix(S.RGB[c], 1-k)+(255,)
-            elif b > 20 and abs(a) <= 18: g_[cx+a, cy+b] = mix(S.RGB[6 if b == 21 else 3], 1-k)+(255,)
+BAYW, STOREY = 52, 124
+MIST = ((24, 19, 41), (33, 27, 56), (45, 36, 76), (60, 48, 100), (80, 64, 128)); GLASS = ((46, 46, 102), (60, 62, 134), (82, 90, 176))
+def pointed(a, half, rise): return rise*(1-(min(1, abs(a)/half))**1.7)**.62 if abs(a) <= half else -1
+def nave(u, v):
+    """the abbey around the rooms: storeys of open arches in the mist, piers between them, here and there a lit window or a saint. Returns a colour"""
+    fl, y = divmod(v+20, STOREY); off = 26*(fl % 2); bay, x = divmod(u+off, BAYW); a = x-BAYW/2+.5; kind = random.Random(bay*7919+fl*104729+5).choice('mmmmmwsmmw'); by_ = BAYER[v % 4*4+u % 4]/16
+    if y < 9: return S.RGB[(7, 5, 4, 3, 2, 4, 3, 2, 1)[y]] if not (y == 5 and u % 6 < 2) else S.RGB[2]  # cornice with a row of teeth
+    if y > STOREY-9: return S.RGB[(1, 6, 4, 3, 3, 3, 2, 1)[y-(STOREY-8)]]
+    half, spring = 17, 58; h_ = pointed(a, half, 34); inside = abs(a) <= half-.5 and (y > spring or spring-y < h_)
+    if not inside:
+        o = pointed(a, half+5, 40); ring = spring-y < o if y <= spring else False
+        if ring: return S.RGB[6 if spring-y > o-1.3 and a < 6 else 5 if a < -4 else 4] if (spring-y+abs(int(a))) % 9 else S.RGB[2]  # stones of the arch
+        if y > spring-4:  # pier: three round shafts, a capital, a foot
+            p = BAYW/2-abs(a); e = p if a < 0 else -p; e = -p if a > 0 else p
+            if y < spring+4: return S.RGB[6 if y == spring-3 else 4 if y < spring+2 else 2]
+            if y > STOREY-16: return S.RGB[5 if y == STOREY-15 else 3]
+            return S.RGB[(2, 3, 4, 5, 3, 1, 2, 4, 6, 5, 4, 3, 2, 1, 2, 3, 4, 3, 2, 1)[int(min(19, max(0, e+9.5)))]]
+        if 20 < y < 34 and math.hypot(BAYW/2-abs(a), y-27) < 6.2: r = math.hypot(BAYW/2-abs(a), y-27); return S.RGB[5] if r > 5 else MIST[2 if r > 1.6 else 1]  # a round opening over the pier
+        return S.RGB[3 if (y % 11 and (u+(y//11 % 2)*9) % 19) else 2]
+    edge = half-.5-abs(a); t = (y-24)/(STOREY-32)
+    if edge < 1 or y <= spring and h_-(spring-y) < 1.3: return S.RGB[1]
+    if kind == 'w' and y < 98:
+        if y > 94: return S.RGB[6 if y == 95 else 3]
+        if int(abs(a)) == 6 or y % 13 == 0 or y < spring and abs(math.hypot(a, y-44)-7) < .7: return (24, 20, 42)
+        return GLASS[min(2, max(0, int(2.6-(y-24)/34+((int(a+30)//6*3+y//13*5) % 4-1.5)*.35+by_*.5)))]
+    c = MIST[min(4, max(0, int(t*3.6+by_*.9+.35*math.sin(u*.13+v*.05))))]
+    for x0, hf, top_, k in ((-7, 5, 52, 1), (6, 5, 52, 1), (-1, 3, 40, 0)):  # other arches far behind, each row paler
+        e = pointed(a-x0, hf, 9)
+        if abs(abs(a-x0)-hf) < .8 and y > top_ or e >= 0 and abs(top_-y-e) < 1: c = MIST[max(0, min(4, int(t*3.6))-1)]
+    if kind == 's' and y > 62:  # a saint on a foot, a dark shape against the mist
+        z = y-62; w = 2.4 if z < 6 else 1.4 if z < 7 else 4.5+(z-7)*.11 if z < 34 else 7 if z < 37 else 5.5 if z < 52 else 8
+        if abs(a) < w: return S.RGB[5 if a < -w+1.3 else 3 if a < 1 else 2]
+        if 5 < z < 24 and abs(a) < 10-abs(z-12)*.35: return S.RGB[2]
+    return c
+for v in range(ground.height):
+    for u in range(ground.width):
+        e = deep[u, v]
+        if 4 <= e < DEEP and (u//T, v//T) in top:
+            k = .2+.8*max(0, (e-16)/(DEEP-16)); k = min(1, math.floor(k*9+BAYER[v % 4*4+u % 4]/16)/9+.06); g_[u, v] = mix(tuple(int(z) for z in nave(u, v)), k)+(255,)
+            if e == 4: g_[u, v] = mix(S.RGB[1], .3)+(255,)
+for cx, cy in L.get('bells', ()): cx, cy = int((cx+PX)*T), int((cy+PY)*T); bell(cx, cy)
 # --- floors
 for (x, y), t in body.items():
     tile('water' if t == 'pool' else 'slate', x, y, 1 if t == 'pool' else 1.02 if t == 'bridge' else .87)

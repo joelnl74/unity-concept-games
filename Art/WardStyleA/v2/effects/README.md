@@ -30,7 +30,7 @@ Made by `pipeline/burst.py`, `pipeline/party.py`, and `pipeline/spikes.py`.
 
 | File | Size | Use |
 |---|---|---|
-| `BoneDrop.png` | 4 pictures of 16 x 32 in a row | bones that fall from the vault, each with the streak of its fall; the bone fills the lower 11 pixels |
+| `BoneDrop.png` | 4 pictures of 24 x 48 in a row | bones that fall from the vault, each with the streak of its fall; the bone fills the lower 17 pixels, draw it at its own size |
 | `Particles.png` | as before | new are the rows for fire (0, sparks with a short tail), dust (5) and steam (6, see-through curls) |
 
 Both come from `pipeline/debris.py`.

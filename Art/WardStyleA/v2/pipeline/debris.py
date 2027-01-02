@@ -4,60 +4,84 @@ import sys, math, random
 from PIL import Image
 K = {'#': (26, 12, 34, 255), 'L': (226, 210, 184, 255), 'M': (178, 156, 140, 255), 'D': (116, 96, 104, 255), 'o': (40, 22, 44, 255)}
 BONES = ['''
-...######...
-..#LLLLLM#..
-.#LLLLLLMM#.
-#LLLLLLLMMD#
-#LooLLooMMD#
-#LoooLoooMD#
-#LLooLooLMD#
-.#LLLoLLMD#.
-..#LMLMLD#..
-..#MoMoMD#..
-...######...''', '''
-........###.
-.......#LM##
-.......#LLM#
-......#LMD#.
-.....#LMD#..
-....#LMD#...
-...#LMD#....
-.##LMD#.....
-#LLMD#......
-#MLM#.......
-.###........''', '''
-....####....
-..##LLMM##..
-.#LL#MM#MD#.
-#L###MD###D#
-#LLM#MD#MMD#
-.###.MD.###.
-#LLM#MD#MMD#
-.###.MD.###.
-.#LM#MD#MD#.
-..##.##.##..
-............''', '''
-..######....
-.#LLLLMM#...
-#LLLLLMMM#..
-#LLooLLMMD#.
-#LoooLLoMD#.
-.#LooLooMD##
-.#LLoLLLMMD#
-..#MLLMLMoD#
-...##MoMD##.
-.....####...
-............''']
+......#######.....
+....##LLLLLLM##...
+...#LLLLLLLLMMM#..
+..#LLLLLLLLLLMMM#.
+..#LLLLLLLLLLMMM#.
+.#LLLLLLLLLLLLMMD#
+.#LLooooLLooooLMD#
+.#LoooooLLoooooMD#
+.#LoooooLLoooooMD#
+.#LLoooLooLoooLMD#
+..#LLLLLooLLLLMD#.
+..##MLLLLLLLLMD##.
+....#MMLLLLMMD#...
+....#LoLMoLMoD#...
+....#LoLMoLMoD#...
+.....#D#DD#DD#....
+......########....''', '''
+............###...
+...........#LLM#..
+..........#LLLM##.
+..........#LLLLMM#
+.........#LLLLLMD#
+........#LLM##MD#.
+.......#LLMD#.##..
+......#LLMD#......
+.....#LLMD#.......
+....#LLMD#........
+.##.#LMD#.........
+#LL##LMD#.........
+#LLLLLMD#.........
+#MLLLLMD#.........
+.##LLMD#..........
+..#LMMD#..........
+...####...........''', '''
+.......####.......
+...####LLMM####...
+..#LLLM#LM#MMMD#..
+.#LL##D#LM#D##MD#.
+.#L#..##LM##..#D#.
+..#####.LM.#####..
+.#LLLM##LM##MMMD#.
+#LL##D##LM##D##MD#
+#L#...##LM##...#D#
+.######.LM.######.
+.#LLLM##LM##MMMD#.
+.#L##D##LM##D##D#.
+..#..###LM###..#..
+...#LLM#LM#MMD#...
+...#L#D#LM#D#D#...
+....#..#MD#..#....
+........##........''', '''
+.....######.......
+...##LLLLLM##.....
+..#LLLLLLLLMM#....
+.#LLLLLLLLLLMM#...
+#LLLLLLLLLLLLMM#..
+#LLLooooLLLLLMMD#.
+#LLoooooLLoooLMD#.
+#LLoooooLooooLMMD#
+.#LLoooLLooooLMMD#
+.#LLLLLooLoooLMMD#
+..#LLLLooLLLLLMD#.
+...#MLLLLLLLMMMD#.
+....##MLLoLMLMD#..
+......#LMoLMoMD#..
+......#LMoLMoD#...
+.......#D#DD##....
+........####......''']
 FIRE = ((255, 240, 176, 255), (255, 184, 69, 255), (226, 104, 31, 255), (150, 46, 28, 255))
 SPARKS = [[(8, 6, 0), (8, 7, 0), (7, 8, 1), (7, 9, 2)], [(8, 6, 0), (7, 7, 1), (7, 8, 2), (6, 9, 3)], [(8, 6, 0), (8, 7, 1), (7, 8, 2)], [(7, 6, 1), (8, 7, 1), (8, 8, 2), (9, 9, 3)], [(8, 7, 1), (8, 8, 2)], [(7, 7, 1), (8, 8, 3)], [(8, 7, 2)], [(8, 7, 3)]]
 def bones():
-    o = Image.new('RGBA', (64, 32)); p = o.load()
+    o = Image.new('RGBA', (96, 48)); p = o.load()
     for k, t in enumerate(BONES):
         for y, row in enumerate(t.strip('\n').split('\n')):
             for x, c in enumerate(row):
-                if c != '.': p[k*16+2+x, 20+y] = K[c]
-        for x, top in ((4, 8), (7, 1), (8, 4), (11, 10)):  # the air it tears through
-            for y in range(top, 19): a = (y-top)/(19-top); p[k*16+x, y] = ((196, 180, 176) if a > .6 else (120, 104, 128))+(int(30+150*a),)
+                if c != '.': p[k*24+3+x, 30+y] = K[c]
+        for x, top in ((6, 12), (11, 1), (12, 1), (13, 7), (17, 14)):  # the air it tears through
+            for y in range(top, 29): a = (y-top)/(29-top); p[k*24+x, y] = ((196, 180, 176) if a > .6 else (120, 104, 128))+(int(30+150*a),)
     return o
 def wisp(seed, age, pal):
     """a torn curl that opens, thins and sinks: two joined arcs, no grid of dots"""
