@@ -100,13 +100,14 @@ namespace ConceptGames.FourMages
 
         /// <summary>
         /// No fight begins while somebody chooses an upgrade. Who runs through one meanwhile gets it right after: otherwise
-        /// the party could stand before a closed stair with its guards never met. Of several only the furthest counts.
+        /// the party could stand before a closed stair with its guards never met. Of several only one counts, the guards first.
         /// </summary>
         public void NoticeFight(Mage[] mages)
         {
-            for (int i = noticed + 1; i < hasBegun.Length; i++)
+            for (int i = 0; i < hasBegun.Length; i++)
             {
-                if (!hasBegun[i] && IsPlayerIn(mages, settings.Encounters[i].zone))
+                bool isFirst = noticed < 0 || settings.Encounters[i].guardsTheStair;
+                if (isFirst && !hasBegun[i] && IsPlayerIn(mages, settings.Encounters[i].zone))
                 {
                     noticed = i;
                 }

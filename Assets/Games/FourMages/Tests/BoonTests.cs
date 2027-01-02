@@ -152,6 +152,32 @@ namespace ConceptGames.FourMages.Tests
             Assert.AreEqual(1, battle.Floor.Begun, "Else the party stands before a closed stair");
         }
 
+        [TestCase(0, TestName = "NoticeFight_GuardsThenAnother_TheGuardsCome")]
+        [TestCase(1, TestName = "NoticeFight_AnotherThenTheGuards_TheGuardsCome")]
+        public void NoticeFight_TwoFights_TheGuardsCome(int firstZone)
+        {
+            var settings = new FloorSettings
+            {
+                Encounters = new[]
+                {
+                    new FloorEncounter { zone = new Rect(0f, 0f, 2f, 2f), groups = new SpawnGroup[0], guardsTheStair = true },
+                    new FloorEncounter { zone = new Rect(5f, 0f, 2f, 2f), groups = new SpawnGroup[0] }
+                },
+                Boons = CreateBoons(6)
+            };
+            var run = new FloorRun(settings, null, new Random(3));
+            var mages = new[] { new Mage(0, true, new HeroSettings(HeroClass.Mage, new MageSettings { Health = 100f }), default) };
+            mages[0].Place(settings.Encounters[firstZone].zone.center);
+            run.NoticeFight(mages);
+            mages[0].Place(settings.Encounters[1 - firstZone].zone.center);
+            run.NoticeFight(mages);
+            mages[0].Place(new Vector2(20f, 20f));
+
+            Assert.IsTrue(run.TryBegin(mages));
+            Assert.AreEqual(0, run.Current);
+            Assert.IsFalse(run.TryBegin(mages), "The other one waits for somebody to walk in");
+        }
+
         [Test]
         public void Choose_Alone_HasAllTheTimeInTheWorld()
         {
