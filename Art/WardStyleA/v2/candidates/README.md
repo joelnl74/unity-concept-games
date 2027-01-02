@@ -30,6 +30,15 @@ Its scores against the current version, two fresh reviewers with the sides swapp
 
 The owner chose on 2 January 2027: the new skeleton, runner, bomber and warrior, then one more round on them, and `boss_b` (dark slit, no glow) for the boss.
 
+The picture the owner chose from: [A and B](pictures/a_and_b.png).
+
+| | A, in the game since playtest 13 | B, chosen, the base of the next round |
+|---|---|---|
+| Skeleton | `final/enemies/Skeleton.png`, `SkeletonSwing.png`, `SkeletonFall.png` | the same names in `candidates/figures` |
+| Runner | `v2/figures/Runner.png`, `final/enemies/RunnerFall.png` | the same names in `candidates/figures` |
+| Bomber | `final/enemies/Bomber.png`, `BomberFall.png` | the same names in `candidates/figures` |
+| Warrior | `v2/warrior`, portraits in `v2/screen` | `candidates/figures/warrior`, portraits in `candidates/figures/screen` |
+
 ## What the next round has to solve
 
 Remarks of both reviewers on the new versions. Marked * = named by both.
