@@ -46,7 +46,7 @@ The seven points of the last art review are in the game since READ. Where to cha
 - Gothic pixel art, Style A. Every figure reaches at least 90 of 100 against our own reference sheets in `Art/WardStyleA/references`, judged by two independent reviewers. Playtest 13 has figures of 71 to 84, none at 90 yet. Playtest 9 stood at: heroes 76 (mages about 82, knight about 61), boss 68, rooms and light 66, enemies 63, spells 59. Older scores answered another question and must not be compared. The task MODELS redraws them, and the owner sees reference, old and new side by side before a new one goes into the game. A figure stays the same character: a new version replaces the old one only when it wins the blind comparison. Ask before changing who or what a figure is. Keep casting movements simple.
 - The package Ward_Catacombs_v2, behind the boss, brute, archer and floors, was made by the owner with ChatGPT, confirmed on 2 January 2027. It counts as our own reference art. The references of the runner and the bomber are its `crawler.png` and `bomber.png`.
 - Hidden spells have full strength when typed alone, and the version finished with a friend is stronger. A found spell stands in a spell book with empty places for the rest.
-- Everybody picks their own upgrade, to start with one new upgrade per element.
+- Everybody picks their own upgrade (done in REWARDS part 1), then one new upgrade per element.
 - A level is three or more connected floors with one boss at the end. It is one run of 10 to 15 minutes, and dying means starting again on its first floor. Different fights and rewards come before a town. The second tester can still object to these three lines.
 - The mage is for skill: secret spells are strong, and a player is never told about them. The screen names only what you have made. The warrior needs less and hits harder by default. Every press, for developers: [HIDDEN_SPELLS](../HIDDEN_SPELLS.md).
 - Red on the floor means one thing: an attack that is about to land.
@@ -78,13 +78,14 @@ Use your own clone for the Unity Editor: two Editors cannot open one folder. The
 | Step | How | Time |
 |---|---|---|
 | Open | Unity 6000.7.1f1. Add `com.unity.pipeline` to your clone only, do not commit it | |
-| Compile and all tests | `game.sh compile`, then `game.sh test`. All must pass, 251 on 2 January | 2 to 4 minutes with the line below, over 10 without |
+| Compile and all tests | `game.sh compile`, then `game.sh test`. All must pass | 2 to 4 minutes with the line below, over 10 without |
 | Start the Editor fast | `Unity.exe -batchmode -releaseCodeOptimization -projectPath ... -logFile ...` | |
 | Choose class and floor | `game.sh run ChooseClass.cs Cls.W` or `Cls.M`, then `game.sh run OpenDungeon.cs OpenN.Go` | seconds |
 | Play all floors, with pictures | `LIMIT=400 game.sh play Floor.AllL`, only the boss: `Floor.BossShots` | about 2 minutes |
 | Every new spell, and every landmark room calm and in a fight | `LIMIT=200 game.sh play Floor.Marks` | under 2 minutes |
 | Two heroes press the boss into every corner | `game.sh run PressBoss.cs BossWall.Go`. A jump inside the room is fine, a place outside it is not | seconds |
 | How strong a party is: 12 whole dungeons for each of four parties, without pictures | `game.sh run PartyRuns.cs Runs.Mixed` answers at once and writes `runs_mixed.txt` beside the clone | 2 to 3 minutes |
+| The two parties most people play: one mage or one warrior, 24 dungeons each | `game.sh run PartyRuns.cs Runs.Alone`, writes `runs_alone.txt` beside the clone. A warrior run that ends as "Exploring" is the test player that stood still, not a lost run | 1.5 minutes |
 | 20 fights with both players down | `game.sh run SimulatedFights.cs Sim.Go` | |
 | Online, two to four windows | `/mages-online-test`, flags in [ONLINE](../ONLINE.md) | |
 

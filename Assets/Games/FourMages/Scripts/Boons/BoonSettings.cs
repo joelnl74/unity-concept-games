@@ -3,11 +3,13 @@ using UnityEngine;
 
 namespace ConceptGames.FourMages
 {
-    /// <summary>One upgrade for the rest of the run. The whole party gets it.</summary>
+    /// <summary>One upgrade for the rest of the run. Only the hero who chooses it gets it.</summary>
     [Serializable]
     public struct BoonSettings
     {
         public BoonKind kind;
+        [Tooltip("Who can do something with it. The others never see it.")]
+        public BoonUser user;
         public string title;
         [Tooltip("What it does, one short line.")]
         public string text;

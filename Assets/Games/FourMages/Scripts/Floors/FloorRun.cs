@@ -14,17 +14,20 @@ namespace ConceptGames.FourMages
         private float seconds;
         private bool owesBoon;
 
+        /// <summary>The fight somebody ran into while others still chose an upgrade, or -1.</summary>
+        private int noticed = -1;
+
         /// <param name="boons">The upgrades of the whole run. Null: this floor has its own.</param>
-        public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random, BoonOffer boons = null)
+        public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random, PartyBoons boons = null)
         {
             this.settings = settings;
             this.crowd = crowd;
             this.random = random;
             hasBegun = new bool[settings.Encounters.Length];
-            Boons = boons ?? new BoonOffer(settings.Boons, settings.BoonLockSeconds, random);
+            Boons = boons ?? new PartyBoons(settings.Boons, settings.BoonLockSeconds, settings.BoonWaitSeconds, random);
         }
 
-        public BoonOffer Boons { get; }
+        public PartyBoons Boons { get; }
         public bool IsChestOpen { get; private set; }
 
         /// <summary>The fight that began last, or -1 before the first.</summary>
@@ -67,12 +70,12 @@ namespace ConceptGames.FourMages
         /// <summary>
         /// After a fight: some give an upgrade. Who runs on into the next fight gets it when everything is over.
         /// </summary>
-        public void Reward()
+        public void Reward(Mage[] mages)
         {
             if (owesBoon)
             {
                 owesBoon = false;
-                Boons.Open(false);
+                Boons.Open(mages, false);
             }
         }
 
@@ -88,16 +91,39 @@ namespace ConceptGames.FourMages
                 if (mage.IsHuman && !mage.IsDown && (mage.Position - settings.Chest).magnitude <= settings.ChestReach)
                 {
                     IsChestOpen = true;
-                    Boons.Open(true);
+                    Boons.Open(mages, true);
                     return true;
                 }
             }
             return false;
         }
 
+        /// <summary>
+        /// No fight begins while somebody chooses an upgrade. Who runs through one meanwhile gets it right after: otherwise
+        /// the party could stand before a closed stair with its guards never met. Of several only one counts, the guards first.
+        /// </summary>
+        public void NoticeFight(Mage[] mages)
+        {
+            for (int i = 0; i < hasBegun.Length; i++)
+            {
+                bool isFirst = noticed < 0 || settings.Encounters[i].guardsTheStair;
+                if (isFirst && !hasBegun[i] && IsPlayerIn(mages, settings.Encounters[i].zone))
+                {
+                    noticed = i;
+                }
+            }
+        }
+
         /// <summary>True when a player walked into a fight that had not begun.</summary>
         public bool TryBegin(Mage[] mages)
         {
+            if (noticed >= 0)
+            {
+                int early = noticed;
+                noticed = -1;
+                Begin(early);
+                return true;
+            }
             for (int i = 0; i < hasBegun.Length; i++)
             {
                 if (!hasBegun[i] && IsPlayerIn(mages, settings.Encounters[i].zone))

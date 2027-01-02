@@ -19,6 +19,9 @@ namespace ConceptGames.FourMages
         /// <summary>Keys do nothing for so long after the upgrades appear, seconds.</summary>
         public float BoonLockSeconds { get; set; }
 
+        /// <summary>A player who has chosen waits so long for the others, seconds.</summary>
+        public float BoonWaitSeconds { get; set; }
+
         /// <summary>Opening it gives one more upgrade, and you may swap the three once.</summary>
         public Vector2 Chest { get; set; }
 

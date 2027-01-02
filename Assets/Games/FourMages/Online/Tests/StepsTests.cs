@@ -68,6 +68,42 @@ namespace ConceptGames.FourMages.Online.Tests
         }
 
         [Test]
+        public void State_WhileSomebodyStillChooses_GoesOnTheSame()
+        {
+            const int People = 3;
+            BattleRunner first = DungeonRun.Create(4);
+            BattleRunner second = DungeonRun.Create(5);
+            var commands = new MageCommand[Battle.PartySize];
+            first.Step(commands, People);
+            first.Battle.Floor.Boons.Open(first.Battle.Mages, true);
+            for (int i = 0; i < 100; i++)
+            {
+                commands[0].Rune = Element.Fire;
+                first.Step(commands, People);
+            }
+            commands[0].Rune = null;
+            Assert.IsTrue(first.Battle.Floor.Boons.IsWaiting(0, out float left));
+
+            second.Load(first.Save());
+            Assert.IsTrue(second.Battle.Floor.Boons.IsWaiting(0, out float leftThere));
+            Assert.AreEqual(left, leftThere);
+            int steps = 0;
+            for (; first.Battle.Floor.Boons.IsOpen && steps < 2000; steps++)
+            {
+                first.Step(commands, People);
+                second.Step(commands, People);
+                Assert.AreEqual(first.Checksum(), second.Checksum(), $"{steps} steps later");
+                Assert.AreEqual(first.Battle.Floor.Boons.IsOpen, second.Battle.Floor.Boons.IsOpen);
+            }
+            Assert.Less(steps, 2000, "The computer chooses in the end");
+            for (int i = 0; i < Battle.PartySize; i++)
+            {
+                Assert.AreEqual(first.Battle.Mages[i].Boons.PartyPower, second.Battle.Mages[i].Boons.PartyPower);
+                Assert.AreEqual(first.Battle.Mages[i].Health, second.Battle.Mages[i].Health);
+            }
+        }
+
+        [Test]
         public void State_AtTheBoss_GoesOnTheSame()
         {
             BattleRunner first = DungeonRun.Create(4);
