@@ -14,9 +14,9 @@ One test version that the owner, the second tester and two computer friends play
 - New in playtest 11: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991).
 - New in playtest 12: fights that are easier to read (READ, pull request 8) and all spells redrawn (EFFECTS, copied from 566399a8). Only looks changed. It was won online by two computer-played windows on one PC, over the real connection, never out of step.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
-- New in playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Next: the gold frame interface, a tutorial and a test room. The task list has the order.
+- New in playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Next: a tutorial and a test room. The task list has the order.
 - Playtest 10 was won online by two computer-played windows on one PC, over the real connection, without getting out of step. A guest who was closed by force came back in 3 of 3 cases, once only at the second try. With four windows and a direct connection it was won in all four full runs, never out of step: also with 80 ms delay, with guests who left or were cut off and came back, and with four warriors. Four warriors took 573 s, the other three runs 212 to 243 s.
-- Next: playtest 13 with the second try for a guest who comes back (NET4, still being tested), then the gold frame interface (HUD).
+- Next: playtest 13 with the second try for a guest who comes back (NET4, still being tested) and the gold frame around every panel (HUD).
 - Never tested: levels saved by an older build in playtest 10, 11 or 12 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
 
 ## How a crowded fight stays readable
@@ -28,7 +28,9 @@ The seven points of the last art review are in the game since READ. Where to cha
 | Brightness of the floor, enemies, heroes and boss, and the limits of the light on the boss | [STYLE](../STYLE.md), under brightness; measure with `tools/Brightness.cs` |
 | A new spell fades older ones on the floor to 30%, and they stay faint | `UnderNewer` in `LookConfig`, rule in `GroundLayers` |
 | The keys and the party list fade while a warning, an enemy or a hero is behind them | `KeysArea`, `PartyArea` and `PanelHoldSeconds` in `LookConfig`, rule in `Coverage`. Move a panel, and its area has to move too |
-| One dark plate behind all keys, the name of a reaction under the top edge | `BattleHud.uss` |
+| One dark plate with the gold frame behind all keys, the name of a reaction under the top edge | `BattleHud.uss` |
+| Panels use `HudFrame.png`, one line of text uses `HudKeyCap.png`. The name of the boss lies in its bar | `BattleHud.uss`, `SpellsPage.uss` |
+| The end screen and the page with your spells take the panels of the fight away | `hud--over` and `hud--page` in `BattleHud.uss`, set in `BattleHudView` |
 | The picture shows at most 5 m of darkness below the lowest floor | `BelowFloor` in `LookConfig`, rule in `FloorFrame` |
 | The picture moves up to show something tall on a wall whole, now only the gate in the Sluice hall | `Sights` of the room in `NorthWalk.unity` |
 

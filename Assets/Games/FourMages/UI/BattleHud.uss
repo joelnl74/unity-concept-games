@@ -24,7 +24,7 @@
 .boss {
     position: absolute;
     top: 6px;
-    left: 40px;
+    left: 0;
     right: 0;
     flex-direction: row;
     justify-content: center;
@@ -32,15 +32,19 @@
     text-shadow: 2px 2px 0 rgb(12, 11, 20);
 }
 
+/* In the frame of the bar: beside it there is no room on a Steam Deck */
 .boss__name {
     -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
     color: rgb(255, 226, 150);
-    font-size: 44px;
-    height: 45px;
-    padding: 0 12px;
-    margin-right: 6px;
+    font-size: 32px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
     -unity-text-align: middle-center;
-    background-color: rgba(12, 11, 20, 0.8);
 }
 
 .boss__bar {
@@ -62,7 +66,7 @@
 .controls,
 .boon,
 .top--side,
-.top--gather,
+.top--middle,
 .top--low,
 .casting__keys,
 .results__panel {
@@ -74,7 +78,35 @@
     -unity-slice-scale: 3px;
 }
 
+/* One line of text: the small gold frame of the key caps */
+.boons__title,
+.boons__swap,
+.casting--shared .casting__spell {
+    background-image: url("../Art/HudKeyCap.png");
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 3px;
+}
+
 .is-hidden {
+    display: none;
+}
+
+/* The end screen or the page with your spells lies over everything: nobody needs these now */
+.hud--over .party,
+.hud--over .top,
+.hud--over .boss,
+.hud--over .combo,
+.hud--over .controls,
+.hud--over .casting,
+.hud--page .party,
+.hud--page .top,
+.hud--page .boss,
+.hud--page .combo,
+.hud--page .controls,
+.hud--page .casting {
     display: none;
 }
 
@@ -198,22 +230,23 @@
 
 /* The gold line takes the room that the margins had, so the panel is no larger than its words need */
 .top--side .top__title,
-.top--gather .top__title,
+.top--middle .top__title,
 .top--low .top__title {
     margin: 0 0 2px 0;
 }
 
 .top--side .top__subtitle,
-.top--gather .top__subtitle,
+.top--middle .top__subtitle,
 .top--low .top__subtitle {
     margin: 0;
 }
 
-/* Somebody waits at the stairs: readable over bright walls */
-.top--gather {
+/* While you learn the keys, and when somebody waits at the stairs */
+.top--middle {
     left: auto;
     right: auto;
     align-self: center;
+    max-width: 940px;
     padding: 9px 28px 11px 28px;
 }
 
@@ -424,8 +457,6 @@
     top: -40px;
     height: 40px;
     padding: 0 16px;
-    -unity-text-align: middle-center;
-    background-color: rgba(14, 12, 24, 0.86);
 }
 
 .key .shape {
@@ -452,6 +483,14 @@
 .progress {
     align-items: center;
     margin-top: 18px;
+}
+
+.progress__level,
+.progress__next {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
 }
 
 .progress__level {
@@ -550,7 +589,6 @@
     font-size: 40px;
     color: rgb(255, 226, 150);
     padding: 2px 18px;
-    background-color: rgba(12, 11, 20, 0.7);
 }
 
 .boons__row {
@@ -591,7 +629,6 @@
     margin-top: 10px;
     font-size: 30px;
     padding: 2px 18px;
-    background-color: rgba(12, 11, 20, 0.7);
 }
 
 .combo__credits {
