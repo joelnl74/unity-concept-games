@@ -16,7 +16,8 @@ One test version that the owner, the second tester and two computer friends play
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
 - New in playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Next: the gold frame interface, a tutorial and a test room. The task list has the order.
 - Playtest 10 was won online by two computer-played windows on one PC, over the real connection, without getting out of step. A guest who was closed by force came back in 3 of 3 cases, once only at the second try. With four windows and a direct connection it was won in all four full runs, never out of step: also with 80 ms delay, with guests who left or were cut off and came back, and with four warriors. Four warriors took 573 s, the other three runs 212 to 243 s.
-- Next: playtest 13 with the second try for a guest who comes back (NET4, still being tested), then the gold frame interface (HUD).
+- Ready for playtest 13: a guest who comes back tries up to three times by itself and sees that on the screen (NET4). A full party and a wrong code are refused at once. Tested with two windows on one PC over the real connection: one full run won, six ordinary returns, and three returns with the first one or two tries made to fail (`-fmFail 1`), never out of step. The ordinary returns all worked at the first try. The full party was tested over a direct connection only.
+- Next: the gold frame interface (HUD).
 - Never tested: levels saved by an older build in playtest 10, 11 or 12 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
 
 ## How a crowded fight stays readable
@@ -67,7 +68,7 @@ Use your own clone for the Unity Editor: two Editors cannot open one folder. The
 | Step | How | Time |
 |---|---|---|
 | Open | Unity 6000.7.1f1. Add `com.unity.pipeline` to your clone only, do not commit it | |
-| Compile and all tests | `game.sh compile`, then `game.sh test`. All must pass, 223 on 2 January | 2 to 4 minutes with the line below, over 10 without |
+| Compile and all tests | `game.sh compile`, then `game.sh test`. All must pass, 248 on 2 January | 2 to 4 minutes with the line below, over 10 without |
 | Start the Editor fast | `Unity.exe -batchmode -releaseCodeOptimization -projectPath ... -logFile ...` | |
 | Choose class and floor | `game.sh run ChooseClass.cs Cls.W` or `Cls.M`, then `game.sh run OpenDungeon.cs OpenN.Go` | seconds |
 | Play all floors, with pictures | `LIMIT=400 game.sh play Floor.AllL`, only the boss: `Floor.BossShots` | about 2 minutes |

@@ -43,6 +43,18 @@ namespace ConceptGames.FourMages.Online.Tests
             Assert.AreEqual(0, stops);
         }
 
+        [Test]
+        public void StopStarter_SessionNotStartedYet_RefusesItsLateStart()
+        {
+            var starter = new SessionStarter(null, 1, 0);
+            SessionNetwork late = starter.ForNewSession();
+
+            Assert.IsTrue(starter.StopAsync().IsCompletedSuccessfully);
+
+            Task start = late.StartAsync(null);
+            Assert.IsInstanceOf<OnlineException>(start.Exception?.InnerException);
+        }
+
         private static Task Count(ref int count)
         {
             count++;

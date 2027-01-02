@@ -9,7 +9,7 @@ using UnityEngine;
 namespace ConceptGames.FourMages.Online
 {
     /// <summary>Starts and stops the network manager for a session, and says why a host did not let somebody in.</summary>
-    internal sealed class SessionStarter
+    public sealed class SessionStarter
     {
         private readonly NetworkManager manager;
         private readonly float connectSeconds;
@@ -28,7 +28,7 @@ namespace ConceptGames.FourMages.Online
         public SessionNetwork ForNewSession()
         {
             latest?.Replace();
-            latest = new SessionNetwork(StartAsync, StopAsync);
+            latest = new SessionNetwork(StartAsync, StopManagerAsync);
             return latest;
         }
 
@@ -74,7 +74,18 @@ namespace ConceptGames.FourMages.Online
             }
         }
 
-        public async Task StopAsync()
+        /// <summary>
+        /// Stops, and lets go of the session. The services may still be busy connecting it in the background, and would
+        /// otherwise open the connection while the player waits for the next try.
+        /// </summary>
+        public Task StopAsync()
+        {
+            latest?.Replace();
+            latest = null;
+            return StopManagerAsync();
+        }
+
+        private async Task StopManagerAsync()
         {
             if (manager != null && manager.IsListening && !manager.ShutdownInProgress)
             {
