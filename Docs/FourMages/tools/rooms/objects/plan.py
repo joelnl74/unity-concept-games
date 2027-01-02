@@ -64,8 +64,8 @@ P={
  43:(K,0,'treasure'),42:(G,(-35.5,-21.38),'stock at the bare wall, so the tools stay in view'),41:(G,(-34.5,-21.38),'stands with the barrel'),44:(X,0,'paper in a wet workshop'),45:(R,(-42.5,-29.38),'a smith needs a fire, not a church light')},
  [('gear',(-39.5,-29.38),'the gear that is being mended, at the fire'),('winch',(-36.5,-29.38),'waits for its turn, off the floor of the fight')]),
 }
-# Floors whose plan is in the scene already. Take a floor out to work on an older scene.
-DONE=('NorthWalk','Ossuary')
+# Floors and rooms whose plan is in the scene already, by the start of their name. Take one out to work on an older scene.
+DONE=('1','2')
 FLOOR={'1':'NorthWalk','2':'Ossuary','3':'DrownedWorks'}
 SWAP={('DrownedWorks',45):'brazier'}
 FIRE={'brazier':'fire_brazier','candles':'fire_candles','candelabra':'fire_candelabra','waypost':'fire_waypost'}
@@ -85,12 +85,12 @@ def verdicts(floor):
             for i,v in ob.items(): assert i not in d,(r,i); d[i]=(r,)+v
     return d
 def after(objs,floor,rooms=None):
-    if floor in DONE: return objs
+    if rooms is None: rooms=[r for r in P if not r.startswith(DONE)]
     d=verdicts(floor); out=[]
     for o in objs:
         if o['sect']=='Things' and o['ind']>=3:
-            i=int(o['thing'].split(' ')[1]); k=o['thing'].split(' ')[0]; r,v,p,_=d[i]
-            if rooms is None or r in rooms:
+            i=int(o['thing'].split(' ')[1]); k=o['thing'].split(' ')[0]; r,v,p,_=d.get(i,(None,K,0,''))
+            if r in rooms:
                 if v==X: continue
                 if (floor,i) in SWAP:
                     if o['ind']==3: out+=new(SWAP[floor,i],*p,i)
@@ -101,6 +101,6 @@ def after(objs,floor,rooms=None):
         out.append(o)
     n=90
     for r,(u,l,ob,ad) in P.items():
-        if FLOOR[r[0]]==floor and (rooms is None or r in rooms):
+        if FLOOR[r[0]]==floor and r in rooms:
             for k,p,_ in ad: n+=1; out+=new(k,*p,n)
     return out

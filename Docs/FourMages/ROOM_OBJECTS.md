@@ -312,7 +312,8 @@ Found on the way, older than this change, and repaired for playtest 16: in about
 - **The warm spot under a fire is painted into `Ground.png`.** A fire that moves leaves it behind. `glow.py` takes it away and paints it at the new place, orange and never red. The steps are in `tools/rooms/objects/README.md`.
 - Broken pillar 4 in the Glass gallery stops arrows. Without it the west side has no cover: look at the archers there.
 - The chest is one thing with `chest` in `Config`. None of them moves.
-- Floor signs for SIGNS, middle and free space around them: Moon (-7.5, -13) in Scribe's fork; Bell (24.6, -9.5) in Bell hall; Sun (-31.5, -10.5) in the Relic room; Anchor (-40.5, -7) on the works landing. Nothing in this plan stands on them.
+- Floor signs for SIGNS, middle and free space around them: Moon (-7.5, -13) in Scribe's fork; Bell (24.6, -9.5) in Bell hall; Sun (-31.5, -10.5) in the Relic room; Anchor (-40.5, -7) on the works landing. Nothing in this plan stands on them. At the anchor the nearest object of the plan is 7 m away.
+- The Bell court (3e) is done by DEPTH, together with its new floor: `apply.py DrownedWorks tree.txt 3e`. OBJECTS does the other five rooms of that floor.
 
 ## New drawings that would help
 
