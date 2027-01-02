@@ -272,7 +272,12 @@ namespace ConceptGames.FourMages
 
         private void TickMage(Mage mage, in MageCommand command, float deltaSeconds)
         {
+            bool wasDodging = mage.IsDodging;
             mage.Move(command, arena, deltaSeconds);
+            if (mage.IsDodging && !wasDodging)
+            {
+                spells.LeaveSteps(mage);
+            }
             // Also for who is down: the others would have to wait
             bool isChoosing = mage.IsHuman && Floor != null && Floor.Boons[mage.Slot].IsOpen;
             if (command.Rune.HasValue && isChoosing)
@@ -695,6 +700,7 @@ namespace ConceptGames.FourMages
         {
             Enemy enemy = Crowd.Enemies[index];
             events.Add(new BattleEvent { Kind = BattleEventKind.EnemyDied, Enemy = enemy.Kind, To = enemy.Position });
+            spells.OnEnemyDied(enemy);
             if (enemy.Kind == EnemyKind.Bomber)
             {
                 threats.BlowUp(enemy.Position);

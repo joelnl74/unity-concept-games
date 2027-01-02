@@ -18,6 +18,18 @@ namespace ConceptGames.FourMages
         CloseFriends,
 
         /// <summary>Magic stays in a weapon longer.</summary>
-        ThirstyBlade
+        ThirstyBlade,
+
+        /// <summary>Fire: a dodge leaves burning ground where it began.</summary>
+        BurningSteps,
+
+        /// <summary>Water: steam also heals who stands in it.</summary>
+        KindSteam,
+
+        /// <summary>Storm: an enemy with this hero's storm mark that falls sends lightning on.</summary>
+        LastSpark,
+
+        /// <summary>Earth: stones pull enemies together instead of pushing them away.</summary>
+        GatheringStone
     }
 }

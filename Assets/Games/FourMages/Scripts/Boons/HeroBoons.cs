@@ -18,6 +18,12 @@ namespace ConceptGames.FourMages
         /// <summary>Stronger beside a friend, weaker alone. A share of 0: not taken.</summary>
         public BoonSettings Close { get; private set; }
 
+        /// <summary>One for each element. A share of 0: not taken.</summary>
+        public BoonSettings Steps { get; private set; }
+        public BoonSettings Steam { get; private set; }
+        public BoonSettings Spark { get; private set; }
+        public BoonSettings Stone { get; private set; }
+
         public void Add(in BoonSettings boon)
         {
             switch (boon.kind)
@@ -36,6 +42,18 @@ namespace ConceptGames.FourMages
                     break;
                 case BoonKind.CloseFriends:
                     Close = boon;
+                    break;
+                case BoonKind.BurningSteps:
+                    Steps = boon;
+                    break;
+                case BoonKind.KindSteam:
+                    Steam = boon;
+                    break;
+                case BoonKind.LastSpark:
+                    Spark = boon;
+                    break;
+                case BoonKind.GatheringStone:
+                    Stone = boon;
                     break;
             }
         }

@@ -36,6 +36,9 @@ namespace ConceptGames.FourMages
         private readonly SpellZone[] zones = new SpellZone[ZoneCapacity];
         private readonly HiddenCasts hidden;
 
+        /// <summary>Lightning from enemies that fell in this step. It leaves in the next one, when nobody counts hits any more.</summary>
+        private readonly List<LastSpark> sparks = new List<LastSpark>(EnemyCrowd.Capacity);
+
         /// <summary>Which spells a player has made on the floor in this run, one bit each.</summary>
         private int shownReactions;
         private WarriorField warriors;
@@ -138,6 +141,49 @@ namespace ConceptGames.FourMages
         public float ExtraSecondsOf(Mage caster, in SpellRecipe recipe)
         {
             return caster.Boons.Rapid.share > 0f && RecipeRules.TierOf(recipe.Spell) == 3 ? caster.Boons.Rapid.amount : 0f;
+        }
+
+        /// <summary>A dodge began. With the upgrade for it, the ground burns where it did.</summary>
+        public void LeaveSteps(Mage mage)
+        {
+            BoonSettings steps = mage.Boons.Steps;
+            if (steps.share <= 0f)
+            {
+                return;
+            }
+            ref readonly SpellSettings magma = ref spells[(int)SpellKind.Magma];
+            SpellZone zone = MakeZone(magma, mage, mage.PreviousPosition, steps.reach, 1f);
+            zone.RemainingSeconds = magma.ZoneSeconds * steps.share;
+            zone.DamagePerSecond = steps.amount * mage.DamageShare;
+            Leave(zone);
+        }
+
+        /// <summary>Lightning leaves a fallen enemy with the storm mark of somebody who has the upgrade for it.</summary>
+        public void OnEnemyDied(in Enemy enemy)
+        {
+            if (enemy.Mark.IsActive && enemy.Mark.Element == Element.Storm && mages[enemy.Mark.OwnerSlot].Boons.Spark.share > 0f)
+            {
+                sparks.Add(new LastSpark { OwnerSlot = enemy.Mark.OwnerSlot, Place = enemy.Position });
+            }
+        }
+
+        private void SendSparks()
+        {
+            // Who falls by a spark adds another one, and that has to wait for the next step
+            int count = sparks.Count;
+            for (int i = 0; i < count; i++)
+            {
+                Mage owner = mages[sparks[i].OwnerSlot];
+                BoonSettings boon = owner.Boons.Spark;
+                SpellSettings lightning = spells[(int)SpellKind.ChainLightning];
+                lightning.ChainRange = boon.reach;
+                lightning.Push = 0f;
+                lastChainId++;
+                Jump(
+                    lightning, owner, sparks[i].Place, FindNextJump(sparks[i].Place, boon.reach), Mathf.RoundToInt(boon.amount),
+                    lightning.Damage * boon.share * owner.DamageShare);
+            }
+            sparks.RemoveRange(0, count);
         }
 
         /// <summary>A ring of stone is around this place.</summary>
@@ -291,6 +337,7 @@ namespace ConceptGames.FourMages
 
         public void Tick(float deltaSeconds)
         {
+            SendSparks();
             for (int i = 0; i < FlightCapacity; i++)
             {
                 if (flights[i].IsActive)
@@ -316,6 +363,7 @@ namespace ConceptGames.FourMages
         {
             System.Array.Clear(flights, 0, flights.Length);
             System.Array.Clear(zones, 0, zones.Length);
+            sparks.Clear();
         }
 
         public float RadiusOf(in SpellRecipe recipe) => spells[(int)recipe.Spell].Radius * SizeOf(recipe);
@@ -438,7 +486,7 @@ namespace ConceptGames.FourMages
                     mage.IsHidden |= (mage.Position - zone.Position).sqrMagnitude <= reach;
                 }
             }
-            if (zone.Kind == ZoneKind.HealingCircle)
+            if (zone.HealPerSecond > 0f)
             {
                 foreach (Mage mage in mages)
                 {
@@ -584,7 +632,7 @@ namespace ConceptGames.FourMages
             {
                 if (settings.Push < 0f)
                 {
-                    PullAll(settings, centre, radius);
+                    PullAll(centre, radius, -settings.Push);
                 }
                 Chain(settings, caster, centre, radius, power);
             }
@@ -713,13 +761,13 @@ namespace ConceptGames.FourMages
             return friends;
         }
 
-        private void PullAll(in SpellSettings settings, Vector2 centre, float radius)
+        private void PullAll(Vector2 centre, float radius, float share)
         {
             for (int i = 0; i < EnemyCrowd.Capacity; i++)
             {
                 if (IsHit(crowd.Enemies[i], centre, radius))
                 {
-                    crowd.Pull(i, centre, -settings.Push);
+                    crowd.Pull(i, centre, share);
                 }
             }
         }
@@ -727,6 +775,12 @@ namespace ConceptGames.FourMages
         private void HitAll(in SpellSettings settings, Mage caster, Vector2 centre, float radius, float power)
         {
             bool leavesMark = RecipeRules.TryGetMark(settings.Kind, out Element element);
+            // Around yourself it still pushes: nobody wants them all in their own arms
+            bool isGathering = leavesMark && element == Element.Earth && caster.Boons.Stone.share > 0f && centre != caster.Position;
+            if (isGathering)
+            {
+                PullAll(centre, radius + caster.Boons.Stone.reach, caster.Boons.Stone.share);
+            }
             for (int i = 0; i < EnemyCrowd.Capacity; i++)
             {
                 ref readonly Enemy enemy = ref crowd.Enemies[i];
@@ -738,7 +792,7 @@ namespace ConceptGames.FourMages
                 {
                     crowd.Pull(i, centre, -settings.Push);
                 }
-                else
+                else if (!isGathering)
                 {
                     crowd.PushAway(i, centre, settings.Push);
                 }
@@ -849,6 +903,7 @@ namespace ConceptGames.FourMages
                 Position = centre,
                 Radius = radius,
                 RemainingSeconds = settings.ZoneSeconds,
+                HealPerSecond = settings.Zone == ZoneKind.Steam ? caster.Boons.Steam.share : 0f,
                 DamagePerSecond = settings.ZoneDamagePerSecond * power * caster.DamageShare,
                 SpeedShare = Mathf.Clamp(1f - (1f - settings.ZoneSpeedShare) * power, SlowestShare, 1f),
                 StrikesPerSecond = settings.ZoneStrikesPerSecond,
@@ -860,6 +915,12 @@ namespace ConceptGames.FourMages
         {
             float reach = radius + enemy.Radius;
             return enemy.IsAlive && (enemy.Position - centre).sqrMagnitude <= reach * reach;
+        }
+
+        private struct LastSpark
+        {
+            public int OwnerSlot;
+            public Vector2 Place;
         }
     }
 }
