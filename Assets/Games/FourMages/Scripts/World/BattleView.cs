@@ -21,8 +21,9 @@ namespace ConceptGames.FourMages
 
         private const int SmallestCrowd = 2;
         private static readonly Vector2 CrowdReach = new Vector2(0.9f, 1.4f);
+        private static readonly Vector2 RearReach = new Vector2(0.9f, 1.3f);
         private const float BoxHeight = 2.3f;
-        private static readonly Vector2 BoxReach = new Vector2(1f, 1.3f);
+        private static readonly Vector2 BoxReach = new Vector2(1.1f, 1.7f);
 
         private Battle battle;
         private int ownSlot;
@@ -101,13 +102,27 @@ namespace ConceptGames.FourMages
                             lighting.ShowEntrance(enemy.Position);
                         }
                     }
-                    enemies[i].Show(enemy, blend, enemy.Mark.RemainingSeconds / markSeconds, showsMark[i]);
+                    enemies[i].Show(enemy, blend, enemy.Mark.RemainingSeconds / markSeconds, showsMark[i], IsBehindOther(i));
                     lighting.AddFigure(enemies[i].Body);
                 }
             }
             lighting.EndFigures();
             spells.Show(blend, deltaSeconds);
             effects.Show(deltaSeconds);
+        }
+
+        private bool IsBehindOther(int index)
+        {
+            Enemy[] crowd = battle.Crowd.Enemies;
+            for (int i = 0; i < crowd.Length; i++)
+            {
+                Vector2 away = crowd[i].Position - crowd[index].Position;
+                if (i != index && crowd[i].IsAlive && away.y < 0f && away.y > -RearReach.y && Mathf.Abs(away.x) < RearReach.x)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>At least two skeletons stand in front of this place.</summary>

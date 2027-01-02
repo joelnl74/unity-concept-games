@@ -171,3 +171,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.FadingRing
   circle: {fileID: 6623356434513731625}
   strength: 0.6
+  laterShare: 0.4
+  firstSeconds: 0.15

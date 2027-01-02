@@ -19,7 +19,8 @@ namespace ConceptGames.FourMages
         private MeshFilter area;
         [SerializeField, Tooltip("The part that is already full.")]
         private MeshFilter full;
-        [SerializeField] private LineRenderer edge;
+        [SerializeField, Tooltip("The first lies under the figures, the second faintly over them.")]
+        private LineRenderer[] edges;
         [SerializeField, Tooltip("What comes down on it. Only for the bones of the boss.")]
         private SpriteRenderer falling;
 
@@ -34,8 +35,12 @@ namespace ConceptGames.FourMages
             mesh.MarkDynamic();
             area.sharedMesh = mesh;
             full.sharedMesh = mesh;
-            edge.useWorldSpace = false;
-            edge.loop = true;
+            foreach (LineRenderer edge in edges)
+            {
+                edge.useWorldSpace = false;
+                edge.loop = true;
+                edge.positionCount = CurvePoints;
+            }
             for (int i = 0; i < CurvePoints; i++)
             {
                 triangles[i * 3] = 0;
@@ -89,10 +94,12 @@ namespace ConceptGames.FourMages
             mesh.vertices = points;
             mesh.triangles = triangles;
             mesh.RecalculateBounds();
-            edge.positionCount = CurvePoints;
-            for (int i = 0; i < CurvePoints; i++)
+            foreach (LineRenderer edge in edges)
             {
-                edge.SetPosition(i, points[i + 1]);
+                for (int i = 0; i < CurvePoints; i++)
+                {
+                    edge.SetPosition(i, points[i + 1]);
+                }
             }
         }
 

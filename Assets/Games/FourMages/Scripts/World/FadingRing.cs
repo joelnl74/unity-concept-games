@@ -8,6 +8,9 @@ namespace ConceptGames.FourMages
     {
         [SerializeField] private CircleLine circle;
         [SerializeField, Range(0f, 1f)] private float strength = 0.6f;
+        [SerializeField, Range(0f, 1f), Tooltip("What is left after the first moment, so that it does not compete with a red warning.")]
+        private float laterShare = 0.4f;
+        [SerializeField, Min(0.01f), Tooltip("That first moment, seconds.")] private float firstSeconds = 0.15f;
 
         private Vector2 centre;
         private float radius;
@@ -39,7 +42,7 @@ namespace ConceptGames.FourMages
                 return;
             }
             Color shown = colour;
-            shown.a = strength * (1f - passedSeconds / totalSeconds);
+            shown.a = strength * (passedSeconds < firstSeconds ? 1f : laterShare) * (1f - passedSeconds / totalSeconds);
             circle.Show(centre, radius, shown);
         }
     }

@@ -345,11 +345,12 @@ namespace ConceptGames.FourMages
             Vector2 setterPlace = battle.Mages[combo.SetterSlot].Position;
             ShowTrail(setterPlace, combo.To, setter, look.ComboSeconds);
             ShowTrail(combo.From, combo.To, finisher, look.ComboSeconds);
-            ShowRing(combo.To, combo.Radius, setter, look.ComboSeconds);
             if (combo.Slot == ownSlot || combo.SetterSlot == ownSlot)
             {
                 seals.Play(look.SealOf(combo.Radius), combo.To, finisher, look.SealSeconds);
+                return;
             }
+            ShowRing(combo.To, combo.Radius, setter, look.ComboSeconds);
         }
 
         /// <summary>Who helped: short pieces that get weaker away from the spell, so that it never looks like a ruler.</summary>

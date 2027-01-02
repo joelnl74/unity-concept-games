@@ -214,7 +214,7 @@
 
 .combo {
     position: absolute;
-    top: 14px;
+    bottom: 205px;
     height: 57px;
     align-self: center;
     padding: 0 60px;
@@ -234,11 +234,6 @@
 
 .combo--faded {
     opacity: 0;
-}
-
-/* Under the name and the health of the boss */
-.combo--low {
-    top: 128px;
 }
 
 .combo__title {
@@ -329,7 +324,7 @@
 }
 
 .key {
-    width: 156px;
+    width: 176px;
     align-items: center;
     text-shadow: 2px 2px 0 rgb(12, 11, 20);
 }

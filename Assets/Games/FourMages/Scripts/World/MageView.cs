@@ -40,7 +40,7 @@ namespace ConceptGames.FourMages
 
         [SerializeField, Tooltip("Only the line.")]
         private Material lineOnly;
-        [SerializeField, Tooltip("The whole figure in one colour, for your own mage behind the boss.")]
+        [SerializeField, Tooltip("The faint figure with its line, for your own mage behind the boss.")]
         private Material filled;
 
         [SerializeField, Tooltip("The figure and everything it holds. Comes forward when a large effect lies over it.")]
@@ -87,9 +87,9 @@ namespace ConceptGames.FourMages
             Vector2 toAim = mage.AimPoint - mage.Position;
             bool isWalking = mage.Position != mage.PreviousPosition;
             body.sprite = mage.Warrior != null ? warrior.Show(mage, isWalking) : PickPose(mage, toAim, isWalking);
-            outline.enabled = (isBehindBoss || isInCrowd) && !mage.IsDown;
+            outline.enabled = (isBehindBoss || isInCrowd || (isOwn && isInEffect)) && !mage.IsDown;
             outline.sharedMaterial = isBehindBoss && isOwn ? filled : lineOnly;
-            outline.color = isBehindBoss ? ring.color : Color.Lerp(ring.color, Color.white, CrowdLineLight);
+            outline.color = isBehindBoss && !isOwn ? ring.color : Color.Lerp(ring.color, Color.white, CrowdLineLight);
             outline.sprite = body.sprite;
             wandLight.localPosition = WandTip.PlaceOf(mage);
             wandLight.gameObject.SetActive(!mage.IsDown && (mage.Warrior == null || mage.Warrior.IsCharged));

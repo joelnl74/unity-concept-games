@@ -4,6 +4,8 @@ Shader "Concept Games/Four Mages/Warning edge"
     Properties
     {
         _Color ("Colour", Color) = (1, 0, 0, 0.2)
+        _Bit ("Stencil bit, one for each layer", Integer) = 32
+        _Blocked ("That bit and the one of the red areas", Integer) = 96
     }
     SubShader
     {
@@ -15,8 +17,8 @@ Shader "Concept Games/Four Mages/Warning edge"
         Stencil
         {
             Ref 0
-            ReadMask 96
-            WriteMask 32
+            ReadMask [_Blocked]
+            WriteMask [_Bit]
             Comp Equal
             Pass Invert
         }
@@ -32,6 +34,8 @@ Shader "Concept Games/Four Mages/Warning edge"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
+                int _Bit;
+                int _Blocked;
             CBUFFER_END
 
             float4 Vertex(float3 position : POSITION) : SV_POSITION

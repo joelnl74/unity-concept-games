@@ -1,4 +1,4 @@
-// A sprite in one flat colour, or only the line around it. Used to keep a player visible behind something.
+// A faint sprite with a line around it, or only the line. Used to keep a player visible behind something.
 Shader "Concept Games/Four Mages/Silhouette"
 {
     Properties
@@ -64,8 +64,9 @@ Shader "Concept Games/Four Mages/Silhouette"
                 float inside = AlphaAt(input.uv);
                 float around = max(max(AlphaAt(input.uv + float2(pixel.x, 0)), AlphaAt(input.uv - float2(pixel.x, 0))),
                     max(AlphaAt(input.uv + float2(0, pixel.y)), AlphaAt(input.uv - float2(0, pixel.y))));
+                float3 picture = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).rgb;
                 float alpha = inside > 0 ? _Fill : around;
-                return half4(input.colour.rgb, input.colour.a * alpha);
+                return half4(inside > 0 ? picture : input.colour.rgb, input.colour.a * alpha);
             }
             ENDHLSL
         }

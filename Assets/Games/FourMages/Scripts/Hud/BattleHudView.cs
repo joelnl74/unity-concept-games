@@ -12,7 +12,6 @@ namespace ConceptGames.FourMages
         private const string LowClass = "top--low";
         private const string DownClass = "mage--down";
         private const string FadedClass = "combo--faded";
-        private const string BelowBossClass = "combo--low";
         private const string DarkClass = "fade--dark";
         private const string SharedClass = "casting--shared";
         private const string FilledClass = "slot--on";
@@ -294,7 +293,7 @@ namespace ConceptGames.FourMages
             }
             for (int i = 0; i < nextSpells.Length; i++)
             {
-                nextSpells[i].text = NameOf(typed.After((Element)i));
+                nextSpells[i].text = ShortNameOf(typed.After((Element)i));
             }
             LightUp(typed.Count, typed[0], typed[1], typed[2]);
             casting.EnableInClassList(SharedClass, typed.HasFriend);
@@ -321,6 +320,13 @@ namespace ConceptGames.FourMages
             spellName.text = typed.Count > 0 ? warriorTexts.NameOf(typed.Last, typed.Count > 1 ? typed.First : (WeaponKind?)null)
                 : typed.Charge.HasValue ? warriorTexts.ChargeOf(typed.Charge.Value, typed.HitsLeft)
                 : typed.HasLight ? warriorTexts.LightOf(typed.HitsLeft) : string.Empty;
+        }
+
+        /// <summary>Above a key there is less room.</summary>
+        private string ShortNameOf(in SpellRecipe recipe)
+        {
+            string plain = spells.NameOf(recipe.Spell);
+            return recipe.IsCharged ? string.Format(texts.ChargedKey, plain) : plain;
         }
 
         private string NameOf(in SpellRecipe recipe)
@@ -358,7 +364,6 @@ namespace ConceptGames.FourMages
             fade.EnableInClassList(DarkClass, viewModel.Phase == BattlePhase.Travelling);
             bool hasBoss = viewModel.Level.BossPercent > 0;
             boss.EnableInClassList(HiddenClass, !hasBoss);
-            combo.EnableInClassList(BelowBossClass, hasBoss);
             bossFill.style.width = Length.Percent(viewModel.Level.BossPercent);
             switch (viewModel.Phase)
             {

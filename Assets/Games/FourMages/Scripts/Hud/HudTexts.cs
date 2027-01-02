@@ -57,6 +57,8 @@ namespace ConceptGames.FourMages
         [Header("Casting")]
         [SerializeField, Tooltip("A mixed pair with one element doubled. {0} is the spell.")]
         private string chargedSpell = "Strong {0}";
+        [SerializeField, Tooltip("The same, short, for above a key.")]
+        private string chargedKey = "{0} +";
         [SerializeField, Tooltip("While you aim at a friend's mark. {0} is the spell you make together, {1} the friend.")]
         private string foreseen = "{0} with {1}";
 
@@ -103,6 +105,7 @@ namespace ConceptGames.FourMages
         public string FriendDownText => friendDownText;
         public string OwnDownText => ownDownText;
         public string ChargedSpell => chargedSpell;
+        public string ChargedKey => chargedKey;
         public string Foreseen => foreseen;
         public string ComboCreditsWithMarks => comboCreditsWithMarks;
         public string PracticeTitle => practiceTitle;

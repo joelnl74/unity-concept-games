@@ -7,6 +7,10 @@ namespace ConceptGames.FourMages
     {
         private const float SmallestStep = 0.005f;
         private const float MarkBesideSign = -0.75f;
+        private const float RearShade = 0.72f;
+
+        /// <summary>A full flash turns the iron of the boss pinkish white.</summary>
+        private const float BossHurtShare = 0.3f;
 
         [SerializeField] private SpriteRenderer body;
         [SerializeField, Tooltip("Red on the floor, and only on while an attack is about to land.")]
@@ -52,13 +56,16 @@ namespace ConceptGames.FourMages
 
         /// <param name="markShare">How much of its time the mark has left, 0 to 1.</param>
         /// <param name="showsMark">Off for an enemy whose neighbour already shows the same mark.</param>
-        public void Show(in Enemy enemy, float blend, float markShare, bool showsMark)
+        /// <param name="isBehindOther">Another skeleton stands in front: one step darker, so that a group is not one shape.</param>
+        public void Show(in Enemy enemy, float blend, float markShare, bool showsMark, bool isBehindOther)
         {
             transform.localPosition = Vector2.Lerp(enemy.PreviousPosition, enemy.Position, blend);
             bool isWarning = enemy.WarningSeconds > 0f;
             warnedFor = isWarning ? warnedFor + Time.deltaTime : 0f;
             ShowBody(enemy, isWarning);
-            body.color = ColourOf(enemy);
+            Color shown = ColourOf(enemy);
+            float shade = isBehindOther && enemy.Kind != EnemyKind.Boss ? RearShade : 1f;
+            body.color = new Color(shown.r * shade, shown.g * shade, shown.b * shade, shown.a);
             // The others have their own red area on the floor
             warning.enabled = isWarning && enemy.IsWalker;
             // The mark steps aside, so that neither covers the other
@@ -91,7 +98,7 @@ namespace ConceptGames.FourMages
         {
             if (enemy.HurtSeconds > 0f)
             {
-                return look.Hurt;
+                return enemy.Kind == EnemyKind.Boss ? Color.Lerp(look.Boss, look.Hurt, BossHurtShare) : look.Hurt;
             }
             Color own = enemy.IsDummy ? look.Dummy : enemy.Kind == EnemyKind.Boss ? look.Boss : look.Skeleton;
             // The iron of the boss turns pink with a tint. The sign above it is enough.
