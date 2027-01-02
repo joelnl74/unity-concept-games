@@ -29,7 +29,7 @@ The numbers are our own starting points. Sources are below.
 
 ## What it changes
 
-Of the 124 objects, 58 stay, 44 join a group, 9 move, 12 go, 1 is replaced, and 6 are added. Objects with nothing within 3.2 metres go from 88 of 124 to 47 of 118; most of those left belong to something that is no loose object: fires and columns at doors, angels, chests, sign posts, a winch or gear at its machine. New places are in metres, in the scene.
+Of the 124 objects, 58 stay, 44 join a group, 9 move, 12 go, 1 is replaced, and 8 are added. Objects with nothing within 3.2 metres go from 88 of 124 to 47 of 120; most of those left belong to something that is no loose object: fires and columns at doors, angels, chests, sign posts, a winch or gear at its machine. New places are in metres, in the scene.
 
 ## What the reviewers said about the change
 
@@ -303,6 +303,8 @@ Found on the way, and older than this change: in about 1 of 48 simulated dungeon
 | crate 41 | group to (-34.5, -21.38) | stands with the barrel |
 | scroll crate 44 | remove | paper in a wet workshop |
 | candelabra 45 | replace by a brazier at (-42.5, -29.38) | a smith needs a fire, not a church light |
+| gear | add at (-39.5, -29.38) | the gear that is being mended, at the fire |
+| winch | add at (-36.5, -29.38) | waits for its turn, off the floor of the fight |
 
 ## To remember when the scene changes
 
