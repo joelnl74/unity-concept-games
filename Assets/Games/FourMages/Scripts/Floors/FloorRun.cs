@@ -6,33 +6,51 @@ namespace ConceptGames.FourMages
     /// <summary>How far the party is on a floor: which fights have begun, who still has to come, and whether the stair is open.</summary>
     public sealed class FloorRun
     {
+        public const int ElementCount = 4;
+
         private readonly FloorSettings settings;
         private readonly EnemyCrowd crowd;
         private readonly System.Random random;
         private readonly bool[] hasBegun;
+
+        /// <summary>Which way each fight goes in this run.</summary>
+        private readonly int[] sets;
         private readonly List<Arrival> arrivals = new List<Arrival>(64);
         private float seconds;
         private bool owesBoon;
 
+        /// <summary>The fight somebody ran into while others still chose an upgrade, or -1.</summary>
+        private int noticed = -1;
+
         /// <param name="boons">The upgrades of the whole run. Null: this floor has its own.</param>
-        public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random, BoonOffer boons = null)
+        public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random, PartyBoons boons = null)
         {
             this.settings = settings;
             this.crowd = crowd;
             this.random = random;
             hasBegun = new bool[settings.Encounters.Length];
-            Boons = boons ?? new BoonOffer(settings.Boons, settings.BoonLockSeconds, random);
+            sets = new int[settings.Encounters.Length];
+            DealSets();
+            Boons = boons ?? new PartyBoons(settings.Boons, settings.BoonLockSeconds, settings.BoonWaitSeconds, random);
         }
 
-        public BoonOffer Boons { get; }
+        public PartyBoons Boons { get; }
         public bool IsChestOpen { get; private set; }
+
+        /// <summary>Which way this fight goes in this run. 0 is the first way.</summary>
+        public int SetOf(int encounter) => sets[encounter];
 
         /// <summary>The fight that began last, or -1 before the first.</summary>
         public int Current { get; private set; } = -1;
         public int Begun { get; private set; }
 
+        public int FightsWon { get; private set; }
+
         /// <summary>How many fights of this floor are won, 0 to 1.</summary>
-        public float WonShare => hasBegun.Length == 0 ? 0f : (Begun - (Remaining > 0 ? 1 : 0)) / (float)hasBegun.Length;
+        public float WonShare => hasBegun.Length == 0 ? 0f : FightsWon / (float)hasBegun.Length;
+
+        /// <summary>How many elements somebody has who plays a mage for the first time.</summary>
+        public int OpenElements => Mathf.Min(ElementCount, settings.OpenElements + FightsWon);
         public int Remaining => arrivals.Count + crowd.SkeletonCount;
         public string FightTitle => Current < 0 ? string.Empty : settings.Encounters[Current].title;
 
@@ -67,12 +85,13 @@ namespace ConceptGames.FourMages
         /// <summary>
         /// After a fight: some give an upgrade. Who runs on into the next fight gets it when everything is over.
         /// </summary>
-        public void Reward()
+        public void Reward(Mage[] mages)
         {
+            FightsWon = Begun;
             if (owesBoon)
             {
                 owesBoon = false;
-                Boons.Open(false);
+                Boons.Open(mages, false);
             }
         }
 
@@ -88,16 +107,39 @@ namespace ConceptGames.FourMages
                 if (mage.IsHuman && !mage.IsDown && (mage.Position - settings.Chest).magnitude <= settings.ChestReach)
                 {
                     IsChestOpen = true;
-                    Boons.Open(true);
+                    Boons.Open(mages, true);
                     return true;
                 }
             }
             return false;
         }
 
+        /// <summary>
+        /// No fight begins while somebody chooses an upgrade. Who runs through one meanwhile gets it right after: otherwise
+        /// the party could stand before a closed stair with its guards never met. Of several only one counts, the guards first.
+        /// </summary>
+        public void NoticeFight(Mage[] mages)
+        {
+            for (int i = 0; i < hasBegun.Length; i++)
+            {
+                bool isFirst = noticed < 0 || settings.Encounters[i].guardsTheStair;
+                if (isFirst && !hasBegun[i] && IsPlayerIn(mages, settings.Encounters[i].zone))
+                {
+                    noticed = i;
+                }
+            }
+        }
+
         /// <summary>True when a player walked into a fight that had not begun.</summary>
         public bool TryBegin(Mage[] mages)
         {
+            if (noticed >= 0)
+            {
+                int early = noticed;
+                noticed = -1;
+                Begin(early);
+                return true;
+            }
             for (int i = 0; i < hasBegun.Length; i++)
             {
                 if (!hasBegun[i] && IsPlayerIn(mages, settings.Encounters[i].zone))
@@ -112,7 +154,7 @@ namespace ConceptGames.FourMages
         /// <summary>Plain skeletons on top of the fight that is on. They come through its gates.</summary>
         public void Call(int count)
         {
-            SpawnGroup[] groups = settings.Encounters[Current].groups;
+            SpawnGroup[] groups = settings.Encounters[Current].GroupsOf(sets[Current]);
             for (int i = 0; i < count; i++)
             {
                 SpawnGroup group = groups[random.Next(groups.Length)];
@@ -157,13 +199,34 @@ namespace ConceptGames.FourMages
             return false;
         }
 
+        /// <summary>Like cards: a way of fighting comes back on this floor only when every other one has been there.</summary>
+        private void DealSets()
+        {
+            var cards = new List<int>();
+            for (int i = 0; i < sets.Length; i++)
+            {
+                int count = settings.Encounters[i].SetCount;
+                cards.RemoveAll(card => card >= count);
+                if (cards.Count == 0)
+                {
+                    for (int card = 0; card < count; card++)
+                    {
+                        cards.Add(card);
+                    }
+                }
+                int drawn = random.Next(cards.Count);
+                sets[i] = cards[drawn];
+                cards.RemoveAt(drawn);
+            }
+        }
+
         private void Begin(int encounter)
         {
             hasBegun[encounter] = true;
             Current = encounter;
             Begun++;
             owesBoon |= settings.Encounters[encounter].offersBoon;
-            foreach (SpawnGroup group in settings.Encounters[encounter].groups)
+            foreach (SpawnGroup group in settings.Encounters[encounter].GroupsOf(sets[encounter]))
             {
                 int first = arrivals.Count;
                 Add(group, EnemyKind.Boss, group.bosses);

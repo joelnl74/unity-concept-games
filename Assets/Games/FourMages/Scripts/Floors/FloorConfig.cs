@@ -25,10 +25,14 @@ namespace ConceptGames.FourMages
         [SerializeField] private FloorArea[] areas;
         [SerializeField] private FloorEncounter[] encounters;
         [SerializeField] private WeightSettings weight;
-        [SerializeField, Tooltip("The party chooses from these. What was taken does not come back.")]
+        [SerializeField, Range(1, FloorRun.ElementCount), Tooltip("For a mage with less experience than all fights of the first floor are worth: this many elements before the first fight, and one more after every fight.")]
+        private int openElements = FloorRun.ElementCount;
+        [SerializeField, Tooltip("Everybody chooses from these. What a hero took does not come back for that hero.")]
         private BoonSettings[] boons;
         [SerializeField, Min(0f), Tooltip("Keys do nothing for so long after the upgrades appear, seconds.")]
         private float boonLockSeconds = 0.8f;
+        [SerializeField, Min(0f), Tooltip("Who has chosen waits so long for the other players. Then the computer chooses for them, seconds.")]
+        private float boonWaitSeconds = 15f;
         [SerializeField, Tooltip("Opening it gives one more upgrade, metres from the middle of the floor.")]
         private Vector2 chest;
         [SerializeField, Min(0f), Tooltip("A player this close opens it, metres. 0: there is no chest.")]
@@ -48,8 +52,10 @@ namespace ConceptGames.FourMages
                 Areas = (FloorArea[])areas.Clone(),
                 Encounters = (FloorEncounter[])encounters.Clone(),
                 Weight = weight,
+                OpenElements = openElements,
                 Boons = (BoonSettings[])boons.Clone(),
                 BoonLockSeconds = boonLockSeconds,
+                BoonWaitSeconds = boonWaitSeconds,
                 Chest = chest,
                 ChestReach = chestReach
             };

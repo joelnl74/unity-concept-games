@@ -14,6 +14,7 @@ namespace ConceptGames.FourMages
         private const string OverClass = "hud--over";
         private const string PageClass = "hud--page";
         private const string DownClass = "mage--down";
+        private const string ClosedClass = "key--closed";
         private const string FadedClass = "combo--faded";
         private const string DarkClass = "fade--dark";
         private const string SharedClass = "casting--shared";
@@ -59,6 +60,8 @@ namespace ConceptGames.FourMages
         private string teamUpButton;
         private TeamUpViewModel shownTeamUp;
         private readonly VisualElement boons;
+        private readonly VisualElement boonsCards;
+        private readonly Label boonsTitle;
         private readonly Label boonsSwap;
         private readonly Label[] boonKeys = new Label[BoonOffer.Choices];
         private readonly Label[] talentKeys = new Label[BoonOffer.Choices];
@@ -78,6 +81,9 @@ namespace ConceptGames.FourMages
         private readonly Button restart;
         private readonly IVisualElementScheduledItem comboFade;
         private string practiceHint;
+        private string[] padNames;
+        private bool hasClosedElements;
+        private bool isNameComing;
 
         /// <param name="classes">One per slot.</param>
         public BattleHudView(
@@ -108,7 +114,8 @@ namespace ConceptGames.FourMages
             teamUp = root.Q("teamup");
             teamUpFill = root.Q("teamupFill");
             teamUpText = root.Q<Label>("teamupText");
-            root.Q<Label>("boonsTitle").text = texts.BoonsTitle;
+            boonsCards = boons.Q(className: "boons__row");
+            boonsTitle = root.Q<Label>("boonsTitle");
             boonsSwap = root.Q<Label>("boonsSwap");
             for (int i = 0; i < boonKeys.Length; i++)
             {
@@ -140,6 +147,8 @@ namespace ConceptGames.FourMages
 
         public event Action RestartRequested;
 
+        public bool IsAnnouncing => isNameComing || !combo.ClassListContains(FadedClass);
+
         private bool IsWarrior => classes[ownSlot] == HeroClass.Warrior;
 
         public void Render(in BattleHudViewModel viewModel)
@@ -156,6 +165,12 @@ namespace ConceptGames.FourMages
             else
             {
                 RenderCasting(viewModel.Runes);
+            }
+            bool isFirstRun = !viewModel.Weapons.IsWarrior && viewModel.Runes.ClosedCount > 0;
+            if (hasClosedElements != isFirstRun)
+            {
+                hasClosedElements = isFirstRun;
+                ShowControls();
             }
             RenderBoons(viewModel.Boons);
             shownTeamUp = viewModel.TeamUp;
@@ -177,10 +192,8 @@ namespace ConceptGames.FourMages
             }
             boonsSwap.text = string.Format(texts.BoonsSwap, keys[BoonOffer.Choices].text);
             string start = isPad ? names[names.Length - 1] : texts.RestartKey;
-            string plain = IsWarrior ? warriorTexts.Controls : texts.Controls;
-            string pad = IsWarrior ? warriorTexts.PadControls : texts.PadControls;
-            controls.text = (isPad ? string.Format(pad, names) : plain) +
-                (canChangeClass ? "\n" + warriorTexts.ChangeOf(IsWarrior, isPad) : string.Empty);
+            padNames = names;
+            ShowControls();
             startButton = start;
             teamUpButton = isPad ? names[PointOutButton] : texts.TeamUpKey;
             RenderTeamUp();
@@ -191,6 +204,15 @@ namespace ConceptGames.FourMages
             {
                 subtitle.text = practiceHint;
             }
+        }
+
+        private void ShowControls()
+        {
+            bool isPad = padNames != null;
+            string plain = IsWarrior ? warriorTexts.Controls : hasClosedElements ? texts.FirstControls : texts.Controls;
+            string pad = IsWarrior ? warriorTexts.PadControls : hasClosedElements ? texts.PadFirstControls : texts.PadControls;
+            controls.text = (isPad ? string.Format(pad, padNames) : plain) +
+                (canChangeClass ? "\n" + warriorTexts.ChangeOf(IsWarrior, isPad) : string.Empty);
         }
 
         /// <param name="playerNames">One per slot. Null alone; null in it for a mage that the computer plays.</param>
@@ -221,8 +243,21 @@ namespace ConceptGames.FourMages
             comboCredits.text = texts.TeamUpCredits;
             // First you see the spell come down, then its name
             combo.AddToClassList(FadedClass);
-            combo.schedule.Execute(() => combo.RemoveFromClassList(FadedClass)).ExecuteLater(ComboMilliseconds / 2);
+            isNameComing = true;
+            combo.schedule.Execute(() =>
+            {
+                isNameComing = false;
+                combo.RemoveFromClassList(FadedClass);
+            }).ExecuteLater(ComboMilliseconds / 2);
             comboFade.ExecuteLater(ComboMilliseconds * 2);
+        }
+
+        public void AnnounceElement(Element opened)
+        {
+            comboTitle.text = spells.NameOf(RecipeRules.Single(opened));
+            comboCredits.text = string.Format(texts.ElementOpened, keys[(int)opened].text);
+            combo.RemoveFromClassList(FadedClass);
+            comboFade.ExecuteLater(ComboMilliseconds * 3);
         }
 
         public void AnnounceFound(SpellKind secret, int foundCount)
@@ -303,7 +338,9 @@ namespace ConceptGames.FourMages
             }
             for (int i = 0; i < nextSpells.Length; i++)
             {
-                nextSpells[i].text = ShortNameOf(typed.After((Element)i));
+                bool isClosed = i >= FloorRun.ElementCount - typed.ClosedCount;
+                nextSpells[i].parent.EnableInClassList(ClosedClass, isClosed);
+                nextSpells[i].text = isClosed ? string.Empty : ShortNameOf(typed.After((Element)i));
             }
             LightUp(typed.Count, typed[0], typed[1], typed[2]);
             casting.EnableInClassList(SharedClass, typed.HasFriend);
@@ -361,14 +398,22 @@ namespace ConceptGames.FourMages
 
         private void RenderBoons(in BoonsViewModel viewModel)
         {
-            boons.EnableInClassList(HiddenClass, !viewModel.IsOpen);
+            bool isShown = viewModel.IsOpen || viewModel.IsWaiting;
+            boons.EnableInClassList(HiddenClass, !isShown);
+            boonsCards.EnableInClassList(HiddenClass, !viewModel.IsOpen);
+            boonsSwap.EnableInClassList(HiddenClass, !viewModel.CanSwap);
+            boonsTitle.text = !viewModel.IsWaiting
+                ? texts.BoonsTitle
+                : string.Format(viewModel.IsOpen ? texts.BoonsHurry : texts.BoonsWaiting, viewModel.SecondsLeft);
+            if (isShown)
+            {
+                // It lies in the same place. The same keys choose now, and no fight begins before everybody has chosen
+                casting.AddToClassList(HiddenClass);
+            }
             if (!viewModel.IsOpen)
             {
                 return;
             }
-            // The same keys choose now, so what they would cast is not true for the moment
-            casting.AddToClassList(HiddenClass);
-            boonsSwap.EnableInClassList(HiddenClass, !viewModel.CanSwap);
             for (int i = 0; i < boonTitles.Length; i++)
             {
                 boonTitles[i].text = viewModel[i].title;

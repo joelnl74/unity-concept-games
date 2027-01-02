@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -115,10 +116,60 @@ namespace ConceptGames.FourMages.Tests
             Assert.AreEqual(1, view.Renders);
         }
 
+        [Test]
+        public void AnnounceElement_AfterTheFirstFight_WaitsForTheUpgradeAndForAnotherName()
+        {
+            FloorSettings floor = FloorTests.MakeFloor(new SpawnGroup { points = new[] { new Vector2(5f, 4f) }, skeletons = 1 });
+            floor.OpenElements = 1;
+            floor.Encounters[0].offersBoon = true;
+            floor.BoonWaitSeconds = 15f;
+            floor.Boons = Array.ConvertAll(
+                new[] { BoonKind.WalkingSpeed, BoonKind.CastingSpeed, BoonKind.DodgeWait }, kind => new BoonSettings { kind = kind, share = 0.1f });
+            Battle battle = TestFight.Create(floor, new[] { 0 }, new HeroProgress(1, 0, true));
+            var view = new FakeView();
+            using var presenter = new BattleHudPresenter(battle, view, 0);
+            battle.Mages[0].Place(new Vector2(5f, 0f));
+            TestFight.Wait(battle, 1f);
+            battle.Crowd.BeatAll();
+            TestFight.Wait(battle, 0.5f);
+            Assert.IsTrue(battle.Floor.Boons[0].IsOpen);
+            Assert.IsNull(view.Opened, "The same key chooses an upgrade now");
+
+            view.IsAnnouncing = true;
+            TestFight.Tick(battle, 0, new MageCommand { Rune = Element.Fire });
+            TestFight.Wait(battle, 0.1f);
+            Assert.IsFalse(battle.Floor.Boons[0].IsOpen);
+            Assert.IsNull(view.Opened);
+
+            view.IsAnnouncing = false;
+            TestFight.Wait(battle, 0.1f);
+            Assert.AreEqual(Element.Water, view.Opened);
+        }
+
+        [Test]
+        public void AnnounceElement_TwoAtOnce_NamesBoth()
+        {
+            FloorSettings floor = FloorTests.MakeFloor(new SpawnGroup { points = new[] { new Vector2(5f, 4f) }, skeletons = 1 });
+            floor.OpenElements = 1;
+            FloorEncounter first = floor.Encounters[0];
+            floor.Encounters = new[] { first, new FloorEncounter { zone = new Rect(-9f, -5f, 8f, 10f), groups = first.groups } };
+            Battle battle = TestFight.Create(floor, new[] { 0 }, new HeroProgress(1, 0, true));
+            var view = new FakeView();
+            using var presenter = new BattleHudPresenter(battle, view, 0);
+            TestFight.Wait(battle, 0.5f);
+            battle.Mages[0].Place(new Vector2(5f, 0f));
+            TestFight.Wait(battle, 0.5f);
+            battle.Crowd.BeatAll();
+            TestFight.Wait(battle, 0.1f);
+
+            CollectionAssert.AreEqual(new[] { Element.Water, Element.Storm }, view.AllOpened);
+        }
+
         private sealed class FakeView : IBattleHudView
         {
             public event Action RestartRequested { add { } remove { } }
 
+            public bool IsAnnouncing { get; set; }
             public int Renders { get; private set; }
             public int Announcements { get; private set; }
             public ComboViewModel LastCombo { get; private set; }
@@ -135,6 +186,16 @@ namespace ConceptGames.FourMages.Tests
 
             public void AnnounceTeamUp(SpellKind spell)
             {
+            }
+
+            public Element? Opened { get; private set; }
+
+            public List<Element> AllOpened { get; } = new List<Element>();
+
+            public void AnnounceElement(Element opened)
+            {
+                Opened = opened;
+                AllOpened.Add(opened);
             }
 
             public void AnnounceFound(SpellKind secret, int foundCount)

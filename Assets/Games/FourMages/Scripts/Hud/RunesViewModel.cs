@@ -11,8 +11,15 @@ namespace ConceptGames.FourMages
         /// <summary>A bit for every hidden spell that cannot be cast yet.</summary>
         private readonly int resting;
 
-        public RunesViewModel(Mage mage, in SpellRecipe spell, in SpellRecipe foreseen, int friendSlot)
+        /// <summary>Nothing typed yet.</summary>
+        public RunesViewModel(int closedCount) : this()
         {
+            ClosedCount = closedCount;
+        }
+
+        public RunesViewModel(Mage mage, in SpellRecipe spell, in SpellRecipe foreseen, int friendSlot, int closedCount = 0)
+        {
+            ClosedCount = closedCount;
             Count = mage.RuneCount;
             first = mage.RuneAt(0);
             second = mage.RuneAt(1);
@@ -26,6 +33,9 @@ namespace ConceptGames.FourMages
                 resting |= mage.IsResting(SpellKind.Pressure + i) ? 1 << i : 0;
             }
         }
+
+        /// <summary>How many of the last elements do not work yet.</summary>
+        public int ClosedCount { get; }
 
         /// <summary>0 to 3.</summary>
         public int Count { get; }
@@ -66,13 +76,13 @@ namespace ConceptGames.FourMages
 
         public bool Equals(RunesViewModel other)
         {
-            return Count == other.Count && first == other.first && second == other.second && third == other.third &&
+            return Count == other.Count && ClosedCount == other.ClosedCount && first == other.first && second == other.second && third == other.third &&
                 resting == other.resting && Spell.Spell == other.Spell.Spell && FriendSlot == other.FriendSlot && Foreseen.Spell == other.Foreseen.Spell &&
                 Foreseen.IsCharged == other.Foreseen.IsCharged;
         }
 
         public override bool Equals(object obj) => obj is RunesViewModel other && Equals(other);
 
-        public override int GetHashCode() => HashCode.Combine(Count, first, second, third, FriendSlot, Foreseen.Spell);
+        public override int GetHashCode() => HashCode.Combine(Count, first, second, third, FriendSlot, Foreseen.Spell, ClosedCount);
     }
 }

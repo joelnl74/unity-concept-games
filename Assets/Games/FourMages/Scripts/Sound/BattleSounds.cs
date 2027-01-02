@@ -102,6 +102,9 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.MageRevived:
                     PlayForMage(SoundKind.MageRevived, happened.Slot);
                     break;
+                case BattleEventKind.BoonTaken when happened.Slot != ownSlot:
+                    // The friends choose all at once
+                    break;
                 case BattleEventKind.BoonTaken:
                     PlayForMage(SoundKind.MageRevived, ownSlot);
                     break;

@@ -11,6 +11,9 @@ namespace ConceptGames.FourMages
         private readonly FoundSpells found;
         private BattleHudViewModel shown;
 
+        /// <summary>As far as the player was told.</summary>
+        private int closedElements;
+
         public BattleHudPresenter(Battle battle, IBattleHudView view, int ownSlot, FoundSpells found = null)
         {
             this.battle = battle;
@@ -20,6 +23,7 @@ namespace ConceptGames.FourMages
             battle.Changed += OnBattleChanged;
             view.RestartRequested += OnRestartRequested;
             shown = BattleHudViewModelMapper.Map(battle, ownSlot);
+            closedElements = shown.Runes.ClosedCount;
             view.Render(shown);
         }
 
@@ -39,6 +43,7 @@ namespace ConceptGames.FourMages
             {
                 view.AnnounceFound(made, found.Count);
             }
+            TryAnnounceElement();
         }
 
         /// <param name="announces">False: something rarer than a combo takes that place on the screen.</param>
@@ -68,6 +73,24 @@ namespace ConceptGames.FourMages
             {
                 view.ShowResults(battle.Phase == BattlePhase.Won, BattleHudViewModelMapper.MapResults(battle.Score, ownSlot));
             }
+        }
+
+        /// <summary>It says which key to press, so it waits while that key chooses an upgrade.</summary>
+        private void TryAnnounceElement()
+        {
+            int closed = shown.Runes.ClosedCount;
+            if (closed >= closedElements)
+            {
+                closedElements = closed;
+                return;
+            }
+            if (shown.Boons.IsOpen || view.IsAnnouncing)
+            {
+                return;
+            }
+            // Two fights won at once open two: one after the other
+            closedElements--;
+            view.AnnounceElement((Element)(FloorRun.ElementCount - closedElements - 1));
         }
 
         /// <summary>What you cast, what the floor made of it, and what came out of a mark that you finished.</summary>
