@@ -167,3 +167,5 @@ A low number for heroes, enemies or the boss is no permission to redraw them: Jo
 ## Figures redrawn after our own references (2 January 2027)
 
 Boss, brute, archer, skeleton, the four mages, warrior, runner and bomber are redrawn. Nothing goes into the game before the project owner has seen it. Scores, blind results, pictures and what is still wrong: `review/models/README.md`. None reaches 90. Rebuild with `pipeline/models.py` and `pipeline/mages.py`, check with `figurecheck.py` and `magecheck.py`. The warrior comes from `pipeline/warrior.py`, runner and bomber from `pipeline/critters.py` (it needs small frames that are not in the repository).
+
+Newer versions of skeleton, runner, bomber, warrior and mages, and two versions of the boss without the flame, wait for judgement in `candidates/README.md`. They are not in use.

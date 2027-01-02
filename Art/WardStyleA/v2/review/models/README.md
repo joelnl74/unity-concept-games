@@ -63,3 +63,7 @@ Names, sizes, frame order and pivots are as before. `Boss.png` was already 2080 
 Rebuild: `python pipeline/models.py <out>` (boss, brute, archer, skeleton) and `python pipeline/mages.py <out>`, `python pipeline/critters.py <out>` (runner, bomber) and `python pipeline/warrior.py <out>`; check with `pipeline/figurecheck.py` and `pipeline/magecheck.py`. Poses are in `figures/models/`.
 The `.aseprite` files of the mages, `Art/WardStyleA/pipeline/build.py` and `pipeline/skeleton.py` still hold the older drawings. Running those two scripts brings the old figures back.
 Boss, brute and archer go back to the package. The project owner confirmed on 2 January 2027 that it was made with ChatGPT; it is still undecided whether its source pictures may be published.
+
+## Candidates
+
+Newer, unjudged versions are in [`v2/candidates`](../../candidates/README.md). The scores on this page do not apply to them.
