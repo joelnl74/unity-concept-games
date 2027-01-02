@@ -10,10 +10,13 @@ The task list says what is open and how far it is. This page says who may change
 | **Combining**: Four Mages: combine and build, after playtest 9 | `claude/project-thread-n7cgl6` | The combined version, game code, config, scenes, all tests, video, release text, and from playtest 11 on the public builds. Merges the other branches, one at a time. Only this thread pushes here |
 | Review all Four Mages art and effects | `claude/project-thread-jmkop5`, from `claude/project-thread-k7cb6h` | The review is done; stays the check for new pictures. `Art/WardStyleA`: floors, effects, figures, interface pictures, and their scripts |
 | Four Mages: three and four players online (NET4) | its own | `Assets/Games/FourMages/Online`, first the automatic second try for a guest who comes back. Its tests of playtest 10 with four windows are done. Took this part over from "Add multiplayer to Four Mages", which has ended |
-| Every figure at least 90 (MODELS) | its own, from the art branch | The figures in `Art/WardStyleA`: brute, archer, boss, mages, and the warrior last. Nothing goes into the game before the owner has seen it. Draws only, so it can run beside the code threads; the combining thread puts new sheets in |
+| Four Mages: gold frame HUD, after readable fights (HUD) | its own | The end screen and the room name in the gold frame: `BattleHud.uxml` and `.uss`, and their views |
+| Four Mages: new fights and rewards in level 1 (REWARDS) | its own | Own upgrade per player, one new upgrade per element, different fights per run, elements that open one by one. Touches `Battle.cs`, `EnemyCrowd.cs` and the upgrade cards in the HUD, so it agrees on the HUD files with the HUD thread first |
+| Four Mages: design and plan the town (HUB) | its own | Only `Docs/FourMages/TOWN.md` and a tab in the design plan. Changes no code. Also says what SAVE has to do |
+| Every figure at least 90 (MODELS) | `claude/project-thread-models-fm`, from the art branch | The figures in `Art/WardStyleA`: brute, archer, boss, mages, and the warrior last. Nothing goes into the game before the owner has seen it. Draws only, so it can run beside the code threads; the combining thread puts new sheets in |
 | Organize Four Mages like Orangutan | `claude/project-thread-5g3s10` | This folder, `.claude/agents/mages-*`, `.claude/skills/mages-*` |
 
-Playtest 12 is public, with the second part of READ and all of EFFECTS. Playtest 13 gets the second try for a guest. HUD can start now: it changes the same look and HUD code as READ.
+Playtest 12 is public, with the second part of READ and all of EFFECTS. Playtest 13 gets the second try for a guest. HUD, REWARDS and HUB started on 2 January. HUD is merged before REWARDS when both are ready, because it is smaller.
 
 READ is merged and its thread is done; where to tune it stands in [HANDOFF](HANDOFF.md), under "How a crowded fight stays readable". EFFECTS (all spells drawn closer to our reference art) belongs to the art review thread and is finished.
 
