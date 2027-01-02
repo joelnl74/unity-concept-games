@@ -1,0 +1,165 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Template name="SpellsPage" src="SpellsPage.uxml" />
+    <Style src="BattleHud.uss" />
+    <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <ui:VisualElement name="fade" class="fade" picking-mode="Ignore" />
+        <ui:VisualElement class="party" picking-mode="Ignore">
+            <ui:VisualElement name="mage0" class="mage">
+                <ui:VisualElement name="portrait" class="mage__portrait" />
+                <ui:VisualElement class="mage__info">
+                    <ui:VisualElement class="mage__head">
+                        <ui:Label name="name" class="mage__name" />
+                        <ui:VisualElement name="attuned" class="shape shape--small" />
+                        <ui:Label name="state" class="mage__state" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="mage__bar">
+                        <ui:VisualElement name="fill" class="mage__fill" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="mage1" class="mage">
+                <ui:VisualElement name="portrait" class="mage__portrait" />
+                <ui:VisualElement class="mage__info">
+                    <ui:VisualElement class="mage__head">
+                        <ui:Label name="name" class="mage__name" />
+                        <ui:VisualElement name="attuned" class="shape shape--small" />
+                        <ui:Label name="state" class="mage__state" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="mage__bar">
+                        <ui:VisualElement name="fill" class="mage__fill" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="mage2" class="mage">
+                <ui:VisualElement name="portrait" class="mage__portrait" />
+                <ui:VisualElement class="mage__info">
+                    <ui:VisualElement class="mage__head">
+                        <ui:Label name="name" class="mage__name" />
+                        <ui:VisualElement name="attuned" class="shape shape--small" />
+                        <ui:Label name="state" class="mage__state" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="mage__bar">
+                        <ui:VisualElement name="fill" class="mage__fill" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="mage3" class="mage">
+                <ui:VisualElement name="portrait" class="mage__portrait" />
+                <ui:VisualElement class="mage__info">
+                    <ui:VisualElement class="mage__head">
+                        <ui:Label name="name" class="mage__name" />
+                        <ui:VisualElement name="attuned" class="shape shape--small" />
+                        <ui:Label name="state" class="mage__state" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="mage__bar">
+                        <ui:VisualElement name="fill" class="mage__fill" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="teamup" class="teamup is-hidden" picking-mode="Ignore">
+                <ui:Label name="teamupText" class="teamup__text" />
+                <ui:VisualElement class="mage__bar">
+                    <ui:VisualElement name="teamupFill" class="mage__fill teamup__fill" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="top" class="top" picking-mode="Ignore">
+            <ui:Label name="title" class="top__title" />
+            <ui:Label name="subtitle" class="top__subtitle" />
+        </ui:VisualElement>
+        <ui:VisualElement name="boss" class="boss is-hidden" picking-mode="Ignore">
+            <ui:Label name="bossName" class="boss__name" />
+            <ui:VisualElement class="boss__bar">
+                <ui:VisualElement name="bossFill" class="boss__fill" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="combo" class="combo combo--faded" picking-mode="Ignore">
+            <ui:Label name="comboTitle" class="combo__title" />
+            <ui:Label name="comboCredits" class="combo__credits" />
+        </ui:VisualElement>
+        <ui:Label name="controls" class="controls" picking-mode="Ignore" />
+        <ui:VisualElement name="casting" class="casting" picking-mode="Ignore">
+            <ui:Label name="spellName" class="casting__spell" />
+            <ui:VisualElement class="casting__keys">
+                <ui:VisualElement name="key0" class="key">
+                    <ui:Label name="next" class="key__next" />
+                    <ui:VisualElement class="key__frame"><ui:VisualElement name="shape" class="shape" /></ui:VisualElement>
+                    <ui:Label name="key" class="key__label" />
+                </ui:VisualElement>
+                <ui:VisualElement name="key1" class="key">
+                    <ui:Label name="next" class="key__next" />
+                    <ui:VisualElement class="key__frame"><ui:VisualElement name="shape" class="shape" /></ui:VisualElement>
+                    <ui:Label name="key" class="key__label" />
+                </ui:VisualElement>
+                <ui:VisualElement class="casting__runes">
+                    <ui:VisualElement class="slot"><ui:VisualElement name="rune0" class="shape" /></ui:VisualElement>
+                    <ui:VisualElement class="slot-link" />
+                    <ui:VisualElement class="slot"><ui:VisualElement name="rune1" class="shape" /></ui:VisualElement>
+                    <ui:VisualElement class="slot-link" />
+                    <ui:VisualElement class="slot"><ui:VisualElement name="rune2" class="shape" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="key2" class="key">
+                    <ui:Label name="next" class="key__next" />
+                    <ui:VisualElement class="key__frame"><ui:VisualElement name="shape" class="shape" /></ui:VisualElement>
+                    <ui:Label name="key" class="key__label" />
+                </ui:VisualElement>
+                <ui:VisualElement name="key3" class="key">
+                    <ui:Label name="next" class="key__next" />
+                    <ui:VisualElement class="key__frame"><ui:VisualElement name="shape" class="shape" /></ui:VisualElement>
+                    <ui:Label name="key" class="key__label" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="boons" class="boons is-hidden" picking-mode="Ignore">
+            <ui:Label name="boonsTitle" class="boons__title" />
+            <ui:VisualElement class="boons__row">
+                <ui:VisualElement name="boon0" class="boon">
+                    <ui:Label name="key" class="boon__key" />
+                    <ui:Label name="title" class="boon__title" />
+                    <ui:Label name="text" class="boon__text" />
+                </ui:VisualElement>
+                <ui:VisualElement name="boon1" class="boon">
+                    <ui:Label name="key" class="boon__key" />
+                    <ui:Label name="title" class="boon__title" />
+                    <ui:Label name="text" class="boon__text" />
+                </ui:VisualElement>
+                <ui:VisualElement name="boon2" class="boon">
+                    <ui:Label name="key" class="boon__key" />
+                    <ui:Label name="title" class="boon__title" />
+                    <ui:Label name="text" class="boon__text" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="boonsSwap" class="boons__swap" />
+        </ui:VisualElement>
+        <ui:VisualElement name="results" class="results is-hidden">
+            <ui:VisualElement class="results__panel">
+                <ui:Label name="resultsTitle" class="results__title" />
+                <ui:Label name="resultsText" class="results__text" />
+                <ui:VisualElement name="progress" class="progress is-hidden">
+                    <ui:Label name="level" class="progress__level" />
+                    <ui:Label name="next" class="progress__next" />
+                    <ui:Label name="choose" class="progress__next" />
+                    <ui:VisualElement class="progress__talents">
+                        <ui:Button name="talent0" class="talent">
+                            <ui:Label name="key" class="boon__key" picking-mode="Ignore" />
+                            <ui:Label name="title" class="talent__title" picking-mode="Ignore" />
+                            <ui:Label name="text" class="talent__text" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="talent1" class="talent">
+                            <ui:Label name="key" class="boon__key" picking-mode="Ignore" />
+                            <ui:Label name="title" class="talent__title" picking-mode="Ignore" />
+                            <ui:Label name="text" class="talent__text" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="talent2" class="talent">
+                            <ui:Label name="key" class="boon__key" picking-mode="Ignore" />
+                            <ui:Label name="title" class="talent__title" picking-mode="Ignore" />
+                            <ui:Label name="text" class="talent__text" picking-mode="Ignore" />
+                        </ui:Button>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="restart" class="results__button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Instance template="SpellsPage" class="spells-page" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

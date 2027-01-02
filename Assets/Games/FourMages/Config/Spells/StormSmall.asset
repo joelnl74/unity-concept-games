@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a3377c4f6d61d24ea2e9735a27e195c, type: 3}
+  m_Name: StormSmall
+  m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.SpellDefinition
+  id: spell.stormsmall
+  displayName: Spark
+  kind: 2
+  damage: 11
+  radius: 1.1
+  aroundRadius: 2.4
+  push: 2
+  range: 12
+  flightSpeed: 34
+  fliesOver: 0
+  chainJumps: 0
+  chainRange: 3.5
+  zone: 0
+  zoneSeconds: 4
+  zoneDamagePerSecond: 0
+  zoneSpeedShare: 1

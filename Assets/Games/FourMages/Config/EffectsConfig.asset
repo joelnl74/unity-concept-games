@@ -1,0 +1,194 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e44a646c4a0ab6d4e868bdb887364d67, type: 3}
+  m_Name: EffectsConfig
+  m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.EffectsConfig
+  elements:
+  - landing:
+    - kind: 0
+      count: 2
+      speed: 7
+    - kind: 5
+      count: 1
+      speed: 1.6
+    casting:
+      kind: 0
+      count: 2
+      speed: 3
+    trail:
+      kind: 0
+      count: 1
+      speed: 0.8
+    trailsPerSecond: 45
+    flash:
+      colour: {r: 1, g: 0.5411765, b: 0.23529412, a: 1}
+      reach: 2.4
+      strength: 0.8
+      seconds: 0.35
+  - landing:
+    - kind: 1
+      count: 8
+      speed: 6
+    casting:
+      kind: 1
+      count: 6
+      speed: 2.5
+    trail:
+      kind: 1
+      count: 1
+      speed: 0.8
+    trailsPerSecond: 40
+    flash:
+      colour: {r: 0.3529412, g: 0.7058824, b: 1, a: 1}
+      reach: 2
+      strength: 0.5
+      seconds: 0.3
+  - landing:
+    - kind: 2
+      count: 7
+      speed: 9
+    casting:
+      kind: 2
+      count: 5
+      speed: 4
+    trail:
+      kind: 2
+      count: 1
+      speed: 1.2
+    trailsPerSecond: 35
+    flash:
+      colour: {r: 0.78039217, g: 0.60784316, b: 1, a: 1}
+      reach: 2.5
+      strength: 0.8
+      seconds: 0.22
+  - landing:
+    - kind: 3
+      count: 4
+      speed: 5.5
+    - kind: 5
+      count: 1
+      speed: 2.2
+    casting:
+      kind: 3
+      count: 3
+      speed: 2.5
+    trail:
+      kind: 5
+      count: 1
+      speed: 0.3
+    trailsPerSecond: 16
+    flash:
+      colour: {r: 0.72156864, g: 0.84705883, b: 0.47058824, a: 1}
+      reach: 1.8
+      strength: 0.35
+      seconds: 0.25
+  zones:
+  - rising:
+      kind: 6
+      count: 1
+      speed: 0.5
+    perSecond: 0.9
+    lightColour: {r: 0.7490196, g: 0.8784314, b: 1, a: 1}
+    lightStrength: 0.3
+  - rising:
+      kind: 0
+      count: 1
+      speed: 0.6
+    perSecond: 1.6
+    lightColour: {r: 1, g: 0.3529412, b: 0.11764706, a: 1}
+    lightStrength: 0.8
+  - rising:
+      kind: 5
+      count: 1
+      speed: 0.15
+    perSecond: 0.2
+    lightColour: {r: 0.5411765, g: 0.4392157, b: 0.3137255, a: 1}
+    lightStrength: 0
+  - rising:
+      kind: 1
+      count: 1
+      speed: 0.3
+    perSecond: 1.2
+    lightColour: {r: 0.627451, g: 0.4392157, b: 1, a: 1}
+    lightStrength: 0.7
+  - rising:
+      kind: 6
+      count: 1
+      speed: 0.5
+    perSecond: 0.1
+    lightColour: {r: 0.78431374, g: 0.6901961, b: 0.4392157, a: 1}
+    lightStrength: 0.25
+  secrets: {fileID: 11400000, guid: 0195135e7058581409769121c8489dda, type: 2}
+  overBossShare: 0.4
+  landingShare: 0.3
+  comboBurst:
+    kind: 7
+    count: 3
+    speed: 8
+  comboSparklesPerMetre: 1.5
+  comboFlash:
+    colour: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
+    reach: 2.2
+    strength: 0.4
+    seconds: 0.5
+  death:
+  - kind: 4
+    count: 3
+    speed: 4
+  - kind: 5
+    count: 1
+    speed: 1.2
+  step:
+    kind: 5
+    count: 1
+    speed: 0.4
+  stepsPerSecond: 5
+  dodgePuffsPerSecond: 45
+  blink:
+    kind: 7
+    count: 12
+    speed: 3.5
+  blinkTrail:
+    kind: 7
+    count: 1
+    speed: 0.6
+  blinkTrailsPerSecond: 60
+  blinkFlash:
+    colour: {r: 1, g: 1, b: 1, a: 1}
+    reach: 3
+    strength: 0.9
+    seconds: 0.3
+  hurt:
+    kind: 7
+    count: 8
+    speed: 5
+  fallen:
+    kind: 7
+    count: 20
+    speed: 6
+  revived:
+    kind: 7
+    count: 26
+    speed: 4
+  revivedFlash:
+    colour: {r: 1, g: 0.8392157, b: 0.40784314, a: 1}
+    reach: 6
+    strength: 1.6
+    seconds: 0.9
+  won:
+    kind: 7
+    count: 30
+    speed: 5
+  gold: {r: 1, g: 0.84, b: 0.4, a: 1}
+  friendsShare: 0.5
+  shakePerMetre: 0.05
+  hurtShake: 0.25

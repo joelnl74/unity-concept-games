@@ -1,0 +1,547 @@
+.hud {
+    flex-grow: 1;
+    color: rgb(226, 224, 236);
+    -unity-font-definition: url("Fonts/Jersey10-Regular.ttf");
+    font-size: 30px;
+}
+
+.fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgb(12, 11, 20);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.35s;
+}
+
+.fade--dark {
+    opacity: 1;
+}
+
+.boss {
+    position: absolute;
+    top: 6px;
+    left: 40px;
+    right: 0;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    text-shadow: 2px 2px 0 rgb(12, 11, 20);
+}
+
+.boss__name {
+    -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
+    color: rgb(255, 226, 150);
+    font-size: 44px;
+    height: 45px;
+    padding: 0 12px;
+    margin-right: 6px;
+    -unity-text-align: middle-center;
+    background-color: rgba(12, 11, 20, 0.8);
+}
+
+.boss__bar {
+    width: 846px;
+    height: 45px;
+    padding: 15px 45px;
+    background-image: url("../Art/HudBossBar.png");
+}
+
+.boss__fill {
+    height: 100%;
+    background-image: url("../Art/HudFill.png");
+    -unity-background-image-tint-color: rgb(206, 62, 58);
+    transition-property: width;
+    transition-duration: 0.15s;
+}
+
+.party,
+.controls,
+.boon,
+.results__panel {
+    background-image: url("../Art/HudFrame.png");
+    -unity-slice-left: 8;
+    -unity-slice-right: 8;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
+    -unity-slice-scale: 3px;
+}
+
+.is-hidden {
+    display: none;
+}
+
+.party {
+    position: absolute;
+    left: 16px;
+    top: 14px;
+    width: 366px;
+    padding: 18px 22px 10px 18px;
+}
+
+/* The meter for the big spell of the party, under the list */
+.teamup {
+    margin: 2px 0 8px 0;
+}
+
+.teamup__text {
+    padding: 0;
+    margin: 0 0 2px 0;
+    color: rgb(196, 190, 214);
+}
+
+.teamup__fill {
+    -unity-background-image-tint-color: rgb(150, 132, 92);
+}
+
+.teamup--ready .teamup__text {
+    color: rgb(255, 214, 120);
+}
+
+.teamup--ready .teamup__fill {
+    -unity-background-image-tint-color: rgb(255, 206, 92);
+}
+
+.mage {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.mage__portrait {
+    width: 72px;
+    height: 60px;
+    margin-right: 10px;
+}
+
+.mage__info {
+    flex-grow: 1;
+}
+
+.mage--down .mage__portrait {
+    opacity: 0.35;
+}
+
+.mage__head {
+    flex-direction: row;
+    align-items: center;
+    text-shadow: 2px 2px 0 rgb(12, 11, 20);
+}
+
+.mage__name {
+    padding: 0;
+    margin-right: 10px;
+}
+
+.mage__state {
+    font-size: 24px;
+    padding: 0;
+}
+
+.mage__bar {
+    height: 24px;
+    margin-top: 2px;
+    padding: 6px;
+    background-image: url("../Art/HudBar.png");
+    -unity-slice-left: 3;
+    -unity-slice-right: 3;
+    -unity-slice-top: 3;
+    -unity-slice-bottom: 3;
+    -unity-slice-scale: 3px;
+}
+
+.mage__fill {
+    height: 100%;
+    background-image: url("../Art/HudFill.png");
+    transition-property: width;
+    transition-duration: 0.15s;
+}
+
+.top {
+    position: absolute;
+    top: 14px;
+    left: 400px;
+    right: 400px;
+    align-items: center;
+    -unity-text-align: upper-center;
+    text-shadow: 2px 2px 0 rgb(12, 11, 20);
+}
+
+.top--side {
+    left: auto;
+    right: 16px;
+    padding: 4px 16px;
+    background-color: rgba(14, 12, 24, 0.88);
+    align-items: flex-end;
+    -unity-text-align: upper-right;
+}
+
+/* Somebody waits at the stairs: readable over bright walls */
+.top--gather {
+    left: auto;
+    right: auto;
+    align-self: center;
+    padding: 6px 28px 10px 28px;
+    background-color: rgba(14, 12, 24, 0.88);
+}
+
+/* Nobody needs the spells on the way to a door, so the text takes their place */
+.top--low {
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: 24px;
+    align-self: center;
+    padding: 10px 36px 14px 36px;
+    background-color: rgba(14, 12, 24, 0.88);
+}
+
+.results__title {
+    -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
+}
+
+.top__title {
+    -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
+    color: rgb(255, 226, 150);
+    font-size: 44px;
+    padding: 0;
+}
+
+.top__subtitle {
+    white-space: normal;
+    font-size: 28px;
+    padding: 0;
+    color: rgb(200, 198, 214);
+}
+
+.combo {
+    position: absolute;
+    bottom: 148px;
+    height: 57px;
+    align-self: center;
+    padding: 0 60px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    text-shadow: 2px 2px 0 rgb(12, 11, 20);
+    transition-property: opacity;
+    transition-duration: 0.25s;
+    background-image: url("../Art/HudTitle.png");
+    -unity-slice-left: 18;
+    -unity-slice-right: 18;
+    -unity-slice-top: 0;
+    -unity-slice-bottom: 0;
+    -unity-slice-scale: 3px;
+}
+
+.combo--faded {
+    opacity: 0;
+}
+
+.combo__title {
+    -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
+    font-size: 42px;
+    color: rgb(255, 255, 255);
+    padding: 0;
+}
+
+.spells-page {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.shape {
+    width: 48px;
+    height: 48px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.shape--small {
+    width: 24px;
+    height: 24px;
+    margin-right: 6px;
+}
+
+.controls {
+    position: absolute;
+    left: 20px;
+    bottom: 190px;
+    padding: 26px 32px;
+}
+
+.casting--faded {
+    opacity: 0.4;
+}
+
+.casting {
+    transition-property: opacity;
+    transition-duration: 0.15s;
+    position: absolute;
+    bottom: 2px;
+    left: 0;
+    right: 0;
+    align-items: center;
+}
+
+.casting__spell {
+    height: 34px;
+    font-size: 28px;
+    margin-bottom: -40px;
+    text-shadow: 2px 2px 0 rgb(12, 11, 20);
+}
+
+.casting__runes {
+    flex-direction: row;
+    margin: 0 14px 30px 14px;
+}
+
+.slot {
+    width: 66px;
+    height: 66px;
+    align-items: center;
+    justify-content: center;
+    background-image: url("../Art/HudSlot.png");
+}
+
+.casting__spell--on {
+    background-color: rgba(14, 12, 24, 0.8);
+}
+
+.casting__keys {
+    padding: 4px 20px 4px 20px;
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.key {
+    width: 176px;
+    align-items: center;
+    text-shadow: 2px 2px 0 rgb(12, 11, 20);
+}
+
+.key__frame {
+    width: 78px;
+    height: 78px;
+    align-items: center;
+    justify-content: center;
+    background-image: url("../Art/HudKey.png");
+}
+
+.key--on .key__frame {
+    background-image: url("../Art/HudKeyOn.png");
+}
+
+.key__label {
+    min-width: 45px;
+    height: 39px;
+    margin-top: -12px;
+    padding: 0 12px;
+    -unity-text-align: middle-center;
+    background-image: url("../Art/HudKeyCap.png");
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 3px;
+}
+
+.key__next {
+    font-size: 26px;
+    padding: 0 8px;
+    margin-bottom: 4px;
+    color: rgb(232, 230, 242);
+    background-color: rgba(14, 12, 24, 0.8);
+}
+
+.slot-link {
+    width: 27px;
+    height: 21px;
+    align-self: center;
+    background-image: url("../Art/HudLink.png");
+}
+
+.slot--on,
+.casting--shared .slot {
+    background-image: url("../Art/HudSlotReady.png");
+}
+
+.casting--shared .casting__spell {
+    color: rgb(255, 226, 150);
+}
+
+.key .shape {
+    width: 48px;
+    height: 48px;
+}
+
+.results {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(10, 9, 16, 0.7);
+}
+
+.results__panel {
+    padding: 48px 64px;
+    align-items: center;
+}
+
+.progress {
+    align-items: center;
+    margin-top: 18px;
+}
+
+.progress__level {
+    font-size: 36px;
+    color: rgb(255, 226, 150);
+}
+
+.progress__next {
+    font-size: 26px;
+}
+
+.progress__talents {
+    flex-direction: row;
+    margin-top: 12px;
+}
+
+.talent {
+    width: 330px;
+    height: 216px;
+    align-items: center;
+    margin: 0 10px;
+    padding: 18px 20px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/HudFrame.png");
+    -unity-slice-left: 8;
+    -unity-slice-right: 8;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
+    -unity-slice-scale: 3px;
+    color: rgb(226, 222, 238);
+}
+
+.talent:hover,
+.talent:focus {
+    -unity-background-image-tint-color: rgb(255, 224, 140);
+}
+
+.talent:disabled {
+    opacity: 0.55;
+}
+
+.talent--learned:disabled {
+    opacity: 1;
+}
+
+.talent__title {
+    font-size: 30px;
+    color: rgb(255, 226, 150);
+    padding: 0;
+    margin: 0 0 6px 0;
+}
+
+.talent__text {
+    font-size: 24px;
+    white-space: normal;
+    padding: 0;
+    margin: 0;
+}
+
+.results__title {
+    font-size: 72px;
+    margin-bottom: 18px;
+}
+
+.results__text {
+    font-size: 32px;
+    white-space: normal;
+}
+
+.results__panel .results__button {
+    margin-top: 26px;
+    padding: 12px 32px;
+    font-size: 34px;
+    color: rgb(30, 28, 42);
+    background-color: rgb(255, 241, 184);
+    border-width: 0;
+    border-radius: 0;
+}
+
+.results__panel .results__button:hover {
+    background-color: rgb(255, 255, 255);
+}
+
+.boons {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 48px;
+    align-items: center;
+    text-shadow: 2px 2px 0 rgb(12, 11, 20);
+}
+
+.boons__title {
+    -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
+    font-size: 40px;
+    color: rgb(255, 226, 150);
+    padding: 2px 18px;
+    background-color: rgba(12, 11, 20, 0.7);
+}
+
+.boons__row {
+    flex-direction: row;
+    margin-top: 10px;
+}
+
+.boon {
+    width: 380px;
+    padding: 20px 24px;
+    margin: 0 10px;
+    align-items: center;
+}
+
+.boon__key {
+    font-size: 40px;
+    min-width: 56px;
+    padding: 0 10px;
+    -unity-text-align: middle-center;
+    color: rgb(30, 28, 42);
+    background-color: rgb(255, 241, 184);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.boon__title {
+    font-size: 38px;
+    margin-top: 8px;
+}
+
+.boon__text {
+    font-size: 28px;
+    white-space: normal;
+    -unity-text-align: upper-center;
+    color: rgb(200, 198, 214);
+}
+
+.boons__swap {
+    margin-top: 10px;
+    font-size: 30px;
+    padding: 2px 18px;
+    background-color: rgba(12, 11, 20, 0.7);
+}
+
+.combo__credits {
+    margin-left: 14px;
+    padding: 0;
+}

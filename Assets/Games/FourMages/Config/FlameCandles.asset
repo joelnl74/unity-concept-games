@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84540af288dfa1341805a7bb94bba985, type: 3}
+  m_Name: FlameCandles
+  m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.FlameConfig
+  coreColour: {r: 1, g: 0.8784314, b: 0.627451, a: 1}
+  coreReach: 1.4
+  coreStrength: 0.6
+  wideColour: {r: 1, g: 0.6901961, b: 0.4392157, a: 1}
+  wideReach: 5.2
+  wideStrength: 0.68
+  flickerDepth: 0.3
+  flickerSpeed: 5
+  gaspDepth: 0.35
+  gaspSpeed: 0.7
+  sway: 0.08
+  swaySpeed: 2.2
+  shrink: 0.25
+  duckDepth: 0.75
+  duckSeconds: 0.7
+  shadowReach: 4.16
+  shadowStrength: 0.35
+  embers:
+    kind: 0
+    count: 1
+    speed: 0.35
+  embersPerSecond: 0.25
+  emberHeight: 0.2
+  smoke:
+    kind: 5
+    count: 1
+    speed: 0.12
+  smokeTint: {r: 0.45, g: 0.42, b: 0.5, a: 0.55}
+  smokePerSecond: 0.1
+  smokeHeight: 0.7
+  width: 0.15
+  gustEmbers: 6

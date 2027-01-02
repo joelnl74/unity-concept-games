@@ -1,0 +1,62 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Lobby.uss" />
+    <ui:VisualElement class="lobby">
+        <ui:Label name="title" class="lobby__title" />
+        <ui:VisualElement name="door" class="panel">
+            <ui:Label name="intro" class="text text--soft" />
+            <ui:VisualElement class="row">
+                <ui:Label name="nameLabel" class="row__label" />
+                <ui:TextField name="name" class="field" />
+            </ui:VisualElement>
+            <ui:Button name="host" class="button button--main" />
+            <ui:Label name="codeLabel" class="text text--soft" />
+            <ui:VisualElement class="row row--centre">
+                <ui:TextField name="code" class="field field--code" max-length="12" />
+                <ui:Button name="join" class="button" />
+            </ui:VisualElement>
+            <ui:Button name="alone" class="button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="party" class="panel panel--wide is-hidden">
+            <ui:Label name="partyTitle" class="panel__title" />
+            <ui:VisualElement name="codeRow" class="row row--centre">
+                <ui:Label name="codeHint" class="text text--soft" />
+                <ui:Label name="partyCode" class="code" selectable="true" />
+                <ui:Button name="copy" class="button button--small" />
+            </ui:VisualElement>
+            <ui:VisualElement class="seats">
+                <ui:VisualElement name="seat0" class="seat">
+                    <ui:VisualElement class="seat__portrait seat__portrait--0" />
+                    <ui:Label name="seatName" class="seat__name" />
+                    <ui:Label name="seatHero" class="seat__hero" />
+                </ui:VisualElement>
+                <ui:VisualElement name="seat1" class="seat">
+                    <ui:VisualElement class="seat__portrait seat__portrait--1" />
+                    <ui:Label name="seatName" class="seat__name" />
+                    <ui:Label name="seatHero" class="seat__hero" />
+                </ui:VisualElement>
+                <ui:VisualElement name="seat2" class="seat">
+                    <ui:VisualElement class="seat__portrait seat__portrait--2" />
+                    <ui:Label name="seatName" class="seat__name" />
+                    <ui:Label name="seatHero" class="seat__hero" />
+                </ui:VisualElement>
+                <ui:VisualElement name="seat3" class="seat">
+                    <ui:VisualElement class="seat__portrait seat__portrait--3" />
+                    <ui:Label name="seatName" class="seat__name" />
+                    <ui:Label name="seatHero" class="seat__hero" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="hint" class="text text--soft" />
+            <ui:VisualElement class="row row--centre">
+                <ui:Button name="start" class="button button--main" />
+                <ui:Button name="leave" class="button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="heroRow" class="row row--centre heroes">
+            <ui:Label name="heroLabel" class="text" />
+            <ui:Button name="mage" class="button choice" />
+            <ui:Button name="warrior" class="button choice" />
+        </ui:VisualElement>
+        <ui:Label name="message" class="message" />
+        <ui:Button name="back" class="button button--small" />
+    </ui:VisualElement>
+</ui:UXML>

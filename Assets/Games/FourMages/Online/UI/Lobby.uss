@@ -1,0 +1,243 @@
+.lobby {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    color: rgb(226, 224, 236);
+    background-color: rgb(12, 11, 20);
+    -unity-font-definition: url("../../UI/Fonts/Jersey10-Regular.ttf");
+    font-size: 34px;
+}
+
+.lobby__title {
+    -unity-font-definition: url("../../UI/Fonts/Jacquard24-Regular.ttf");
+    color: rgb(255, 226, 150);
+    font-size: 96px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+
+.is-hidden {
+    display: none;
+}
+
+.panel {
+    width: 900px;
+    padding: 28px 48px;
+    flex-shrink: 0;
+    align-items: center;
+    background-image: url("../../Art/HudFrame.png");
+    -unity-slice-left: 8;
+    -unity-slice-right: 8;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
+    -unity-slice-scale: 3px;
+}
+
+.panel--wide {
+    width: 1240px;
+}
+
+.panel__title {
+    -unity-font-definition: url("../../UI/Fonts/Jacquard24-Regular.ttf");
+    color: rgb(255, 226, 150);
+    font-size: 56px;
+}
+
+.text {
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 8px 12px;
+}
+
+.text--soft {
+    color: rgb(176, 172, 196);
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    margin: 10px 0;
+    flex-shrink: 0;
+}
+
+.row--centre {
+    justify-content: center;
+}
+
+.row__label {
+    margin-right: 20px;
+}
+
+.field {
+    width: 360px;
+    height: 64px;
+    margin: 0;
+}
+
+.field--code {
+    width: 300px;
+    margin-right: 16px;
+}
+
+.field > .unity-text-field__input {
+    padding: 0 16px;
+    color: rgb(255, 241, 184);
+    background-color: rgb(20, 18, 34);
+    border-color: rgb(92, 84, 124);
+    border-width: 3px;
+    border-radius: 0;
+    --unity-cursor-color: rgb(255, 226, 150);
+    --unity-selection-color: rgba(255, 226, 150, 0.35);
+}
+
+.field--code > .unity-text-field__input {
+    -unity-text-align: middle-center;
+    font-size: 40px;
+    letter-spacing: 6px;
+}
+
+.field:focus > .unity-text-field__input {
+    border-color: rgb(255, 226, 150);
+}
+
+.button {
+    height: 64px;
+    margin: 6px 8px;
+    padding: 0 32px;
+    color: rgb(255, 241, 184);
+    background-color: rgba(40, 36, 62, 0.95);
+    border-color: rgb(92, 84, 124);
+    border-width: 3px;
+    border-radius: 0;
+    -unity-font-definition: url("../../UI/Fonts/Jersey10-Regular.ttf");
+    font-size: 36px;
+}
+
+.button:hover,
+.button:focus {
+    border-color: rgb(255, 226, 150);
+}
+
+.button:disabled {
+    opacity: 0.5;
+}
+
+.button--main {
+    height: 78px;
+    min-width: 380px;
+    color: rgb(28, 22, 20);
+    background-color: rgb(255, 214, 120);
+    border-color: rgb(150, 108, 44);
+    font-size: 44px;
+}
+
+.button--main:hover,
+.button--main:focus {
+    background-color: rgb(255, 236, 170);
+}
+
+.button--small {
+    height: 52px;
+    padding: 0 20px;
+    font-size: 30px;
+}
+
+.choice--chosen {
+    color: rgb(28, 22, 20);
+    background-color: rgb(255, 226, 150);
+}
+
+.heroes {
+    margin-top: 12px;
+}
+
+.code {
+    color: rgb(255, 226, 150);
+    font-size: 64px;
+    letter-spacing: 10px;
+    margin: 0 16px;
+}
+
+.seats {
+    flex-direction: row;
+    justify-content: center;
+    margin: 10px 0;
+    flex-shrink: 0;
+}
+
+.seat {
+    width: 262px;
+    height: 300px;
+    margin: 0 10px;
+    padding: 18px 10px;
+    align-items: center;
+    background-color: rgb(20, 18, 34);
+    border-color: rgb(92, 84, 124);
+    border-width: 3px;
+}
+
+.seat--own {
+    border-color: rgb(255, 226, 150);
+}
+
+.seat--computer {
+    opacity: 0.55;
+}
+
+.seat__portrait {
+    width: 192px;
+    height: 160px;
+    margin-bottom: 10px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.seat__portrait--0 {
+    background-image: url("../../Art/Portrait1.png");
+}
+
+.seat__portrait--1 {
+    background-image: url("../../Art/Portrait2.png");
+}
+
+.seat__portrait--2 {
+    background-image: url("../../Art/Portrait3.png");
+}
+
+.seat__portrait--3 {
+    background-image: url("../../Art/Portrait4.png");
+}
+
+.seat--warrior .seat__portrait--0 {
+    background-image: url("../../Art/WarriorPortrait1.png");
+}
+
+.seat--warrior .seat__portrait--1 {
+    background-image: url("../../Art/WarriorPortrait2.png");
+}
+
+.seat--warrior .seat__portrait--2 {
+    background-image: url("../../Art/WarriorPortrait3.png");
+}
+
+.seat--warrior .seat__portrait--3 {
+    background-image: url("../../Art/WarriorPortrait4.png");
+}
+
+.seat__name {
+    color: rgb(255, 241, 184);
+    font-size: 34px;
+}
+
+.seat__hero {
+    color: rgb(176, 172, 196);
+    font-size: 28px;
+}
+
+.message {
+    min-height: 44px;
+    margin: 6px 0;
+    flex-shrink: 0;
+    color: rgb(255, 170, 140);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}

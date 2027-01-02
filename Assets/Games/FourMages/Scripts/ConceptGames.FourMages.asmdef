@@ -1,0 +1,14 @@
+{
+    "name": "ConceptGames.FourMages",
+    "rootNamespace": "ConceptGames.FourMages",
+    "references": ["ConceptGames.Shared", "Unity.InputSystem", "Unity.RenderPipelines.Universal.2D.Runtime"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

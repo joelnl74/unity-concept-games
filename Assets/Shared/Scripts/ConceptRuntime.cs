@@ -81,6 +81,41 @@ namespace ConceptGames
                 Status = "Prototype",
                 Accent = new Color(1f, 0.48f, 0.14f)
             },
+            new ConceptInfo
+            {
+                Id = "four-mages-dungeon",
+                Title = "Four Mages: the dungeon",
+                Scene = "Lobby",
+                ScenePath = "Assets/Games/FourMages/Lobby.unity",
+                BootstrapType = "ConceptGames.FourMages.Online.LobbyViewController, ConceptGames.FourMages.Online",
+                SceneIsAuthored = true,
+                Pitch = "Three floors down into the catacombs, and a boss at the bottom. Alone or online with friends.",
+                Description =
+                    "Go down into the catacombs with up to four people online, or alone. The computer plays the empty places. Every floor " +
+                    "has a short, dangerous way and a longer one. Upgrades go along to the next floor. Beat the Bone Warden at the " +
+                    "bottom to get out.",
+                Controls = "WASD move   Q fire  E water  R storm  F earth   LMB cast, RMB around you   Space dodge   MMB point out",
+                Status = "Prototype",
+                Accent = new Color(0.72f, 0.52f, 1f)
+            },
+            new ConceptInfo
+            {
+                Id = "four-mages",
+                Title = "Four Mages: the arena",
+                Scene = "FourMages",
+                ScenePath = "Assets/Games/FourMages/FourMages.unity",
+                BootstrapType = "ConceptGames.FourMages.FourMagesGame, ConceptGames.FourMages",
+                SceneIsAuthored = true,
+                Pitch = "Co-op magic roguelike, first test: type elements and finish each other's spells.",
+                Description =
+                    "You and three AI mages against a growing swarm of skeletons. Every element leaves a mark. Hit a friend's " +
+                    "mark with a different element and the two of you set off a spell that is twice as strong.\n\n" +
+                    "This is the first test of the idea and of the gothic pixel art: practise on the dummies, then face five waves, " +
+                    "up to a hundred skeletons at once.",
+                Controls = "WASD move   Q fire  E water  R storm  F earth   LMB cast, RMB around you   Space dodge   MMB point out   Enter start",
+                Status = "Prototype",
+                Accent = new Color(0.72f, 0.52f, 1f)
+            },
         };
     }
 
@@ -116,6 +151,15 @@ namespace ConceptGames
         IReadOnlyList<DebugToggleRow> DebugToggles { get; }
     }
 
+    /// <summary>Optional, beside IConceptGame: a page of the game itself that opens from the pause menu.</summary>
+    public interface IPausePage
+    {
+        /// <summary>The text on the button. Null: there is no page now.</summary>
+        string PausePageTitle { get; }
+        void ShowPausePage();
+        void HidePausePage();
+    }
+
     /// <summary>Implemented by each concept game's root component so the shared pause and debug menus can drive it.</summary>
     public interface IConceptGame
     {
@@ -133,6 +177,8 @@ namespace ConceptGames
         public static IConceptGame Current { get; private set; }
         public static bool Paused { get; private set; }
         public static float DebugTimeScale { get; private set; } = 1f;
+        /// <summary>For online play: the others go on while you are in the menu, so time does too.</summary>
+        public static bool KeepsRunningInMenu { get; set; }
         public static event Action<bool> PauseChanged;
 
         public static void Register(IConceptGame game)
@@ -150,8 +196,9 @@ namespace ConceptGames
         {
             if (Paused == paused) return;
             Paused = paused;
-            Time.timeScale = paused ? 0f : DebugTimeScale;
-            AudioListener.pause = paused;
+            bool stopsTime = paused && !KeepsRunningInMenu;
+            Time.timeScale = stopsTime ? 0f : DebugTimeScale;
+            AudioListener.pause = stopsTime;
             Current?.OnPauseChanged(paused);
             PauseChanged?.Invoke(paused);
         }

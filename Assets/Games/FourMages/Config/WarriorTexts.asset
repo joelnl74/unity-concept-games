@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0efb1b494cb92f64596c7cb3272fab08, type: 3}
+  m_Name: WarriorTexts
+  m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.WarriorTexts
+  moves:
+  - Sweep
+  - Shield
+  - Hammer
+  - Chain
+  heavy: Heavy {0}
+  firsts:
+  - Wide {0}
+  - Guard + {0}
+  - Hard {0}
+  - Pull + {0}
+  charged: '{0} in your weapon: {1} hits'
+  chargedOnce: '{0} in your weapon: 1 hit'
+  elements:
+  - Fire
+  - Water
+  - Storm
+  - Earth
+  light: Light
+  controls: 'Walk: W A S D, dodge: Space
+
+    One or two weapons: Q E R F
+
+    Ahead: left click, around: right click
+
+    Friends'' spells charge your weapon'
+  padControls: 'Walk: left stick, dodge: {6}
+
+    One or two weapons: {0} {1} {2} {3}
+
+    Ahead: {4}, around: {5}
+
+    Friends'' spells charge your weapon'
+  becomeWarrior: 'Play as the warrior: {0}'
+  becomeMage: 'Play as a mage: {0}'
+  classKey: Tab
+  classButton: View

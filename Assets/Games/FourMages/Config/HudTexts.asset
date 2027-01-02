@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18208218986148e43a0fea6da241ba4d, type: 3}
+  m_Name: HudTexts
+  m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.HudTexts
+  mageNames:
+  - You
+  - Ember
+  - Brook
+  - Flint
+  ownName: You
+  friendDownText: 'down: help!'
+  ownDownText: 'down: wait'
+  practiceTitle: Practice yard
+  practiceHint: 'Your friends mark the dummies. Hit a mark with a different element to finish it together.
+
+    Press Enter when you are ready for the swarm.'
+  controls: 'Walk: W A S D, dodge: Space
+
+    One to three elements: Q E R F
+
+    Ahead: left click, around: right click
+
+    Finish the marks of your friends'
+  padPracticeHint: 'Your friends mark the dummies. Hit a mark with a different element to finish it together.
+
+    Press {0} when you are ready for the swarm.'
+  padControls: 'Walk: left stick, dodge: {6}
+
+    One to three elements: {0} {1} {2} {3}
+
+    Ahead: {4}, around: {5}
+
+    Finish the marks of your friends'
+  keyNames:
+  - Q
+  - E
+  - R
+  - F
+  waveTitle: Wave {0} of {1}
+  enemiesLeft: 'Skeletons left: {0}'
+  chooseTitle: Choose a door
+  chooseHint: 'Left, the graveyard: archers.
+
+    Right, the chapel: bombers.'
+  leaveTitle: The door is open
+  leaveHint: Walk into the light.
+  bossName: The Bone Warden
+  bossHint: Step out of the red
+  exploreHint: Find the stair down
+  stairOpenHint: The stair down is open
+  boonsTitle: Choose one for the whole party
+  boonsSwap: '{0}: show three others, once'
+  chargedSpell: Strong {0}
+  chargedKey: '{0} +'
+  foreseen: '{0} with {1}'
+  comboTitle: '{0}!'
+  comboCredits: '{0} + {1}'
+  comboCreditsWithMarks: '{0} + {1}, {2} marks'
+  teamUpTitle: Team-up
+  teamUpReady: 'Team-up: hold {0}'
+  teamUpJoin: Cast into the circle
+  teamUpJoined: You are in
+  teamUpCredits: all together
+  teamUpKey: C
+  wonTitle: The Bone Warden is beaten
+  restart: Play again ({0})
+  toLobby: Back to the lobby ({0})
+  restartKey: Enter
+  lostTitle: All four of you are down
+  results: 'Friends'' marks you finished: {0}
+
+    Your marks that friends finished: {1}
+
+    Combos between the others: {2}
+
+    Combos made alone: {3}
+
+    Most marks in one combo: {8}
+
+    Marks nobody used: {4}
+
+    Your casts: {5}, with nothing typed: {6}
+
+    Time: {7} seconds'

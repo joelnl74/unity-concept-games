@@ -1,0 +1,14 @@
+{
+    "name": "ConceptGames.FourMages.Online.Tests",
+    "rootNamespace": "ConceptGames.FourMages.Online.Tests",
+    "references": ["ConceptGames.Shared", "ConceptGames.FourMages", "ConceptGames.FourMages.Online", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

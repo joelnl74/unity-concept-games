@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae46e5b909270474bb602720924e2219, type: 3}
+  m_Name: EnemyConfig
+  m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.EnemyConfig
+  skeletonHealth: 60
+  dummyHealth: 200
+  spacing: 1.8
+  roomAroundHero: 0.4
+  radius: 0.38
+  speed: 4.4
+  speedSpread: 0.25
+  runner:
+    health: 26
+    radius: 0.34
+    speed: 6.4
+    damage: 6
+    warningSeconds: 0.5
+    pushShare: 1
+  brute:
+    health: 400
+    radius: 0.7
+    speed: 2.5
+    damage: 26
+    warningSeconds: 0.9
+    pushShare: 0.25
+  archer:
+    health: 30
+    radius: 0.38
+    speed: 2.6
+    damage: 14
+    warningSeconds: 1
+    pushShare: 1
+  bow:
+    aimDistance: 10
+    tooClose: 5
+    arrowSpeed: 17
+    arrowRange: 18
+    laneWidth: 0.35
+    atOnce: 3
+    waitSeconds: 2.4
+  bomber:
+    health: 34
+    radius: 0.4
+    speed: 4.4
+    damage: 24
+    warningSeconds: 1.1
+    pushShare: 1
+  bomb:
+    lightDistance: 1.9
+    radius: 2.7
+    enemyDamage: 60
+    push: 7
+  boss:
+    health: 6000
+    radius: 1.3
+    speed: 1.7
+    damage: 28
+    warningSeconds: 1.25
+    pushShare: 0
+  bossAttacks:
+    waitSeconds: 1.6
+    slamDistance: 4.5
+    slamReach: 6.5
+    slamAngle: 38
+    rainSeconds: 1.5
+    rainRadius: 1.9
+    rainDamage: 18
+    rainExtra: 4
+    slamsBeforeRain: 2
+    calls: 2
+    called: 12
+    callSeconds: 1.4
+  damage: 12
+  reach: 0.5
+  warningSeconds: 0.6
+  attackWaitSeconds: 1.1
+  attackersPerMage: 3
+  pushFadePerSecond: 6
+  staggerSpeed: 3

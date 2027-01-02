@@ -77,7 +77,7 @@ namespace ConceptGames.Hub
                 chip.GetComponent<Image>().raycastTarget = false;
                 UIKit.Label("StatusText", chip, g.Status, 18, g.Accent, Vector2.zero, new Vector2(130, 34), TextAnchor.MiddleCenter, true);
                 cards.Add((info, bg));
-                y -= 132;
+                y -= 124;
             }
             var add = UIKit.Box("AddCard", root, new Vector2(90, y), new Vector2(640, 84), new Color(1f, 1f, 1f, 0.04f));
             add.GetComponent<Image>().raycastTarget = false;

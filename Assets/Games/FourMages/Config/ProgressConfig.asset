@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d0e17a99a59a45468dda682e2bb4288, type: 3}
+  m_Name: ProgressConfig
+  m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.ProgressConfig
+  floors: 6400000096000000fa000000i
+  unfinishedShare: 0.5
+  firstLevel: 100
+  morePerLevel: 75
+  healthPerLevel: 0.015
+  damagePerLevel: 0.01
+  talents:
+    markSeconds: 2
+    ringSeconds: 3
+    bondShare: 0.5
+    masterHits: 2
+    lightHits: 2
+    lightHeal: 0.04
+    circleHeal: 0.03
+    circleSeconds: 4
+    circleHammerShare: 0.7
+  texts:
+  - title: Elements
+    text: Your marks last 2 seconds longer
+  - title: Ward
+    text: Earth around you leaves a ring that stops arrows
+  - title: Bond
+    text: Marks you finish fill the team-up 50% more
+  - title: Weapon master
+    text: Magic stays in your weapon 2 hits longer
+  - title: Paladin
+    text: 'Blocking puts light in your weapon: it heals friends through their marks'
+  - title: Priest
+    text: Your hammer hits softer and leaves a circle that heals
+  levelText: '{0} level {1}   +{2} experience'
+  nextText: '{0} to the next level'
+  mostText: Highest level of this test
+  chooseText: Learn something new for your next run
+  learnedText: Learned
+  classNames:
+  - Mage
+  - Warrior

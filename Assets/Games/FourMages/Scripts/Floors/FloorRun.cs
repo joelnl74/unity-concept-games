@@ -1,0 +1,211 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ConceptGames.FourMages
+{
+    /// <summary>How far the party is on a floor: which fights have begun, who still has to come, and whether the stair is open.</summary>
+    public sealed class FloorRun
+    {
+        private readonly FloorSettings settings;
+        private readonly EnemyCrowd crowd;
+        private readonly System.Random random;
+        private readonly bool[] hasBegun;
+        private readonly List<Arrival> arrivals = new List<Arrival>(64);
+        private float seconds;
+        private bool owesBoon;
+
+        /// <param name="boons">The upgrades of the whole run. Null: this floor has its own.</param>
+        public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random, BoonOffer boons = null)
+        {
+            this.settings = settings;
+            this.crowd = crowd;
+            this.random = random;
+            hasBegun = new bool[settings.Encounters.Length];
+            Boons = boons ?? new BoonOffer(settings.Boons, settings.BoonLockSeconds, random);
+        }
+
+        public BoonOffer Boons { get; }
+        public bool IsChestOpen { get; private set; }
+
+        /// <summary>The fight that began last, or -1 before the first.</summary>
+        public int Current { get; private set; } = -1;
+        public int Begun { get; private set; }
+
+        /// <summary>How many fights of this floor are won, 0 to 1.</summary>
+        public float WonShare => hasBegun.Length == 0 ? 0f : (Begun - (Remaining > 0 ? 1 : 0)) / (float)hasBegun.Length;
+        public int Remaining => arrivals.Count + crowd.SkeletonCount;
+        public string FightTitle => Current < 0 ? string.Empty : settings.Encounters[Current].title;
+
+        public bool IsStairOpen
+        {
+            get
+            {
+                for (int i = 0; i < hasBegun.Length; i++)
+                {
+                    if (settings.Encounters[i].guardsTheStair && !hasBegun[i])
+                    {
+                        return false;
+                    }
+                }
+                return Remaining == 0;
+            }
+        }
+
+        /// <summary>The part of the floor this place is in, or null between two parts.</summary>
+        public string AreaAt(Vector2 place)
+        {
+            foreach (FloorArea area in settings.Areas)
+            {
+                if (area.rect.Contains(place))
+                {
+                    return area.title;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// After a fight: some give an upgrade. Who runs on into the next fight gets it when everything is over.
+        /// </summary>
+        public void Reward()
+        {
+            if (owesBoon)
+            {
+                owesBoon = false;
+                Boons.Open(false);
+            }
+        }
+
+        /// <summary>True when a player reached the chest for the first time.</summary>
+        public bool TryOpenChest(Mage[] mages)
+        {
+            if (IsChestOpen || settings.ChestReach <= 0f)
+            {
+                return false;
+            }
+            foreach (Mage mage in mages)
+            {
+                if (mage.IsHuman && !mage.IsDown && (mage.Position - settings.Chest).magnitude <= settings.ChestReach)
+                {
+                    IsChestOpen = true;
+                    Boons.Open(true);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>True when a player walked into a fight that had not begun.</summary>
+        public bool TryBegin(Mage[] mages)
+        {
+            for (int i = 0; i < hasBegun.Length; i++)
+            {
+                if (!hasBegun[i] && IsPlayerIn(mages, settings.Encounters[i].zone))
+                {
+                    Begin(i);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Plain skeletons on top of the fight that is on. They come through its gates.</summary>
+        public void Call(int count)
+        {
+            SpawnGroup[] groups = settings.Encounters[Current].groups;
+            for (int i = 0; i < count; i++)
+            {
+                SpawnGroup group = groups[random.Next(groups.Length)];
+                if (group.bosses > 0)
+                {
+                    group = groups[groups.Length - 1];
+                }
+                arrivals.Add(new Arrival
+                {
+                    Kind = EnemyKind.Skeleton,
+                    Place = group.points[random.Next(group.points.Length)],
+                    At = seconds + i / settings.SpawnPerSecond
+                });
+            }
+        }
+
+        /// <summary>Nobody else comes in this fight.</summary>
+        public void StopFight() => arrivals.Clear();
+
+        public void Tick(float deltaSeconds)
+        {
+            seconds += deltaSeconds;
+            for (int i = arrivals.Count - 1; i >= 0; i--)
+            {
+                // A full crowd waits: the place in the list stays
+                if (arrivals[i].At <= seconds && crowd.TrySpawn(arrivals[i].Place, arrivals[i].Kind))
+                {
+                    arrivals.RemoveAt(i);
+                }
+            }
+        }
+
+        private static bool IsPlayerIn(Mage[] mages, Rect zone)
+        {
+            foreach (Mage mage in mages)
+            {
+                if (mage.IsHuman && !mage.IsDown && zone.Contains(mage.Position))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void Begin(int encounter)
+        {
+            hasBegun[encounter] = true;
+            Current = encounter;
+            Begun++;
+            owesBoon |= settings.Encounters[encounter].offersBoon;
+            foreach (SpawnGroup group in settings.Encounters[encounter].groups)
+            {
+                int first = arrivals.Count;
+                Add(group, EnemyKind.Boss, group.bosses);
+                Add(group, EnemyKind.Brute, group.brutes);
+                Add(group, EnemyKind.Runner, group.runners);
+                Add(group, EnemyKind.Archer, group.archers);
+                Add(group, EnemyKind.Bomber, group.bombers);
+                Add(group, EnemyKind.Skeleton, group.skeletons);
+                Shuffle(first);
+                for (int i = first; i < arrivals.Count; i++)
+                {
+                    Arrival arrival = arrivals[i];
+                    arrival.At = seconds + group.delay + (i - first) / settings.SpawnPerSecond;
+                    arrivals[i] = arrival;
+                }
+            }
+        }
+
+        private void Add(in SpawnGroup group, EnemyKind kind, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                arrivals.Add(new Arrival { Kind = kind, Place = group.points[random.Next(group.points.Length)] });
+            }
+        }
+
+        private void Shuffle(int first)
+        {
+            for (int i = arrivals.Count - 1; i > first; i--)
+            {
+                int other = random.Next(first, i + 1);
+                Arrival kept = arrivals[i];
+                arrivals[i] = arrivals[other];
+                arrivals[other] = kept;
+            }
+        }
+
+        private struct Arrival
+        {
+            public EnemyKind Kind;
+            public Vector2 Place;
+            public float At;
+        }
+    }
+}
