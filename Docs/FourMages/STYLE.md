@@ -96,7 +96,7 @@ First measurements, 2 January 2027, each by two reviewers:
 
 Compare only numbers of the same round. Three earlier rounds were not accepted: depth won every time, but a wall in front hid feet and red edges, and readability lost up to 8 points. In all four rounds the new room got slightly fewer points for readability, in the last one 2 and 1, which the card counts as equal.
 
-Floors stay straight. A boss room floor in perspective was chosen by two blind reviewers (7 and 7 of 10 for the floor against 3 and 3), and then rejected by the second tester: with only the floor leaning and the walls and things upright, the room does not hold together. A person's word counts above a score.
+**Floors stay straight.** A floor in perspective does not go together with walls, figures, objects and warnings that are drawn without it. Two blind reviewers chose one for the boss room (7 and 7 of 10 for the floor against 3 and 3), but the second tester rejected it for that reason: only the floor had it, the rest did not. A person's word counts above a score, so do not try it again for a floor alone.
 
 The boss room goes against one line of this page: behind its arches there is a pale sky, while the layer behind the rooms should have little contrast and sink into the dark. The exception holds for the Bell court only; another room gets it only if the reviewers want it.
 
