@@ -19,7 +19,7 @@ FRIENDS, SPELLS and the online repairs are in playtest 10, and their threads are
 
 READ ("Make fights easier to read") works now. Its work is the table of seven points for the game and the "Open list for the game" in `Art/WardStyleA/v2/HANDOVER.md` (`de6a12d` on `claude/project-thread-jmkop5`), first more base light: the open floor goes from 22 to 38 of 255 towards 55, with enemies and heroes clearly brighter than it, plus the gate of the Sluice hall that is often cut off at the top. EFFECTS (steam, storm clouds, magma, lightning closer to the references) is for the art review thread. It also takes seven points on the hidden spells and the violet ring at a hit. It only draws, and no merge waits for it.
 
-Who draws, changes pictures. Who codes, changes code, config and scenes, and never redraws.
+Who draws, changes pictures. Who codes, changes code, config and scenes, and never redraws. The art branch is never merged into the combined version: that would bring in the whole workshop, over 2,000 files and 120 MB. The art thread names a commit, and the combining thread copies the game files of that commit, everything outside `Art/WardStyleA`.
 
 ## One thread at a time
 
