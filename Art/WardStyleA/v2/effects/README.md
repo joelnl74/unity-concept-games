@@ -7,3 +7,7 @@ Made by `pipeline/circle.py`. All pictures are 112 x 112, white and grey, pivot 
 - `TeamHeart`: the middle, lights up when all four are in
 
 `TeamPreview.png` shows one to four players.
+
+# Meteor
+
+`MeteorTarget.png` (`pipeline/meteor.py`): 4 frames of 96 x 64, loops, same size as before. It brings its own fire colours: no tint. Let it grow from half size in whole steps or fade in while the stone falls.

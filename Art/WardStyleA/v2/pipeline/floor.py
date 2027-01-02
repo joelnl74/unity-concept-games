@@ -54,7 +54,8 @@ def mix(c, k): return tuple(int(v+(w-v)*k) for v, w in zip(c, VOID))
 BAYER = (0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
 depth = Image.new('L', ground.size, 255); near = Image.new('L', ground.size, 0); q = ImageDraw.Draw(near)
 for (x, y) in kept | cap: q.rectangle((x*T, y*T, x*T+15, y*T+15), fill=255)
-for i in range(14): wide = near.filter(ImageFilter.MaxFilter(7)); depth.paste(i, mask=ImageChops.subtract(wide, near)); near = wide
+DEEP = 27
+for i in range(DEEP): wide = near.filter(ImageFilter.MaxFilter(7)); depth.paste(i, mask=ImageChops.subtract(wide, near)); near = wide
 deep = depth.load(); g_ = ground.load(); q = random.Random(4711); y = 0
 while y < ground.height:
     h_ = q.choice((7, 8, 9, 11)); x = -q.randrange(14)
@@ -62,12 +63,25 @@ while y < ground.height:
         w_ = q.choice((8, 11, 13, 17, 21)); t = q.choice((2, 3, 3, 4)); cut = q.choice((0, 1, 1, 2))
         for v in range(y, min(y+h_, ground.height)):
             for u in range(max(x, 0), min(x+w_, ground.width)):
-                if deep[u, v] > 13 or (u//T, v//T) not in top: continue
+                if deep[u, v] >= DEEP or (u//T, v//T) not in top: continue
                 i, j = u-x, v-y; side = min(i, w_-2-i); up = min(j, h_-2-j); c = 1 if side < 0 or up < 0 or side+up < cut else t+1 if j == 0 else t-1 if j == h_-2 else t
-                k = int((1-deep[u, v]/14)**1.5*5+BAYER[v % 4*4+u % 4]/16)/5*.5
+                k = int((1-deep[u, v]/DEEP)**1.7*5+BAYER[v % 4*4+u % 4]/16)/5*.5
                 if k > 0: g_[u, v] = mix(S.RGB[c], 1-k)+(255,)
         x += w_
     y += h_
+# blocked arches and niches deep in the masonry: the abbey goes on outside the rooms
+q = random.Random(815); arches = []
+for _ in range(9000):
+    cx, cy = q.randrange(30, ground.width-30), q.randrange(40, ground.height-30)
+    if not 9 <= deep[cx, cy] <= 15 or any(abs(cx-a) < 92 and abs(cy-b) < 74 for a, b in arches): continue
+    if any(deep[cx+a, cy+b] < 3 or deep[cx+a, cy+b] >= DEEP or ((cx+a)//T, (cy+b)//T) not in top for a in (-19, 0, 19) for b in (-27, 0, 23)): continue
+    arches.append((cx, cy))
+    for b in range(-27, 24):
+        for a in range(-19, 20):
+            w = 12 if b > -6 else 12*math.sqrt(max(0, 1-((-6-b)/17)**1.5)); k = max(0, 1-deep[cx+a, cy+b]/DEEP)*.62
+            if abs(a) <= w: g_[cx+a, cy+b] = mix(S.RGB[1], 1-k*.35)+(255,)
+            elif abs(a) <= w+5 and b > -25 and (b <= 20): c = 6 if a < 0 and abs(a) > w+3.4 else 2 if (b+30) % 9 == 0 or abs(a) <= w+1 else 4; g_[cx+a, cy+b] = mix(S.RGB[c], 1-k)+(255,)
+            elif b > 20 and abs(a) <= 18: g_[cx+a, cy+b] = mix(S.RGB[6 if b == 21 else 3], 1-k)+(255,)
 # --- floors
 for (x, y), t in body.items():
     tile('water' if t == 'pool' else 'slate', x, y, 1 if t == 'pool' else 1.02 if t == 'bridge' else .87)
@@ -299,14 +313,21 @@ def lancets():
     busy = [(x, y) for k, x, y in L['props']]+[(x+a, y+b) for x, y in L.get('roses', ()) for a in (-2, 0, 2) for b in (-2, 0, 2)]+[(x+a, y+1) for x, y in L.get('graves', ()) for a in (0, 1)]; spots = []; C_ = (112, 142, 226)
     for (x, y) in sorted(body, key=lambda c: random.Random(c[0]*97+c[1]*389).random()):
         if all(body.get((x+a, y+b)) == 'stone' for a in range(0, 5) for b in range(0, 6)) and all(not (-1 < u-x < 5 and -1 < w-y < 6) for u, w in busy) and all(abs(u-x)+abs(w-y) > 14 for u, w in spots): spots.append((x, y))
-    for x, y in spots[:9]:
-        for side in (0, 1):
-            for j in range(74):
-                top_ = 11 if j > 15 else 11*math.sqrt(max(0, 1-((15-j)/15)**1.6))
-                for i in range(-11, 12):
+    for n, (x, y) in enumerate(spots[:9]):
+        light_ = lambda i, j: lit(x*T+i+j//4, y*T+6+j, C_, .2 if j < 30 else .155 if j < 54 else .11)
+        if n % 3 == 1:  # a round window, pulled long by the low moon
+            for j in range(70):
+                for i in range(-25, 26):
+                    r = math.hypot(i/25, (j-35)/35); t = math.degrees(math.atan2((j-35)/35, i/25)) % 60
+                    if r < 1 and not .9 < r < .95 and not r < .2 and not .2 < r < .9 and (r < .28 or not (t < 5 or t > 55)) or r < .16 or .28 < r < .88 and 5 < t < 55: light_(32+i, j)
+            continue
+        for mid, half, rise, drop in ((18, 11, 15, 0), (47, 11, 15, 0)) if n % 3 == 0 else ((12, 6, 9, 12), (32, 8, 12, 0), (52, 6, 9, 12)):  # two lancets, or three narrow ones
+            for j in range(drop, 74-drop//2):
+                v = j-drop; top_ = half if v > rise else half*math.sqrt(max(0, 1-((rise-v)/rise)**1.6))
+                for i in range(-half, half+1):
                     if abs(i) > top_: continue
-                    bar = abs(i) < 1 or j in (17, 18, 35, 36, 53, 54) or abs(abs(i)-top_) < 1.2 and j < 16 or j < 17 and abs(math.hypot(i, j-10)-4) < .8
-                    if not bar: lit(x*T+18+side*29+i+j//4, y*T+6+j, C_, .2 if j < 30 else .155 if j < 54 else .11)
+                    bar = half > 8 and abs(i) < 1 or j in (17, 18, 35, 36, 53, 54) or abs(abs(i)-top_) < 1.2 and v <= rise or half > 8 and v < 17 and abs(math.hypot(i, v-10)-4) < .8
+                    if not bar: light_(mid+i, j)
     return spots[:9]
 def litter():
     """what gathers along the walls and never in the middle of a room: small stones, dry petals, moss in the joints"""
