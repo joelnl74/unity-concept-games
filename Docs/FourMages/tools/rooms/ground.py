@@ -156,4 +156,5 @@ if __name__=='__main__':
         a=cooler(recolour(a),n); rug(a,n); damp(a,n); fade(a); b=bones()
         for k,(x,y) in enumerate(CROSS[n]): q=b.transpose(Image.FLIP_LEFT_RIGHT) if k%2 else b; v=np.array(q); m=v[...,3]>0; a[y+2:y+2+q.height,x:x+q.width][m]=v[m]
         for p in SET[n]: piece(a,*p)
+        from behind import calm; a=calm(a,n,'deep')    # the layer behind the rooms steps back
         Image.fromarray(a).save(f'{out}/{n}.png')

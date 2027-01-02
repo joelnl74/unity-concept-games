@@ -33,6 +33,7 @@ Everything is drawn at the size it is used. Nothing gets scaled in the game.
 The bell boss, the shield brute and the archer are the example for everything, rooms and props too. That means: one lit side at the upper left, deep violet shadow on the whole right side, chunky hard clusters, worn edges.
 
 - Walls: mauve stone with a warm rose edge, olive ivy. Floor: cooler and bluer than the walls. Carpets: dark wine, so that they stay far from warning red. Metal: bronze and blackened iron, no yellow brass. Wood: violet brown.
+- The wall layer behind the rooms stays behind: no lit windows, little contrast, no dense bars, and it sinks into the dark away from the room. Lit windows there look like rooms you can reach (`tools/rooms/behind.py`).
 - Water: every pool, spout and fall uses the one material in `Art/Water.shader`, with a small map per place (falls or stands, foam, light). The water wheel and its water turn together. Never draw water into `Ground.png`.
 - Wet stone round the water: two darker, bluer steps and nothing else. Painted glints and reflections read as noise, in groups even as runes. No puddles (in the game a puddle is a spell) and no stripes along the joints (they look like a fault of the screen).
 - Inlays in the floor tell places apart: sun, moon, bell, anchor. They look like worn inlay, in one muted bronze, at the brightness of the floor. An inlay must make sense in an abbey; the open book did not.
