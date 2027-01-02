@@ -45,27 +45,27 @@ P={
  23:(K,0,'frames the stairs'),24:(K,0,'frames the stairs'),27:(K,0,'pair at the stairs'),28:(K,0,'pair at the stairs'),
  35:(G,(37.5,-9.38),'tomb under the clock'),26:(G,(35,-9.38),'candle at that tomb'),36:(K,0,'the only thing in the south half; without it the floor looks bare'),32:(G,(-12.5,-12.38),'gravestone goes to the slabs of the flooded graves')},[]),
 '3a_works_landing':('Boat landing of the water works','Anchor sign in the floor',{
- 20:(K,0,'frames the stairs'),21:(K,0,'frames the stairs'),27:(K,0,'fire at the sign'),28:(M,(-46.5,-3.38),'stood one metre lower than the other fire'),30:(K,0,'sign post where ways split'),31:(K,0,'cargo'),32:(K,0,'cargo'),
+ 20:(K,0,'frames the stairs'),21:(K,0,'frames the stairs'),27:(K,0,'fire at the sign'),28:(M,(-46.5,-3.38),'stood one metre lower than the other fire'),30:(K,0,'sign post where ways split'),31:(K,0,'cargo'),32:(G,(-45.5,-13.38),'cargo, pushed into the corner with the barrel'),
  33:(X,0,'the lantern of the sign post already lights this')},[]),
 '3b_sluice_hall':('Sluice hall: the lower gate is being repaired','Sluice gate with the fall',{
- 16:(K,0,'fire at the way north'),18:(M,(-19.5,-15.38),'hid a window; now the pump of the repair'),34:(K,0,'winch of the lower gate'),39:(G,(1.5,-15.38),'light for the repair'),
- 35:(G,(-5.5,-15.38),'lifting frame right at the channel'),37:(G,(-2.5,-15.38),'lay alone in a corner; now the part to be lifted in'),36:(G,(-15.5,-15.38),'stands with the winch'),
+ 16:(K,0,'fire at the way north'),18:(M,(-24,-15.38),'hid a window; now it stands in the corner, where the barrel stood alone'),34:(K,0,'winch of the lower gate'),39:(G,(3,-15.38),'light for the repair, clear of the wall'),
+ 35:(K,0,'lifting frame at the channel'),37:(G,(-2,-16.38),'lay alone in a corner; now the part to be lifted in, leaning at the frame'),36:(G,(-15.5,-16.38),'stands with the winch'),
  17:(X,0,'candles in the spray of a waterfall'),19:(X,0,'grave urns in a machine hall')},[]),
 '3c_pump_gallery':('Pump gallery: the wheel drives the works','Water wheel',{
- 1:(K,0,'carries the wall'),10:(K,0,'stands with the pump'),11:(K,0,'pump at the wall'),7:(G,(-.5,25.62),'lay in the middle of nothing; spare gear beside the wheel'),9:(G,(-4.5,26.62),'winch to lift that gear'),
+ 1:(K,0,'carries the wall'),10:(K,0,'stands with the pump'),11:(K,0,'pump at the wall'),7:(G,(-1,25.62),'lay in the middle of nothing; spare gear beside the wheel'),9:(G,(-4,25.62),'winch to lift that gear'),
  8:(X,0,'church light in a machine hall')},[]),
 '3d_valve_house':('Valve house: here the water is shut off','Great valve',{
  24:(K,0,'pair at the door'),25:(K,0,'pair at the door'),23:(K,0,'pipe of the great valve'),26:(K,0,'supplies at the wall'),
- 22:(M,(-45.5,-29.38),'hid the great valve; goes to the tool store'),38:(G,(23.5,-1.38),'spare gear beside the great valve'),40:(G,(39.5,-3.38),'stands with the crate')},[]),
+ 22:(M,(-45.5,-29.38),'hid the great valve; goes to the tool store'),38:(G,(23.5,-2.38),'spare gear in front of the great valve, clear of its wheel'),40:(G,(39.5,-3.38),'stands with the crate')},[]),
 '3e_bell_court':('Court of the bell keeper','Seal in the floor and the lit stairs',{
  2:(K,0,'frames the stairs'),3:(K,0,'frames the stairs'),4:(K,0,'looks over the court'),5:(K,0,'pair at the stairs'),6:(K,0,'pair at the stairs'),12:(K,0,'ruin in the corner'),13:(K,0,'ruin in the corner'),
  14:(G,(39.5,5.62),'tomb in the ruin, frees the floor for the boss'),15:(G,(37.5,5.62),'candle at that tomb')},[]),
 '3f_tool_store':('Workshop of the water works','Tool wall',{
- 43:(K,0,'treasure'),42:(G,(-35.5,-21.38),'stock at the bare wall, so the tools stay in view'),41:(G,(-34.5,-21.38),'stands with the barrel'),44:(X,0,'paper in a wet workshop'),45:(R,(-42.5,-29.38),'a smith needs a fire, not a church light')},
- [('gear',(-39.5,-29.38),'the gear that is being mended, at the fire'),('winch',(-36.5,-29.38),'waits for its turn, off the floor of the fight')]),
+ 43:(K,0,'treasure'),42:(G,(-35.5,-21.38),'stock at the bare wall, so the tools stay in view'),41:(G,(-34.5,-21.38),'stands with the barrel'),44:(X,0,'paper in a wet workshop'),45:(R,(-34.5,-29.38),'a smith needs a fire, not a church light')},
+ [('gear',(-45.5,-23.38),'the gear that is being mended, under the tools')]),
 }
-# Floors whose plan is in the scene already. Take a floor out to work on an older scene.
-DONE=('NorthWalk','Ossuary')
+# Floors and rooms whose plan is in the scene already, by the start of their name. Take one out to work on an older scene.
+DONE=('1','2','3a','3b','3c','3d','3f')
 FLOOR={'1':'NorthWalk','2':'Ossuary','3':'DrownedWorks'}
 SWAP={('DrownedWorks',45):'brazier'}
 FIRE={'brazier':'fire_brazier','candles':'fire_candles','candelabra':'fire_candelabra','waypost':'fire_waypost'}
@@ -85,12 +85,12 @@ def verdicts(floor):
             for i,v in ob.items(): assert i not in d,(r,i); d[i]=(r,)+v
     return d
 def after(objs,floor,rooms=None):
-    if floor in DONE: return objs
+    if rooms is None: rooms=[r for r in P if not r.startswith(DONE)]
     d=verdicts(floor); out=[]
     for o in objs:
         if o['sect']=='Things' and o['ind']>=3:
-            i=int(o['thing'].split(' ')[1]); k=o['thing'].split(' ')[0]; r,v,p,_=d[i]
-            if rooms is None or r in rooms:
+            i=int(o['thing'].split(' ')[1]); k=o['thing'].split(' ')[0]; r,v,p,_=d.get(i,(None,K,0,''))
+            if r in rooms:
                 if v==X: continue
                 if (floor,i) in SWAP:
                     if o['ind']==3: out+=new(SWAP[floor,i],*p,i)
@@ -101,6 +101,6 @@ def after(objs,floor,rooms=None):
         out.append(o)
     n=90
     for r,(u,l,ob,ad) in P.items():
-        if FLOOR[r[0]]==floor and (rooms is None or r in rooms):
+        if FLOOR[r[0]]==floor and r in rooms:
             for k,p,_ in ad: n+=1; out+=new(k,*p,n)
     return out

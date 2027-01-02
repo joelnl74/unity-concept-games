@@ -32,7 +32,7 @@ namespace ConceptGames.FourMages
             count = root.Q<Label>("spellCount");
             back = root.Q<Button>("spellsBack");
             root.Q<Label>("spellsTitle").text = texts.SpellsTitle;
-            back.text = texts.SpellsBack;
+            ShowBackButton(null);
             back.clicked += OnBackClicked;
         }
 
@@ -53,6 +53,10 @@ namespace ConceptGames.FourMages
             }
             root.RemoveFromClassList(HiddenClass);
         }
+
+        /// <param name="button">What goes back on the controller in use. Null for mouse and keyboard.</param>
+        public void ShowBackButton(string button) =>
+            back.text = button == null ? texts.SpellsBack : string.Format(texts.SpellsBackPad, button);
 
         public void Hide() => root.AddToClassList(HiddenClass);
 

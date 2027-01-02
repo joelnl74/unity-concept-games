@@ -75,7 +75,7 @@ namespace ConceptGames
     public class PauseMenu : MonoBehaviour
     {
         RectTransform layer, logLayer;
-        Text title, logText;
+        Text title, hint, logText;
         RectTransform panel;
         Button pageButton;
         readonly List<RectTransform> belowPage = new List<RectTransform>();
@@ -91,7 +91,8 @@ namespace ConceptGames
                 new Vector2(520, PanelHeight), UIKit.PanelSolid);
             panel = p;
             title = UIKit.Label("Title", p, "Paused", 44, UIKit.Gold, new Vector2(0, -26), new Vector2(520, 56), TextAnchor.MiddleCenter, true);
-            UIKit.Label("Hint", p, "Esc to resume", 18, UIKit.Dim, new Vector2(0, -78), new Vector2(520, 26), TextAnchor.MiddleCenter);
+            hint = UIKit.Label("Hint", p, "", 18, UIKit.Dim, new Vector2(0, -78), new Vector2(520, 26), TextAnchor.MiddleCenter);
+            NameResumeButton(null);
             float y = -118;
             Btn(p, "Resume", ref y, UIKit.ButtonWarm, Resume);
             Btn(p, "Settings", ref y, UIKit.ButtonCool, () => ConceptServices.Settings.Open(null));
@@ -114,6 +115,9 @@ namespace ConceptGames
             logLayer.gameObject.SetActive(false);
             layer.gameObject.SetActive(false);
         }
+
+        /// <summary>What closes this menu on the controller in use. Null for the keyboard.</summary>
+        public void NameResumeButton(string button) => hint.text = (button ?? "Esc") + " to resume";
 
         static Button Btn(Transform p, string label, ref float y, Color c, Action a)
         {

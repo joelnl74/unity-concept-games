@@ -104,6 +104,8 @@ namespace ConceptGames.FourMages
         [SerializeField, Tooltip("In the place of a spell that you have not found yet.")]
         private string spellsEmpty = "?";
         [SerializeField] private string spellsBack = "Back";
+        [SerializeField, Tooltip("With a controller. {0} is the button.")]
+        private string spellsBackPad = "Back ({0})";
 
         [Header("Team-up")]
         [SerializeField] private string teamUpTitle = "Team-up";
@@ -140,6 +142,7 @@ namespace ConceptGames.FourMages
         public string SpellsThen => spellsThen;
         public string SpellsEmpty => spellsEmpty;
         public string SpellsBack => spellsBack;
+        public string SpellsBackPad => spellsBackPad;
         public string TeamUpTitle => teamUpTitle;
         public string TeamUpReady => teamUpReady;
         public string TeamUpJoin => teamUpJoin;

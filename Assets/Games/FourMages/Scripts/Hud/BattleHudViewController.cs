@@ -52,6 +52,7 @@ namespace ConceptGames.FourMages
         {
             buttonNames = names;
             view?.ShowButtons(names);
+            spellsPage?.ShowBackButton(names?[PadButtons.Back]);
         }
 
         /// <summary>So that you can see what lies under the keys.</summary>
@@ -123,6 +124,7 @@ namespace ConceptGames.FourMages
             presenter = new BattleHudPresenter(battle, view, ownSlot, found);
             presenter.RestartRequested += OnRestartRequested;
             spellsPage = new SpellsPageView(document.rootVisualElement, texts, spells, look);
+            spellsPage.ShowBackButton(buttonNames?[PadButtons.Back]);
             spellsPage.BackRequested += OnSpellsBackRequested;
         }
 
