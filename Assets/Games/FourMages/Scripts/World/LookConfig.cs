@@ -63,6 +63,8 @@ namespace ConceptGames.FourMages
         [SerializeField, Tooltip("The ring that stops arrows.")]
         private Color stoneRing = new Color(0.62f, 0.8f, 0.45f);
         [SerializeField] private Color dummy = Color.gray;
+        [SerializeField, Tooltip("The edge of a lightning bolt around its white heart.")]
+        private Color boltEdge = new Color(0.62f, 0.24f, 0.94f);
         [SerializeField] private Color hurt = Color.white;
         [SerializeField, Range(0f, 1f), Tooltip("How much a marked enemy takes the colour of the element.")]
         private float markTint = 0.3f;
@@ -119,6 +121,7 @@ namespace ConceptGames.FourMages
         public Color Boss => boss;
         public Color LightColour => lightColour;
         public Color StoneRing => stoneRing;
+        public Color BoltEdge => boltEdge;
         public Color Dummy => dummy;
         public Color Hurt => hurt;
         public float FriendsStrength => friendsStrength;
