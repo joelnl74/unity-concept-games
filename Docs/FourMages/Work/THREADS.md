@@ -60,6 +60,8 @@ Since 2 January 2027. The owner said: "normally only run the review agents once 
 3. A review of the whole game only when a new build is ready. The review of playtest 18 may run its six reviewers at the same time; the owner allowed that once.
 4. Stuck below 90, which means two rounds without a real gain (a gap under 5 points is chance): stop, and send the main chat the score, a picture and the choices. The owner decides then. This fourth point is our own addition.
 
+90 is the goal of the loop, not a condition for a test build. Art that is clearly better than what is in the game, and keeps a fight readable, may go in before it reaches 90. A mechanic must work correctly first. The owner said earlier that builds do not wait for final art.
+
 This replaces the older rule of two blind reviewers for every step. It is for Four Mages only.
 
 ## Done means
