@@ -11,7 +11,12 @@ The task list says what is open and how far it is. This page says who may change
 | Add multiplayer to Four Mages | `claude/project-thread-o5kuv3` | `Assets/Games/FourMages/Online`, the lobby, going to the next floor together, public builds |
 | Review all Four Mages art and effects | `claude/project-thread-jmkop5`, from `claude/project-thread-k7cb6h` | `Art/WardStyleA`: floors, effects, figures, interface pictures, and their scripts |
 | Four Mages: three and four players online (NET4) | none | Only tests, first with playtest 8 and again with playtest 9. Changes no code |
+| Let AI friends pick different classes (FRIENDS) | `claude/project-thread-dkbe41`, not pushed yet on 2 January | `AiMage`, the new `AiFriend`, `PartyRoom`; one line each in `PartyOnline`, `OnlineConfig`, `AutoPilot` |
+| Add mage blink and hidden spell combos (SPELLS) | `claude/project-thread-db7vfr`, not pushed yet on 2 January | Recipes, `SpellField`, `LookConfig`, `EffectsConfig`, spell views, HUD; a small part of `Battle`; one call in `AiMage.Plan`, agreed with FRIENDS |
+| Give every room a landmark (ROOMS) | `claude/project-thread-9nk17b` | Done at `f0b7009`, waits for the merge |
 | Organize Four Mages like Orangutan | `claude/project-thread-5g3s10` | This folder, `.claude/agents/mages-*`, `.claude/skills/mages-*` |
+
+FRIENDS and SPELLS are for after playtest 9. Suggested merge order: pull request 3 (changes `Battle.cs` too), playtest 9, FRIENDS, SPELLS. The combining thread decides. HUD starts only after SPELLS is merged, because both change the HUD.
 
 Who draws, changes pictures. Who codes, changes code, config and scenes, and never redraws.
 
