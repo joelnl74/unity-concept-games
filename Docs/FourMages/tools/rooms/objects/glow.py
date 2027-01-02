@@ -31,9 +31,12 @@ def give(a,F,x,y,reach):
     t=a[Y0:Y1,X0:X1,:3]; free=np.clip(1-(t[...,0]-45)/70,.15,1); t+=(m*free)[...,None]*WARM
 def move(im,rows,old,new):
     """rows: the floor map without the loose objects and without raised stone, top first. old, new: {(x, y) in metres: name of the flame picture}"""
-    a=np.asarray(im.convert('RGB')).astype(float).copy(); H,W=a.shape[:2]; F=floor(rows,(W,H)); at=lambda p:(round(W/2+p[0]*16),round(H/2-p[1]*16)-2); l=a.mean(2); busy=(warm_at(a)|(l>68)|(a[...,2]>100))
+    # where the picture has a hole (a room with depth shows the sky there) nothing changes, and no patch comes from it
+    hole=np.asarray(im.convert('RGBA'))[...,3]; a=np.asarray(im.convert('RGB')).astype(float).copy(); H,W=a.shape[:2]; F=floor(rows,(W,H))&(hole>0); at=lambda p:(round(W/2+p[0]*16),round(H/2-p[1]*16)-2); l=a.mean(2); busy=(warm_at(a)|(l>68)|(a[...,2]>100))
     for p,n in old.items():
         if p not in new: print('away',p,*[round(float(v),1) for v in away(a,F,*at(p),REACH[n],busy)])
     for p,n in new.items():
         if p not in old: give(a,F,*at(p),REACH[n])
-    return Image.fromarray(np.clip(a,0,255).round().astype('uint8'))
+    out=Image.fromarray(np.clip(a,0,255).round().astype('uint8'))
+    if 'A' in im.mode and hole.min()<255: out.putalpha(Image.fromarray(hole))
+    return out

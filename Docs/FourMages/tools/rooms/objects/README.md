@@ -13,7 +13,7 @@ Python with numpy and Pillow. Work in an empty folder outside the clone.
 
 Start from a clean floor; `apply.py` runs only once per floor.
 
-1. `python <here>/scene.py > tree.txt`, then `python <here>/apply.py NorthWalk tree.txt`. It changes the floor map in `Config` and `Ground.png` (`glow.py` moves the painted warm spots), and writes `moves.txt` beside the clone.
-2. In Unity, with `tools/game.sh run`: `rooms/Open.cs Open.Go`, `rooms/objects/MoveObjects.cs MoveObjects.Go`, `rooms/PlaceLight.cs PlaceLight.Go`. They save the scene. A fire takes its lights along.
+1. `python <here>/scene.py > tree.txt`, then `python <here>/apply.py NorthWalk tree.txt`. It changes the floor map in `Config` and `Ground.png` (`glow.py` moves the painted warm spots and leaves the holes of a room with depth open), and writes `moves.txt` beside the clone.
+2. In Unity, with `tools/game.sh run`: `rooms/Open.cs Open.Go`, `rooms/objects/MoveObjects.cs MoveObjects.Go`, `rooms/PlaceLight.cs PlaceLight.Go`. They save the scene. A fire takes its lights along. On The Drowned Works run `rooms/depth/PlaceDepth.cs PlaceDepth.Go` after them, if that script is there: it finds the tomb and the candles of the Bell court by name and gives them their shadows again.
 3. In Play mode `RoomPictures.Go` takes one picture per room, always from the same places. `rooms.txt` beside the clone says the file name and the floor: `after_ 0`.
 4. Add the floor to `DONE` in `plan.py`. The tools then leave it as it is in the scene.
