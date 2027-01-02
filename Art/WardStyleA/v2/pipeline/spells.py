@@ -371,7 +371,7 @@ def stormzone(n, seed, fog=False):
     o = []; R = n/2-5
     for f in range(4):
         q = random.Random(seed*5+f); im = cells(Image.new('RGBA', (n, n)), disc(n, n, n/2, n/2, R*1.02, R*.9)*(1, .85, 1.1, .9)[f], (VOLT[0], '45158a', '6a1fc0'), seed, 6)
-        for s, t in streams(n, seed, 2 if n < 120 else 3 if n < 170 else 4, n*(.2 if n < 120 else .15)): im.alpha_composite(puffs(n, n, t(math.tau*f/4), CLOUD, 235, s))
+        for s, t in streams(n, seed, 2 if n < 120 else 3 if n < 170 else 4 if n < 200 else 5, n*(.2 if n < 120 else .15 if n < 200 else .105)): im.alpha_composite(puffs(n, n, t(math.tau*f/4), CLOUD, 235, s))
         L = []; spots_ = []; m = (3 if n < 120 else 4 if n < 170 else 5)
         for i in range(m): a = math.tau*(i/m+f*.21)+q.uniform(-.25, .25); r = q.uniform(.2, .75); spots_.append((n/2+R*r*math.cos(a), n/2+R*.86*r*math.sin(a)))
         for i, (x, y) in enumerate(spots_):
@@ -540,7 +540,7 @@ JOBS = {'ImpactSteam': lambda: steam(80, 72, 42, 38, 31, 5, 11), 'ImpactSteamBig
     'ImpactFaultline1': lambda: fault(48, 56, 39, 21, 61), 'ImpactFaultline2': lambda: fault(80, 88, 62, 36, 62), **{f'ImpactStorm{i}': (lambda a=a, i=i: strike(*a[:4], 30+i, a[4])) for i, a in enumerate(((48, 48, 34, 20, 4), (80, 72, 50, 35, 5), (128, 112, 78, 56, 7)), 1)},
     'ImpactThunder': thunder, 'ImpactThunderstormBig': bigstorm, **{f'ZoneStorm{i}': (lambda n=n, i=i: stormzone(n, 40+i)) for i, n in enumerate((96, 144, 192), 1)}, 'ZoneFireWhirl2': firewhirl, 'ZoneFireWhirl1': lambda: firewhirl(88, 96, 76, 24, 56), 'FallStone': hail, 'ImpactLodestone': magnet, 'ImpactVolcano': volcano, 'FallLava': lavafall, **{n: (lambda n=n: recolour(n, elements.EARTH+elements.FIRE, ROCK[:5]+LAVA, HID)) for n in ('ZoneSinkhole', 'ZoneBuriedEmber', 'ImpactRailstone', 'TargetLava')},
     'ImpactEarthquakeBig': quake, **{n: (lambda n=n: recolour(n, elements.FIRE, LAVA)) for n in ('ImpactFirestormBig', 'ImpactMeteorBig', 'ImpactMeteor')},
-    **{f'ImpactEarth{i}{k}': (lambda a=a, i=i, j=j: spires(*a, 10*i+j)) for i, a in enumerate(((48, 48, 29, 21), (80, 72, 43, 35), (128, 112, 67, 56)), 1) for j, k in enumerate(('', 'b', 'c'))}, 'ImpactBakedClay': lambda: blaze(size=.84, plates=True), **{f'ImpactFire{i}': (lambda a=a, i=i: blaze(*a[:4], 10+i, a[4], 0)) for i, a in enumerate(((48, 48, 34, 20, 5), (80, 72, 50, 34, 7), (128, 112, 78, 55, 10)), 1)}, 'ImpactBlast': lambda: blaze(seed=21, stones=0, bolts=6),
+    **{f'ImpactEarth{i}{k}': (lambda a=a, i=i, j=j: spires(*a, 10*i+j)) for i, a in enumerate(((48, 48, 29, 21), (80, 72, 43, 35), (128, 112, 67, 56)), 1) for j, k in enumerate(('', 'b', 'c'))}, 'ImpactBuriedEmber': lambda: blaze(136, 128, 92, 58, 31, 9, 24), 'ImpactBakedClay': lambda: blaze(size=.84, plates=True), **{f'ImpactFire{i}': (lambda a=a, i=i: blaze(*a[:4], 10+i, a[4], 0)) for i, a in enumerate(((48, 48, 34, 20, 5), (80, 72, 50, 34, 7), (128, 112, 78, 55, 10)), 1)}, 'ImpactBlast': lambda: blaze(seed=21, stones=0, bolts=6),
     'ZoneWhiteFog1': lambda: steamzone(144, 64), 'ZoneWhiteFog2': lambda: steamzone(192, 65, count=6), **{f'ZoneStormFog{i}': (lambda n=n, i=i: stormzone(n, 44+i, True)) for i, n in enumerate((144, 192, 240), 1)}}
 if __name__ == '__main__':
     for name, fn in JOBS.items():
