@@ -17,7 +17,9 @@ namespace ConceptGames.FourMages.Online
     /// </summary>
     internal sealed partial class RelaySessions
     {
-        private const float SlowDownSeconds = 3f;
+        /// <summary>The service answers this question once a second for each player.</summary>
+        private const float LookUpSeconds = 1.1f;
+
         /// <summary>
         /// The host counts the players itself. Spare places let somebody whose game crashed back in at once: the
         /// service only notices after a while that the old one is gone.
@@ -44,7 +46,7 @@ namespace ConceptGames.FourMages.Online
         public async Task<string> HostAsync(CancellationToken cancel)
         {
             await SignInAsync(cancel);
-            session = await PatientlyAsync(() => OpenAsync(cancel), cancel);
+            session = await OpenAsync(cancel);
             await CloseIfCancelledAsync(cancel);
             return session.Code;
         }
@@ -52,7 +54,7 @@ namespace ConceptGames.FourMages.Online
         public async Task JoinAsync(string code, CancellationToken cancel)
         {
             await SignInAsync(cancel);
-            session = await PatientlyAsync(() => EnterAsync(code, cancel), cancel);
+            session = await EnterAsync(code, cancel);
             await CloseIfCancelledAsync(cancel);
         }
 
@@ -97,6 +99,8 @@ namespace ConceptGames.FourMages.Online
             foreach (string id in await LobbyService.Instance.GetJoinedLobbiesAsync())
             {
                 var lobby = await LobbyService.Instance.GetLobbyAsync(id);
+                // Before the next one, and also before coming back: that asks the same question again
+                await Task.Delay(TimeSpan.FromSeconds(LookUpSeconds), cancel);
                 if (string.Equals(lobby.LobbyCode, code, StringComparison.OrdinalIgnoreCase))
                 {
                     ReconnectSessionOptions options = new ReconnectSessionOptions { Type = NewSessionType() }.WithNetworkHandler(starter);
@@ -104,22 +108,6 @@ namespace ConceptGames.FourMages.Online
                 }
             }
             return null;
-        }
-
-        /// <summary>Leaving one party and making the next at once can be too fast for the service. It waits and tries once more.</summary>
-        private async Task<ISession> PatientlyAsync(Func<Task<ISession>> open, CancellationToken cancel)
-        {
-            try
-            {
-                return await open();
-            }
-            catch (SessionException error) when (error.Error == SessionError.RateLimitExceeded)
-            {
-                Debug.Log("The online service asked to slow down. Trying once more.");
-            }
-            await starter.StopAsync();
-            await Task.Delay(TimeSpan.FromSeconds(SlowDownSeconds), cancel);
-            return await open();
         }
 
         private async Task SignInAsync(CancellationToken cancel)

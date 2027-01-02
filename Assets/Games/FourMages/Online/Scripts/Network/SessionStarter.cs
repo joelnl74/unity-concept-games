@@ -13,9 +13,12 @@ namespace ConceptGames.FourMages.Online
     {
         private readonly NetworkManager manager;
         private readonly float connectSeconds;
+        private int failures;
 
-        public SessionStarter(NetworkManager manager, float connectSeconds)
+        /// <param name="failures">For a test: so many tries of a guest find no host.</param>
+        public SessionStarter(NetworkManager manager, float connectSeconds, int failures)
         {
+            this.failures = failures;
             this.manager = manager;
             this.connectSeconds = connectSeconds;
         }
@@ -35,6 +38,11 @@ namespace ConceptGames.FourMages.Online
         /// <summary>Ends when the host runs, or when the guest has been let in.</summary>
         public async Task StartAsync(bool isGuest, CancellationToken cancel)
         {
+            if (isGuest && failures > 0)
+            {
+                failures--;
+                throw new OnlineException(OnlineFault.NoAnswer);
+            }
             if (!(isGuest ? manager.StartClient() : manager.StartHost()))
             {
                 throw new OnlineException(OnlineFault.Unknown);

@@ -23,6 +23,7 @@ MonoBehaviour:
   alone: Play alone
   back: Back to all games
   connecting: Connecting...
+  tryingAgain: That did not work yet. Trying again ({0} of {1})...
   partyTitle: Your party
   codeHint: Friends join with this code
   copy: Copy
