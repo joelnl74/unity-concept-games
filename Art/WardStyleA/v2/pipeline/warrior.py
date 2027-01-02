@@ -5,171 +5,231 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../
 from PIL import Image
 from kit import pal, rgb, rows, close_pinholes
 CELL = 64; CAN = 96; OFF = 16  # drawn in the mages' 64 pixel cell, saved in a 96 pixel cell so that weapons have room
-STEEL = {'1': '2e3047', '2': '525a78', '3': '8690ab', '4': 'bfc9da', '5': 'eef3f8'}
+STEEL = {'1': '473f54', '2': '6f667d', '3': '9c93a8', '4': 'c4bcca', '5': 'ece6ee'}
 def colours(c): return {**pal(c), **{k: rgb(v) for k, v in STEEL.items()}}
 HELM = {'S': rows('''
-...ooooooooo...
-..o234444432o..
-.o22333433221o.
-.o22233433221o.
-o3333334333322o
-o3kkkikkkikkk2o
-o3kkkikkkikkk2o
-o233333k333321o
-.o2232kkk2321o.
-.o2223kkk3221o.
-..o222kkk221o..
-...ooooooooo...'''), 'E': rows('''
-...oooooooo....
-..o23444432o...
-.o2233334332o..
-.o2223334332o..
-.o22333333333o.
-.o2223kkkikiko.
-.o2223kkkikiko.
-.o22223333333o.
-.o222232k2k2o..
-.o12222k2k21o..
-..o12222221o...
-...oooooooo....'''), 'N': rows('''
-...ooooooooo...
-..o234444432o..
-.o22333433221o.
-.o22333433221o.
-o2222233222221o
-o2222233222211o
-o2222222222211o
-o2222222222211o
-.o22222222211o.
-.o12222222111o.
-..o122222211o..
-...ooooooooo...''')}
+...ooooooo...
+..o3454332o..
+.o344543322o.
+.o345543322o.
+.o344543321o.
+o34444444332o
+o45555555543o
+o3kkkkkkkkk2o
+o333k3k3k322o
+.o33k3k3k32o.
+.o23k3k3k21o.
+..o2333321o..
+...ooooooo...'''), 'E': rows('''
+...ooooooo...
+..o2344432o..
+.o234554332o.
+.o234554333o.
+.o2344443333o
+.o2234455555o
+.o223kkkkkkko
+.o22333k3k32o
+.o12233k3k32o
+.o12223k3k31o
+..o12233321o.
+..o11222221o.
+...oooooooo..'''), 'N': rows('''
+...ooooooo...
+..o3444332o..
+.o344443322o.
+.o344433322o.
+o33444333221o
+o33443333221o
+o23333332221o
+o23333322211o
+.o233322221o.
+.o444433322o.
+.o222222211o.
+.o333322221o.
+..ooooooooo..''')}
 PLUME = rows('''
-.....ooooo.....
-...oollllloo...
-..olllllmmmlo..
-.ollllmmmdmmlo.
-ollllmmddddmmlo
-olllmdoooodmmmo
-ollmo....odmmdo
-olmo......ommdo
-.oo.......oddo.''')
+.......oooooo...
+.....ollllmmmo..
+...oolllmmmmdmo.
+..ollllmmdddmddo
+.ollmmmddmmmdddo
+.olmmddmmddoodmo
+ollmddmddo..ogGo
+olmdddmdo...oGgo
+olmdoddo.....oo.
+omdo.oo.........
+.oo.............''')
+PLUMEN = rows('''
+...oooooo..
+..ollmmmdo.
+.ollmmdmmdo
+.olmmmdmmdo
+.olmmddmmdo
+.olmmdmmdgo
+.ommddmdoGo
+.ommdmmdoo.
+..omdmdo...
+..omdmo....
+...omdo....
+....oo.....''')
 PAULDRON = {'S': rows('''
-.oooo.
-o2443o
-o34432
-o33322
-o22221
-.oooo.'''), 'E': rows('''
-.ooooo.
-o24432o
-o34432o
-o33322o
-o22221o
-.ooooo.''')}
+..ooooo.
+.o34443o
+o3455432
+o3444332
+o2333221
+o1222211
+.o33221o
+..ooooo.'''), 'E': rows('''
+..ooooo..
+.o34443o.
+o3455432o
+o3444332o
+o2333221o
+o1222211o
+.o33221o.
+..ooooo..''')}
 TORSO = {'S': rows('''
 .oooo.........oooo.
-o2443olmmmmmdo2321o
-o3433ollmgmmdo2322o
-o2332ollgggmdo2221o
-.ooooollmgmmdooooo.
-....o2lmmgmmd1o....
-....obBBBgBBBbo....
-....olmmmmmmmdo....
-....olmmmdmmmdo....
-...ollmmmdmmmmdo...
-...ollmmddmmmmdo...
+o3443o3444332o2321o
+o4543o4554433o3321o
+o3433o3454332o2221o
+o2221o2344321o2211o
+.ooooo2333321ooooo.
+....obbbBgBbbbo....
+....obbbgGgbbbo....
+....ollmmommddo....
+...olllmmommmddo...
+...ogllmmoommdgo...
+....oggggogggGo....
 ....ooooo.oooo.....'''), 'E': rows('''
-...oooooooo....
-..ollmmmmmddo..
-..ollmmmmgmdo..
-..ollmmmgggdo..
-..ollmmmmgmdo..
-..o2lmmmmgd1o..
-..obBBBBBgBbo..
-..olmmmmmmmdo..
-..olmmmdmmmdo..
-.ollmmmdmmmmdo.
-.ollmmddmmmmdo.
-..oooooooooo...''')}
+...oooooooo...
+..om344332o...
+..om3455432o..
+..om3445432o..
+..od2344332o..
+..od2333321o..
+..obbbbBgBbo..
+..obbbbbgGbo..
+..ommmdommdo..
+.olmmmdommddo.
+.ogmmddoommgo.
+..ogggggogggo.
+...ooooo.ooo..''')}
 TORSO['N'] = TORSO['S']
 CAPE = {'N': rows('''
-..ooooooooooooo..
-.ollmmmmmmmmmddo.
-.olllmmmdmmmmddo.
-.olllmmmdmmmmddo.
-.olllmmmdmmmmddo.
-olllmmmdmmmdmmddo
-olllmmmdmmmdmmddo
-olllmmmdmmmdmmddo
-ollmmmddmmmddmddo
-ollmmmddmmmddmddo
-oGGGGGGGGGGGGGGGo
-.ooooooooooooooo.'''), 'E': rows('''
-...oooo
-..ollmd
-..olmmd
-.ollmmd
-.ollmdd
-.olmmdd
-ollmmdd
-ollmdd.
-olmmdd.
-olmmdd.
-oGGGGo.
-.oooo..''')}
+....ooooooooooo....
+...olmmddddmmmdo...
+..ollmmmddmmmmddo..
+..ollmmmmmmmmmddo..
+.ollmmdmmmmmdmmddo.
+.olmmmdmmmmmdmmmdo.
+.olmmddmmmmmddmmdo.
+ollmmdmmmdmmmdmmddo
+olmmmdmmmdmmmdmmmdo
+olmmddmmmdmmmddmmdo
+olmmddmmddmmmddmmdo
+olmmdmmmddmmmmdmmdo
+olmmdmmmddmmmmdmmdo
+ogggmmmmddmmmmmgGGo
+ooggggggggggggGGGoo
+..ooogggggggGGooo..
+.....ooooooooo.....'''), 'E': rows('''
+..........oooo
+........oollmo
+.......olllmmo
+......ogllmmdo
+......ogllmmdo
+.....ogllmmddo
+.....ogllmmddo
+....ogllmmmddo
+....ogllmmddmo
+...ogllmmmddmo
+...ogllmmdddmo
+..ogllmmmddmmo
+..ogllmmdddmmo
+.ogllmmmddmmgo
+ogllmmmdddmggo
+ogggmmmddmggo.
+.oogggggggoo..
+...ooooooo....''')}
 SHIELD = {'S': rows('''
-ooooooooooo
-oggggggggGo
-ogllmgmmdGo
-ogllmgmmdGo
-oggggggggGo
-ogllmgmmdGo
-ogllmgmmdGo
-ogllmgmmdGo
-.ogllgmdGo.
-.ogllgmdGo.
-..oglgdGo..
-...oggGo...
-....ogo....
-.....o.....'''), 'E': rows('''
-oooooo
-oggggo
-ogmgdo
-ogmgdo
-oggggo
-ogmgdo
-ogmgdo
-ogmgdo
-ogmgdo
-.ogggo
-.oggo.
-..oo..'''), 'N': rows('''
+..ooooooooo..
+oogggggggggoo
+ogdddddddddGo
+ogdddggddddGo
+ogddggggdgdGo
+ogdddgggddgGo
+ogdggggggdgGo
+ogdddgggggdGo
+ogddgggggddGo
+ogdgddggggdGo
+ogddddggdgdGo
+.ogddggddgGo.
+.ogddgdddgGo.
+.oggdddddGGo.
+..oggdddGGo..
+...oggdGGo...
+....ogGGo....
+.....ooo.....'''), 'E': rows('''
+..ooooo
+.oggggo
+oggddGo
+ogdddGo
+ogdgdGo
+ogdggGo
+ogdgdGo
+ogggdGo
+ogdggGo
+ogdggGo
+ogdgdGo
+ogggdGo
+ogdddGo
+.ogddGo
+.ogddGo
+..oggGo
+...ogo.
+....o..'''), 'N': rows('''
 .oooooooo
+ogggggGGo
 ogbbbbbGo
 ogBbbbbGo
 ogBb22bGo
 ogBbbbbGo
 ogBb22bGo
 ogBbbbbGo
+ogBbbbbGo
+ogBbbbbGo
+ogBbbbbGo
 .ogBbbGo.
 .ogBbbGo.
 ..ogbGo..
+..oggGo..
 ...ogo...
 ....o....''')}
 LEG = {'S': rows('''
-o121o
-o231o
-o221o
-o331o
-o3321o
-oooooo'''), 'E': rows('''
-.o121.
-.o231o
-.o221o
-.o331o
-o23332o
-ooooooo''')}
+.o3321o.
+.o3221o.
+.o2221o.
+.o2211o.
+o344321o
+o343221o
+.o1111o.
+.o3321o.
+o344321o
+o4443321
+oooooooo'''), 'E': rows('''
+.o332o...
+.o332o...
+.o221o...
+o34432o..
+o33221o..
+.o332o...
+.o332o...
+.o3321oo.
+o4433321o
+o3322221o
+ooooooooo''')}
 LEG['N'] = LEG['S']
 flip = lambda g: [r[::-1] for r in g]
 class Draw:
@@ -178,7 +238,8 @@ class Draw:
         p = s.im.load()
         for j, r in enumerate(g):
             for i, ch in enumerate(r):
-                if ch != '.' and -OFF <= x+i < CAN-OFF and -OFF <= y+j < CAN-OFF: p[x+i+OFF, y+j+OFF] = s.c[ch]
+                if ch == '_' and 0 <= x+i+OFF < CAN: p[x+i+OFF, y+j+OFF] = (0, 0, 0, 0)
+                elif ch != '.' and -OFF <= x+i < CAN-OFF and -OFF <= y+j < CAN-OFF: p[x+i+OFF, y+j+OFF] = s.c[ch]
     def dots(s, d, ink=True):
         """a set of pixels with a contour around it"""
         p = s.im.load()
@@ -246,35 +307,35 @@ def figure(face, col, p):
     """p: bob, lean (x of the upper body), legs ((dx, dy), (dx, dy)) left and right on the picture, hand, deg, shield (x, y) or None, sway, over: sword in front"""
     w = face == 'W'; f = 'E' if w else face; D = Draw(col); G = (lambda g: flip(g)) if w else (lambda g: g)
     def at(x, g): return CELL-x-max(map(len, g)) if w else x
-    b = p.get('bob', 0); l = p.get('lean', 0); y0 = 29+b; sw = p.get('sway', 0); hand = p['hand']; sh = p.get('shield'); legs = p.get('legs', ((0, 0), (0, 0)))
-    helm = lambda: (D.grid(G(PLUME) if f != 'N' else flip(PLUME), at(20+l-max(0, sw), PLUME) if f != 'N' else 30+l, y0-7), D.grid(G(HELM[f]), at(25+l, HELM[f]), y0))
+    b = p.get('bob', 0)-2; l = p.get('lean', 0); y0 = 26+b; sw = p.get('sway', 0); hand = (p['hand'][0], p['hand'][1]-2); sh = p.get('shield'); legs = p.get('legs', ((0, 0), (0, 0)))
+    helm = lambda: (D.grid(G(PLUME), at(18+l-max(0, sw), PLUME), y0-6) if f != 'N' else None, D.grid(G(HELM[f]), at(25+l, HELM[f]), y0), D.grid(PLUMEN, 24+l, y0-6+(sw > 1)) if f == 'N' else None)
     def leg():
-        for i, x in (((1, 31), (0, 27)) if f == 'E' else ((0, 26), (1, 32))): g = [r.translate(str.maketrans('321', '211')) for r in LEG[f]] if f == 'E' and i == 1 or f != 'E' and legs[i][1] < 0 else LEG[f]; D.grid(G(g), at(x+legs[i][0], g), 50+legs[i][1])
+        for i, x in (((1, 31), (0, 26)) if f == 'E' else ((0, 24), (1, 32))): g = [r.translate(str.maketrans('4321', '2111' if f == 'E' else '3211')) for r in LEG[f]] if f == 'E' and i == 1 or f != 'E' and legs[i][1] < 0 else LEG[f]; D.grid(G(g), at(x+legs[i][0], g), 45+legs[i][1])
     def hold(front): 
         sx = p['shoulder']; D.arm((sx[0]+l, sx[1]+b), hand, far=not front); getattr(D, p.get('tool', 'sword'))(hand, p['deg'], *([p['length']] if 'length' in p else [])); D.arm(hand, hand, far=not front)
-        if front and f != 'N': g = PAULDRON[f]; D.grid(g, sx[0]+l-3, sx[1]+b-3)
+        if front and f != 'N': g = PAULDRON[f]; D.grid(g, sx[0]+l-4, sx[1]+b-4)
     def shield():
         if sh and p.get('brace'): c = (sh[0]+l+5, sh[1]+b+6) if f != 'E' or w else (sh[0]+l+1, sh[1]+b+5); D.arm((31+l, 43+b), c)
         if sh: k = 'S' if w else f; D.grid(SHIELD[k], sh[0]+l, sh[1]+b); D.keep = {(sh[0]+l+OFF+i, sh[1]+b+OFF+j) for j, r in enumerate(SHIELD[k]) for i, ch in enumerate(r) if ch != '.'}
-    torso = lambda: D.grid(G(TORSO[f]), at((23 if f != 'E' else 25)+l, TORSO[f]), 39+b)
+    torso = lambda: D.grid(G(TORSO[f]), at((23 if f != 'E' else 25)+l, TORSO[f]), 37+b)
     front = p.get('front'); order = p.get('first')
     if front is not None:  # actions: weapon and shield before or behind the body
         if not front: hold(True)
         if order: shield()
-        if f == 'N': leg(); torso(); D.grid(CAPE['N'], 24+l, 40+b); helm()
+        if f == 'N': leg(); torso(); D.grid(CAPE['N'], 23+l, 37+b); helm()
         else:
-            if f == 'E': D.grid(G(CAPE['E']), at(21+l-sw, CAPE['E']), 40+b)
+            if f == 'E': D.grid(G(CAPE['E']), at(15+l-sw, CAPE['E']), 37+b)
             leg(); torso(); helm()
         if not order: shield()
         if front: hold(True)
     elif f == 'S': leg(); torso(); helm(); shield(); hold(True)
-    elif f == 'N': hold(True) if not p.get('over') else None; shield(); leg(); torso(); D.grid(CAPE['N'], 24+l+(sw > 1), 40+b); helm(); hold(True) if p.get('over') else None
-    elif w: hold(False); D.grid(G(CAPE['E']), at(21+l-sw, CAPE['E']), 40+b); leg(); torso(); helm(); shield()
-    else: shield(); D.grid(CAPE['E'], 21+l-sw, 40+b); leg(); torso(); helm(); hold(True)
+    elif f == 'N': hold(True) if not p.get('over') else None; shield(); leg(); torso(); D.grid(CAPE['N'], 23+l+(sw > 1), 37+b); helm(); hold(True) if p.get('over') else None
+    elif w: hold(False); D.grid(G(CAPE['E']), at(15+l-sw, CAPE['E']), 37+b); leg(); torso(); helm(); shield()
+    else: shield(); D.grid(CAPE['E'], 15+l-sw, 37+b); leg(); torso(); helm(); hold(True)
     im = specks(specks(close_pinholes(D.im, col['o']), col['o']), col['o'], [col[k][:3] for k in 'lmd'], D.keep, 12 if w else 5)
     return (im, D.edge) if p.get('want_edge') else im
-BASE = {'S': dict(shoulder=(25, 42), hand=(21, 48), deg=232, shield=(36, 41)), 'E': dict(shoulder=(31, 43), hand=(36, 48), deg=325, shield=(37, 40)),
-        'N': dict(shoulder=(39, 43), hand=(43, 48), deg=308, shield=(18, 41)), 'W': dict(shoulder=(30, 43), hand=(23, 48), deg=215, shield=(25, 41))}
+BASE = {'S': dict(shoulder=(25, 42), hand=(21, 48), deg=232, shield=(35, 38)), 'E': dict(shoulder=(31, 43), hand=(36, 48), deg=325, shield=(38, 37)),
+        'N': dict(shoulder=(39, 43), hand=(43, 48), deg=308, shield=(17, 38)), 'W': dict(shoulder=(30, 43), hand=(23, 48), deg=215, shield=(21, 38))}
 def pose(face, **k): return {**BASE[face], **k}
 def idle(face):
     o = []
@@ -307,12 +368,12 @@ def sweep(face):  # back, three cuts through 150 degrees, follow through
     if face == 'E': o[1].update(hand=(44, 37))
     if face == 'W': o[3].update(hand=(20, 37)); o[4].update(hand=(20, 38), deg=112)
     return o
-GUARDED = {'S': (27, 41), 'E': (39, 38), 'N': (19, 34), 'W': (20, 40)}
+GUARDED = {'S': (26, 38), 'E': (40, 36), 'N': (19, 31), 'W': (15, 37)}
 def guard(face):
     d = STEP[face][0]; base = BASE[face]; o = []
     for i, k in enumerate((.5, 1, 1, 1)):
         x = tuple(round(a+(b-a)*k) for a, b in zip(base['shield'], GUARDED[face])); b = (0, 1, 1, 2)[i]; rest = {'S': 200, 'E': 200, 'N': 330, 'W': 340}[face]
-        o.append(pose(face, shield=x, brace=face != 'N', lean=d//2*(i > 0), bob=b, hand={'S': (21, 47), 'E': (19, 48), 'N': (43, 47), 'W': (44, 48)}[face], deg=rest, front=face in 'SN', first=face == 'N', shoulder=SHOULDER[face]))
+        o.append(pose(face, shield=x, brace=face != 'N', lean=d//2*(i > 0), bob=b, hand={'S': (21, 47), 'E': (19, 48), 'N': (43, 47), 'W': (44, 48)}[face], deg=rest, sway=2*(i > 0), legs=((-2, 0), (2, 0)) if face in 'EW' and i else ((0, 0), (0, 0)), front=face in 'SN', first=face == 'N', shoulder=SHOULDER[face]))
     return o
 WIND = {'S': ((20, 45), 135), 'N': ((44, 45), 40), 'E': ((20, 42), 155), 'W': ((44, 42), 25)}
 def slam(face):
@@ -340,8 +401,8 @@ def fall(col):
             elif x in (17, 18, 19) and b[x, y][:3] == col['k'][:3]: b[x, y] = col['2']
     for y in range(body.height):  # the plume lies under him; beside him it read as an arm
         for x in range(16):
-            if x < 9 or y > 23 or y < 7: b[x, y] = (0, 0, 0, 0)
-    D.im.alpha_composite(body, (14+OFF, 26+OFF)); D.grid(['333', '333', '322', '222', '221'], 33, 39); D.grid(['o']*9, 22, 37); D.grid(SHIELD['S'], 38, 45); D.sword((17, 57), 12, 15); D.im = close_pinholes(D.im, col['o'])
+            if x < 4 or b[x, y][:3] in [col[q][:3] for q in 'lmdgG'] or y > (21 if x < 14 else 23) or y < 7: b[x, y] = (0, 0, 0, 0)
+    D.im.alpha_composite(body, (14+OFF, 26+OFF)); D.grid(['______oooo', 'ooooooo44o', 'o332o3331o', 'o221o2221o', 'oooooooooo', 'o332o3321o', 'o221o2211o', 'oooooooooo'], 42, 34); D.grid(SHIELD['S'], 38, 41); D.sword((17, 57), 12, 15); D.im = close_pinholes(D.im, col['o'])
     mid = figure('E', col, pose('E', bob=6, lean=-2, deg=335, hand=(34, 53))); return [a, mid, D.im]
 def glow(edge, im):
     """the weapon itself in white and grey steps plus one hard line around it: tinted by the game it stays a drawn weapon, not a blur"""

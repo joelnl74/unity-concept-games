@@ -79,6 +79,9 @@ def frame(im,ax,bot,x=32,foot=56):
 def despeck(im):
     '''single dark pixels hanging outside the figure'''
     a=np.array(im); m=a[...,3]>0; col=m&(a[...,:3].max(-1)>40); near=grow(col,True); z=m&~near&(np.pad(m,1)[:-2,1:-1].astype(int)+np.pad(m,1)[2:,1:-1]+np.pad(m,1)[1:-1,:-2]+np.pad(m,1)[1:-1,2:]<=1); a[z]=0; return Image.fromarray(a)
+def lift(im):
+    '''the blue robe a little lighter, so that it stands clear of the violet floor'''
+    a=np.array(im).astype(int); m=(a[...,3]>0)&(a[...,2]>a[...,0]+40); a[m,0]=a[m,0]*112//100+3; a[m,1]=a[m,1]*114//100+4; a[m,2]=np.minimum(a[m,2]*105//100+2,240); return Image.fromarray(a.astype('uint8'))
 def strip(L):
     L=[despeck(f) for f in L]; return strip_(L)
 def strip_(L): o=Image.new('RGBA',(64*len(L),64)); [o.paste(f,(i*64,0)) for i,f in enumerate(L)]; return o
@@ -216,7 +219,7 @@ def make(c):
         R['walk_'+d]=m([fk(w_(i,f,hk)) for i in range(6)])
         R['cast_'+d]=m([fc(c_(1,(4,-1),f)),fc(c_(0,(4,-2),f)),fe(e_(0,0,(4,-2),(1,-2),6,f,hh))])
     os.makedirs(f'{OUT}/mage_{c}',exist_ok=True)
-    for k,L in R.items(): strip(L).save(f'{OUT}/mage_{c}/{k}.png',optimize=True)
+    for k,L in R.items(): (lift(strip(L)) if c=='blue' else strip(L)).save(f'{OUT}/mage_{c}/{k}.png',optimize=True)
 if __name__=='__main__':
     for c in COL: make(c)
     for c in COL:
