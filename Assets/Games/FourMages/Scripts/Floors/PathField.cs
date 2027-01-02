@@ -21,13 +21,14 @@ namespace ConceptGames.FourMages
         private static readonly int[] StepX = { 1, -1, 0, 0, 1, 1, -1, -1 };
         private static readonly int[] StepY = { 0, 0, 1, -1, 1, -1, 1, -1 };
 
-        private readonly WalkGrid grid;
+        private WalkGrid grid;
         private readonly float radius;
         private readonly int[] costs;
 
         /// <summary>Cells to look at next, one list per cost. The dearest step is 7, so eight lists go round.</summary>
         private readonly List<int>[] open = new List<int>[Diagonal + 1];
         private int goalCell = -1;
+        private bool isStale;
         private Vector2 goal;
 
         public PathField(WalkGrid grid, float radius)
@@ -41,15 +42,23 @@ namespace ConceptGames.FourMages
             }
         }
 
+        /// <summary>A door opened or shut. The old ways stay until the next time it aims.</summary>
+        public void Use(WalkGrid changed)
+        {
+            grid = changed;
+            isStale = true;
+        }
+
         /// <summary>Cheap while the place stays in the same cell.</summary>
         public void Aim(Vector2 place)
         {
             goal = place;
             int cell = grid.FindNearest(place, radius, false);
-            if (cell == goalCell || cell < 0)
+            if ((cell == goalCell && !isStale) || cell < 0)
             {
                 return;
             }
+            isStale = false;
             goalCell = cell;
             Fill();
         }

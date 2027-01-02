@@ -56,6 +56,8 @@ namespace ConceptGames.FourMages
         private float shakePerMetre = 0.05f;
         [SerializeField, Min(0f), Tooltip("Camera shake when your mage is hit, metres.")]
         private float hurtShake = 0.25f;
+        [SerializeField, Min(0f), Tooltip("Camera shake when gates shut, metres.")]
+        private float gateShake = 0.3f;
 
         public float OverBossShare => overBossShare;
         public float LandingShare => landingShare;
@@ -79,6 +81,7 @@ namespace ConceptGames.FourMages
         public float FriendsShare => friendsShare;
         public float ShakePerMetre => shakePerMetre;
         public float HurtShake => shakePerMetre > 0f ? hurtShake : 0f;
+        public float GateShake => shakePerMetre > 0f ? gateShake : 0f;
 
         public ElementEffects Of(Element element) => elements[(int)element];
 

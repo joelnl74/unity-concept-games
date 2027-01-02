@@ -10,6 +10,10 @@ namespace ConceptGames.FourMages
 
         /// <summary>Less than this, and a hero who rolls through a red area turns red and grey itself.</summary>
         private const float DodgingStrength = 0.88f;
+
+        /// <summary>It blinks between this and full while no hit lands.</summary>
+        private const float SafeStrength = 0.35f;
+        private const float SafeBlinksPerSecond = 4f;
         private const float BeaconFramesPerSecond = 6f;
         private const float PlateBorder = 0.25f;
         private const int ForwardOrder = 24;
@@ -91,7 +95,8 @@ namespace ConceptGames.FourMages
             BringForward((isInEffect || isInCrowd) && !isBehindBoss);
             transform.localPosition = Vector2.Lerp(mage.PreviousPosition, mage.Position, blend);
             figure.localRotation = Quaternion.Euler(0f, 0f, mage.IsDown && mage.Warrior == null ? 90f : 0f);
-            float strength = mage.IsDown ? 1f : mage.IsHidden ? HiddenStrength : mage.IsDodging ? DodgingStrength : 1f;
+            float strength = mage.IsDown ? 1f : mage.IsHidden ? HiddenStrength : mage.IsDodging ? DodgingStrength
+                : mage.IsSafe ? Mathf.Lerp(SafeStrength, 1f, Mathf.PingPong(Time.time * 2f * SafeBlinksPerSecond, 1f)) : 1f;
             body.color = new Color(1f, 1f, 1f, strength);
             Vector2 toAim = mage.AimPoint - mage.Position;
             bool isWalking = mage.Position != mage.PreviousPosition;

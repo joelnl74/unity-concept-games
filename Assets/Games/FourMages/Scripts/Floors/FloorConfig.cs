@@ -37,14 +37,20 @@ namespace ConceptGames.FourMages
         private Vector2 chest;
         [SerializeField, Min(0f), Tooltip("A player this close opens it, metres. 0: there is no chest.")]
         private float chestReach;
+        [SerializeField, Tooltip("The gates of the fights that shut their doors. Empty: there are none.")]
+        private RoomDoorsView doorsPrefab;
 
         public string Title => title;
+        public RoomDoorsView DoorsPrefab => doorsPrefab;
 
         public FloorSettings ToSettings()
         {
+            var grid = new WalkGrid(rows, cellSize, kerbRows);
             return new FloorSettings
             {
-                Grid = new WalkGrid(rows, cellSize, kerbRows),
+                Grid = grid,
+                ClosedRooms = System.Array.ConvertAll(
+                    encounters, each => each.shutsDoors ? new ClosedRoom(grid, each.doors, each.zone.center) : null),
                 StartPlaces = (Vector2[])startPlaces.Clone(),
                 Stair = stair,
                 StairReach = stairReach,

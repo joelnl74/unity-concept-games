@@ -300,6 +300,11 @@
 }
 
 /* Under a title in the middle */
+/* The health of the boss hangs above it */
+.top--under-boss {
+    top: 56px;
+}
+
 .combo--lower {
     top: 150px;
 }

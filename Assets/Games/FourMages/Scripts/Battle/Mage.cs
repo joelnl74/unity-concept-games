@@ -67,6 +67,7 @@ namespace ConceptGames.FourMages
 
         /// <summary>False while the computer plays this mage. It changes when somebody joins or leaves.</summary>
         public bool IsHuman { get; set; }
+        public float Radius => settings.Radius;
         public Vector2 Position { get; private set; }
         public Vector2 PreviousPosition { get; private set; }
         public Vector2 AimPoint { get; private set; }
@@ -76,6 +77,8 @@ namespace ConceptGames.FourMages
         public float RevivedSeconds { get; private set; }
         public float RevivedShare => RevivedSeconds / settings.ReviveSeconds;
         public bool IsDodging => dodgingSeconds > 0f;
+        /// <summary>Was set down here and cannot be hurt yet. Longer than the moment after a hit.</summary>
+        public bool IsSafe => !IsDown && safeSeconds > settings.HurtSafeSeconds;
         public bool CanDodge => !IsDown && dodgeWaitSeconds <= 0f;
         public bool IsCasting => castingSeconds > 0f;
 
@@ -223,7 +226,7 @@ namespace ConceptGames.FourMages
         /// <summary>The shield is between this warrior and that place.</summary>
         public bool Covers(Vector2 from) => IsGuarding && Warrior.Covers(from - Position, Facing);
 
-        /// <summary>Puts the mage somewhere else at once, in a new room.</summary>
+        /// <summary>Puts the mage somewhere else at once, in a new room or behind a door.</summary>
         public void Place(Vector2 position)
         {
             Position = position;
@@ -270,6 +273,9 @@ namespace ConceptGames.FourMages
             Vector2 direction = away.sqrMagnitude > 0.0001f ? away.normalized : (Slot < other.Slot ? Vector2.left : Vector2.right);
             Position = arena.Push(Position, Position + direction * (missing * (other.IsHuman ? 1f : 0.5f)), settings.Radius, true);
         }
+
+        /// <summary>No hit lands for so long.</summary>
+        public void KeepSafe(float seconds) => safeSeconds = Mathf.Max(safeSeconds, seconds);
 
         public void StandStill() => PreviousPosition = Position;
 

@@ -331,7 +331,7 @@ namespace ConceptGames.FourMages.Tests
             };
         }
 
-        private static string[] MakeTwoRooms()
+        internal static string[] MakeTwoRooms()
         {
             const int Width = 40;
             const int Height = 24;

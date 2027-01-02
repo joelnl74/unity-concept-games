@@ -12,6 +12,9 @@ namespace ConceptGames.FourMages
 
         private RoomObstacle[] obstacles;
 
+        /// <summary>The floor as it is for a boss. Null: the same as for everybody.</summary>
+        private WalkGrid bossGrid;
+
         /// <param name="grid">Only on a dungeon floor: its walls. A room has straight sides and round things.</param>
         public Arena(in RoomSettings room, WalkGrid grid = null)
         {
@@ -25,10 +28,20 @@ namespace ConceptGames.FourMages
 
         public void Enter(in RoomSettings room, WalkGrid grid = null)
         {
-            Grid = grid;
+            Use(grid);
             HalfSize = room.halfSize;
             obstacles = room.obstacles ?? new RoomObstacle[0];
         }
+
+        /// <summary>A door opened or shut.</summary>
+        public void Use(WalkGrid grid)
+        {
+            Grid = grid;
+            bossGrid = null;
+        }
+
+        /// <summary>For a boss the doors are shut before they are for everybody else.</summary>
+        public void KeepBossIn(WalkGrid grid) => bossGrid = grid;
 
         /// <summary>The closest place on the floor where a body of this size fits.</summary>
         public Vector2 KeepInside(Vector2 position, float radius, bool isMage = false)
@@ -56,13 +69,14 @@ namespace ConceptGames.FourMages
         /// Moves a body to the goal in small steps, and no further than the first wall. The closest free place to a
         /// goal inside a wall can be on the far side of it, so never use KeepInside for a push.
         /// </summary>
-        public Vector2 Push(Vector2 from, Vector2 goal, float radius, bool isMage = false)
+        public Vector2 Push(Vector2 from, Vector2 goal, float radius, bool isMage = false, bool isBoss = false)
         {
             Vector2 way = goal - from;
             int steps = Mathf.Max(1, Mathf.CeilToInt(way.magnitude / PushStep));
             for (int i = 0; i < steps; i++)
             {
-                Vector2 next = KeepInside(from + way / steps, radius, isMage);
+                Vector2 wanted = from + way / steps;
+                Vector2 next = isBoss && bossGrid != null ? bossGrid.KeepInside(wanted, radius, isMage) : KeepInside(wanted, radius, isMage);
                 if ((next - from).magnitude > PushStep + radius)
                 {
                     return from;

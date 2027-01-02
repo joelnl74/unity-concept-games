@@ -43,6 +43,10 @@ namespace ConceptGames.FourMages
         LineShot,
 
         /// <summary>A spell changed what lay on the floor.</summary>
-        Reaction
+        Reaction,
+
+        /// <summary>Nobody gets into or out of the room of this fight any more.</summary>
+        DoorsShut,
+        DoorsOpened
     }
 }

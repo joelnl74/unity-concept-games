@@ -54,11 +54,46 @@ namespace ConceptGames.FourMages
             roomForMages = MeasureRoom(true);
         }
 
+        /// <summary>The same floor with these parts walled up. Corners were closed before, so the smaller part stays a floor.</summary>
+        private WalkGrid(WalkGrid other, Rect[] walls)
+        {
+            CellSize = other.CellSize;
+            Width = other.Width;
+            Height = other.Height;
+            cells = (char[])other.cells.Clone();
+            kerbs = other.kerbs;
+            roomForEnemies = (float[])other.roomForEnemies.Clone();
+            roomForMages = (float[])other.roomForMages.Clone();
+            for (int cell = 0; cell < cells.Length; cell++)
+            {
+                foreach (Rect wall in walls)
+                {
+                    cells[cell] = wall.Contains(MiddleOf(cell)) ? Wall : cells[cell];
+                }
+            }
+            int reach = Mathf.CeilToInt(FarthestRoom / CellSize);
+            foreach (Rect wall in walls)
+            {
+                var near = new Rect(wall.min - Vector2.one * (FarthestRoom + CellSize), wall.size + Vector2.one * (2f * (FarthestRoom + CellSize)));
+                for (int cell = 0; cell < cells.Length; cell++)
+                {
+                    if (near.Contains(MiddleOf(cell)))
+                    {
+                        roomForEnemies[cell] = IsOpen(cell, false) ? MeasureRoomAt(cell, reach, false) : 0f;
+                        roomForMages[cell] = IsOpen(cell, true) ? MeasureRoomAt(cell, reach, true) : 0f;
+                    }
+                }
+            }
+        }
+
         public int Width { get; }
         public int Height { get; }
         public int Count => cells.Length;
         public float CellSize { get; }
         public Vector2 HalfSize => new Vector2(Width, Height) * (CellSize * 0.5f);
+
+        /// <summary>A new floor. This one does not change.</summary>
+        public WalkGrid WithWalls(Rect[] walls) => new WalkGrid(this, walls);
 
         /// <summary>-1 outside the floor.</summary>
         public int CellAt(Vector2 point)

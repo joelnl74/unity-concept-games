@@ -11,6 +11,7 @@ namespace ConceptGames.FourMages
         private const string AsideClass = "top--side";
         private const string LowClass = "top--low";
         private const string MiddleClass = "top--middle";
+        private const string UnderBossClass = "top--under-boss";
         private const string OverClass = "hud--over";
         private const string PageClass = "hud--page";
         private const string DownClass = "mage--down";
@@ -427,11 +428,13 @@ namespace ConceptGames.FourMages
             controls.EnableInClassList(HiddenClass, !isLearning);
             bool isOnTheWay = viewModel.Phase == BattlePhase.Leaving || viewModel.Phase == BattlePhase.Travelling;
             bool isGathering = viewModel.Phase == BattlePhase.Exploring && viewModel.Level.AtStair > 0;
-            top.EnableInClassList(AsideClass, !isLearning && !isOnTheWay && !isGathering);
+            bool isAwaited = viewModel.Phase == BattlePhase.Fighting && viewModel.Level.IsAwaitedInside;
+            top.EnableInClassList(AsideClass, !isLearning && !isOnTheWay && !isGathering && !isAwaited);
             top.EnableInClassList(LowClass, isOnTheWay);
-            top.EnableInClassList(MiddleClass, !isOnTheWay && (isLearning || isGathering));
+            top.EnableInClassList(MiddleClass, !isOnTheWay && (isLearning || isGathering || isAwaited));
+            top.EnableInClassList(UnderBossClass, isAwaited);
             // The title hangs in the middle then
-            combo.EnableInClassList(LowerComboClass, isLearning || isGathering);
+            combo.EnableInClassList(LowerComboClass, isLearning || isGathering || isAwaited);
             casting.EnableInClassList(HiddenClass, isOnTheWay);
             fade.EnableInClassList(DarkClass, viewModel.Phase == BattlePhase.Travelling);
             bool hasBoss = viewModel.Level.BossPercent > 0;
@@ -450,6 +453,11 @@ namespace ConceptGames.FourMages
                 case BattlePhase.Exploring:
                     title.text = viewModel.Level.Title;
                     subtitle.text = viewModel.Level.IsStairOpen ? texts.StairOpenHint : texts.ExploreHint;
+                    break;
+                case BattlePhase.Fighting when viewModel.Level.PeopleForDoors > 0:
+                    title.text = texts.DoorsShuttingTitle;
+                    subtitle.text = string.Format(
+                        texts.DoorsShuttingHint, viewModel.Level.Inside, viewModel.Level.PeopleForDoors, viewModel.Level.SecondsToShut);
                     break;
                 case BattlePhase.Fighting when viewModel.Level.Waves == 0 && !hasBoss:
                     title.text = viewModel.Level.Title;
@@ -472,7 +480,8 @@ namespace ConceptGames.FourMages
                     subtitle.text = isChoice ? texts.ChooseHint : texts.LeaveHint;
                     break;
                 case BattlePhase.Fighting when hasBoss:
-                    title.text = viewModel.Level.IsInDanger ? texts.BossHint : viewModel.Level.Title;
+                    title.text = viewModel.Level.IsInDanger ? texts.BossHint
+                        : viewModel.Level.AreDoorsShut ? texts.DoorsShutTitle : viewModel.Level.Title;
                     subtitle.text = string.Format(texts.EnemiesLeft, viewModel.EnemiesLeft - 1);
                     break;
                 default:

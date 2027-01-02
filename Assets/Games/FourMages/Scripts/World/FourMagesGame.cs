@@ -79,7 +79,7 @@ namespace ConceptGames.FourMages
 
         private void Start()
         {
-            view.Init(Battle, ownSlot, comboConfig.ToSettings().MarkSeconds);
+            view.Init(Battle, ownSlot, comboConfig.ToSettings().MarkSeconds, System.Array.ConvertAll(floorConfigs, floor => floor.DoorsPrefab));
             sound.Init(Battle, ownSlot);
             hud.Bind(Battle, spellBook, view.Look, ownSlot, online?.Names, online is { IsTest: true });
             OnDeviceChanged();

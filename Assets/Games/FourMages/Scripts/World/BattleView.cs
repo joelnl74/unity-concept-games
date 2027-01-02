@@ -39,7 +39,8 @@ namespace ConceptGames.FourMages
 
         public LookConfig Look => look;
 
-        public void Init(Battle shownBattle, int slot, float markLifeSeconds)
+        /// <param name="doorPrefabs">The gates of each floor.</param>
+        public void Init(Battle shownBattle, int slot, float markLifeSeconds, RoomDoorsView[] doorPrefabs)
         {
             ownSlot = slot;
             battle = shownBattle;
@@ -57,7 +58,7 @@ namespace ConceptGames.FourMages
                 generations[i] = -1;
             }
             threats.Init(battle);
-            level.Init(battle, threats, ownSlot, mages[ownSlot].transform, look.BelowFloor);
+            level.Init(battle, threats, ownSlot, mages[ownSlot].transform, look.BelowFloor, doorPrefabs);
             spells.Init(battle, look, ownSlot);
             effects.Init(battle, look, ownSlot);
             lighting.Init(battle, look, ownSlot, effects.Flashes, level);
