@@ -36,6 +36,27 @@ namespace ConceptGames.FourMages
 
         public BoonSettings this[int choice] => boons[shown[choice]];
 
+        /// <summary>What was taken, and what lies open now, as one number. Two computers compare it.</summary>
+        public int Checksum
+        {
+            get
+            {
+                unchecked
+                {
+                    int sum = IsOpen ? 1 : 0;
+                    foreach (bool wasTaken in isTaken)
+                    {
+                        sum = sum * 31 + (wasTaken ? 1 : 0);
+                    }
+                    for (int i = 0; IsOpen && i < Choices; i++)
+                    {
+                        sum = sum * 31 + shown[i];
+                    }
+                    return sum;
+                }
+            }
+        }
+
         /// <summary>Does nothing when there are too few left to choose from.</summary>
         public void Open(HeroClass hero, bool canSwap)
         {

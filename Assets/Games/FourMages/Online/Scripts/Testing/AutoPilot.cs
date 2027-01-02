@@ -16,6 +16,7 @@ namespace ConceptGames.FourMages.Online
         private SecretPilot secrets;
         private PathField way;
         private int floor = -1;
+        private bool isChoosing;
 
         public AutoPilot(int slot, int seed, AiMageSettings settings, FloorSettings[] floors)
         {
@@ -47,10 +48,16 @@ namespace ConceptGames.FourMages.Online
             {
                 command.Move = way.DirectionFrom(self.Position, true);
             }
-            if (battle.Floor.Boons[slot].IsOpen)
+            BoonOffer offer = battle.Floor.Boons[slot];
+            if (offer.IsOpen)
             {
                 command.Rune = Element.Fire;
             }
+            if (offer.IsOpen && !isChoosing)
+            {
+                UnityEngine.Debug.Log($"Pilot {slot} takes {offer[0].kind}");
+            }
+            isChoosing = offer.IsOpen;
             return command;
         }
     }
