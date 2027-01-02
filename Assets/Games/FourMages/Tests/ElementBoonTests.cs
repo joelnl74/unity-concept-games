@@ -134,7 +134,14 @@ namespace ConceptGames.FourMages.Tests
             Vector2 at = battle.Crowd.Enemies[0].Position;
             TestFight.Tick(battle, 0, new MageCommand { AimPoint = at, Rune = Element.Earth });
             TestFight.Tick(battle, 0, new MageCommand { AimPoint = at, CastForward = true });
+            float before = battle.Crowd.Enemies[0].Health;
+            for (int i = 0; i < 20 && battle.Crowd.Enemies[0].Health >= before; i++)
+            {
+                TestFight.Tick(battle, 0, default);
+            }
+            Assert.Less(battle.Crowd.Enemies[0].Health, before, "The stone arrived");
             Assert.LessOrEqual(battle.Crowd.Enemies[0].WarningSeconds, 0f);
+            Assert.AreEqual(1f, battle.Mages[0].HealthShare, "In time");
         }
 
         private static float Apart(Battle battle) => (battle.Crowd.Enemies[0].Position - battle.Crowd.Enemies[1].Position).magnitude;
