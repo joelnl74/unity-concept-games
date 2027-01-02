@@ -19,12 +19,22 @@ Everything below is advice, unless it says "checked". Checked means: read in the
 
 ## Four places
 
-| Place | Good | Weak | New pictures for the first version |
-|---|---|---|---|
-| **A. Small town**, houses below the abbey gate | Starts in the courtyard that is in the game | A big square with one person looks empty, so start small | None |
-| **B. Hideout inside the abbey**, a hall with side rooms | Safe and warm; every door that opens is a surprise | Looks like the dungeon; every person needs a room | Floor and walls of a hall |
-| **C. Forest camp**, tents around a fire | The biggest change from the dungeon; a tent is cheap to add | Trees must not hide a hero | Forest floor, fire, tent |
-| **D. Barges on the river**, tied together | Different from other games; explains how you travel | Narrow decks for four, moving water, the most work | Decks, jetty, water |
+| Place | Good | Weak | New pictures for the first version | Finished size |
+|---|---|---|---|---|
+| **A. Small town**, houses below the abbey gate | Starts in the courtyard that is in the game | A big square with one person looks empty, so start small | None | 2 by 2 screens |
+| **B. Hideout inside the abbey**, a hall with side rooms | Safe and warm; every door that opens is a surprise | Looks like the dungeon; every person needs a room | Floor and walls of a hall | 1½ by 1½ screens |
+| **C. Forest camp**, tents around a fire | The biggest change from the dungeon; a tent is cheap to add | Trees must not hide a hero | Forest floor, fire, tent | 2 by 2½ screens |
+| **D. Barges on the river**, tied together | Different from other games; explains how you travel | Narrow decks for four, moving water, the most work | Decks, jetty, water | 1½ by 1½ screens |
+
+| A | B |
+|---|---|
+| ![A walled square below an abbey gate, with houses and a fire](status/town_town.jpg) | ![A vaulted hall with a fireplace and a long table](status/town_hideout.jpg) |
+
+| C | D |
+|---|---|
+| ![Tents and a wagon around a campfire in a dark forest](status/town_forest.jpg) | ![Three old barges tied together below an abbey](status/town_barges.jpg) |
+
+These pictures are generated. They show the direction only and are not game art.
 
 Advice: A, with the fire and the tents of C. The first people camp on the square and get a house when more levels are won.
 
@@ -38,8 +48,19 @@ What other games teach:
 
 - Checked: the camera follows your own hero, and the floors of the North Walk are more than two screens wide already. Players can walk apart.
 - The gate, the lectern and the paladin are on the first screen. The gate is 9 metres from where you arrive, about 2 seconds. What is farther away is never needed for a run, and no walk takes longer than about 12 seconds.
-- New: an arrow with a name at the edge of the screen for every friend you cannot see.
-- Checked: a stair starts at once when everybody is there, and otherwise ten seconds after the first player. The gate does the same, and everybody goes along.
+- New: an arrow with a name at the edge of the screen for every friend you cannot see. At two by two screens a small map is not needed.
+- Checked: who is in a menu stands still, and the game goes on for the others.
+- Checked: a stair starts at once when everybody is there, and otherwise ten seconds after the first player. The gate does the same, and everybody goes along. Who is far away or in a menu sees who waits, the seconds left and an arrow to the gate; then the menu closes and the choice is kept.
+- From arriving to the next run takes about 20 to 30 seconds with one choice. That is a sum from the walking speed, not measured.
+
+What changes in the rules that all PCs share (lockstep):
+
+| Part | Changes the shared rules |
+|---|---|
+| Walking apart, arrows, the text about the gate, menus, leaving, joining late | No |
+| A town without enemies, experience or a win; "town" or "dungeon" in the start message | Yes, steps 2 and 3 |
+| A changed talent that works at once | Yes, step 5 |
+| Computer friends who stand around the fire instead of walking along | Yes, later |
 
 ## A visit
 
