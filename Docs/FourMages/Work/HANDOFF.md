@@ -28,6 +28,8 @@ One test version that the owner, the second tester and two computer friends play
 - New test versions may be published and posted in Discord without asking each time. A new version follows after every merged task, and never waits for final art. Playtest 10 comes with FRIENDS or SPELLS, whichever is merged first.
 - Redrawing the warrior, brute, archer and boss is approved, as the same characters. The warrior follows the knight with the lion shield in `Heroes.png`, with a sword. It has the lowest priority of the figures: its design as a character is not finished.
 - The first talent of the paladin and of the priest stays a talent. Their bigger steps come from the town, as a specialisation.
+- The first level stays short. If the town comes, winning the first level opens it, and nobody has to repeat that level every session.
+- Progress is saved on every player's own PC, for now, not on a server. The host controls the state of a session.
 - A town in the style of Diablo 2 and Hades gets a design and a plan as soon as the second tester agrees, before the warrior is redrawn. Nothing is built before that.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
 - Art from elsewhere needs an open licence, or the line "replace later" in [ART_SOURCES](../ART_SOURCES.md).
@@ -62,6 +64,7 @@ Only the multiplayer thread does this, when the combining thread asks. About hal
 
 ## Traps
 
+- `ProgressSave` starts a fresh save when the version number differs. Raising the number without a migration wipes everybody's levels and talents.
 - Look at the windows of all players, not only at "out of step 0". In every online version up to playtest 8 the camera of a guest followed the host, and it was in the pictures all along.
 - Two test games on one PC need different `-fmProfile` values, and two pairs at once also different code files. The host can need more than 11 seconds for its code.
 - Runs with `-fmPlay` save no experience.
