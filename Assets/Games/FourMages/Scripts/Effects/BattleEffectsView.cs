@@ -83,7 +83,7 @@ namespace ConceptGames.FourMages
                     break;
                 case BattleEventKind.TeamUpCast:
                     particles.Emit(effects.ComboBurst, happened.To, happened.Radius * 0.6f, look.OfPlayer(happened.Slot), 2f);
-                    Flash(effects.ComboFlash, happened.To, happened.Radius, 1f);
+                    Flash(effects.ComboFlash, happened.To, happened.Radius, BossShareOf(happened));
                     follow.Shake(happened.Radius * effects.ShakePerMetre);
                     break;
                 case BattleEventKind.EnemyDied:
@@ -158,14 +158,17 @@ namespace ConceptGames.FourMages
         private void PlayLanding(ElementEffects element, in BattleEvent burst)
         {
             float share = ShareOf(burst.Slot);
-            float countShare = share * effects.LandingShare * Mathf.Clamp(burst.Radius, 1f, LargestCountSize) *
-                (SpellEffectsView.CoversBoss(battle, burst) ? effects.OverBossShare : 1f);
+            float bossShare = BossShareOf(burst);
+            float countShare = share * effects.LandingShare * Mathf.Clamp(burst.Radius, 1f, LargestCountSize) * bossShare;
             foreach (ParticlePuff puff in element.Landing)
             {
                 particles.Emit(puff, burst.To, burst.Radius * 0.5f, countShare);
             }
-            Flash(element.Flash, burst.To, burst.Radius, share);
+            Flash(element.Flash, burst.To, burst.Radius, share * bossShare);
         }
+
+        /// <summary>Light and dust stay weaker over the boss, or his armour burns out to white.</summary>
+        private float BossShareOf(in BattleEvent landed) => SpellEffectsView.CoversBoss(battle, landed) ? effects.OverBossShare : 1f;
 
         private void PlayPartyCombo(in BattleEvent combo)
         {
@@ -175,7 +178,7 @@ namespace ConceptGames.FourMages
             particles.Emit(effects.ComboBurst, combo.To, combo.Radius * 0.6f, finisher);
             SprinkleLine(battle.Mages[combo.SetterSlot].Position, combo.To, setter);
             SprinkleLine(combo.From, combo.To, finisher);
-            Flash(effects.ComboFlash, combo.To, combo.Radius, 1f);
+            Flash(effects.ComboFlash, combo.To, combo.Radius, BossShareOf(combo));
         }
 
         private void SprinkleLine(Vector2 from, Vector2 to, Color tint)
