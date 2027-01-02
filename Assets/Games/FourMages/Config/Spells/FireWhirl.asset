@@ -27,7 +27,7 @@ MonoBehaviour:
   chainRange: 3
   zone: 8
   zoneSeconds: 4.5
-  zoneDamagePerSecond: 55
+  zoneDamagePerSecond: 80
   zoneSpeedShare: 0.7
   zoneStrikesPerSecond: 0
   zoneStrikeDamage: 0
@@ -46,12 +46,12 @@ MonoBehaviour:
     leavesLast: 0
   roam:
     isOnlyFloor: 1
-    speed: 3.2
+    speed: 2.4
     followsMage: 0
     carries: 0
     isTrap: 0
     armSeconds: 0
-    pull: 4
+    pull: 6
     endRadius: 0
     leaves: 0
     strikeJumps: 0

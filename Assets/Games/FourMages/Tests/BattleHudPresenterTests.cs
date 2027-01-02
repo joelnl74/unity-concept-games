@@ -44,9 +44,9 @@ namespace ConceptGames.FourMages.Tests
             TestFight.Cast(battle, 0, Target, Element.Fire, Element.Water, Element.Fire);
             TestFight.Cast(battle, 0, Target, Element.Fire, Element.Water, Element.Fire);
             Assert.AreEqual(SpellKind.Pressure, view.LastFound);
-            Assert.AreEqual(1, view.FoundCount);
+            Assert.AreEqual(5, view.FoundCount, "Beside the four single elements");
             TestFight.Cast(battle, 0, Target, Element.Earth, Element.Fire, Element.Earth);
-            Assert.AreEqual(2, view.FoundCount);
+            Assert.AreEqual(6, view.FoundCount);
         }
 
         [Test]
@@ -59,6 +59,35 @@ namespace ConceptGames.FourMages.Tests
             Assert.AreEqual(SpellKind.Steam, AfterFireWater(battle).Spell);
             TestFight.Wait(battle, 3f);
             Assert.AreEqual(SpellKind.Pressure, AfterFireWater(battle).Spell);
+        }
+
+        [Test]
+        public void Found_PlainSpell_CountsOnceAndSingleElementsAreKnownFromTheStart()
+        {
+            Battle battle = TestFight.Create(new SwarmWave[0]);
+            var view = new FakeView();
+            var found = new FoundSpells(false);
+            int atStart = found.Count;
+            using var presenter = new BattleHudPresenter(battle, view, 0, found);
+            TestFight.Cast(battle, 0, Target, Element.Storm);
+            Assert.AreEqual(0, view.FoundCount);
+            TestFight.Cast(battle, 0, Target, Element.Water, Element.Earth);
+            Assert.AreEqual(SpellKind.Mud, view.LastFound);
+            Assert.AreEqual(atStart + 1, view.FoundCount);
+            TestFight.Cast(battle, 0, Target, Element.Water, Element.Earth);
+            Assert.AreEqual(atStart + 1, found.Count);
+        }
+
+        [Test]
+        public void SpellsPage_ShowsOnlyWhatWasFound()
+        {
+            var found = new FoundSpells(false);
+            found.TryAdd(SpellKind.Shatter);
+            SpellsPageViewModel page = SpellsPageViewModelMapper.Map(found);
+            Assert.AreEqual(5, page.Rows.Count);
+            SpellRowViewModel last = page.Rows[page.Rows.Count - 1];
+            Assert.AreEqual(SpellKind.Shatter, last.Spell);
+            Assert.AreEqual(3, last.Casts.Count);
         }
 
         private static SpellRecipe AfterFireWater(Battle battle)

@@ -30,19 +30,19 @@ public static class HiddenSpells
     static void MakeBar()
     {
         var root = UnityEngine.Object.FindAnyObjectByType<UIDocument>().rootVisualElement; foreach (string hide in new[] { "top", "controls", "recipes" }) { var e = root.Q(hide); if (e != null) e.style.display = DisplayStyle.None; }
-        bar?.RemoveFromHierarchy(); bar = new VisualElement(); root.Add(bar); bar.style.position = Position.Absolute; bar.style.top = 18; bar.style.left = 0; bar.style.right = 0; bar.style.alignItems = Align.Center; title = Line(bar, "", 44, Color.white); text = Line(bar, "", 24, new Color(.82f, .84f, .95f)); row = Box(bar, FlexDirection.Row); padRow = Box(bar, FlexDirection.Row);
+        root.Q("film")?.RemoveFromHierarchy(); bar = new VisualElement { name = "film" }; root.Add(bar); bar.style.position = Position.Absolute; bar.style.top = 22; bar.style.right = 26; bar.style.alignItems = Align.FlexEnd; title = Line(bar, "", 60, Color.white); text = Line(bar, "", 30, new Color(.82f, .84f, .95f)); row = Box(bar, FlexDirection.Row); padRow = Box(bar, FlexDirection.Row);
     }
     static VisualElement Cap(VisualElement parent, string t, Color c)
     {
-        var l = Line(parent, t, 26, Color.white); l.style.backgroundColor = new Color(.08f, .07f, .14f, .9f); l.style.borderTopColor = l.style.borderBottomColor = l.style.borderLeftColor = l.style.borderRightColor = c; l.style.borderTopWidth = l.style.borderBottomWidth = l.style.borderLeftWidth = l.style.borderRightWidth = 3; l.style.paddingLeft = l.style.paddingRight = 12; l.style.paddingTop = l.style.paddingBottom = 3; l.style.marginLeft = l.style.marginRight = 4; l.style.marginTop = 5; l.style.minWidth = 46; l.userData = c; return l;
+        var l = Line(parent, t, 34, Color.white); l.style.backgroundColor = new Color(.08f, .07f, .14f, .9f); l.style.borderTopColor = l.style.borderBottomColor = l.style.borderLeftColor = l.style.borderRightColor = c; l.style.borderTopWidth = l.style.borderBottomWidth = l.style.borderLeftWidth = l.style.borderRightWidth = 3; l.style.paddingLeft = l.style.paddingRight = 12; l.style.paddingTop = l.style.paddingBottom = 3; l.style.marginLeft = l.style.marginRight = 4; l.style.marginTop = 5; l.style.minWidth = 46; l.userData = c; return l;
     }
     static void Fill(Show s)
     {
         title.text = s.Title; text.text = s.Text; row.Clear(); padRow.Clear(); caps.Clear();
         foreach (bool pad in new[] { false, true })
         {
-            var r = pad ? padRow : row; Line(r, pad ? "controller " : "keyboard ", 20, new Color(.7f, .72f, .85f));
-            foreach (char c in s.Casts) { if (c == ' ') { Line(r, "  then  ", 20, new Color(.7f, .72f, .85f)); continue; } caps.Add(c == '!' ? Cap(r, pad ? "LT" : "Space", Color.white) : c == '>' ? Cap(r, pad ? "RT" : "left click", Color.white) : c == '<' ? Cap(r, pad ? "RB" : "right click", Color.white) : Cap(r, pad ? Keys[c].pad : c.ToString(), Colours["QERF".IndexOf(c)])); }
+            var r = pad ? padRow : row; Line(r, pad ? "controller " : "keyboard ", 26, new Color(.7f, .72f, .85f));
+            foreach (char c in s.Casts) { if (c == ' ') { Line(r, "  then  ", 26, new Color(.7f, .72f, .85f)); continue; } caps.Add(c == '!' ? Cap(r, pad ? "LT" : "Space", Color.white) : c == '>' ? Cap(r, pad ? "RT" : "left click", Color.white) : c == '<' ? Cap(r, pad ? "RB" : "right click", Color.white) : Cap(r, pad ? Keys[c].pad : c.ToString(), Colours["QERF".IndexOf(c)])); }
         }
     }
     static void Light(int i, bool on) { int half = caps.Count / 2; foreach (int j in new[] { i, i + half }) caps[j].style.backgroundColor = on ? (Color)caps[j].userData * new Color(.75f, .75f, .75f, 1) : new Color(.08f, .07f, .14f, .9f); }
@@ -51,6 +51,8 @@ public static class HiddenSpells
         await Awaitable.NextFrameAsync(); var ks = new KeyboardState(); foreach (Key key in down) ks.Press(key); InputSystem.QueueStateEvent(k, ks); var ms = new MouseState { position = (Vector2)Camera.main.WorldToScreenPoint(aim) }; if (click.HasValue) ms = ms.WithButton(click.Value); InputSystem.QueueStateEvent(m, ms);
         for (int i = 1; i < 4; i++) { b.Mages[i].Place(new Vector2(-22 + i, -12.5f)); b.Mages[i].Heal(1); } b.Mages[0].Heal(1); if (films) Capture();
     }
+    // Aims at the middle of the group, as a player does
+    static void Aim(char crowd) { if (crowd != 'c') return; Vector2 sum = Vector2.zero; int count = 0; foreach (var e in b.Crowd.Enemies) if (e.IsAlive && e.Kind != EnemyKind.Dummy) { sum += e.Position; count++; } if (count > 0) aim = sum / count; }
     static async Task Frames(float seconds) { for (int i = 0; i < seconds * 30; i++) await Frame(); }
     static void Capture()
     {
@@ -65,17 +67,19 @@ public static class HiddenSpells
     }
     static void Gather(char crowd)
     {
-        var at = Home + new Vector2(6, 0); for (int i = 0; i < 18; i++) { float a = i * 2.4f, r = .6f * Mathf.Sqrt(i); var p = crowd switch { 'l' => Home + new Vector2(3.5f + i * .55f, (i % 3 - 1) * .55f), 'r' => Home + 4.2f * new Vector2(Mathf.Cos(i * .35f), Mathf.Sin(i * .35f)), 'f' => Home + new Vector2(11 + i * .35f, (i % 5 - 2) * .5f), _ => at + r * new Vector2(Mathf.Cos(a), Mathf.Sin(a)) }; b.Crowd.TrySpawn(p, i % 9 == 4 ? EnemyKind.Brute : EnemyKind.Skeleton); }
+        var at = Home + new Vector2(8, 0); for (int i = 0; i < 18; i++) { float a = i * 2.4f, r = .6f * Mathf.Sqrt(i); var p = crowd switch { 'l' => Home + new Vector2(3.5f + i * .55f, (i % 3 - 1) * .55f), 'r' => Home + 4.2f * new Vector2(Mathf.Cos(i * .35f), Mathf.Sin(i * .35f)), 'f' => Home + new Vector2(11 + i * .35f, (i % 5 - 2) * .5f), _ => at + r * new Vector2(Mathf.Cos(a), Mathf.Sin(a)) }; b.Crowd.TrySpawn(p, i % 9 == 4 ? EnemyKind.Brute : EnemyKind.Skeleton); }
     }
     static async Task Play(Show s)
     {
-        b.Crowd.BeatAll(); b.Mages[0].Place(Home); aim = Home + new Vector2(6, 0); Fill(s); films = false; Time.timeScale = 4; await Frames(s.Casts == "!" ? .4f : 2.2f); while (b.Zones.Any(z => z.IsActive) && Time.timeScale > 0) await Frame(); Time.timeScale = 1; films = filming; await Frames(.7f); if (s.Casts != "!") Gather(s.Crowd); await Frames(.35f); int cap = 0;
+        b.Crowd.BeatAll(); b.Mages[0].Place(Home); aim = Home + new Vector2(6, 0); Fill(s); films = false; Time.timeScale = 4; await Frames(s.Casts == "!" ? .4f : 2.2f); while (b.Zones.Any(z => z.IsActive) && Time.timeScale > 0) await Frame(); Time.timeScale = 1; films = filming; await Frames(.7f); if (s.Crowd == 'f' && s.Casts != "!") Gather(s.Crowd); await Frames(.35f); int cap = 0, at = 0, last = s.Casts.LastIndexOfAny(new[] { 'Q', 'E', 'R', 'F' });
         foreach (char c in s.Casts)
         {
-            if (c == ' ') { await Frames(.7f); continue; } Light(cap, true);
+            // They come up just before the cast, or they would stand around the mage by then
+            if (at++ == last && s.Crowd != 'f') Gather(s.Crowd);
+            if (c == ' ') { await Frames(.9f); continue; } Light(cap, true);
             if (c == '!') { for (int i = 0; i < 4; i++) { down.Add(new[] { Key.D, Key.W, Key.A, Key.S }[i]); await Frames(.15f); down.Add(Key.Space); await Frames(.1f); down.Remove(Key.Space); await Frames(1.1f); down.Clear(); } }
             else if (Keys.TryGetValue(c, out var key)) { down.Add(key.key); await Frames(.1f); down.Clear(); await Frames(.2f); }
-            else { while (!b.Mages[0].CanCast) await Frame(); click = c == '>' ? MouseButton.Left : MouseButton.Right; await Frames(.1f); click = null; }
+            else { while (!b.Mages[0].CanCast) await Frame(); Aim(s.Crowd); click = c == '>' ? MouseButton.Left : MouseButton.Right; await Frames(.1f); click = null; }
             Light(cap++, false);
         }
         if (s.Title == "Storm mantle") down.Add(Key.D); await Frames(s.After); down.Clear(); Seen += " " + s.Title + " left " + b.Crowd.SkeletonCount + ";";

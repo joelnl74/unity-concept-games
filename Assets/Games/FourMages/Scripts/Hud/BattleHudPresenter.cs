@@ -33,7 +33,7 @@ namespace ConceptGames.FourMages
 
         private void OnBattleChanged()
         {
-            LookForSecrets();
+            LookForNewSpells();
             BattleHudViewModel next = BattleHudViewModelMapper.Map(battle, ownSlot);
             if (next.Equals(shown))
             {
@@ -60,13 +60,14 @@ namespace ConceptGames.FourMages
             }
         }
 
-        private void LookForSecrets()
+        /// <summary>What you cast, what the floor made of it, and what came out of a mark that you finished.</summary>
+        private void LookForNewSpells()
         {
             for (int i = 0; i < battle.Events.Count; i++)
             {
                 BattleEvent happened = battle.Events[i];
-                bool isMade = happened.Kind == BattleEventKind.Reaction ||
-                    (happened.Kind == BattleEventKind.Cast && HiddenRecipes.IsHidden(happened.Spell));
+                bool isMade = happened.Kind == BattleEventKind.Reaction || happened.Kind == BattleEventKind.Cast ||
+                    happened.Kind == BattleEventKind.Combo;
                 if (isMade && happened.Slot == ownSlot && found.TryAdd(happened.Spell))
                 {
                     view.AnnounceFound(happened.Spell, found.Count);

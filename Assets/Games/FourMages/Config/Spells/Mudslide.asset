@@ -15,8 +15,8 @@ MonoBehaviour:
   id: spell.mudslide
   displayName: Mudslide
   kind: 27
-  damage: 40
-  radius: 2.2
+  damage: 110
+  radius: 2.7
   aroundRadius: 2.6
   push: 3
   range: 1.5
@@ -27,7 +27,7 @@ MonoBehaviour:
   chainRange: 3
   zone: 9
   zoneSeconds: 2.2
-  zoneDamagePerSecond: 30
+  zoneDamagePerSecond: 45
   zoneSpeedShare: 1
   zoneStrikesPerSecond: 0
   zoneStrikeDamage: 0
@@ -52,6 +52,6 @@ MonoBehaviour:
     isTrap: 0
     armSeconds: 0
     pull: 0
-    endRadius: 2.6
+    endRadius: 3.2
     leaves: 3
     strikeJumps: 0

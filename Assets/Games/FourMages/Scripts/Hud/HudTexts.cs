@@ -73,6 +73,18 @@ namespace ConceptGames.FourMages
         [Header("Secret spells")]
         [SerializeField, Tooltip("Under the name of a spell that you made for the first time. {0} is how many you found, {1} how many there are.")]
         private string foundSpell = "You found a secret spell: {0} of {1}";
+        [SerializeField, Tooltip("The same for a spell that is no secret, only new to you.")]
+        private string newSpell = "New spell: {0} of {1}";
+        [SerializeField, Tooltip("In place of the name of a spell that you have not made yet.")]
+        private string unknownSpell = "?";
+
+        [Header("The page with your spells")]
+        [SerializeField] private string spellsTitle = "Your spells";
+        [SerializeField, Tooltip("{0} found, {1} that there are.")]
+        private string spellsCount = "{0} of {1} found";
+        [SerializeField, Tooltip("Between two casts onto the same place.")]
+        private string spellsThen = "then";
+        [SerializeField] private string spellsBack = "Back";
 
         [Header("Team-up")]
         [SerializeField] private string teamUpTitle = "Team-up";
@@ -101,6 +113,12 @@ namespace ConceptGames.FourMages
             "Combos made alone: {3}\nMost marks in one combo: {8}\nMarks nobody used: {4}\nYour casts: {5}, with nothing typed: {6}\nTime: {7} seconds";
 
         public string FoundSpell => foundSpell;
+        public string NewSpell => newSpell;
+        public string UnknownSpell => unknownSpell;
+        public string SpellsTitle => spellsTitle;
+        public string SpellsCount => spellsCount;
+        public string SpellsThen => spellsThen;
+        public string SpellsBack => spellsBack;
         public string TeamUpTitle => teamUpTitle;
         public string TeamUpReady => teamUpReady;
         public string TeamUpJoin => teamUpJoin;

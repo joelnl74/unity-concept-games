@@ -138,6 +138,26 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
+        public void React_OntoWhatAFriendPutThere_IsStronger()
+        {
+            Assert.AreEqual(1.5f, LostToFiredamp(1) / LostToFiredamp(0), 0.01f);
+        }
+
+        private static float LostToFiredamp(int steamSlot)
+        {
+            SpellSettings[] spells = TestFight.Spells();
+            spells[(int)SpellKind.Steam].Zone = ZoneKind.Steam;
+            spells[(int)SpellKind.Steam].ZoneSeconds = 9f;
+            spells[(int)SpellKind.Steam].Damage = 0f;
+            spells[(int)SpellKind.FireBig].Damage = 0f;
+            Battle battle = TestFight.Create(spells, new SwarmWave[0], Target);
+            TestFight.Cast(battle, steamSlot, Target, Element.Fire, Element.Water);
+            float before = battle.Crowd.Enemies[0].Health;
+            TestFight.Cast(battle, 0, Target, Element.Fire, Element.Fire);
+            return before - battle.Crowd.Enemies[0].Health;
+        }
+
+        [Test]
         public void React_ByTheComputer_OnlyAfterAPlayerHasShownIt()
         {
             Battle battle = WithSteam();

@@ -132,7 +132,7 @@ namespace ConceptGames.FourMages
                 return false;
             }
             caster.Rest(settings.Kind, settings.RestSeconds);
-            return hidden.TryCast(caster, settings, isAround);
+            return hidden.TryCast(caster, settings, isAround, combo.SecretPower);
         }
 
         /// <summary>A large spell takes longer with the upgrade that makes small ones fast, seconds.</summary>
@@ -337,8 +337,8 @@ namespace ConceptGames.FourMages
 
         private float AlonePowerOf(in SpellRecipe recipe)
         {
-            bool isMixed = RecipeRules.ElementsOf(recipe.Spell).Length > 1 && !HiddenRecipes.IsSecret(recipe.Spell);
-            return PowerOf(recipe) * (isMixed ? combo.AlonePower : 1f);
+            bool isMixed = RecipeRules.ElementsOf(recipe.Spell).Length > 1;
+            return PowerOf(recipe) * (HiddenRecipes.IsSecret(recipe.Spell) ? combo.SecretPower : isMixed ? combo.AlonePower : 1f);
         }
 
         /// <summary>Lost when too many are in the air already.</summary>
@@ -666,7 +666,7 @@ namespace ConceptGames.FourMages
             {
                 Kind = BattleEventKind.Reaction, Spell = made, Slot = caster.Slot, From = caster.Position, To = lying.Position, Radius = radius
             });
-            Strike(made, caster, lying.Position, radius, 1f);
+            Strike(made, caster, lying.Position, radius, combo.SecretPower * (lying.OwnerSlot != caster.Slot ? combo.SecretFriendPower : 1f));
         }
 
         /// <summary>A friend's mark goes first. Of those, the one closest to the middle.</summary>

@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="SpellsPage.uss" />
+    <ui:VisualElement name="spells" class="spells is-hidden">
+        <ui:VisualElement class="spells__panel">
+            <ui:Label name="spellsTitle" class="spells__title" />
+            <ui:Label name="spellCount" class="spells__count" />
+            <ui:ScrollView class="spells__scroll">
+                <ui:VisualElement name="spellList" class="spells__list" />
+            </ui:ScrollView>
+            <ui:Button name="spellsBack" class="spells__back" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

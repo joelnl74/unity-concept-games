@@ -22,8 +22,14 @@ namespace ConceptGames.FourMages
         private BattleHudPresenter presenter;
         private ProgressView progressView;
         private ProgressPresenter progress;
+        private SpellsPageView spellsPage;
 
         public event Action RestartRequested;
+
+        public event Action SpellsClosed;
+
+        /// <summary>Null for a warrior, who has no spells to find.</summary>
+        public string SpellsTitle => battle.Mages[ownSlot].Class == HeroClass.Warrior ? null : texts.SpellsTitle;
 
         /// <summary>Called once by the component that puts the game together.</summary>
         /// <param name="isTest">Then nothing that the player finds is kept.</param>
@@ -70,6 +76,11 @@ namespace ConceptGames.FourMages
         /// <summary>A button instead of a click on a card.</summary>
         public void ChooseTalent(int path) => progressView?.Choose(path);
 
+        /// <summary>The page with what this player has found. Nothing on it changes while it is open.</summary>
+        public void ShowSpells() => spellsPage?.Render(SpellsPageViewModelMapper.Map(found));
+
+        public void HideSpells() => spellsPage?.Hide();
+
         private void CloseProgress()
         {
             progress?.Dispose();
@@ -97,6 +108,8 @@ namespace ConceptGames.FourMages
             view.ShowNames(names);
             presenter = new BattleHudPresenter(battle, view, ownSlot, found);
             presenter.RestartRequested += OnRestartRequested;
+            spellsPage = new SpellsPageView(document.rootVisualElement, texts, spells, look);
+            spellsPage.BackRequested += OnSpellsBackRequested;
         }
 
         private void Close()
@@ -109,10 +122,15 @@ namespace ConceptGames.FourMages
             presenter.RestartRequested -= OnRestartRequested;
             presenter.Dispose();
             view.Dispose();
+            spellsPage.BackRequested -= OnSpellsBackRequested;
+            spellsPage.Dispose();
+            spellsPage = null;
             presenter = null;
             view = null;
         }
 
         private void OnRestartRequested() => RestartRequested?.Invoke();
+
+        private void OnSpellsBackRequested() => SpellsClosed?.Invoke();
     }
 }

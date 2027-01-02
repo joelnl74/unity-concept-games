@@ -15,7 +15,7 @@ MonoBehaviour:
   id: spell.balllightning
   displayName: Ball lightning
   kind: 28
-  damage: 110
+  damage: 150
   radius: 3.2
   aroundRadius: 3.2
   push: 8
@@ -30,7 +30,7 @@ MonoBehaviour:
   zoneDamagePerSecond: 15
   zoneSpeedShare: 0.9
   zoneStrikesPerSecond: 6
-  zoneStrikeDamage: 38
+  zoneStrikeDamage: 60
   restSeconds: 11
   aroundArms: 2
   armShare: 0.6
@@ -46,7 +46,7 @@ MonoBehaviour:
     leavesLast: 0
   roam:
     isOnlyFloor: 1
-    speed: 2.6
+    speed: 1.8
     followsMage: 0
     carries: 0
     isTrap: 0

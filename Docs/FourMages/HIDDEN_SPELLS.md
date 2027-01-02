@@ -2,7 +2,7 @@
 
 **For developers. Players are not told: the game shows nothing of this before they find it.** Films of every spell come from `tools/HiddenSpells.cs`.
 
-Twelve spells are typed, six come from the floor. Casting one for the first time shows its name and how many were found. After that its name also shows while typing. What was found is saved on this computer and only changes the screen: in the fight everybody can cast everything from the start, so it is the same for everybody online.
+Twelve secret spells are typed, six come from the floor. Together with the 22 plain ones a mage has 40 spells, and the screen names none of them before you have made it once: a key shows `?`, and a secret spell looks like the strong version of its two elements. The first time, the game shows the name and how many you have found. **Menu, Your spells** lists what you found and how you typed it. That is saved on this computer and only changes the screen: in the fight everybody can cast everything from the start, so it is the same for everybody online.
 
 ## Buttons
 
@@ -46,7 +46,7 @@ Put something on the floor, then cast one element **twice** (or three times) so 
 | Shattered floor | baked clay | Earth, Earth | E F click, Q Q click, F F click | B Y RT, A A RT, Y Y RT |
 | Hail of stones | a thundercloud (Q E R) | Earth, Earth | Q E R click, F F click | A B X RT, Y Y RT |
 
-The size follows what lay there, so White fog (E Q E), then R R, is the largest storm in the game. It works on what a friend put there too. AI mages do it only after a person has shown it in the same run, or they would give it away; they never type a hidden spell.
+The size follows what lay there, so White fog (E Q E), then R R, is the largest storm in the game. It works on what a friend put there too, and is then 1.5 times as strong. AI mages do it only after a person has shown it in the same run, or they would give it away; they never type a hidden spell.
 
 ## Blink
 
@@ -55,8 +55,11 @@ The dodge of a mage (Space; left trigger or a press on the left stick) looks lik
 ## Change something
 
 - **Numbers and names**: `Config/Spells/<Spell>.asset`. `Repeat` is for more hits, `Roam` for what moves over the floor, `Rest Seconds` for the wait.
+- **Strength of all of them together**: `Secret Power` and `Secret Friend Power` in `Config/ComboConfig.asset`. A plain mixed spell typed alone does 42%, a secret one 100%.
 - **Pictures, light and particles**: `Config/SecretLooks.asset`, in the order of `SpellKind` and `ZoneKind`. The pictures come from `Art/WardStyleA/v2/pipeline/hidden.py`.
+- **The whole list as data**: `SpellGuide.All`, every spell with the presses that make it. For a test room and for tools.
+- **How strong each one is**: `tools/SpellPower.cs` casts all of them into the same group and counts.
 - **Recipes**: `Scripts/Magic/HiddenRecipes.cs`. New kinds go at the end of `SpellKind` and `ZoneKind`.
 - **How they are cast**: `Scripts/Battle/HiddenCasts.cs`; what they do on the floor: `SpellField`.
 - **When the AI joins in**: `Reaction Crowd` and `Reaction Seconds` in `Config/AiMageConfig.asset`.
-- **Start again as a new player**: delete the key `FourMages.FoundSpells` in PlayerPrefs.
+- **Start again as a new player**: delete the key `FourMages.SpellsMade` in PlayerPrefs.

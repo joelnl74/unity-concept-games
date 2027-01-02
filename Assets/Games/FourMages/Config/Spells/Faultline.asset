@@ -15,9 +15,9 @@ MonoBehaviour:
   id: spell.faultline
   displayName: Faultline
   kind: 33
-  damage: 60
-  radius: 1.2
-  aroundRadius: 1.2
+  damage: 80
+  radius: 1.5
+  aroundRadius: 1.5
   push: 5
   range: 14
   flightSpeed: 22

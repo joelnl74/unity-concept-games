@@ -15,9 +15,9 @@ MonoBehaviour:
   id: spell.railshard
   displayName: Railstone
   kind: 30
-  damage: 170
-  radius: 0.5
-  aroundRadius: 0.5
+  damage: 190
+  radius: 0.9
+  aroundRadius: 0.9
   push: 6
   range: 16
   flightSpeed: 22

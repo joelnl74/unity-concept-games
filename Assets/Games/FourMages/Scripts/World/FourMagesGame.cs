@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ConceptGames.FourMages
 {
     /// <summary>Puts the game together: makes the fight, gives every mage a player or an AI, and steps it.</summary>
-    public sealed class FourMagesGame : MonoBehaviour, IConceptGame
+    public sealed class FourMagesGame : MonoBehaviour, IConceptGame, IPausePage
     {
         [Header("Numbers")]
         [SerializeField] private MageConfig mageConfig;
@@ -42,6 +42,7 @@ namespace ConceptGames.FourMages
 
         public Battle Battle => runner.Battle;
         public string Title => "Four Mages";
+        public string PausePageTitle => hud.SpellsTitle;
         public IReadOnlyList<DebugCommand> DebugCommands => debugCommands;
 
         private void Awake()
@@ -65,6 +66,7 @@ namespace ConceptGames.FourMages
             input.ClassRequested += OnClassRequested;
             input.RunePressed += OnRunePressed;
             hud.RestartRequested += OnRestartRequested;
+            hud.SpellsClosed += OnSpellsClosed;
             if (online != null)
             {
                 online.NamesChanged += OnNamesChanged;
@@ -128,6 +130,7 @@ namespace ConceptGames.FourMages
             input.ClassRequested -= OnClassRequested;
             input.RunePressed -= OnRunePressed;
             hud.RestartRequested -= OnRestartRequested;
+            hud.SpellsClosed -= OnSpellsClosed;
             if (online != null)
             {
                 online.NamesChanged -= OnNamesChanged;
@@ -145,6 +148,10 @@ namespace ConceptGames.FourMages
         }
 
         public bool OnBack() => false;
+
+        public void ShowPausePage() => hud.ShowSpells();
+
+        public void HidePausePage() => hud.HideSpells();
 
         public string DebugStatus()
         {
@@ -248,6 +255,8 @@ namespace ConceptGames.FourMages
         }
 
         private void OnPauseRequested() => ConceptServices.Pause.Toggle();
+
+        private void OnSpellsClosed() => ConceptServices.Pause.ClosePage();
 
         private void OnDeviceChanged() => hud.ShowButtons(input.Pad == null ? null : PadButtons.NamesOf(input.Pad));
 

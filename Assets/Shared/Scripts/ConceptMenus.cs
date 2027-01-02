@@ -76,22 +76,32 @@ namespace ConceptGames
     {
         RectTransform layer, logLayer;
         Text title, logText;
-        public bool IsOpen => layer != null && layer.gameObject.activeSelf;
+        RectTransform panel;
+        Button pageButton;
+        readonly List<RectTransform> belowPage = new List<RectTransform>();
+        IPausePage openPage;
+        const float ButtonStep = 74;
+        const float PanelHeight = 610;
+        public bool IsOpen => openPage != null || (layer != null && layer.gameObject.activeSelf);
 
         public void Init(Transform canvas)
         {
             layer = UIKit.Layer("Pause", canvas, new Color(0.02f, 0.02f, 0.05f, 0.6f));
             var p = UIKit.Panel("PausePanel", layer, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
-                new Vector2(520, 610), UIKit.PanelSolid);
+                new Vector2(520, PanelHeight), UIKit.PanelSolid);
+            panel = p;
             title = UIKit.Label("Title", p, "Paused", 44, UIKit.Gold, new Vector2(0, -26), new Vector2(520, 56), TextAnchor.MiddleCenter, true);
             UIKit.Label("Hint", p, "Esc to resume", 18, UIKit.Dim, new Vector2(0, -78), new Vector2(520, 26), TextAnchor.MiddleCenter);
             float y = -118;
             Btn(p, "Resume", ref y, UIKit.ButtonWarm, Resume);
             Btn(p, "Settings", ref y, UIKit.ButtonCool, () => ConceptServices.Settings.Open(null));
-            Btn(p, "Event log", ref y, UIKit.ButtonCool, ShowLog);
-            Btn(p, "Restart this game", ref y, UIKit.ButtonCool, () => { ConceptRuntime.ReloadCurrentScene(); });
-            Btn(p, "Back to hub", ref y, UIKit.ButtonCool, () => { ConceptRuntime.BackToHub(); });
-            Btn(p, "Quit", ref y, new Color(0.45f, 0.2f, 0.18f), ConceptRuntime.Quit);
+            float pageY = y;
+            pageButton = Btn(p, "Page", ref pageY, UIKit.ButtonCool, OpenPage);
+            pageButton.gameObject.SetActive(false);
+            belowPage.Add((RectTransform)Btn(p, "Event log", ref y, UIKit.ButtonCool, ShowLog).transform);
+            belowPage.Add((RectTransform)Btn(p, "Restart this game", ref y, UIKit.ButtonCool, () => { ConceptRuntime.ReloadCurrentScene(); }).transform);
+            belowPage.Add((RectTransform)Btn(p, "Back to hub", ref y, UIKit.ButtonCool, () => { ConceptRuntime.BackToHub(); }).transform);
+            belowPage.Add((RectTransform)Btn(p, "Quit", ref y, new Color(0.45f, 0.2f, 0.18f), ConceptRuntime.Quit).transform);
 
             logLayer = UIKit.Layer("EventLog", canvas, new Color(0, 0, 0, 0.55f));
             var lp = UIKit.Panel("LogPanel", logLayer, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
@@ -105,10 +115,39 @@ namespace ConceptGames
             layer.gameObject.SetActive(false);
         }
 
-        static void Btn(Transform p, string label, ref float y, Color c, Action a)
+        static Button Btn(Transform p, string label, ref float y, Color c, Action a)
         {
-            UIKit.Button(label, p, label, new Vector2(80, y), new Vector2(360, 62), c, a, 26);
-            y -= 74;
+            Button made = UIKit.Button(label, p, label, new Vector2(80, y), new Vector2(360, 62), c, a, 26);
+            y -= ButtonStep;
+            return made;
+        }
+
+        /// <summary>A game that has a page of its own gets a button for it, and the rest moves down.</summary>
+        void PlacePageButton()
+        {
+            string page = (ConceptRuntime.Current as IPausePage)?.PausePageTitle;
+            bool hasPage = page != null;
+            if (hasPage) UIKit.SetButtonText(pageButton, page);
+            if (hasPage == pageButton.gameObject.activeSelf) return;
+            pageButton.gameObject.SetActive(hasPage);
+            foreach (var below in belowPage) below.anchoredPosition += new Vector2(0, hasPage ? -ButtonStep : ButtonStep);
+            panel.sizeDelta = new Vector2(panel.sizeDelta.x, PanelHeight + (hasPage ? ButtonStep : 0));
+        }
+
+        void OpenPage()
+        {
+            openPage = (IPausePage)ConceptRuntime.Current;
+            layer.gameObject.SetActive(false);
+            openPage.ShowPausePage();
+        }
+
+        /// <summary>Back from the page of the game to the menu. Does nothing when it is not open.</summary>
+        public void ClosePage()
+        {
+            if (openPage == null) return;
+            openPage.HidePausePage();
+            openPage = null;
+            layer.gameObject.SetActive(true);
         }
 
         void ShowLog()
@@ -137,6 +176,7 @@ namespace ConceptGames
         {
             if (ConceptRuntime.Current == null) return;
             title.text = "Paused - " + ConceptRuntime.Current.Title;
+            PlacePageButton();
             layer.gameObject.SetActive(true);
             layer.SetAsLastSibling();
             ConceptRuntime.SetPaused(true);
@@ -144,6 +184,7 @@ namespace ConceptGames
 
         public void Resume()
         {
+            ClosePage();
             layer.gameObject.SetActive(false);
             logLayer.gameObject.SetActive(false);
             if (ConceptServices.Settings.IsOpen) ConceptServices.Settings.Close();
@@ -155,6 +196,7 @@ namespace ConceptGames
             if (IsOpen)
             {
                 // Esc closes the topmost sub-panel first
+                if (openPage != null) { ClosePage(); return; }
                 if (ConceptServices.Settings.IsOpen) { ConceptServices.Settings.Close(); return; }
                 if (logLayer.gameObject.activeSelf) { logLayer.gameObject.SetActive(false); return; }
                 Resume();
@@ -164,6 +206,8 @@ namespace ConceptGames
 
         public void ForceClose()
         {
+            // The scene is gone, and its page with it
+            openPage = null;
             if (layer != null) layer.gameObject.SetActive(false);
             if (logLayer != null) logLayer.gameObject.SetActive(false);
         }

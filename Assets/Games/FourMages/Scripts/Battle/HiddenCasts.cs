@@ -27,7 +27,7 @@ namespace ConceptGames.FourMages
         }
 
         /// <summary>False for a spell that flies like every other one.</summary>
-        public bool TryCast(Mage caster, in SpellSettings spell, bool isAround)
+        public bool TryCast(Mage caster, in SpellSettings spell, bool isAround, float power)
         {
             if (!spell.IsLine && spell.Repeat.step <= 0f && !spell.Roam.isOnlyFloor)
             {
@@ -35,11 +35,11 @@ namespace ConceptGames.FourMages
             }
             if (isAround && spell.AroundArms == 0)
             {
-                Put(caster, spell, caster.Position, Vector2.zero, spell.AroundRadius, 1f);
+                Put(caster, spell, caster.Position, Vector2.zero, spell.AroundRadius, power);
                 return true;
             }
             int arms = isAround ? spell.AroundArms : 1;
-            float share = isAround ? spell.ArmShare : 1f;
+            float share = isAround ? power * spell.ArmShare : power;
             for (int i = 0; i < arms; i++)
             {
                 Send(caster, spell, Turned(caster.Facing, 2f * Mathf.PI * i / arms), share);
