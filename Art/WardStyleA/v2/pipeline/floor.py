@@ -386,17 +386,18 @@ def litter():
                 w = q.randrange(1, 4); d.rectangle((u-1, v, u+w, v+2), fill='#15111f'); d.rectangle((u, v, u+w-1, v+1), fill=S.RAMP[4]); d.line((u, v, u+w-1, v), fill=S.RAMP[6])
             elif kind == 'petals': d.line((u, v, u+1, v), fill=q.choice(('#54283c', '#6a3346', '#472338'))); d.point((u+1, v+1), fill='#1d1526')
             else: d.line((u, v, u+q.randrange(1, 4), v), fill=q.choice(('#26332c', '#31422f', '#1f2a29'))); d.point((u, v-1), fill='#3c4f35')
-litter(); print('moonlight', lancets())
+litter(); MOON = lancets(); print('moonlight', MOON)
 LONG = {}; props = []; light = Image.new('RGBA', ground.size); LIGHTS = []
-def glow(x, y, r, c):
+def glow(x, y, r, c, top=62):
     global light
     LIGHTS.append(dict(x=x, y=y, r=r, colour='#%02x%02x%02x' % c))
     g = Image.new('RGBA', (2*r, 2*r)); p = g.load()
     for b in range(2*r):
         for a in range(2*r):
             e = math.hypot((a-r)/r, (b-r)/(r*.8))
-            if e < 1: p[a, b] = c+(int(round(62*(1-e)**1.6/3)*3),)
-    light.alpha_composite(g, (x-r, y-r))
+            if e < 1: p[a, b] = c+(int(round(top*(1-e)**1.6/3)*3),)
+    light.alpha_composite(g, (max(0, x-r), max(0, y-r)), (max(0, r-x), max(0, r-y)))
+for x, y in MOON: glow(x*T+40, y*T+44, 72, (104, 134, 232), 54)  # the moonlight also lights the floor around it and whoever stands there
 for k, x, y in sorted(L['props'], key=lambda p: p[2]):
     m = meta[k]; w, h = m['width'], m['height']; cx = x*T+8; by = y*T+14; solidc = []
     wallp = k in WALL or k.startswith(('iron_', 'oak_', 'seal_', 'stair_')) and not k.endswith('_side') or k in ('bookcase', 'burial_bay', 'ossuary')
@@ -440,7 +441,7 @@ for k, x, y in sorted(L['props'], key=lambda p: p[2]):
         v0 = by+1
         while k == 'sconce' and v0 < by+60 and (cx//T, v0//T) not in body: v0 += 1
         half, n = dict(brazier=(12, 54), sconce=(8, 38), candles=(6, 20)).get(k, (8, 30)); sheen(cx, v0, half, n, (255, 158, 78), .44 if k == 'brazier' else .36)
-    if k in ('sconce', 'brazier', 'candles', 'candelabra', 'waypost', 'bell_frame'): glow(cx, by-12, 46 if k != 'brazier' else 62, (255, 150, 60))
+    if k in ('sconce', 'brazier', 'candles', 'candelabra', 'waypost', 'bell_frame'): glow(cx, by-12, (84 if k == 'brazier' else 52), (255, 150, 60), 78 if k == 'brazier' else 62)
     if k in ('window', 'seal_shut'): glow(cx, by+14, 46, (98, 123, 255))
 os.makedirs(OUT, exist_ok=True); ground.convert('RGB').save(f'{OUT}/Ground.png')
 # light falls on floor and walls only, not into the void

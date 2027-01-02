@@ -39,3 +39,4 @@ Both come from `pipeline/debris.py`.
 |---|---|---|
 | `ImpactMeteorBig.png` | 8 frames of 240 x 168 | the blow of the meteor, flat on the floor under the figures, ends as a black crater |
 | `ZoneSteam1` to `3.png` | 4 frames of 96, 144, 192 | replaces the old ones: torn streaks that circle over the floor, open in the middle |
+| `ImpactMeteor.png` | 8 frames of 136 x 96 | the normal meteor, as wide as it hits; the Big one is for the whole party |

@@ -4,7 +4,10 @@ import sys, math, random
 import numpy as np
 from PIL import Image, ImageDraw
 from burst import field, rgb, space, strip
-W, H, FL = 240, 168, .68; X, Y, U, V, R, A = space(W, H, FL); CA, SA = np.cos(A), np.sin(A); RX = W/2-4; RY = RX*FL
+def canvas(w, h):
+    global W, H, FL, X, Y, U, V, R, A, CA, SA, RX, RY
+    W, H, FL = w, h, .68; X, Y, U, V, R, A = space(W, H, FL); CA, SA = np.cos(A), np.sin(A); RX = W/2-4; RY = RX*FL
+canvas(240, 168)
 FIRE = ['3a1018', '6e1c18', 'b23a1a', 'e8741f', 'ffb845', 'fff0b0']; SEA = ['0e1838', '173066', '2453a8', '3f8be0', '8accff', 'eefaff']
 STORM = ['15102c', '251a4c', '3b2a74', '5a3fa4', 'a884f4', 'f4ecff']; STONE = ['120c1c', '2a2230', '463c44', '6b5d58', '9a8872', 'd8c49c']
 def ring(n, k, t, amp): return amp*(n(CA*k+20, SA*k+20+t)-.5)
@@ -113,3 +116,4 @@ def meteor():
     return o
 if __name__ == '__main__':
     for name, fn in (('TidalWave', tidal), ('Firestorm', firestorm), ('Earthquake', quake), ('Geyser', geyser), ('Thunderstorm', thunder), ('Meteor', meteor)): strip(fn()).save(f'{sys.argv[1]}/Impact{name}Big.png')
+    canvas(136, 96); strip(meteor()).save(f'{sys.argv[1]}/ImpactMeteor.png')  # 8 m wide, as far as one meteor hits
