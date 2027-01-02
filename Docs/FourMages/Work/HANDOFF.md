@@ -10,7 +10,7 @@ One test version that the owner, the second tester and two computer friends play
 
 - Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 plain and 18 secret spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
-- Public: [playtest 17](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-17), commit 64cdc20. Older versions cannot join it.
+- Public: [playtest 18](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-18), commit 17a449fc. Older versions cannot join it.
 - New in playtest 11: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991).
 - New in playtest 12: fights that are easier to read (READ, pull request 8) and all spells redrawn (EFFECTS, copied from 566399a8). Only looks changed. It was won online by two computer-played windows on one PC, over the real connection, never out of step.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
@@ -24,7 +24,7 @@ One test version that the owner, the second tester and two computer friends play
 - A test mage online without `-fmLevel 3` begins with fire only.
 - New in playtest 16: OBJECTS on floors 1 and 2, see `ROOM_OBJECTS.md`. Repaired: the zone that calls the guards of the Bell hall ended before its north wall, so the party could come to a closed stair without a fight; `Stair_WithoutMeetingItsGuards_CannotBeReached` checks every floor. 328 tests pass, full runs won as mage and as warrior, and one online.
 - New in playtest 17: the benches at the organ seen from behind (OBJECTS) and the boss room with depth (DEPTH), as a try-out. The owner leaves it to the reviewers, and both chose the new room. To take it out, revert the one commit "the boss room gets depth" (4a8ecdb).
-- For playtest 18, merged: floor 3 of OBJECTS (it changes the floor map, so the rules online too) and the pause menu with only a controller. On the page with spells only B goes back, A does nothing. The perspective floor of the boss room (PR 17) is rejected by the second tester: only the floors had it and the rest did not. Floors 1 and 2 with depth (PR 18) wait for a yes of the owner or the second tester.
+- New in playtest 18: floor 3 of OBJECTS (it changes the floor map, so the rules online too) and the pause menu with only a controller. On the page with spells only B goes back, A does nothing. The perspective floor of the boss room (PR 17) is rejected by the second tester: only the floors had it and the rest did not. Floors 1 and 2 with depth (PR 18) wait for a yes of the owner or the second tester.
 - `Assets/Shared/Scripts/ConceptMenus.cs` has one small change of ours (`NameResumeButton`). On the Orangutan branch that file is gone: the shared menus moved to UI Toolkit there (`PauseMenu.cs`, `Input/PromptDevice.cs`, `UI/KeyText.cs`). When both games come together git reports "changed here, deleted there": then take their menu and look again at how our game names the button. Do not copy their Shared folder before that.
 - Also new in playtest 17: a Steam Deck always shows its own buttons (`PadButtons.ShownFor`). A touch of its screen or trackpads counts as a mouse, and the names then switched to keys; the second tester found it on a real Deck. The repair is not tested on a real one yet.
 - `Step_WithTheWholeSwarm_StaysFarBelowOneFrame` measures the slowest step and depends on how busy the PC is: the same code passed and failed within minutes, with other Unity Editors open. Try it again alone before you look for a cause, but do not raise the limit.
@@ -33,7 +33,7 @@ One test version that the owner, the second tester and two computer friends play
 - A game with any `-fm` option neither reads nor changes the saved name and class (since playtest 16). Two games on one PC: Unity switches off the controller of the window that is not in front, so `PadPilot` ignores the focus.
 - Also new in playtest 15: redrawn skeleton, runner, bomber and warrior (FIGURES, copied from d2ac6a8 of project-thread-figures-b2). Still weak: the flying cape of the warrior is stiff, the skeleton is stiff from the front, and the bomb lies there whole after the explosion.
 - Next: floor 1 of OBJECTS (every object gets a reason), then SIGNS. OBJECTS has `NorthWalk.unity`, the floor maps and the three `Ground.png` until it hands them back.
-- Never tested: levels saved by an older build in playtest 10 to 17 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
+- Never tested: levels saved by an older build in playtest 10 to 18 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
 
 ## How a crowded fight stays readable
 
