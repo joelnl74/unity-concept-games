@@ -1,14 +1,16 @@
 # Four Mages: one thread per task
 
-The task list says what is open and how far it is. This page says who may change what. It changes only when a thread starts, ends, or hands over a part.
+The task list says what is open and how far it is. This page says who may change what. It changes only when a thread starts, ends, or hands over a part. New tasks start from the main chat.
 
 ## Who owns what
 
 | Thread | Branch | Owns |
 |---|---|---|
+| **Main chat**: Four Mages: main chat and tasks | none | Starts every new task, which then sits under it in the app. Keeps the overview |
 | **Combining**: Build co-op magic roguelike slice | `claude/project-thread-n7cgl6` | The combined version, game code, config, scenes, all tests, video, release text. Merges the other branches. Until playtest 9 is out; then a fresh thread takes over |
 | Add multiplayer to Four Mages | `claude/project-thread-o5kuv3` | `Assets/Games/FourMages/Online`, the lobby, going to the next floor together, public builds |
 | Review all Four Mages art and effects | `claude/project-thread-jmkop5`, from `claude/project-thread-k7cb6h` | `Art/WardStyleA`: floors, effects, figures, interface pictures, and their scripts |
+| Four Mages: three and four players online (NET4) | none | Only tests, first with playtest 8 and again with playtest 9. Changes no code |
 | Organize Four Mages like Orangutan | `claude/project-thread-5g3s10` | This folder, `.claude/agents/mages-*`, `.claude/skills/mages-*` |
 
 Who draws, changes pictures. Who codes, changes code, config and scenes, and never redraws.
