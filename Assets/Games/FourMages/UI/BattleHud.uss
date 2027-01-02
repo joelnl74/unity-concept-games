@@ -61,6 +61,10 @@
 .party,
 .controls,
 .boon,
+.top--side,
+.top--gather,
+.top--low,
+.casting__keys,
 .results__panel {
     background-image: url("../Art/HudFrame.png");
     -unity-slice-left: 8;
@@ -187,10 +191,22 @@
 .top--side {
     left: auto;
     right: 16px;
-    padding: 4px 16px;
-    background-color: rgba(14, 12, 24, 0.88);
+    padding: 8px 19px 10px 19px;
     align-items: flex-end;
     -unity-text-align: upper-right;
+}
+
+/* The gold line takes the room that the margins had, so the panel is no larger than its words need */
+.top--side .top__title,
+.top--gather .top__title,
+.top--low .top__title {
+    margin: 0 0 2px 0;
+}
+
+.top--side .top__subtitle,
+.top--gather .top__subtitle,
+.top--low .top__subtitle {
+    margin: 0;
 }
 
 /* Somebody waits at the stairs: readable over bright walls */
@@ -198,8 +214,7 @@
     left: auto;
     right: auto;
     align-self: center;
-    padding: 6px 28px 10px 28px;
-    background-color: rgba(14, 12, 24, 0.88);
+    padding: 9px 28px 11px 28px;
 }
 
 /* Nobody needs the spells on the way to a door, so the text takes their place */
@@ -209,8 +224,7 @@
     right: auto;
     bottom: 24px;
     align-self: center;
-    padding: 10px 36px 14px 36px;
-    background-color: rgba(14, 12, 24, 0.88);
+    padding: 12px 36px 14px 36px;
 }
 
 .results__title {
@@ -301,8 +315,7 @@
 
 /* The plate goes, so that the keys stay readable and nobody hides between them */
 .casting--faded .casting__keys {
-    background-color: rgba(14, 12, 24, 0);
-    border-color: rgba(61, 60, 85, 0);
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0);
 }
 
 .casting {
@@ -318,9 +331,12 @@
 /* Above the places for the elements, on the plate */
 .casting__spell {
     position: absolute;
-    top: 7px;
-    height: 34px;
+    top: 12px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
     font-size: 28px;
+    -unity-text-align: middle-center;
     text-shadow: 2px 2px 0 rgb(12, 11, 20);
 }
 
@@ -339,10 +355,7 @@
 
 /* One plate, or fires and skeletons show between the keys */
 .casting__keys {
-    padding: 4px 20px 6px 20px;
-    background-color: rgba(14, 12, 24, 0.86);
-    border-width: 3px 3px 0 3px;
-    border-color: rgb(61, 60, 85);
+    padding: 12px 23px 15px 23px;
     flex-direction: row;
     align-items: flex-end;
 }
@@ -368,7 +381,7 @@
 .key__label {
     min-width: 45px;
     height: 39px;
-    margin-top: -12px;
+    margin: -15px 0 0 0;
     padding: 0 12px;
     -unity-text-align: middle-center;
     background-image: url("../Art/HudKeyCap.png");
@@ -380,10 +393,16 @@
 }
 
 .key__next {
+    height: 24px;
     font-size: 26px;
     padding: 0 8px;
-    margin-bottom: 4px;
+    margin: 0 0 3px 0;
+    -unity-text-align: middle-center;
     color: rgb(232, 230, 242);
+}
+
+/* Without the frame behind them the names need something dark of their own */
+.casting--faded .key__next {
     background-color: rgba(14, 12, 24, 0.8);
 }
 
