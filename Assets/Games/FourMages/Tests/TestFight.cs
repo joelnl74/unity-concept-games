@@ -59,6 +59,21 @@ namespace ConceptGames.FourMages.Tests
             return Create(Spells(), new[] { Room() }, dummies, null, new[] { 0 }, new[] { warrior, mage, mage, mage });
         }
 
+        public static readonly TalentSettings Talents = new TalentSettings
+        {
+            markSeconds = 2f, ringSeconds = 3f, bondShare = 0.5f, masterHits = 2, lightHits = 2, lightHeal = 0.04f,
+            circleHeal = 0.03f, circleSeconds = 4f, circleHammerShare = 0.7f
+        };
+
+        /// <summary>The same party, and everybody has learned one thing.</summary>
+        public static Battle CreateWithWarrior(Talent talent, params Vector2[] dummies)
+        {
+            HeroProgress progress = new HeroProgress(2, 0).With(talent);
+            var warrior = new HeroSettings(HeroClass.Warrior, Mage(), progress);
+            var mage = new HeroSettings(HeroClass.Mage, Mage(), progress);
+            return Create(Spells(), new[] { Room() }, dummies, null, new[] { 0 }, new[] { warrior, mage, mage, mage });
+        }
+
         private static MageSettings Mage()
         {
             return new MageSettings
@@ -156,7 +171,7 @@ namespace ConceptGames.FourMages.Tests
             {
                 Rooms = rooms, Dummies = dummies, RestSeconds = 0.1f, ExitReach = 1.5f, TravelSeconds = 0.2f
             };
-            return new Battle(new BattleSettings(mage, enemy, combo, swarm, spells, floors, party, Warrior()), players, 1);
+            return new Battle(new BattleSettings(mage, enemy, combo, swarm, spells, floors, party, Warrior(), Talents), players, 1);
         }
 
         /// <summary>One mage types the elements and casts them forward at a point. Then the spell gets time to land.</summary>

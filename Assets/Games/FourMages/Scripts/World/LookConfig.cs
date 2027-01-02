@@ -55,7 +55,11 @@ namespace ConceptGames.FourMages
         [Header("Enemies")]
         [SerializeField] private Color skeleton = Color.gray;
         [SerializeField, Tooltip("Keeps his iron from turning white between the fires.")]
-        private Color boss = new Color(0.78f, 0.78f, 0.8f);
+        private Color boss = new Color(0.64f, 0.64f, 0.68f);
+        [SerializeField, Tooltip("The light of a paladin and the healing circle of a priest.")]
+        private Color lightColour = new Color(1f, 0.86f, 0.45f);
+        [SerializeField, Tooltip("The ring that stops arrows.")]
+        private Color stoneRing = new Color(0.62f, 0.8f, 0.45f);
         [SerializeField] private Color dummy = Color.gray;
         [SerializeField] private Color hurt = Color.white;
         [SerializeField, Range(0f, 1f), Tooltip("How much a marked enemy takes the colour of the element.")]
@@ -72,7 +76,7 @@ namespace ConceptGames.FourMages
         [SerializeField, Range(0f, 1f), Tooltip("How much of a spell that lands on the boss shows, so that you keep seeing what it does.")]
         private float overBossStrength = 0.45f;
         [SerializeField, Tooltip("Takes the glare off a meteor and the spikes of the earth.")]
-        private Color meteorTint = new Color(0.72f, 0.7f, 0.76f);
+        private Color meteorTint = new Color(0.56f, 0.55f, 0.62f);
         [SerializeField, Tooltip("How far the boss covers what stands behind it: to each side and up, metres.")]
         private Vector2 bossCover = new Vector2(2.2f, 5f);
         [SerializeField, Min(0.05f), Tooltip("How long a burst stays on screen, seconds.")]
@@ -102,6 +106,8 @@ namespace ConceptGames.FourMages
         public Sprite DummySprite => dummySprite;
         public Color Skeleton => skeleton;
         public Color Boss => boss;
+        public Color LightColour => lightColour;
+        public Color StoneRing => stoneRing;
         public Color Dummy => dummy;
         public Color Hurt => hurt;
         public float FriendsStrength => friendsStrength;

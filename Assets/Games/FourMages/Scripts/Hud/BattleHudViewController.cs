@@ -19,6 +19,8 @@ namespace ConceptGames.FourMages
         private BattleHudView view;
         private string[] buttonNames;
         private BattleHudPresenter presenter;
+        private ProgressView progressView;
+        private ProgressPresenter progress;
 
         public event Action RestartRequested;
 
@@ -50,6 +52,26 @@ namespace ConceptGames.FourMages
             view?.ShowNames(names);
         }
 
+        /// <summary>After a run: your level and what you can learn.</summary>
+        public void ShowProgress(ProgressConfig config, ProgressSave save, HeroClass hero, int gained)
+        {
+            if (view == null)
+            {
+                return;
+            }
+            CloseProgress();
+            progressView = new ProgressView(document.rootVisualElement);
+            progress = new ProgressPresenter(progressView, config, save, hero, gained);
+        }
+
+        private void CloseProgress()
+        {
+            progress?.Dispose();
+            progressView?.Dispose();
+            progress = null;
+            progressView = null;
+        }
+
         // UIDocument makes a new tree every time it is enabled, so the view is made anew as well
         private void OnEnable() => Open();
 
@@ -73,6 +95,7 @@ namespace ConceptGames.FourMages
 
         private void Close()
         {
+            CloseProgress();
             if (presenter == null)
             {
                 return;

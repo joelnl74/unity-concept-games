@@ -15,13 +15,13 @@ namespace ConceptGames.FourMages
         private bool owesBoon;
 
         /// <param name="boons">The upgrades of the whole run. Null: this floor has its own.</param>
-        public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random, BoonOffer boons = null)
+        public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random, BoonOffer boons = null, bool hasWarrior = false)
         {
             this.settings = settings;
             this.crowd = crowd;
             this.random = random;
             hasBegun = new bool[settings.Encounters.Length];
-            Boons = boons ?? new BoonOffer(settings.Boons, settings.BoonLockSeconds, random);
+            Boons = boons ?? new BoonOffer(settings.Boons, settings.BoonLockSeconds, random, hasWarrior);
         }
 
         public BoonOffer Boons { get; }
@@ -30,6 +30,9 @@ namespace ConceptGames.FourMages
         /// <summary>The fight that began last, or -1 before the first.</summary>
         public int Current { get; private set; } = -1;
         public int Begun { get; private set; }
+
+        /// <summary>How many fights of this floor are won, 0 to 1.</summary>
+        public float WonShare => hasBegun.Length == 0 ? 0f : (Begun - (Remaining > 0 ? 1 : 0)) / (float)hasBegun.Length;
         public int Remaining => arrivals.Count + crowd.SkeletonCount;
         public string FightTitle => Current < 0 ? string.Empty : settings.Encounters[Current].title;
 

@@ -8,6 +8,7 @@ namespace ConceptGames.FourMages
     {
         private const float FadeSeconds = 0.5f;
         private const float FramesPerSecond = 6f;
+        private const float CircleLight = 0.5f;
 
         [SerializeField] private SpriteRenderer picture;
         [SerializeField] private Light2D glow;
@@ -20,9 +21,14 @@ namespace ConceptGames.FourMages
                 glow.enabled = false;
                 return;
             }
-            picture.sprite = look.PictureOf(zone.Kind).Pick(zone.Radius * 2f).Loop(Time.time, FramesPerSecond);
             transform.localPosition = zone.Position;
             float left = Mathf.Clamp01(zone.RemainingSeconds / FadeSeconds);
+            if (zone.Kind >= ZoneKind.StoneRing)
+            {
+                ShowCircle(zone, look, left);
+                return;
+            }
+            picture.sprite = look.PictureOf(zone.Kind).Pick(zone.Radius * 2f).Loop(Time.time, FramesPerSecond);
             Color shown = look.OfZone(zone.Kind);
             shown.a *= left;
             picture.color = shown;
@@ -31,6 +37,19 @@ namespace ConceptGames.FourMages
             glow.color = zoneEffects.LightColour;
             glow.pointLightOuterRadius = zone.Radius * 1.8f;
             glow.intensity = zoneEffects.LightStrength * left * (0.85f + 0.15f * Mathf.Sin(Time.time * 5f));
+        }
+
+        /// <summary>A circle of runes: what a talent leaves on the floor.</summary>
+        private void ShowCircle(in SpellZone zone, LookConfig look, float left)
+        {
+            Color colour = zone.Kind == ZoneKind.StoneRing ? look.StoneRing : look.LightColour;
+            picture.sprite = look.SealOf(zone.Radius).Loop(Time.time, FramesPerSecond);
+            glow.enabled = true;
+            glow.color = colour;
+            glow.pointLightOuterRadius = zone.Radius * 1.5f;
+            glow.intensity = CircleLight * left;
+            colour.a *= left;
+            picture.color = colour;
         }
     }
 }

@@ -426,7 +426,7 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
-            float apart = first.Radius + second.Radius;
+            float apart = (first.Radius + second.Radius) * Mathf.Max(1f, settings.Spacing);
             Vector2 between = second.Position - first.Position;
             float squared = between.sqrMagnitude;
             if (squared >= apart * apart)
@@ -436,7 +436,7 @@ namespace ConceptGames.FourMages
             float distance = Mathf.Sqrt(squared);
             Vector2 direction = distance > 0.001f ? between / distance : Vector2.right;
             // The bigger one hardly moves aside
-            float share = second.Radius / apart;
+            float share = second.Radius / (first.Radius + second.Radius);
             Vector2 correction = direction * (apart - distance);
             if (!first.IsDummy)
             {

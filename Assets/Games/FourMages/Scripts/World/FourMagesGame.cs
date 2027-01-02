@@ -15,6 +15,7 @@ namespace ConceptGames.FourMages
         [SerializeField] private SwarmConfig swarmConfig;
         [SerializeField] private SpellBook spellBook;
         [SerializeField] private AiMageConfig aiConfig;
+        [SerializeField] private ProgressConfig progressConfig;
         [SerializeField, Tooltip("Only for a dungeon, from the top down. Empty: the fight goes from room to room.")]
         private FloorConfig[] floorConfigs;
 
@@ -27,7 +28,7 @@ namespace ConceptGames.FourMages
         [SerializeField] private PadRumble rumble;
 
         /// <summary>The camera looks at the chest of the boss, metres above its feet.</summary>
-        private const float BossHeight = 3.3f;
+        private const float BossHeight = 4.2f;
 
         private BattleRunner runner;
         private IBattleSteps steps;
@@ -35,6 +36,7 @@ namespace ConceptGames.FourMages
         private DebugCommand[] debugCommands;
         private int ownSlot;
         private float lastStepTime;
+        private bool isRewarded;
 
         public Battle Battle => runner.Battle;
         public string Title => "Four Mages";
@@ -89,6 +91,11 @@ namespace ConceptGames.FourMages
                 sound.PlayEvents();
                 rumble.Play(Battle.Events, ownSlot);
             }
+            if (Battle.IsOver && !isRewarded)
+            {
+                isRewarded = true;
+                Reward();
+            }
         }
 
         private void Update()
@@ -140,6 +147,34 @@ namespace ConceptGames.FourMages
                 $"casts {score.PlayerCasts}, miscasts {score.PlayerMiscasts}";
         }
 
+        /// <summary>Win or lose, everybody learns something from a run through the dungeon.</summary>
+        private void Reward()
+        {
+            if (Battle.Floor == null)
+            {
+                return;
+            }
+            HeroClass hero = Battle.Mages[ownSlot].Class;
+            int gained = progressConfig.ExperienceFor(Battle.FloorsFinished, Battle.Floor.WonShare);
+            ProgressSave save = ProgressSave.Load();
+            save.Add(hero, gained);
+            save.Save();
+            hud.ShowProgress(progressConfig, save, hero, gained);
+        }
+
+        private HeroProgress[] LoadProgress(HeroClass[] classes)
+        {
+            if (online != null)
+            {
+                return online.Progress;
+            }
+            var players = new HeroProgress[Battle.PartySize];
+            var isPerson = new bool[Battle.PartySize];
+            players[ownSlot] = ProgressSave.Load().Of(classes[ownSlot], progressConfig);
+            isPerson[ownSlot] = true;
+            return HeroProgress.FillParty(players, isPerson, classes);
+        }
+
         private void MakeBattle()
         {
             online = PartyRun.Next;
@@ -155,7 +190,7 @@ namespace ConceptGames.FourMages
             var settings = new BattleSettings(
                 mageConfig.ToSettings(), enemyConfig.ToSettings(), comboConfig.ToSettings(),
                 swarmConfig.ToSettings(), spellBook.ToSettings(), System.Array.ConvertAll(floorConfigs, floor => floor.ToSettings()),
-                partyConfig.ToSettings(classes), warriorConfig.ToSettings());
+                partyConfig.ToSettings(classes, progressConfig, LoadProgress(classes)), warriorConfig.ToSettings(), progressConfig.Talents);
             runner = new BattleRunner(settings, aiConfig, online?.Seed ?? System.Environment.TickCount, Time.fixedDeltaTime);
         }
 

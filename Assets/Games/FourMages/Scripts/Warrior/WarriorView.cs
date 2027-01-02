@@ -46,8 +46,8 @@ namespace ConceptGames.FourMages
             guardSince = stance.IsGuarding ? guardSince : Time.time;
             WarriorPose pose = PickPose(warrior, isWalking, out float elapsed);
             int picture = pictures.Find(pose, warrior.Facing, elapsed);
-            Color magic = stance.Charge.HasValue ? look.OfElement(stance.Charge.Value) : Color.white;
-            glow.enabled = stance.IsCharged && pictures.GlowOf(picture) != null;
+            Color magic = stance.Charge.HasValue ? look.OfElement(stance.Charge.Value) : stance.HasLight ? look.LightColour : Color.white;
+            glow.enabled = (stance.IsCharged || stance.HasLight) && pictures.GlowOf(picture) != null;
             glow.sprite = pictures.GlowOf(picture);
             glow.color = magic;
             swingColour = stance.IsStriking || !warrior.IsCasting ? magic : swingColour;

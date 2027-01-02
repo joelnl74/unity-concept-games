@@ -12,6 +12,8 @@ namespace ConceptGames.FourMages
         public BowSettings Bow;
         public BombSettings Bomb;
         public BossSettings BossAttacks;
+        /// <summary>How much room skeletons leave between each other. 1 is none.</summary>
+        public float Spacing;
         public float DummyHealth;
         public float SpeedSpread;
         public float Reach;

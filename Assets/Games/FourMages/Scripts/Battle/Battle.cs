@@ -24,6 +24,7 @@ namespace ConceptGames.FourMages
         private readonly WaveDirector waves;
         private readonly System.Random random;
         private bool wasTeamUpFull;
+        private BoonSettings close;
         private float restSeconds;
         private float travelSeconds;
         private int nextRoom;
@@ -41,7 +42,7 @@ namespace ConceptGames.FourMages
             {
                 Mages[i] = new Mage(i, Contains(humanSlots, i), settings.Party[i],
                     hasFloors ? settings.Floors[0].StartPlaces[i] : EntranceOf(Room, i),
-                    settings.Party[i].Class == HeroClass.Warrior ? new WarriorStance(settings.Warrior) : null);
+                    settings.Party[i].Class == HeroClass.Warrior ? StanceOf(settings, settings.Party[i].Progress) : null);
             }
             Crowd = new EnemyCrowd(settings.Enemy, arena, Score, random);
             Crowd.MageHit += OnMageHit;
@@ -49,7 +50,8 @@ namespace ConceptGames.FourMages
             threats = new ThreatField(settings.Enemy, arena, Crowd, events);
             threats.MageHit += OnMageHit;
             spells = new SpellField(settings, arena, Crowd, Mages, Score, events, random);
-            warriors = new WarriorField(settings.Warrior, arena, Crowd, spells, Mages, events);
+            warriors = new WarriorField(settings.Warrior, arena, Crowd, spells, Mages, events, settings.Talents);
+            threats.Use(spells);
             spells.Use(warriors);
             TeamUp = new TeamUp(settings.Combo.TeamUp, Mages);
             waves = new WaveDirector(Room, settings.Swarm.DoorSpread, Crowd, random);
@@ -99,6 +101,9 @@ namespace ConceptGames.FourMages
         public int WaveCount => waves.Count;
         public int EnemiesLeft => Floor?.Remaining ?? waves.Remaining;
         public bool IsOver => Phase == BattlePhase.Won || Phase == BattlePhase.Lost;
+
+        /// <summary>Floors the party has left by the stair.</summary>
+        public int FloorsFinished => Phase == BattlePhase.Won ? settings.Floors.Length : RoomNumber;
 
         /// <summary>False when there is no boss.</summary>
         public bool TryGetBossHealth(out float share)
@@ -161,6 +166,7 @@ namespace ConceptGames.FourMages
             {
                 TickMage(Mages[i], commands[i], deltaSeconds);
             }
+            MeasureCloseness();
             TickTeamUp(realSeconds);
             Paths?.Tick(Mages);
             spells.Tick(deltaSeconds);
@@ -194,6 +200,43 @@ namespace ConceptGames.FourMages
                 mage.StandStill();
             }
             Crowd.StandStill();
+        }
+
+        private static WarriorStance StanceOf(BattleSettings settings, in HeroProgress progress)
+        {
+            return new WarriorStance(
+                settings.Warrior, progress.Has(Talent.WeaponMaster) ? settings.Talents.masterHits : 0,
+                progress.Has(Talent.Paladin) ? settings.Talents.lightHits : 0);
+        }
+
+        private bool HasWarrior()
+        {
+            foreach (Mage mage in Mages)
+            {
+                if (mage.Warrior != null)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>An upgrade makes everybody stronger beside a friend and weaker alone.</summary>
+        private void MeasureCloseness()
+        {
+            if (close.share <= 0f)
+            {
+                return;
+            }
+            foreach (Mage mage in Mages)
+            {
+                bool isClose = false;
+                foreach (Mage other in Mages)
+                {
+                    isClose |= other != mage && !other.IsDown && (other.Position - mage.Position).sqrMagnitude <= close.reach * close.reach;
+                }
+                mage.CloseShare = isClose ? 1f + close.share : 1f - close.amount;
+            }
         }
 
         private static bool Contains(IReadOnlyList<int> slots, int slot)
@@ -253,8 +296,13 @@ namespace ConceptGames.FourMages
             foreach (Mage each in Mages)
             {
                 each.Improve(boon);
+                if (boon.kind == BoonKind.ThirstyBlade)
+                {
+                    each.Warrior?.AddHits(Mathf.RoundToInt(boon.amount));
+                }
             }
             spells.Improve(boon);
+            close = boon.kind == BoonKind.CloseFriends ? boon : close;
             AddMageEvent(BattleEventKind.BoonTaken, mage, default);
         }
 
@@ -303,6 +351,10 @@ namespace ConceptGames.FourMages
             }
             if (mage.Warrior != null)
             {
+                if (mage.IsHuman)
+                {
+                    Score.CountCast(mage.RuneCount == 0);
+                }
                 warriors.Begin(mage, isAround);
                 return;
             }
@@ -316,7 +368,7 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
-            mage.BeginCast();
+            mage.BeginCast(spells.ExtraSecondsOf(recipe));
             if (isAround)
             {
                 spells.CastAround(mage, recipe);
@@ -417,7 +469,7 @@ namespace ConceptGames.FourMages
         /// <summary>Upgrades and what is left to choose from go along to the next floor.</summary>
         private void BeginFloor()
         {
-            Floor = new FloorRun(FloorNumbers, Crowd, random, Floor?.Boons);
+            Floor = new FloorRun(FloorNumbers, Crowd, random, Floor?.Boons, HasWarrior());
             Weight = new HangingWeight(FloorNumbers.Weight, threats);
             Paths = new PartyPaths(FloorNumbers.Grid, Mages);
             Crowd.Use(Paths);
@@ -607,7 +659,7 @@ namespace ConceptGames.FourMages
                 if (happened.IsPartyCombo)
                 {
                     LatestPartyCombo = happened;
-                    TeamUp.Fill(1f);
+                    TeamUp.Fill(Mages[happened.Slot].Has(Talent.StrongBond) ? 1f + settings.Talents.bondShare : 1f);
                 }
             }
             if (TeamUp.IsFull && !wasTeamUpFull)

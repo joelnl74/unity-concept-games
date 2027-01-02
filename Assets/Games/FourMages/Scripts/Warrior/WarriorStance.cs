@@ -9,9 +9,15 @@ namespace ConceptGames.FourMages
         private float guardAngle;
         private float chargeSeconds;
         private float toughSeconds;
+        private readonly int lightPerBlock;
+        private int moreHits;
 
-        public WarriorStance(in WarriorSettings settings)
+        /// <param name="moreHits">Magic stays in the weapon so many hits longer.</param>
+        /// <param name="lightPerBlock">A hit on the shield gives light for so many hits.</param>
+        public WarriorStance(in WarriorSettings settings, int moreHits = 0, int lightPerBlock = 0)
         {
+            this.moreHits = moreHits;
+            this.lightPerBlock = lightPerBlock;
             this.settings = settings;
         }
 
@@ -31,6 +37,10 @@ namespace ConceptGames.FourMages
         /// <summary>A friend's magic is in the weapon.</summary>
         public bool IsCharged => HitsLeft > 0;
         public int HitsLeft { get; private set; }
+
+        /// <summary>Not an element: it makes no combos, but it heals a friend through their mark. Magic of a friend goes first.</summary>
+        public int LightHitsLeft { get; private set; }
+        public bool HasLight => LightHitsLeft > 0 && !IsCharged;
 
         /// <summary>The spell the magic came from. Means nothing without a charge.</summary>
         public SpellKind ChargeSpell { get; private set; }
@@ -55,11 +65,19 @@ namespace ConceptGames.FourMages
         public void Fill(SpellKind spell, int tier)
         {
             ChargeSpell = spell;
-            HitsLeft = settings.Charge.hits * tier;
+            HitsLeft = settings.Charge.hits * tier + moreHits;
             chargeSeconds = settings.Charge.seconds;
         }
 
-        public void UseHit() => HitsLeft--;
+        public void UseHit() => HitsLeft = Mathf.Max(0, HitsLeft - 1);
+
+        public void UseLight() => LightHitsLeft--;
+
+        /// <summary>For the rest of the run.</summary>
+        public void AddHits(int more) => moreHits += more;
+
+        /// <summary>Something hit the shield.</summary>
+        public void OnBlocked() => LightHitsLeft = Mathf.Max(LightHitsLeft, lightPerBlock);
 
         public void Toughen() => toughSeconds = settings.Charge.earthSeconds;
 
@@ -88,6 +106,7 @@ namespace ConceptGames.FourMages
             GuardSeconds = 0f;
             IsStriking = false;
             HitsLeft = 0;
+            LightHitsLeft = 0;
         }
 
         /// <param name="toSource">From the warrior to where it comes from.</param>

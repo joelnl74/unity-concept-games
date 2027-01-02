@@ -11,11 +11,13 @@ namespace ConceptGames.FourMages
         [SerializeField, Tooltip("The same button twice. {0} is the move.")]
         private string heavy = "Heavy {0}";
         [SerializeField, Tooltip("What the first button does to the move of the second: sword, shield, hammer, chain. {0} is the move.")]
-        private string[] firsts = { "Wide {0}", "Guarded {0}", "Hard {0}", "Pull and {0}" };
+        private string[] firsts = { "Wide {0}", "Guard + {0}", "Hard {0}", "Pull + {0}" };
         [SerializeField, Tooltip("Magic in the weapon. {0} is the element, {1} the number of hits.")]
         private string charged = "{0} in your weapon: {1} hits";
         [SerializeField, Tooltip("Fire, water, storm, earth.")]
         private string[] elements = { "Fire", "Water", "Storm", "Earth" };
+        [SerializeField, Tooltip("The name for the light of a paladin.")]
+        private string light = "Light";
         [SerializeField, TextArea]
         private string controls =
             "Walk: W A S D, dodge: Space\nOne or two weapons: Q E R F\nAhead: left click, around: right click\n" +
@@ -42,6 +44,8 @@ namespace ConceptGames.FourMages
         }
 
         public string ChargeOf(Element element, int hits) => string.Format(charged, elements[(int)element], hits);
+
+        public string LightOf(int hits) => string.Format(charged, light, hits);
 
         public string ChangeOf(bool isWarrior, bool isPad) => string.Format(isWarrior ? becomeMage : becomeWarrior, isPad ? classButton : classKey);
     }

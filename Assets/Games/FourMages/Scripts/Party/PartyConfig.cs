@@ -16,9 +16,15 @@ namespace ConceptGames.FourMages
 
         /// <summary>The numbers for every place, as the rules use them.</summary>
         /// <param name="chosen">What the players chose in the lobby. Null: the party of this asset.</param>
-        public HeroSettings[] ToSettings(HeroClass[] chosen = null)
+        /// <param name="progress">One per place. Null: everybody begins anew.</param>
+        public HeroSettings[] ToSettings(HeroClass[] chosen = null, ProgressConfig levels = null, HeroProgress[] progress = null)
         {
-            return System.Array.ConvertAll(chosen ?? classes, each => new HeroSettings(each, numbers[(int)each].ToSettings()));
+            HeroSettings[] party = System.Array.ConvertAll(chosen ?? classes, each => new HeroSettings(each, numbers[(int)each].ToSettings()));
+            for (int i = 0; levels != null && progress != null && i < party.Length; i++)
+            {
+                party[i] = levels.Improve(party[i], progress[i]);
+            }
+            return party;
         }
     }
 }

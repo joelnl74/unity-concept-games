@@ -10,6 +10,7 @@ namespace ConceptGames.FourMages
     public sealed class WarriorField
     {
         private readonly WarriorSettings settings;
+        private readonly TalentSettings talents;
         private readonly Arena arena;
         private readonly EnemyCrowd crowd;
         private readonly SpellField spells;
@@ -18,8 +19,10 @@ namespace ConceptGames.FourMages
         private readonly List<int> hits = new List<int>(EnemyCrowd.Capacity);
 
         public WarriorField(
-            in WarriorSettings settings, Arena arena, EnemyCrowd crowd, SpellField spells, Mage[] mages, List<BattleEvent> events)
+            in WarriorSettings settings, Arena arena, EnemyCrowd crowd, SpellField spells, Mage[] mages, List<BattleEvent> events,
+            in TalentSettings talents = default)
         {
+            this.talents = talents;
             this.settings = settings;
             this.arena = arena;
             this.crowd = crowd;
@@ -162,11 +165,20 @@ namespace ConceptGames.FourMages
             FindHits(numbers, warrior.Position, facing);
             Vector2 centre = warrior.Position + facing * (numbers.shape == WeaponShape.Arc ? numbers.reach * 0.5f : numbers.ahead);
             Add(BattleEventKind.WeaponLanded, warrior, centre, numbers.reach);
+            bool isPriest = warrior.Has(Talent.Priest) && move.Weapon == WeaponKind.Hammer;
+            if (isPriest)
+            {
+                spells.Leave(new SpellZone
+                {
+                    Kind = ZoneKind.HealingCircle, OwnerSlot = warrior.Slot, Position = centre, Radius = numbers.reach,
+                    RemainingSeconds = talents.circleSeconds, HealPerSecond = talents.circleHeal, SpeedShare = 1f
+                });
+            }
             if (hits.Count == 0)
             {
                 return;
             }
-            float damage = numbers.damage;
+            float damage = numbers.damage * warrior.DamageShare * (isPriest ? talents.circleHammerShare : 1f);
             float push = numbers.push;
             Element? charge = stance.Charge;
             bool hasFinished = false;
@@ -177,6 +189,12 @@ namespace ConceptGames.FourMages
                     : charge == Element.Earth ? Mathf.Max(push, settings.Charge.earthPush) : push;
                 stance.UseHit();
                 hasFinished = spells.TryFinishMarks(stance.ChargeSpell, warrior, hits);
+            }
+            else if (stance.HasLight)
+            {
+                damage *= settings.Charge.power;
+                stance.UseLight();
+                spells.HealByMarks(warrior, hits);
             }
             if (!hasFinished && move.Weapon == WeaponKind.Chain)
             {

@@ -14,9 +14,13 @@ namespace ConceptGames.FourMages
         private const float StrikeHeight = 7f;
         private const float SlowestShare = 0.1f;
         private const float FlightWidth = 0.15f;
+        private const int RapidShots = 3;
+        private const float RapidWaitSeconds = 0.1f;
 
         private readonly SpellSettings[] spells;
         private ComboSettings combo;
+        private readonly TalentSettings talents;
+        private BoonSettings rapid;
         private readonly Arena arena;
         private readonly EnemyCrowd crowd;
         private readonly Mage[] mages;
@@ -34,6 +38,7 @@ namespace ConceptGames.FourMages
         {
             spells = settings.Spells;
             combo = settings.Combo;
+            talents = settings.Talents;
             this.arena = arena;
             this.crowd = crowd;
             this.mages = mages;
@@ -63,17 +68,22 @@ namespace ConceptGames.FourMages
                 Drop(recipe.Spell, caster, caster.Position + direction * distance, radius, AlonePowerOf(recipe));
                 return;
             }
-            Launch(new SpellFlight
+            int shots = IsRapid(recipe) ? RapidShots : 1;
+            for (int i = 0; i < shots; i++)
             {
-                Spell = recipe.Spell,
-                OwnerSlot = caster.Slot,
-                Position = caster.Position,
-                PreviousPosition = caster.Position,
-                Velocity = direction * settings.FlightSpeed,
-                RemainingMetres = distance,
-                Radius = radius,
-                Power = AlonePowerOf(recipe)
-            });
+                Launch(new SpellFlight
+                {
+                    Spell = recipe.Spell,
+                    OwnerSlot = caster.Slot,
+                    Position = caster.Position,
+                    PreviousPosition = caster.Position,
+                    Velocity = direction * settings.FlightSpeed,
+                    RemainingMetres = distance,
+                    Radius = radius,
+                    Power = AlonePowerOf(recipe) * (shots > 1 ? rapid.share : 1f),
+                    DelaySeconds = i * RapidWaitSeconds
+                });
+            }
         }
 
         public void CastAround(Mage caster, in SpellRecipe recipe)
@@ -82,6 +92,50 @@ namespace ConceptGames.FourMages
             float radius = settings.AroundRadius * SizeOf(recipe);
             Strike(recipe.Spell, caster, caster.Position, radius, AlonePowerOf(recipe));
             warriors.MeetAround(caster, recipe.Spell, radius);
+            if (caster.Has(Talent.StoneRing) && RecipeRules.TryGetMark(recipe.Spell, out Element element) && element == Element.Earth)
+            {
+                Leave(new SpellZone
+                {
+                    Kind = ZoneKind.StoneRing, OwnerSlot = caster.Slot, Position = caster.Position, Radius = radius,
+                    RemainingSeconds = talents.ringSeconds, SpeedShare = 1f
+                });
+            }
+        }
+
+        /// <summary>A large spell takes longer with the upgrade that makes small ones fast, seconds.</summary>
+        public float ExtraSecondsOf(in SpellRecipe recipe) => rapid.share > 0f && RecipeRules.TierOf(recipe.Spell) == 3 ? rapid.amount : 0f;
+
+        /// <summary>A ring of stone is around this place.</summary>
+        public bool StopsArrow(Vector2 place)
+        {
+            foreach (SpellZone zone in zones)
+            {
+                if (zone.IsActive && zone.Kind == ZoneKind.StoneRing && (zone.Position - place).sqrMagnitude <= zone.Radius * zone.Radius)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Light in a weapon uses up the marks of friends and heals who made them, everybody once.</summary>
+        public void HealByMarks(Mage healer, List<int> hits)
+        {
+            int healed = 0;
+            foreach (int index in hits)
+            {
+                ElementMark mark = crowd.Enemies[index].Mark;
+                if (!mark.IsActive || mark.OwnerSlot == healer.Slot)
+                {
+                    continue;
+                }
+                crowd.UseUpMark(index);
+                if ((healed & (1 << mark.OwnerSlot)) == 0)
+                {
+                    healed |= 1 << mark.OwnerSlot;
+                    mages[mark.OwnerSlot].Heal(talents.lightHeal);
+                }
+            }
         }
 
         /// <summary>The whole party casts one spell.</summary>
@@ -235,7 +289,13 @@ namespace ConceptGames.FourMages
         }
 
         /// <summary>For the rest of the run.</summary>
-        public void Improve(in BoonSettings boon) => combo = BoonRules.Improve(combo, boon);
+        public void Improve(in BoonSettings boon)
+        {
+            combo = BoonRules.Improve(combo, boon);
+            rapid = boon.kind == BoonKind.RapidFire ? boon : rapid;
+        }
+
+        private bool IsRapid(in SpellRecipe recipe) => rapid.share > 0f && recipe.Spell < SpellKind.FireBig;
 
         private float SizeOf(in SpellRecipe recipe) => recipe.IsCharged ? combo.ChargedSizeShare : 1f;
 
@@ -297,6 +357,11 @@ namespace ConceptGames.FourMages
                 }
                 return;
             }
+            if (flight.DelaySeconds > 0f)
+            {
+                flight.DelaySeconds -= deltaSeconds;
+                return;
+            }
             ref readonly SpellSettings settings = ref spells[(int)flight.Spell];
             float step = Mathf.Min(settings.FlightSpeed * deltaSeconds, flight.RemainingMetres);
             flight.PreviousPosition = flight.Position;
@@ -328,6 +393,13 @@ namespace ConceptGames.FourMages
                 foreach (Mage mage in mages)
                 {
                     mage.IsHidden |= (mage.Position - zone.Position).sqrMagnitude <= reach;
+                }
+            }
+            if (zone.Kind == ZoneKind.HealingCircle)
+            {
+                foreach (Mage mage in mages)
+                {
+                    mage.Heal((mage.Position - zone.Position).sqrMagnitude <= reach ? zone.HealPerSecond * deltaSeconds : 0f);
                 }
             }
             int standing = 0;
@@ -480,9 +552,9 @@ namespace ConceptGames.FourMages
                 // An enemy whose mark just went into a combo does not get a new one from the same hit
                 if (leavesMark && !enemy.HasJustUsedMark)
                 {
-                    crowd.SetMark(i, element, caster.Slot, combo.MarkSeconds);
+                    crowd.SetMark(i, element, caster.Slot, combo.MarkSeconds + (caster.Has(Talent.LongMarks) ? talents.markSeconds : 0f));
                 }
-                crowd.Hurt(i, settings.Damage * power);
+                crowd.Hurt(i, settings.Damage * power * caster.DamageShare);
             }
         }
 
@@ -530,7 +602,7 @@ namespace ConceptGames.FourMages
                     // A spell that pulls has done so already, and a push would end that
                     crowd.PushAway(current, from, settings.Push);
                 }
-                crowd.Hurt(current, settings.Damage * power);
+                crowd.Hurt(current, settings.Damage * power * caster.DamageShare);
                 from = to;
                 current = FindNextJump(to, settings.ChainRange);
                 jumps--;
@@ -573,10 +645,10 @@ namespace ConceptGames.FourMages
                 Position = centre,
                 Radius = radius,
                 RemainingSeconds = settings.ZoneSeconds,
-                DamagePerSecond = settings.ZoneDamagePerSecond * power,
+                DamagePerSecond = settings.ZoneDamagePerSecond * power * caster.DamageShare,
                 SpeedShare = Mathf.Clamp(1f - (1f - settings.ZoneSpeedShare) * power, SlowestShare, 1f),
                 StrikesPerSecond = settings.ZoneStrikesPerSecond,
-                StrikeDamage = settings.ZoneStrikeDamage * power
+                StrikeDamage = settings.ZoneStrikeDamage * power * caster.DamageShare
             });
         }
 

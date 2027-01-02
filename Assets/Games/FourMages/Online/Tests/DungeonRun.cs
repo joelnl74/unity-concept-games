@@ -8,6 +8,8 @@ namespace ConceptGames.FourMages.Online.Tests
     {
         public const float Step = 0.02f;
         private const string Folder = "Assets/Games/FourMages/Config/";
+        /// <summary>The highest level with every talent, so that all of them run along.</summary>
+        private static readonly HeroProgress Best = new HeroProgress(HeroProgress.MostLevels, 63);
         private static readonly string[] Floors = { "NorthWalk", "Ossuary", "DrownedWorks" };
 
         public static AutoPilot Pilot(int slot, int seed)
@@ -22,14 +24,16 @@ namespace ConceptGames.FourMages.Online.Tests
         /// </summary>
         public static BattleRunner Create(int seed, bool hasWarriors = true)
         {
+            ProgressConfig levels = Load<ProgressConfig>("ProgressConfig");
             HeroClass fighter = hasWarriors ? HeroClass.Warrior : HeroClass.Mage;
             var settings = new BattleSettings(
                 Load<MageConfig>("MageConfig").ToSettings(), Load<EnemyConfig>("EnemyConfig").ToSettings(),
                 Load<ComboConfig>("ComboConfig").ToSettings(), Load<SwarmConfig>("NorthWalkSwarm").ToSettings(),
                 Load<SpellBook>("SpellBook").ToSettings(),
                 System.Array.ConvertAll(Floors, name => Load<FloorConfig>(name).ToSettings()),
-                Load<PartyConfig>("PartyConfig").ToSettings(new[] { fighter, HeroClass.Mage, fighter, HeroClass.Mage }),
-                Load<WarriorConfig>("WarriorConfig").ToSettings());
+                Load<PartyConfig>("PartyConfig").ToSettings(
+                    new[] { fighter, HeroClass.Mage, fighter, HeroClass.Mage }, levels, System.Array.ConvertAll(new int[4], each => Best)),
+                Load<WarriorConfig>("WarriorConfig").ToSettings(), levels.Talents);
             return new BattleRunner(settings, Load<AiMageConfig>("AiMageConfig"), seed, Step);
         }
 

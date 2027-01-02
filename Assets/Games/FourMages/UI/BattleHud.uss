@@ -88,11 +88,7 @@
 
 /* The meter for the big spell of the party, under the list */
 .teamup {
-    position: absolute;
-    left: 16px;
-    top: 336px;
-    width: 366px;
-    padding: 0 22px 0 18px;
+    margin: 2px 0 8px 0;
 }
 
 .teamup__text {
@@ -316,6 +312,10 @@
     background-image: url("../Art/HudSlot.png");
 }
 
+.casting__spell--on {
+    background-color: rgba(14, 12, 24, 0.8);
+}
+
 .casting__keys {
     flex-direction: row;
     align-items: flex-end;
@@ -355,7 +355,9 @@
 
 .key__next {
     font-size: 26px;
-    padding: 0;
+    padding: 0 8px;
+    margin-bottom: 4px;
+    background-color: rgba(14, 12, 24, 0.8);
     color: rgb(214, 212, 226);
 }
 
@@ -394,6 +396,68 @@
 .results__panel {
     padding: 48px 64px;
     align-items: center;
+}
+
+.progress {
+    align-items: center;
+    margin-top: 18px;
+}
+
+.progress__level {
+    font-size: 36px;
+    color: rgb(255, 226, 150);
+}
+
+.progress__next {
+    font-size: 26px;
+}
+
+.progress__talents {
+    flex-direction: row;
+    margin-top: 12px;
+}
+
+.talent {
+    width: 330px;
+    height: 176px;
+    margin: 0 10px;
+    padding: 18px 20px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("../Art/HudFrame.png");
+    -unity-slice-left: 8;
+    -unity-slice-right: 8;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
+    -unity-slice-scale: 3px;
+    color: rgb(226, 222, 238);
+}
+
+.talent:hover,
+.talent:focus {
+    -unity-background-image-tint-color: rgb(255, 224, 140);
+}
+
+.talent:disabled {
+    opacity: 0.55;
+}
+
+.talent--learned:disabled {
+    opacity: 1;
+}
+
+.talent__title {
+    font-size: 30px;
+    color: rgb(255, 226, 150);
+    padding: 0;
+    margin: 0 0 6px 0;
+}
+
+.talent__text {
+    font-size: 24px;
+    white-space: normal;
+    padding: 0;
+    margin: 0;
 }
 
 .results__title {

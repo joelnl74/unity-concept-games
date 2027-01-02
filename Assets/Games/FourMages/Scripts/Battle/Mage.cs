@@ -9,6 +9,8 @@ namespace ConceptGames.FourMages
         private readonly Element[] runes = new Element[RecipeRules.LongestRecipe];
         private Vector2 dodgeDirection;
         private readonly float firstCastSeconds;
+        private readonly HeroProgress progress;
+        private readonly float levelShare;
         private float castingSeconds;
         private float castLength;
         private float dodgingSeconds;
@@ -21,6 +23,8 @@ namespace ConceptGames.FourMages
             Warrior = warrior;
             firstCastSeconds = hero.Numbers.CastSeconds;
             settings = hero.Numbers;
+            progress = hero.Progress;
+            levelShare = hero.DamageShare;
             Class = hero.Class;
             Slot = slot;
             IsHuman = isHuman;
@@ -39,6 +43,12 @@ namespace ConceptGames.FourMages
         }
 
         public HeroClass Class { get; }
+
+        /// <summary>1 is plain. The level and being close to a friend change it.</summary>
+        public float DamageShare => levelShare * CloseShare;
+
+        /// <summary>What an upgrade makes of being close to a friend or far away. 1 without it.</summary>
+        public float CloseShare { get; set; } = 1f;
 
         /// <summary>The weapons of a warrior. Null for a mage.</summary>
         public WarriorStance Warrior { get; }
@@ -88,6 +98,8 @@ namespace ConceptGames.FourMages
 
         /// <summary>How many elements are typed, 0 to 3.</summary>
         public int RuneCount { get; private set; }
+
+        public bool Has(Talent talent) => progress.Has(talent);
 
         public Element RuneAt(int index) => runes[index];
 
@@ -154,10 +166,11 @@ namespace ConceptGames.FourMages
             return RuneCount > 0;
         }
 
-        public void BeginCast()
+        /// <param name="extraSeconds">On top of the usual time.</param>
+        public void BeginCast(float extraSeconds = 0f)
         {
             RuneCount = 0;
-            castLength = settings.CastSeconds;
+            castLength = settings.CastSeconds + extraSeconds;
             castingSeconds = castLength;
         }
 
@@ -216,6 +229,10 @@ namespace ConceptGames.FourMages
                 return false;
             }
             HasBlocked = Covers(from);
+            if (HasBlocked)
+            {
+                Warrior.OnBlocked();
+            }
             damage *= (HasBlocked ? Warrior.Guard.damageShare : 1f) * (Warrior?.ToughShare ?? 1f);
             Health = Mathf.Max(0f, Health - damage);
             safeSeconds = settings.HurtSafeSeconds;

@@ -10,6 +10,8 @@ namespace ConceptGames.FourMages
         private float skeletonHealth = 24f;
         [SerializeField, Min(1f), Tooltip("Health of a training dummy, points. An emptied dummy is whole again at once.")]
         private float dummyHealth = 200f;
+        [SerializeField, Range(1f, 2f), Tooltip("How much room skeletons leave between each other. 1 is none.")]
+        private float spacing = 1.2f;
         [SerializeField, Min(0.1f), Tooltip("Body size, metres from the middle.")]
         private float radius = 0.38f;
         [SerializeField, Min(0f), Tooltip("Walking speed, metres per second.")]
@@ -101,6 +103,7 @@ namespace ConceptGames.FourMages
                 Boss = boss,
                 BossAttacks = bossAttacks,
                 DummyHealth = dummyHealth,
+                Spacing = spacing,
                 SpeedSpread = speedSpread,
                 Reach = reach,
                 AttackWaitSeconds = attackWaitSeconds,

@@ -55,11 +55,11 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement name="teamup" class="teamup is-hidden" picking-mode="Ignore">
-            <ui:Label name="teamupText" class="teamup__text" />
-            <ui:VisualElement class="mage__bar">
-                <ui:VisualElement name="teamupFill" class="mage__fill teamup__fill" />
+            <ui:VisualElement name="teamup" class="teamup is-hidden" picking-mode="Ignore">
+                <ui:Label name="teamupText" class="teamup__text" />
+                <ui:VisualElement class="mage__bar">
+                    <ui:VisualElement name="teamupFill" class="mage__fill teamup__fill" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="top" class="top" picking-mode="Ignore">
@@ -196,6 +196,25 @@
             <ui:VisualElement class="results__panel">
                 <ui:Label name="resultsTitle" class="results__title" />
                 <ui:Label name="resultsText" class="results__text" />
+                <ui:VisualElement name="progress" class="progress is-hidden">
+                    <ui:Label name="level" class="progress__level" />
+                    <ui:Label name="next" class="progress__next" />
+                    <ui:Label name="choose" class="progress__next" />
+                    <ui:VisualElement class="progress__talents">
+                        <ui:Button name="talent0" class="talent">
+                            <ui:Label name="title" class="talent__title" picking-mode="Ignore" />
+                            <ui:Label name="text" class="talent__text" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="talent1" class="talent">
+                            <ui:Label name="title" class="talent__title" picking-mode="Ignore" />
+                            <ui:Label name="text" class="talent__text" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="talent2" class="talent">
+                            <ui:Label name="title" class="talent__title" picking-mode="Ignore" />
+                            <ui:Label name="text" class="talent__text" picking-mode="Ignore" />
+                        </ui:Button>
+                    </ui:VisualElement>
+                </ui:VisualElement>
                 <ui:Button name="restart" class="results__button" />
             </ui:VisualElement>
         </ui:VisualElement>

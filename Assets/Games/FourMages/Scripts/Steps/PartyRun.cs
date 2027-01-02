@@ -9,8 +9,10 @@ namespace ConceptGames.FourMages
         [AutoStaticsCleanup]
         public static PartyRun Next { get; set; }
 
-        public PartyRun(int seed, int ownSlot, string[] names, HeroClass[] heroes, IBattleSteps steps)
+        public PartyRun(int seed, int ownSlot, string[] names, HeroClass[] heroes, IBattleSteps steps,
+            HeroProgress[] progress = null)
         {
+            Progress = progress;
             Seed = seed;
             OwnSlot = ownSlot;
             Names = names;
@@ -26,6 +28,9 @@ namespace ConceptGames.FourMages
 
         /// <summary>One per slot, the same on every computer and for the whole run.</summary>
         public HeroClass[] Heroes { get; }
+
+        /// <summary>One per slot, filled by the host for the whole party. Null: everybody begins anew.</summary>
+        public HeroProgress[] Progress { get; }
         public IBattleSteps Steps { get; set; }
 
         /// <summary>The fight is over and a player wants to go on.</summary>

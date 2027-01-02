@@ -17,6 +17,7 @@ namespace ConceptGames.FourMages
         private readonly EnemyCrowd crowd;
         private readonly List<BattleEvent> events;
         private readonly Threat[] threats = new Threat[ThreatCapacity];
+        private SpellField spells;
         private readonly ArrowFlight[] arrows = new ArrowFlight[ArrowCapacity];
 
         public ThreatField(in EnemySettings settings, Arena arena, EnemyCrowd crowd, List<BattleEvent> events)
@@ -26,6 +27,9 @@ namespace ConceptGames.FourMages
             this.crowd = crowd;
             this.events = events;
         }
+
+        /// <summary>Called once: a ring of stone stops arrows.</summary>
+        public void Use(SpellField spellField) => spells = spellField;
 
         /// <summary>A mage was hit. The fight turns it into an event.</summary>
         public event Action<Mage> MageHit;
@@ -188,6 +192,11 @@ namespace ConceptGames.FourMages
                 TickReturned(ref arrow);
                 return;
             }
+            if (spells.StopsArrow(arrow.Position))
+            {
+                arrow.IsActive = false;
+                return;
+            }
             foreach (Mage mage in mages)
             {
                 if (mage.IsDown || DistanceToPath(arrow, mage.Position) >= HitRadius)
@@ -210,6 +219,7 @@ namespace ConceptGames.FourMages
 
         private void SendBack(ref ArrowFlight arrow, Mage mage)
         {
+            mage.Warrior.OnBlocked();
             arrow.Velocity = -arrow.Velocity;
             arrow.Position = mage.Position;
             arrow.PreviousPosition = mage.Position;

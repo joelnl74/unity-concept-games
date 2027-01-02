@@ -17,12 +17,13 @@ namespace ConceptGames.FourMages
         private float lockedFor;
 
         /// <param name="lockSeconds">Keys do nothing for so long, or the last key of a fight would choose.</param>
-        public BoonOffer(BoonSettings[] boons, float lockSeconds, Random random)
+        /// <param name="hasWarrior">Without one, upgrades for weapons never come.</param>
+        public BoonOffer(BoonSettings[] boons, float lockSeconds, Random random, bool hasWarrior = false)
         {
             this.boons = boons;
             this.lockSeconds = lockSeconds;
             this.random = random;
-            isTaken = new bool[boons.Length];
+            isTaken = System.Array.ConvertAll(boons, boon => boon.kind == BoonKind.ThirstyBlade && !hasWarrior);
         }
 
         public bool IsOpen { get; private set; }

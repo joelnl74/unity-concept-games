@@ -96,8 +96,9 @@ namespace ConceptGames.FourMages
             for (int i = 0; i < flights.Length; i++)
             {
                 SpellFlight flight = battle.Flights[i];
-                flights[i].gameObject.SetActive(flight.IsActive);
-                if (flight.IsActive)
+                bool isShown = flight.IsActive && flight.DelaySeconds <= 0f;
+                flights[i].gameObject.SetActive(isShown);
+                if (isShown)
                 {
                     flights[i].Show(flight, look, StrengthOf(flight.OwnerSlot), blend);
                 }

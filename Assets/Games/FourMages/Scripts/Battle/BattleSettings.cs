@@ -11,8 +11,10 @@ namespace ConceptGames.FourMages
             SpellSettings[] spells,
             FloorSettings[] floors = null,
             HeroSettings[] party = null,
-            in WarriorSettings warrior = default)
+            in WarriorSettings warrior = default,
+            in TalentSettings talents = default)
         {
+            Talents = talents;
             Mage = mage;
             Enemy = enemy;
             Combo = combo;
@@ -30,6 +32,7 @@ namespace ConceptGames.FourMages
 
         /// <summary>Only used when somebody is a warrior.</summary>
         public WarriorSettings Warrior { get; }
+        public TalentSettings Talents { get; }
         public EnemySettings Enemy { get; }
         public ComboSettings Combo { get; }
         public SwarmSettings Swarm { get; }

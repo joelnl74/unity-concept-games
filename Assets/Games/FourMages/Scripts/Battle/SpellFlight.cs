@@ -18,6 +18,9 @@ namespace ConceptGames.FourMages
         /// <summary>Above 0: it does not fly, it comes down on its position after this many seconds.</summary>
         public float FuseSeconds;
         public float Radius;
+
+        /// <summary>Above 0: it waits at the mage before it goes.</summary>
+        public float DelaySeconds;
         public float Power;
 
         /// <summary>A shield sent it another way. That happens once.</summary>

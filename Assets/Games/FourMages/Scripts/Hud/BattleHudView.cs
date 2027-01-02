@@ -17,6 +17,7 @@ namespace ConceptGames.FourMages
         private const string SharedClass = "casting--shared";
         private const string FilledClass = "slot--on";
         private const string PressedClass = "key--on";
+        private const string NamedClass = "casting__spell--on";
         private const string ReadyClass = "teamup--ready";
         private const int PointOutButton = 7;
         private const long ComboMilliseconds = 1100;
@@ -145,6 +146,7 @@ namespace ConceptGames.FourMages
             {
                 RenderCasting(viewModel.Runes);
             }
+            spellName.EnableInClassList(NamedClass, spellName.text.Length > 0);
             RenderBoons(viewModel.Boons);
             shownTeamUp = viewModel.TeamUp;
             RenderTeamUp();
@@ -312,7 +314,8 @@ namespace ConceptGames.FourMages
             LightUp(typed.Count, (Element)(int)typed.First, (Element)(int)typed.Second, default);
             runes[runes.Length - 1].parent.EnableInClassList(FilledClass, typed.Charge.HasValue);
             spellName.text = typed.Count > 0 ? warriorTexts.NameOf(typed.Last, typed.Count > 1 ? typed.First : (WeaponKind?)null)
-                : typed.Charge.HasValue ? warriorTexts.ChargeOf(typed.Charge.Value, typed.HitsLeft) : string.Empty;
+                : typed.Charge.HasValue ? warriorTexts.ChargeOf(typed.Charge.Value, typed.HitsLeft)
+                : typed.HasLight ? warriorTexts.LightOf(typed.HitsLeft) : string.Empty;
         }
 
         private string NameOf(in SpellRecipe recipe)

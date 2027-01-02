@@ -201,7 +201,7 @@ namespace ConceptGames.FourMages
         {
             foreach (SpellFlight flight in battle.Flights)
             {
-                if (!flight.IsActive || flight.IsFalling)
+                if (!flight.IsActive || flight.IsFalling || flight.DelaySeconds > 0f)
                 {
                     continue;
                 }
@@ -222,7 +222,7 @@ namespace ConceptGames.FourMages
         {
             foreach (SpellZone zone in battle.Zones)
             {
-                if (zone.IsActive)
+                if (zone.IsActive && zone.Kind < ZoneKind.StoneRing)
                 {
                     ZoneEffects rising = effects.Of(zone.Kind);
                     float squareMetres = Mathf.PI * zone.Radius * zone.Radius;

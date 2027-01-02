@@ -20,15 +20,16 @@ MonoBehaviour:
   heavy: Heavy {0}
   firsts:
   - Wide {0}
-  - Guarded {0}
+  - Guard + {0}
   - Hard {0}
-  - Pull and {0}
+  - Pull + {0}
   charged: '{0} in your weapon: {1} hits'
   elements:
   - Fire
   - Water
   - Storm
   - Earth
+  light: Light
   controls: 'Walk: W A S D, dodge: Space
 
     One or two weapons: Q E R F

@@ -12,7 +12,8 @@ namespace ConceptGames.FourMages
             First = (WeaponKind)warrior.RuneAt(0);
             Second = (WeaponKind)warrior.RuneAt(1);
             Charge = warrior.Warrior.Charge;
-            HitsLeft = warrior.Warrior.HitsLeft;
+            HasLight = warrior.Warrior.HasLight;
+            HitsLeft = HasLight ? warrior.Warrior.LightHitsLeft : warrior.Warrior.HitsLeft;
         }
 
         /// <summary>False for a mage: then the rest means nothing.</summary>
@@ -23,6 +24,9 @@ namespace ConceptGames.FourMages
         public WeaponKind First { get; }
         public WeaponKind Second { get; }
         public Element? Charge { get; }
+
+        /// <summary>Light instead of an element.</summary>
+        public bool HasLight { get; }
         public int HitsLeft { get; }
 
         /// <summary>The weapon of the move as it is typed now.</summary>
@@ -34,7 +38,7 @@ namespace ConceptGames.FourMages
         public bool Equals(WeaponsViewModel other)
         {
             return IsWarrior == other.IsWarrior && Count == other.Count && First == other.First && Second == other.Second &&
-                Charge == other.Charge && HitsLeft == other.HitsLeft;
+                Charge == other.Charge && HasLight == other.HasLight && HitsLeft == other.HitsLeft;
         }
 
         public override bool Equals(object obj) => obj is WeaponsViewModel other && Equals(other);

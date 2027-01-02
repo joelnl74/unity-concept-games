@@ -8,6 +8,12 @@ namespace ConceptGames.FourMages
         Magma,
         Mud,
         Storm,
-        Boil
+        Boil,
+
+        /// <summary>No arrow comes through.</summary>
+        StoneRing,
+
+        /// <summary>Heals whoever stands in it.</summary>
+        HealingCircle
     }
 }

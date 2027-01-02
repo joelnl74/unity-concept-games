@@ -10,6 +10,7 @@ namespace ConceptGames.FourMages
         public Vector2 Position;
         public float Radius;
         public float RemainingSeconds;
+        public float HealPerSecond;
         public float DamagePerSecond;
         public float SpeedShare;
         public float StrikesPerSecond;
