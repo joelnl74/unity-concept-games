@@ -84,10 +84,16 @@
     transition-duration: 0.15s;
 }
 
-/* Somebody or a warning is behind it: only the frame goes, so that both stay readable */
+/* Somebody or a warning is behind it: the frame goes, and only the words keep something dark behind them */
 .party--faded {
-    opacity: 0.75;
+    opacity: 0.8;
     -unity-background-image-tint-color: rgba(255, 255, 255, 0);
+}
+
+.party--faded .mage__name,
+.party--faded .teamup__text {
+    align-self: flex-start;
+    background-color: rgba(14, 12, 24, 0.85);
 }
 
 /* The meter for the big spell of the party, under the list */
