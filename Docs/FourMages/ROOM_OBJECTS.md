@@ -1,6 +1,6 @@
 # Every object in the rooms has a reason
 
-Review of 2 January 2027, on the redrawn rooms (commit c18fb2f6). **The owner agreed on 2 January, floor 1 first.** All three floors are in the scene; only the Bell court (3e) is still open and belongs to DEPTH. The owner asked for this, because objects sometimes feel placed without thought.
+Review of 2 January 2027, on the redrawn rooms (commit c18fb2f6). **The owner agreed on 2 January, floor 1 first.** All three floors are in the scene. The owner asked for this, because objects sometimes feel placed without thought.
 
 ## What is wrong now
 
@@ -59,7 +59,7 @@ Floor 2 went the same way. Both reviewers chose the new version in all 10 pictur
 | One full run in the game, as mage and as warrior | 282 and 290 s | 251 and 276 s |
 | Online, two windows on one PC, without and with lag | both won, 0 out of step | both won, 0 out of step |
 
-Floor 3 came after the boss room had got its depth. OBJECTS changed five rooms; the Bell court (3e) is left to DEPTH. The first version was not good enough: of two blind reviewers one preferred the old Sluice hall and the old Tool store, because pump, barrel, winch, frame, gear and fire stood in one line "like a shop shelf". That line is broken up, and two fresh reviewers then chose the new version in all 8 pictures. Repaired after that: the gear in the Tool store covered the saw, and the gear at the water wheel stood in the light of a window. These two small moves have not been judged again.
+Floor 3 came after the boss room had got its depth. OBJECTS changed five rooms; the tomb and its candles in the Bell court (3e) followed from DEPTH. The first version was not good enough: of two blind reviewers one preferred the old Sluice hall and the old Tool store, because pump, barrel, winch, frame, gear and fire stood in one line "like a shop shelf". That line is broken up, and two fresh reviewers then chose the new version in all 8 pictures. Repaired after that: the gear in the Tool store covered the saw, and the gear at the water wheel stood in the light of a window. These two small moves have not been judged again.
 
 | Floor 3 | Before (boss room with depth) | After |
 |---|---|---|
@@ -324,7 +324,7 @@ Found on the way, older than this change, and repaired for playtest 16: in about
 - Broken pillar 4 in the Glass gallery stops arrows. Without it the west side has no cover: look at the archers there.
 - The chest is one thing with `chest` in `Config`. None of them moves.
 - Floor signs for SIGNS, middle and free space around them: Moon (-7.5, -13) in Scribe's fork; Bell (24.6, -9.5) in Bell hall; Sun (-31.5, -10.5) in the Relic room; Anchor (-40.5, -7) on the works landing. Nothing in this plan stands on them. At the anchor the nearest object of the plan is 7 m away.
-- The Bell court (3e) is done by DEPTH, together with its new floor: `apply.py DrownedWorks tree.txt 3e`. Without that step the tomb and its candles stay where they are.
+- The Bell court (3e) is done by DEPTH: the tomb stands at the front wall with its candles against its left side, so the middle of the court is free for the boss.
 
 ## New drawings that would help
 

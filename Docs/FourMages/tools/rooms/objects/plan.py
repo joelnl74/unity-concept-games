@@ -65,7 +65,7 @@ P={
  [('gear',(-45.5,-23.38),'the gear that is being mended, under the tools')]),
 }
 # Floors and rooms whose plan is in the scene already, by the start of their name. Take one out to work on an older scene.
-DONE=('1','2','3a','3b','3c','3d','3f')
+DONE=('1','2','3')
 FLOOR={'1':'NorthWalk','2':'Ossuary','3':'DrownedWorks'}
 SWAP={('DrownedWorks',45):'brazier'}
 FIRE={'brazier':'fire_brazier','candles':'fire_candles','candelabra':'fire_candelabra','waypost':'fire_waypost'}
