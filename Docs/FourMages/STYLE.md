@@ -47,7 +47,7 @@ Agreed by the owner on 2 January 2027. Why, the sources and every object: [ROOM_
 
 1. One room tells one sentence: what it was for, and what happened here.
 2. One place to look at first, the landmark. No loose object competes with it.
-3. One scene of three to five things at the landmark or a wall. The other corners stay empty.
+3. One scene of three to five things at the landmark or a wall. The other corners stay empty. Not in one straight line: that looks like a shop shelf. Let things stand a little in front of each other.
 4. Every object answers "who put me here, and why". No answer, no object.
 5. Things stand where they are used, otherwise against a wall.
 6. A light lights something. Fires in pairs stand at the same height.
@@ -55,6 +55,7 @@ Agreed by the owner on 2 January 2027. Why, the sources and every object: [ROOM_
 8. About 70% of a picture is calm.
 9. Every kind of room has its own things, and no group comes back in the same form.
 10. A broken thing shows what broke it.
+
 ## Depth and readability, two scores of their own
 
 Since 2 January 2027. The owner wants reviewers to measure the 2.5D depth of the concept art. These two scores stand apart from every art score and are never added to it or compared with it. Nor are they compared with each other.

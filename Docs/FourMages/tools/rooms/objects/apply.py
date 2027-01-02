@@ -19,7 +19,7 @@ for n,o in a.items():
 for n,o in b.items():
     if n not in a: num+=1; out.append(f"add|{n.split(' ')[0]} {num}|{o['x']:.2f}|{o['y']:.2f}")
 open(render.ROOT.parent/'moves.txt','w',newline='\n').write('\n'.join([k]+out)+'\n')
-G=render.R+k+'/Ground.png'; im=glow.move(render.img_floor(k),bare,render.fires_of(A),render.fires_of(B)); im.save(G)
+G=render.R+k+'/Ground.png'; im=glow.move(render.img_floor(k),bare,render.fires_of(A),render.fires_of(B),glow.RINGS if k=='DrownedWorks' else ()); im.save(G)
 p=render.ROOT/f'Assets/Games/FourMages/Config/{k}.asset'; raw=p.read_bytes().decode(); rows=[''.join(r) for r in g.c[::-1]]; n=0
 def line(m):
     global n
