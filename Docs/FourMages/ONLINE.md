@@ -11,6 +11,8 @@ Every computer works out the whole fight by itself, from the same seed and the s
 3. A guest plays those steps in order, and keeps one to ten in hand, depending on how even the connection is.
 4. Every 25 steps the host sends a checksum along. A guest that differs, comes in later, or was away for more than ten seconds gets the whole fight (about 60 KB).
 
+A lost connection is only noticed after 30 seconds. So every guest shows a random number at the door (`ReturnKey`, kept on their computer, only the host sees it). When the same number comes in again, the host frees the old place at once. Two games on one computer therefore need different `-fmProfile` values, or the second takes the place of the first.
+
 | Part | Where |
 |---|---|
 | Steps, save and load of a fight, checksum | `Scripts/Steps` |
