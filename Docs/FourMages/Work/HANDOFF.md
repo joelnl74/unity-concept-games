@@ -53,7 +53,7 @@ The seven points of the last art review are in the game since READ. Where to cha
 - A level is three or more connected floors with one boss at the end. It is one run of 10 to 15 minutes, and dying means starting again on its first floor. Different fights and rewards come before a town. The second tester can still object to these three lines.
 - The mage is for skill: secret spells are strong, and a player is never told about them. The screen names only what you have made. The warrior needs less and hits harder by default. Every press, for developers: [HIDDEN_SPELLS](../HIDDEN_SPELLS.md).
 - Red on the floor means one thing: an attack that is about to land.
-- The signs on the floor (sun, moon, bell, anchor) will do something when you stand in them, a task of its own after REWARDS. Nothing for it exists in the rules yet. Where it belongs: a list with a kind and a place per sign in `FloorConfig`, copied into `FloorSettings` like `chest`, and the state of each sign in `FloorRun`, so that it travels to a guest who joins later. Add that state to `BattleChecksum`.
+- Where the signs on the floor (SIGNS, see below) belong in the code, where nothing for them exists yet: a list with a kind and a place per sign in `FloorConfig`, copied into `FloorSettings` like `chest`, and the state of each sign in `FloorRun`, so that it travels to a guest who joins later. Add that state to `BattleChecksum`.
 - Builds come regularly and do not wait for final art, mechanics or playtests. Merge one finished task at a time, as soon as its tests pass. What is not finished moves to the next build. Playtest 10 carries both FRIENDS and SPELLS.
 - New test versions may be published and posted in Discord without asking each time.
 - Redrawing the warrior, brute, archer and boss is approved, as the same characters. The warrior follows the knight with the lion shield in `Heroes.png`, with a sword. It has the lowest priority of the figures: its design as a character is not finished.
@@ -65,7 +65,9 @@ The seven points of the last art review are in the game since READ. Where to cha
 - The four elements open one by one on the first floor, and then stay open.
 - The signs on the floor do something when somebody stands in them for about 3 seconds: the Sun heals, the Moon makes the next three spells or hits stronger, the Bell stuns enemies nearby, the Anchor gives a shield for the next hit. Everybody in it gets it, friends make it faster, once per floor, never in red. The owner approved this on 2 January, the second tester can still object. This is SIGNS, after part 4 of REWARDS; the numbers are in the task list.
 - The shield of the paladin protects friends but no longer redirects spells. The owner says yes, to try it; the second tester has not answered.
-- The new look of the rooms (LOOK) may go into the game, says the owner. The walls in the background may be too busy with all their windows; the thread checks them.
+- The new look of the rooms (LOOK), with calmer walls in the background, is approved by the owner and in the combined version.
+- Every object in the rooms needs a reason (OBJECTS). The owner approved the plan on 2 January: floor by floor, 1, 2, 3.
+- The rooms should have more depth (DEPTH). The owner said yes on 2 January to a trial with only the boss room, and wants reviewers to measure the depth. The other rooms come after the owner has seen concept art, now and new.
 - The second tester also agrees with this advice, the owner has not chosen yet: an own team-up spell per pair of classes, a setting in which spells push friends without hurting them, and a serious abbey that is funny through what goes wrong. The game has no name yet.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
 - Art from elsewhere needs an open licence, or the line "replace later" in [ART_SOURCES](../ART_SOURCES.md).
