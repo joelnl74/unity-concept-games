@@ -408,6 +408,76 @@ MonoBehaviour:
       archers: 0
       bombers: 0
       bosses: 0
+    others:
+    - title: The hunt
+      groups:
+      - gate: fork_right
+        points:
+        - {x: -1.5, y: -3}
+        - {x: -0.5, y: -3}
+        - {x: 0.5, y: -3}
+        - {x: -0.5, y: -4}
+        delay: 0.8
+        skeletons: 4
+        runners: 4
+        brutes: 0
+        archers: 0
+        bombers: 0
+        bosses: 0
+      - gate: fork_left
+        points:
+        - {x: -15.5, y: -3}
+        - {x: -14.5, y: -3}
+        - {x: -13.5, y: -3}
+        - {x: -14.5, y: -4}
+        delay: 6
+        skeletons: 5
+        runners: 5
+        brutes: 0
+        archers: 0
+        bombers: 0
+        bosses: 0
+    - title: The ambush
+      groups:
+      - gate: fork_left
+        points:
+        - {x: -15.5, y: -3}
+        - {x: -14.5, y: -3}
+        - {x: -13.5, y: -3}
+        - {x: -14.5, y: -4}
+        delay: 0.8
+        skeletons: 6
+        runners: 0
+        brutes: 0
+        archers: 0
+        bombers: 0
+        bosses: 0
+      - gate: fork_right
+        points:
+        - {x: -1.5, y: -3}
+        - {x: -0.5, y: -3}
+        - {x: 0.5, y: -3}
+        - {x: -0.5, y: -4}
+        delay: 0.8
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 0
+        bombers: 0
+        bosses: 0
+      - gate: fork_left
+        points:
+        - {x: -15.5, y: -3}
+        - {x: -14.5, y: -3}
+        - {x: -13.5, y: -3}
+        - {x: -14.5, y: -4}
+        delay: 9
+        skeletons: 3
+        runners: 0
+        brutes: 0
+        archers: 2
+        bombers: 0
+        bosses: 0
     guardsTheStair: 0
     offersBoon: 1
   - title: Glass gallery
@@ -446,6 +516,82 @@ MonoBehaviour:
       archers: 1
       bombers: 0
       bosses: 0
+    others:
+    - title: The hunt
+      groups:
+      - gate: gallery_north
+        points:
+        - {x: 11.5, y: 21}
+        - {x: 12.5, y: 21}
+        - {x: 13.5, y: 21}
+        - {x: 12.5, y: 20}
+        delay: 0.8
+        skeletons: 5
+        runners: 5
+        brutes: 0
+        archers: 0
+        bombers: 0
+        bosses: 0
+      - gate: gallery_west
+        points:
+        - {x: -19.5, y: 18}
+        - {x: -19.5, y: 17}
+        - {x: -19.5, y: 16}
+        - {x: -18.5, y: 18}
+        - {x: -18.5, y: 17}
+        - {x: -18.5, y: 16}
+        delay: 7
+        skeletons: 5
+        runners: 4
+        brutes: 1
+        archers: 0
+        bombers: 0
+        bosses: 0
+    - title: The ambush
+      groups:
+      - gate: gallery_west
+        points:
+        - {x: -19.5, y: 18}
+        - {x: -19.5, y: 17}
+        - {x: -19.5, y: 16}
+        - {x: -18.5, y: 18}
+        - {x: -18.5, y: 17}
+        - {x: -18.5, y: 16}
+        delay: 0.8
+        skeletons: 4
+        runners: 0
+        brutes: 0
+        archers: 0
+        bombers: 2
+        bosses: 0
+      - gate: gallery_north
+        points:
+        - {x: 11.5, y: 21}
+        - {x: 12.5, y: 21}
+        - {x: 13.5, y: 21}
+        - {x: 12.5, y: 20}
+        delay: 0.8
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 1
+        bombers: 0
+        bosses: 0
+      - gate: gallery_west
+        points:
+        - {x: -19.5, y: 18}
+        - {x: -19.5, y: 17}
+        - {x: -19.5, y: 16}
+        - {x: -18.5, y: 18}
+        - {x: -18.5, y: 17}
+        - {x: -18.5, y: 16}
+        delay: 11
+        skeletons: 4
+        runners: 0
+        brutes: 1
+        archers: 2
+        bombers: 0
+        bosses: 0
     guardsTheStair: 0
     offersBoon: 0
   - title: Bell hall
@@ -516,6 +662,146 @@ MonoBehaviour:
       archers: 1
       bombers: 0
       bosses: 0
+    others:
+    - title: The hunt
+      groups:
+      - gate: bell_south
+        points:
+        - {x: 22.5, y: -21}
+        - {x: 23.5, y: -21}
+        - {x: 24.5, y: -21}
+        - {x: 22.5, y: -20}
+        - {x: 23.5, y: -20}
+        - {x: 24.5, y: -20}
+        delay: 0.8
+        skeletons: 5
+        runners: 6
+        brutes: 0
+        archers: 0
+        bombers: 0
+        bosses: 0
+      - gate: bell_east
+        points:
+        - {x: 37.5, y: -8}
+        - {x: 37.5, y: -9}
+        - {x: 37.5, y: -10}
+        - {x: 36.5, y: -8}
+        - {x: 36.5, y: -9}
+        - {x: 36.5, y: -10}
+        delay: 6
+        skeletons: 6
+        runners: 5
+        brutes: 0
+        archers: 0
+        bombers: 1
+        bosses: 0
+      - gate: bell_south
+        points:
+        - {x: 22.5, y: -21}
+        - {x: 23.5, y: -21}
+        - {x: 24.5, y: -21}
+        - {x: 22.5, y: -20}
+        - {x: 23.5, y: -20}
+        - {x: 24.5, y: -20}
+        delay: 15
+        skeletons: 5
+        runners: 5
+        brutes: 1
+        archers: 0
+        bombers: 0
+        bosses: 0
+      - gate: bell_east
+        points:
+        - {x: 37.5, y: -8}
+        - {x: 37.5, y: -9}
+        - {x: 37.5, y: -10}
+        - {x: 36.5, y: -8}
+        - {x: 36.5, y: -9}
+        - {x: 36.5, y: -10}
+        delay: 19
+        skeletons: 6
+        runners: 3
+        brutes: 0
+        archers: 0
+        bombers: 0
+        bosses: 0
+    - title: The ambush
+      groups:
+      - gate: bell_east
+        points:
+        - {x: 37.5, y: -8}
+        - {x: 37.5, y: -9}
+        - {x: 37.5, y: -10}
+        - {x: 36.5, y: -8}
+        - {x: 36.5, y: -9}
+        - {x: 36.5, y: -10}
+        delay: 0.8
+        skeletons: 6
+        runners: 0
+        brutes: 0
+        archers: 2
+        bombers: 0
+        bosses: 0
+      - gate: bell_south
+        points:
+        - {x: 22.5, y: -21}
+        - {x: 23.5, y: -21}
+        - {x: 24.5, y: -21}
+        - {x: 22.5, y: -20}
+        - {x: 23.5, y: -20}
+        - {x: 24.5, y: -20}
+        delay: 0.8
+        skeletons: 6
+        runners: 0
+        brutes: 0
+        archers: 2
+        bombers: 0
+        bosses: 0
+      - gate: bell_east
+        points:
+        - {x: 37.5, y: -8}
+        - {x: 37.5, y: -9}
+        - {x: 37.5, y: -10}
+        - {x: 36.5, y: -8}
+        - {x: 36.5, y: -9}
+        - {x: 36.5, y: -10}
+        delay: 11
+        skeletons: 6
+        runners: 0
+        brutes: 0
+        archers: 0
+        bombers: 3
+        bosses: 0
+      - gate: bell_south
+        points:
+        - {x: 22.5, y: -21}
+        - {x: 23.5, y: -21}
+        - {x: 24.5, y: -21}
+        - {x: 22.5, y: -20}
+        - {x: 23.5, y: -20}
+        - {x: 24.5, y: -20}
+        delay: 14
+        skeletons: 6
+        runners: 0
+        brutes: 0
+        archers: 0
+        bombers: 2
+        bosses: 0
+      - gate: bell_east
+        points:
+        - {x: 37.5, y: -8}
+        - {x: 37.5, y: -9}
+        - {x: 37.5, y: -10}
+        - {x: 36.5, y: -8}
+        - {x: 36.5, y: -9}
+        - {x: 36.5, y: -10}
+        delay: 20
+        skeletons: 5
+        runners: 0
+        brutes: 2
+        archers: 0
+        bombers: 0
+        bosses: 0
     guardsTheStair: 1
     offersBoon: 0
   weight:
