@@ -80,6 +80,7 @@ namespace ConceptGames.FourMages
         private string practiceHint;
         private string[] padNames;
         private bool hasClosedElements;
+        private bool isNameComing;
 
         /// <param name="classes">One per slot.</param>
         public BattleHudView(
@@ -142,7 +143,7 @@ namespace ConceptGames.FourMages
 
         public event Action RestartRequested;
 
-        public bool IsAnnouncing => !combo.ClassListContains(FadedClass);
+        public bool IsAnnouncing => isNameComing || !combo.ClassListContains(FadedClass);
 
         private bool IsWarrior => classes[ownSlot] == HeroClass.Warrior;
 
@@ -238,7 +239,12 @@ namespace ConceptGames.FourMages
             comboCredits.text = texts.TeamUpCredits;
             // First you see the spell come down, then its name
             combo.AddToClassList(FadedClass);
-            combo.schedule.Execute(() => combo.RemoveFromClassList(FadedClass)).ExecuteLater(ComboMilliseconds / 2);
+            isNameComing = true;
+            combo.schedule.Execute(() =>
+            {
+                isNameComing = false;
+                combo.RemoveFromClassList(FadedClass);
+            }).ExecuteLater(ComboMilliseconds / 2);
             comboFade.ExecuteLater(ComboMilliseconds * 2);
         }
 

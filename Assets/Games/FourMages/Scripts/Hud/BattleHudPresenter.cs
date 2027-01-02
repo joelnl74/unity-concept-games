@@ -79,16 +79,18 @@ namespace ConceptGames.FourMages
         private void TryAnnounceElement()
         {
             int closed = shown.Runes.ClosedCount;
-            if (closed == closedElements || shown.Boons.IsOpen || view.IsAnnouncing)
+            if (closed >= closedElements)
+            {
+                closedElements = closed;
+                return;
+            }
+            if (shown.Boons.IsOpen || view.IsAnnouncing)
             {
                 return;
             }
-            bool isNew = closed < closedElements;
-            closedElements = closed;
-            if (isNew)
-            {
-                view.AnnounceElement((Element)(FloorRun.ElementCount - closed - 1));
-            }
+            // Two fights won at once open two: one after the other
+            closedElements--;
+            view.AnnounceElement((Element)(FloorRun.ElementCount - closedElements - 1));
         }
 
         /// <summary>What you cast, what the floor made of it, and what came out of a mark that you finished.</summary>

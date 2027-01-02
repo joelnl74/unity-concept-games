@@ -74,6 +74,16 @@ namespace ConceptGames.FourMages.Tests
             }
         }
 
+        [TestCase("NorthWalk", 1)]
+        [TestCase("Ossuary", FloorRun.ElementCount)]
+        [TestCase("DrownedWorks", FloorRun.ElementCount)]
+        public void OpenElements_OfANewMage_GrowOnTheFirstFloorOnly(string floorName, int atTheStart)
+        {
+            FloorSettings floor = LoadFloor(floorName);
+            Assert.AreEqual(atTheStart, floor.OpenElements);
+            Assert.GreaterOrEqual(floor.OpenElements + floor.Encounters.Length, FloorRun.ElementCount);
+        }
+
         [Test]
         public void EveryFight_InAnotherWay_HasNoMoreEnemiesAndTheSameBoss([ValueSource(nameof(Floors))] string floorName)
         {
