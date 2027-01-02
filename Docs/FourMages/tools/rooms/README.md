@@ -7,7 +7,7 @@ copy this folder there as `env`, `tr3.py` next to it, and make the folders `env/
 2. `kit.py` takes column, angel and broken pillar from our own reference sheet `Abbey_Kit.png`. Run it first: it writes over the other props.
 3. `redraw.py`, `redraw5.py`, then `finish.py` (needs the props of the first two rounds as `env/props_r1` and `env/props_r2`): cut the redrawn props from `boards/new_b*.png`, hard edges, few colours, standing where the old one stood.
    Then `flames.py <clone> 9 17`: the moving flames on the new wicks and bowls (9 and 17 are the columns of the two wicks).
-4. `ground.py env/out`: recolours floors and walls, lays carpets and inlays, places the big wall pieces (`boards/new_*.png`), wets the stone and fades the window light.
+4. `ground.py env/out`: recolours floors and walls, lays carpets and inlays, places the big wall pieces (`boards/new_*.png`), wets the stone and fades the window light, and lets the wall layer behind the rooms step back (`behind.py`).
 5. Copy `env/props/*.png` except `bones.png` to `Art/Floors/NorthWalk`, then `export.py <clone>`: grounds, water maps, wheel.
 6. In Unity: `Open.Go`, `PlaceWater.Go`, `PlaceLight.Go`. They replace their own objects and save the scene; nothing is built when the game starts.
 7. `Look.All` in Play mode pictures 14 places. Always open the scene from disk first (`Open.Go`), Unity keeps the old one.
