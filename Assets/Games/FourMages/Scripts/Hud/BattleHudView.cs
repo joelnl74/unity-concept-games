@@ -78,6 +78,8 @@ namespace ConceptGames.FourMages
         private readonly Button restart;
         private readonly IVisualElementScheduledItem comboFade;
         private string practiceHint;
+        private string[] padNames;
+        private bool hasClosedElements;
 
         /// <param name="classes">One per slot.</param>
         public BattleHudView(
@@ -140,6 +142,8 @@ namespace ConceptGames.FourMages
 
         public event Action RestartRequested;
 
+        public bool IsAnnouncing => !combo.ClassListContains(FadedClass);
+
         private bool IsWarrior => classes[ownSlot] == HeroClass.Warrior;
 
         public void Render(in BattleHudViewModel viewModel)
@@ -156,6 +160,12 @@ namespace ConceptGames.FourMages
             else
             {
                 RenderCasting(viewModel.Runes);
+            }
+            bool isFirstRun = !viewModel.Weapons.IsWarrior && viewModel.Runes.ClosedCount > 0;
+            if (hasClosedElements != isFirstRun)
+            {
+                hasClosedElements = isFirstRun;
+                ShowControls();
             }
             RenderBoons(viewModel.Boons);
             shownTeamUp = viewModel.TeamUp;
@@ -177,10 +187,8 @@ namespace ConceptGames.FourMages
             }
             boonsSwap.text = string.Format(texts.BoonsSwap, keys[BoonOffer.Choices].text);
             string start = isPad ? names[names.Length - 1] : texts.RestartKey;
-            string plain = IsWarrior ? warriorTexts.Controls : texts.Controls;
-            string pad = IsWarrior ? warriorTexts.PadControls : texts.PadControls;
-            controls.text = (isPad ? string.Format(pad, names) : plain) +
-                (canChangeClass ? "\n" + warriorTexts.ChangeOf(IsWarrior, isPad) : string.Empty);
+            padNames = names;
+            ShowControls();
             startButton = start;
             teamUpButton = isPad ? names[PointOutButton] : texts.TeamUpKey;
             RenderTeamUp();
@@ -191,6 +199,15 @@ namespace ConceptGames.FourMages
             {
                 subtitle.text = practiceHint;
             }
+        }
+
+        private void ShowControls()
+        {
+            bool isPad = padNames != null;
+            string plain = IsWarrior ? warriorTexts.Controls : hasClosedElements ? texts.FirstControls : texts.Controls;
+            string pad = IsWarrior ? warriorTexts.PadControls : hasClosedElements ? texts.PadFirstControls : texts.PadControls;
+            controls.text = (isPad ? string.Format(pad, padNames) : plain) +
+                (canChangeClass ? "\n" + warriorTexts.ChangeOf(IsWarrior, isPad) : string.Empty);
         }
 
         /// <param name="playerNames">One per slot. Null alone; null in it for a mage that the computer plays.</param>

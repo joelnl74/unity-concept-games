@@ -25,7 +25,7 @@ namespace ConceptGames.FourMages
         [SerializeField] private FloorArea[] areas;
         [SerializeField] private FloorEncounter[] encounters;
         [SerializeField] private WeightSettings weight;
-        [SerializeField, Range(1, FloorRun.ElementCount), Tooltip("For a mage who never finished a run: this many elements before the first fight, and one more after every fight.")]
+        [SerializeField, Range(1, FloorRun.ElementCount), Tooltip("For a mage who never won all fights of the first floor: this many elements before the first fight, and one more after every fight.")]
         private int openElements = FloorRun.ElementCount;
         [SerializeField, Tooltip("Everybody chooses from these. What a hero took does not come back for that hero.")]
         private BoonSettings[] boons;

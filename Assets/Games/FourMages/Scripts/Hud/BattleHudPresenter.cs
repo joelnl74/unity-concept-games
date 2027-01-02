@@ -11,6 +11,9 @@ namespace ConceptGames.FourMages
         private readonly FoundSpells found;
         private BattleHudViewModel shown;
 
+        /// <summary>As far as the player was told.</summary>
+        private int closedElements;
+
         public BattleHudPresenter(Battle battle, IBattleHudView view, int ownSlot, FoundSpells found = null)
         {
             this.battle = battle;
@@ -20,6 +23,7 @@ namespace ConceptGames.FourMages
             battle.Changed += OnBattleChanged;
             view.RestartRequested += OnRestartRequested;
             shown = BattleHudViewModelMapper.Map(battle, ownSlot);
+            closedElements = shown.Runes.ClosedCount;
             view.Render(shown);
         }
 
@@ -39,6 +43,7 @@ namespace ConceptGames.FourMages
             {
                 view.AnnounceFound(made, found.Count);
             }
+            TryAnnounceElement();
         }
 
         /// <param name="announces">False: something rarer than a combo takes that place on the screen.</param>
@@ -51,17 +56,12 @@ namespace ConceptGames.FourMages
             }
             bool hasNewCombo = next.ComboNumber != shown.ComboNumber;
             bool hasNewTeamUp = next.TeamUp.CastCount != shown.TeamUp.CastCount;
-            bool hasNewElement = next.Runes.ClosedCount < shown.Runes.ClosedCount;
             bool isNowOver = battle.IsOver && next.Phase != shown.Phase;
             shown = next;
             view.Render(next);
             // What the other mages do between them is not for you to read in the middle of a fight
             BattleEvent combo = battle.LatestPartyCombo;
-            if (hasNewElement)
-            {
-                view.AnnounceElement((Element)(FloorRun.ElementCount - next.Runes.ClosedCount - 1));
-            }
-            else if (announces && hasNewTeamUp)
+            if (announces && hasNewTeamUp)
             {
                 view.AnnounceTeamUp(battle.LatestTeamUp);
             }
@@ -72,6 +72,22 @@ namespace ConceptGames.FourMages
             if (isNowOver)
             {
                 view.ShowResults(battle.Phase == BattlePhase.Won, BattleHudViewModelMapper.MapResults(battle.Score, ownSlot));
+            }
+        }
+
+        /// <summary>It says which key to press, so it waits while that key chooses an upgrade.</summary>
+        private void TryAnnounceElement()
+        {
+            int closed = shown.Runes.ClosedCount;
+            if (closed == closedElements || shown.Boons.IsOpen || view.IsAnnouncing)
+            {
+                return;
+            }
+            bool isNew = closed < closedElements;
+            closedElements = closed;
+            if (isNew)
+            {
+                view.AnnounceElement((Element)(FloorRun.ElementCount - closed - 1));
             }
         }
 

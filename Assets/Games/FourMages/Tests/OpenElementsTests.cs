@@ -27,7 +27,7 @@ namespace ConceptGames.FourMages.Tests
             Assert.AreEqual(2, battle.OpenElementsOf(battle.Mages[0]));
         }
 
-        [TestCase(false, 1, TestName = "OpenElements_WhoFinishedARun_AreAllOpen")]
+        [TestCase(false, 1, TestName = "OpenElements_WhoHadThemBefore_AreAllOpen")]
         [TestCase(true, 4, TestName = "OpenElements_OnALaterFloor_AreAllOpen")]
         public void OpenElements_Otherwise_AreAllOpen(bool isNew, int onThisFloor)
         {
@@ -61,15 +61,35 @@ namespace ConceptGames.FourMages.Tests
             {
                 var save = new ProgressSave();
                 Assert.IsTrue(save.Of(HeroClass.Mage, levels).IsNew);
-                save.Add(HeroClass.Warrior, 10);
+                save.Add(HeroClass.Warrior, 1000);
                 Assert.IsTrue(save.Of(HeroClass.Mage, levels).IsNew, "A warrior never typed an element");
-                save.Add(HeroClass.Mage, 10);
+                save.Add(HeroClass.Mage, levels.ExperienceFor(0, 0.67f));
+                Assert.IsTrue(save.Of(HeroClass.Mage, levels).IsNew, "Lost after two fights, so the last element was never there");
+                save.Add(HeroClass.Mage, levels.ExperienceFor(0, 1f));
                 Assert.IsFalse(ProgressSave.FromText(save.ToText()).Of(HeroClass.Mage, levels).IsNew);
             }
             finally
             {
                 Object.DestroyImmediate(levels);
             }
+        }
+
+        [Test]
+        public void OpenElements_SecondFightBeginsBeforeTheFirstIsOver_IsNoReward()
+        {
+            FloorSettings floor = MakeFloor(1);
+            FloorEncounter first = floor.Encounters[0];
+            floor.Encounters = new[] { first, new FloorEncounter { title = "Yard", zone = new Rect(-9f, -5f, 8f, 10f), groups = first.groups } };
+            Battle battle = TestFight.Create(floor, new[] { 0 }, new HeroProgress(1, 0, true));
+            TestFight.Wait(battle, 0.5f);
+            battle.Mages[0].Place(new Vector2(5f, 0f));
+            TestFight.Wait(battle, 0.5f);
+            Assert.AreEqual(2, battle.Floor.Begun);
+            Assert.AreEqual(1, battle.OpenElementsOf(battle.Mages[0]));
+
+            battle.Crowd.BeatAll();
+            TestFight.Wait(battle, 0.1f);
+            Assert.AreEqual(3, battle.OpenElementsOf(battle.Mages[0]));
         }
 
         private static void WinTheFight(Battle battle)

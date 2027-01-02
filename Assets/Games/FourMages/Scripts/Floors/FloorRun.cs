@@ -44,7 +44,7 @@ namespace ConceptGames.FourMages
         public int Current { get; private set; } = -1;
         public int Begun { get; private set; }
 
-        public int FightsWon => Begun - (Remaining > 0 ? 1 : 0);
+        public int FightsWon { get; private set; }
 
         /// <summary>How many fights of this floor are won, 0 to 1.</summary>
         public float WonShare => hasBegun.Length == 0 ? 0f : FightsWon / (float)hasBegun.Length;
@@ -87,6 +87,7 @@ namespace ConceptGames.FourMages
         /// </summary>
         public void Reward(Mage[] mages)
         {
+            FightsWon = Begun;
             if (owesBoon)
             {
                 owesBoon = false;

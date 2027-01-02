@@ -7,6 +7,9 @@ namespace ConceptGames.FourMages
     {
         event Action RestartRequested;
 
+        /// <summary>A name of a spell or an element is on the screen.</summary>
+        bool IsAnnouncing { get; }
+
         void Render(in BattleHudViewModel viewModel);
 
         void Announce(in ComboViewModel combo);

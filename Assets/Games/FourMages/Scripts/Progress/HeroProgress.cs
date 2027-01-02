@@ -10,7 +10,7 @@ namespace ConceptGames.FourMages
         public const int TalentsPerClass = 3;
 
         /// <param name="talents">One bit for every talent.</param>
-        /// <param name="isNew">Never finished a run with this class.</param>
+        /// <param name="isNew">Never won all fights of the first floor with this class.</param>
         public HeroProgress(int level, int talents, bool isNew = false)
         {
             Level = level;

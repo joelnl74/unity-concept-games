@@ -51,7 +51,9 @@ namespace ConceptGames.FourMages
 
         public HeroProgress Of(HeroClass hero, ProgressConfig config)
         {
-            return new HeroProgress(config.LevelOf(ExperienceOf(hero)), talents[(int)hero], ExperienceOf(hero) == 0).Clamped(hero);
+            // Less than all fights of the first floor are worth: this player never had all elements
+            bool isNew = ExperienceOf(hero) < config.ExperienceFor(0, 1f);
+            return new HeroProgress(config.LevelOf(ExperienceOf(hero)), talents[(int)hero], isNew).Clamped(hero);
         }
 
         public void Learn(HeroClass hero, Talent talent) => talents[(int)hero] |= 1 << (int)talent;
