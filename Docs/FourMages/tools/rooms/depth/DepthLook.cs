@@ -56,7 +56,7 @@ public static class DepthLook
     public static async Task<string> Water()
     {
         Prepare();
-        await Stand(Works, new Vector2(-5f, -4.5f));
+        await Stand(Works, new Vector2(-1.5f, -4f));
         RenderTexture.active = screen;
         foreach (UnityEngine.UIElements.UIDocument hud in UnityEngine.Object.FindObjectsByType<UnityEngine.UIElements.UIDocument>())
         {
@@ -85,6 +85,12 @@ public static class DepthLook
     private static async Task Calm(string name, int floor, Vector2 place)
     {
         await Stand(floor, place);
+        Fight.Crowd.Clear();
+        for (int i = 0; i < Fight.Threats.Length; i++)
+        {
+            Fight.Threats[i] = default;
+        }
+        await Awaitable.WaitForSecondsAsync(0.25f);
         Save(name);
     }
 
@@ -118,7 +124,8 @@ public static class DepthLook
         }
         // Things that turn faint do so over scaled time
         Time.timeScale = 0.05f;
-        for (int i = 0; i < 40; i++)
+        float faded = Time.time + 0.2f;
+        while (Time.time < faded)
         {
             await Awaitable.NextFrameAsync();
         }

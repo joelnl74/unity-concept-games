@@ -18,13 +18,14 @@ public static class PlaceDepth {
     var things=new List<Object>(); var keep=new SerializedObject(room).FindProperty("things"); for(int i=0;i<keep.arraySize;i++){ var v=keep.GetArrayElementAtIndex(i).objectReferenceValue; if(v!=null) things.Add(v); }
     var candles=root.Find("Things/candles 15"); var made=new List<string>();
     foreach(var line in File.ReadAllLines(Lists+"places.txt")){ var c=line.Split(' '); string pic=c[1]; int w=int.Parse(c[2]),h=int.Parse(c[3]); float x=float.Parse(c[4]),y=float.Parse(c[5]); bool tall=c[6]=="tall"; float light=float.Parse(c[7]);
-      var g=new GameObject(c[0]); g.transform.SetParent(group,false); g.transform.position=World(x,y); var sg=g.AddComponent<SortingGroup>(); var r=Put(g.transform,"Picture",Pic(pic,w/2,h,w,h),lit,g.transform.position,0); made.Add(c[0]);
+      var g=new GameObject(c[0]); g.transform.SetParent(group,false); g.transform.position=World(x,y); var sg=g.AddComponent<SortingGroup>(); if(c[6]=="flat") sg.sortingOrder=-88;   // the low wall ends where the floor begins, so it never has to cover feet or red edges
+       var r=Put(g.transform,"Picture",Pic(pic,w/2,h,w,h),lit,g.transform.position,0); made.Add(c[0]);
       if(light>0) foreach(Transform ch in candles) if(ch.GetComponent<SpriteRenderer>()!=null){ var k=Object.Instantiate(ch.gameObject,g.transform); k.name=ch.name; k.transform.position=(Vector2)g.transform.position+Vector2.up*light/16f; k.GetComponent<SpriteRenderer>().sortingOrder+=1; if(k.TryGetComponent(out LoopingSprite l)) Set(l,so=>so.FindProperty("startSeconds").floatValue=x%7f); }
       if(tall){ var s=g.AddComponent<SeeThrough>(); Set(s,so=>so.FindProperty("picture").objectReferenceValue=r); things.Add(s); } }
-    candles.GetComponent<SortingGroup>().sortingOrder=1;   // they stand on the low wall, which is drawn in front of everybody in the court
+    candles.GetComponent<SortingGroup>().sortingOrder=0;
     int shades=0; foreach(var line in File.ReadAllLines(Lists+"shadows.txt")){ var c=line.Split(' '); int w=int.Parse(c[2]),h=int.Parse(c[3]); var s=Pic(c[1],float.Parse(c[4]),float.Parse(c[5]),w,h); foreach(Transform t in root.Find("Things")) if(t.name.StartsWith(c[0]+" ")&&Court.Contains(t.position)){ Put(t,Shade,s,dark,(Vector2)t.position+Vector2.up*float.Parse(c[6])/16f,-90); shades++; } }
-    var tomb=root.Find("Things/sarcophagus 14/Picture").GetComponent<SpriteRenderer>(); tomb.sprite=Pic("tomb",28,44,65,44);
-    foreach(SeeThrough s in things.Cast<SeeThrough>().Where(s=>Court.Contains(s.transform.position))) Set(s,so=>so.FindProperty("showsFightBehind").boolValue=true);
+    var tomb=root.Find("Things/sarcophagus 14/Picture").GetComponent<SpriteRenderer>(); tomb.sprite=Pic("tomb",28,44,62,44);
+    foreach(SeeThrough s in things.Cast<SeeThrough>().Where(s=>Court.Contains(s.transform.position))) Set(s,so=>{ so.FindProperty("showsFightBehind").boolValue=!s.name.StartsWith("brazier"); so.FindProperty("faintStrength").floatValue=.62f; });   // a brazier is low, and its fire would float
     Set(room,so=>{ var a=so.FindProperty("things"); a.arraySize=things.Count; for(int i=0;i<things.Count;i++) a.GetArrayElementAtIndex(i).objectReferenceValue=things[i]; });
     // near the back wall and on the way in, the picture moves up so that the second storey shows
     Set(room,so=>{ var a=so.FindProperty("sights"); var zones=new[]{new Rect(5,18.5f,17,6),new Rect(22,21,23,4)}; a.arraySize=zones.Length; for(int i=0;i<zones.Length;i++){ a.GetArrayElementAtIndex(i).FindPropertyRelative("zone").rectValue=zones[i]; a.GetArrayElementAtIndex(i).FindPropertyRelative("top").floatValue=35.2f; } });

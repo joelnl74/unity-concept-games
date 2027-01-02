@@ -67,3 +67,16 @@ Since 2 January 2027. The owner wants reviewers to measure the 2.5D depth of the
 | The room keeps out of it | 15 | Calm floor, nothing in front hides anybody, no decoration looks like a spell or a way out |
 
 How to use it: two fresh reviewers who are told neither who made a picture nor which is newer, each with the concept picture beside it. For a comparison the sides are swapped for the second one. A gap under 5 points means nothing. A change for more depth stays only when depth wins with both and readability does not get worse. The same moments come from `tools/rooms/depth/DepthLook.cs`.
+
+First measurements, 2 January 2027, each by two reviewers:
+
+| What | Depth | Readability |
+|---|---|---|
+| Bell court (boss room) in playtest 14 | 45 and 40 | 63 and 67 |
+| Six other rooms in playtest 14, average | 43 and 38 | not measured |
+| Bell court side by side, old and new (trial), fourth round | 39 to 72, 36 to 70 | 77 to 75, 78 to 77 |
+| Water in the Sluice hall, old and the sample picture | 38 to 66, 42 to 68 | not measured |
+
+Compare only numbers of the same round. Three earlier rounds were not accepted: depth won every time, but a wall in front hid feet and red edges, and readability lost up to 8 points. In all four rounds the new room got slightly fewer points for readability, in the last one 2 and 1, which the card counts as equal.
+
+The trial goes against one line of this page: behind its arches there is a pale sky, while the layer behind the rooms should have little contrast and sink into the dark. The exception holds for the Bell court only, until the owner decides.

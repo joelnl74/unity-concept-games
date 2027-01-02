@@ -1,4 +1,4 @@
 column column_shadow 82 41 19.0 6 0
 angel angel_shadow 72 33 20.0 6 2
 pillar pillar_shadow 80 33 24.0 6 0
-sarcophagus tomb_shadow 87 27 32.5 6 2
+sarcophagus tomb_shadow 84 27 31.0 6 2
