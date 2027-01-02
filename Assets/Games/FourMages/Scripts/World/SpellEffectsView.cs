@@ -191,10 +191,6 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.LineShot:
                     PlayShot(happened);
                     break;
-                case BattleEventKind.Reaction:
-                    // Gone with the hit, or it looks like an area that still does something
-                    ShowRing(happened.To, happened.Radius, look.OfPlayer(happened.Slot), look.BurstSeconds);
-                    break;
                 case BattleEventKind.ThreatLanded:
                     PlayThreat(happened);
                     break;
