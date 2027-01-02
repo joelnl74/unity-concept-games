@@ -507,77 +507,90 @@ MonoBehaviour:
     liftSeconds: 12
   boons:
   - kind: 0
+    user: 0
     title: Pilgrim's boots
-    text: Everybody walks 15% faster
+    text: You walk 15% faster
     share: 0.15
     amount: 0
     reach: 0
   - kind: 1
+    user: 0
     title: Quick fingers
-    text: Casting takes 30% less time
+    text: You cast and strike in 30% less time
     share: 0.3
     amount: 0
     reach: 0
   - kind: 2
+    user: 0
     title: Thick robes
-    text: 30% more health for everybody
+    text: You have 30% more health
     share: 0.3
     amount: 0
     reach: 0
   - kind: 3
+    user: 0
     title: Light feet
-    text: Dodge again 40% sooner
+    text: You can dodge again 40% sooner
     share: 0.4
     amount: 0
     reach: 0
   - kind: 4
+    user: 0
     title: Strong bond
-    text: Combos with a friend hit 25% harder
+    text: When you finish a friend's spell, it hits 25% harder
     share: 0.25
     amount: 0
     reach: 0
   - kind: 5
+    user: 0
     title: Wide bond
-    text: Combos with a friend reach 20% further
+    text: When you finish a friend's spell, it reaches 20% further
     share: 0.2
     amount: 0
     reach: 0
   - kind: 6
+    user: 0
     title: Helping hands
-    text: Fallen friends get up 40% sooner
+    text: Fallen friends get up 40% sooner beside you
     share: 0.4
     amount: 0
     reach: 0
   - kind: 2
+    user: 0
     title: Iron prayer
-    text: 20% more health for everybody
+    text: You have 20% more health
     share: 0.2
     amount: 0
     reach: 0
   - kind: 4
+    user: 0
     title: Sworn bond
-    text: Combos with a friend hit 20% harder
+    text: When you finish a friend's spell, it hits 20% harder
     share: 0.2
     amount: 0
     reach: 0
   - kind: 7
+    user: 1
     title: Flurry of sparks
     text: One element fires three times. Three of the same take longer
     share: 0.45
     amount: 0.4
     reach: 0
   - kind: 8
+    user: 0
     title: Close friends
-    text: 20% more damage beside a friend, 10% less alone
+    text: You do 20% more damage beside a friend, 10% less alone
     share: 0.2
     amount: 0.1
     reach: 4
   - kind: 9
+    user: 2
     title: Thirsty blade
-    text: Magic stays in a weapon 3 hits longer
+    text: Magic stays in your weapon 3 hits longer
     share: 1
     amount: 3
     reach: 0
   boonLockSeconds: 0.8
+  boonWaitSeconds: 15
   chest: {x: -31.5, y: -6.075}
   chestReach: 1.9
