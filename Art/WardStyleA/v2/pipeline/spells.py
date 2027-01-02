@@ -367,10 +367,67 @@ def hail(w=48, h=92):
             for c, al, k, ww in ((VOLT[1], 110, 1, wd+2), (VOLT[3], 190, .8, wd), (VOLT[5], 255, .5, max(1, wd-3))): d.polygon([(x-ww/2, cy-4), (x, cy-8-e*k), (x+ww/2, cy-4)], fill=ink(c, al))
         slab(d, cx, cy+9, 11, 24, .12*math.sin(f*1.57), 7); o.append(im)
     return o
+# --- the magnet stone, the earthquake, and the colours of what stays as it was -----------------------------------------------
+def magnet(w=128, h=112, oy=82, rx=56):
+    """violet bands that wind up out of one bright point, rings on the floor, three large rocks that hang in them, are pulled together and fall"""
+    o = []; q0 = random.Random(6); S = [(-.68, -.5, 11, 0), (.62, -.58, 11.5, 1), (.12, -1.1, 12.5, 2)]; C = [(math.tau*(i*.618 % 1), q0.uniform(.55, .95), q0.uniform(.1, .9), q0.choice((2.4, 3, 4)), i+5) for i in range(9)]
+    for f in range(8):
+        im = Image.new('RGBA', (w, h)); g = (.3, .75, 1, 1, .9, .7, .4, .15)[f]; pull = (1, 1, .92, .74, .3, .46, .56, .6)[f]; lift = (.2, .7, 1, .95, .35, .1, 0, 0)[f]; back = []; front = []
+        im = cells(im, disc(w, h, w/2, oy+2, rx*g+6, (rx*g+6)*FLAT)*(.8, 1, 1.1, 1.1, 1.2, .8, .5, .2)[f], (VOLT[0], VOLT[1], VOLT[2]), 3)
+        if f < 6:
+            d = ImageDraw.Draw(im)
+            for k, r in enumerate((.3, .56, .84)):  # rings on the floor, each with a gap that turns
+                z = rx*r*g; a0 = f*40+k*130; [d.arc((w/2-z, oy-z*.4, w/2+z, oy+z*.4), a0+dd, a0+dd+e, fill=ink(c)) for dd, e, c in ((0, 250, VOLT[2]), (30, 120, VOLT[3]), (60, 40, VOLT[4]))]
+            for k in range(2):  # the bands
+                P = [(w/2+rx*.92*(s**.8)*g*math.cos(s*7.5+k*math.pi+f*.75), oy-rx*1.12*s*g+rx*.3*(s**.8)*g*math.sin(s*7.5+k*math.pi+f*.75), math.sin(s*7.5+k*math.pi+f*.75), s) for s in np.linspace(0, 1, 46)]
+                for a, b in zip(P, P[1:]): (front if a[2] > 0 else back).append((a, b))
+        def band(L, d):
+            for c, e in ((VOLT[1], 2), (VOLT[3], 0), (VOLT[4], -1.4)):
+                for a, b in L:
+                    if f > 3 and a[3] > 1.5-f*.25: continue
+                    wd = 3.4*(1-.45*a[3])+e
+                    if wd > .5: d.line((a[0], a[1], b[0], b[1]), fill=ink(c), width=max(1, round(wd)))
+        d = ImageDraw.Draw(im); band(back, d); R = [(oy+rx*FLAT*(.15*(i-1))*pull, w/2+rx*a*pull, oy-rx*.05*(i-1)+rx*b*lift*(.55+.45*pull)+6, z, i) for a, b, z, i in S]
+        if f < 6: q = random.Random(f+40); spikes(d, q, w/2, oy, rx*(.24, .3, .36, .42, .72, .36)[f], 13, ((VOLT[2], 1, 1), (VOLT[3], .8, .8), (VOLT[4], .6, .7), (VOLT[5], .45, .7)), 1.2)
+        for a, r, b, z, i in C:
+            e = r*pull; slab(d, w/2+rx*e*math.cos(a+f*.16), oy+rx*FLAT*e*math.sin(a+f*.16)-rx*b*lift, z, z*1.3, .15, i)
+        for _, x, y, z, i in sorted(R): k = (.7, .9, 1, 1, 1, .9, .75, .55)[f]; slab(d, x, y+math.sin(f*1.4+i*2)*1.5*(lift > .5), z*k, z*k*1.75, .22*(i-1), i+3)
+        band(front, d); o.append(im)
+    return o
+def quake(w=240, h=168):
+    """the whole floor tears: three long cracks that cross, slabs that are pushed up along them"""
+    oy, rx = 88, 114; q = random.Random(9); L = []; S = []
+    for k, (dy, sc) in enumerate(((-.3, .84), (.06, 1.), (.5, .78))): r_ = rift(q, w/2+(k-1)*8, oy+dy*rx*FLAT, rx*sc, rx*.34, 3); L += r_; m = r_[0][0]; S += [(m[int(t*(len(m)-1))], z, tall, .3*(1 if t > .5 else -1)*q.uniform(.4, 1), q.uniform(0, 1.2)) for t, z, tall in ((q.uniform(.14, .26), 5, 13), (q.uniform(.32, .44), 7.5, 25), (q.uniform(.5, .62), 9, 33), (q.uniform(.7, .8), 6, 17))]
+    P = [(math.tau*(i*.618 % 1), q.uniform(.3, .95), q.uniform(.4, 1), q.choice((2.5, 3, 4, 5)), i) for i in range(22)]; o = []
+    for f in range(8):
+        im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im); cut(d, L, (3, 5.2, 5.4, 4.6, 3.8, 2.8, 1.8, .9)[f], (.4, .8, 1, 1, 1, 1, 1, 1)[f], (1, 1, 1, .9, .74, .5, .3, .1)[f]); im = cells(im, disc(w, h, w/2, oy, rx, rx*.66)*(.5, .9, .95, .8, .6, .4, .2, 0)[f], ('3a1620', '6a2018', 'a83a10'), 11); d = ImageDraw.Draw(im); B = []
+        for i, ((x, y), z, tall, lean, late) in enumerate(S): up = float(np.interp(f-late, (-1, 0, 1, 2, 4, 5, 6, 7), (0, .3, 1.05, 1, .95, .7, .4, .2))); B.append((y, x, y, z*(.6+.4*min(1, up)), max(2.5, tall*up), lean, i, (2, 2, 2, 1, 1, 0, 0, 0)[f]))
+        for a, r, hi, z, i in P:
+            t = min(1, (f+.5)/5.5); x, y = w/2+rx*r*(.6+.4*t)*math.cos(a), oy+rx*FLAT*r*(.6+.4*t)*math.sin(a)
+            if f < 7 or i % 2: B.append((y, x, y-44*hi*4*t*(1-t)*(f < 6), z, z*1.3, .1, i+40, 0))
+        for y_, *b in sorted(B): slab(d, *b)
+        o.append(im)
+    return o
+def recolour(name, old, new, folder='../effects'):
+    a = np.array(Image.open(f'{folder}/{name}.png').convert('RGBA')); b = a.copy()
+    for c, e in zip(old, new): b[(a[..., :3] == np.array(ink(c)[:3])).all(-1), :3] = ink(e)[:3]
+    return [Image.fromarray(b)]
+def lavafall(w=40, h=72):
+    """a lump of hot rock with long torn points of fire above it. Its middle is 10 pixels above the lower edge"""
+    o = []
+    for f in range(4):
+        im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im); q = random.Random(f+5); cx, cy = w/2, h-11; A = [(dx, l*q.uniform(.85, 1.08), wd) for dx, l, wd in ((-9, 20, 3), (-5.5, 34, 5), (0, 54, 9), (5.5, 38, 5), (9, 24, 3))]
+        for c, k, e in ((LAVA[2], 1, 1.3), (LAVA[3], .8, 1), (LAVA[4], .56, .75), (LAVA[5], .3, .5)):
+            for dx, l, wd in A: d.polygon([(cx+dx*.9-wd*e, cy+2), (cx+dx-wd*e*.5, cy-l*k*.5), (cx+dx*1.1+math.sin(f*1.57+dx)*1.5, cy-l*k), (cx+dx+wd*e*.5, cy-l*k*.45), (cx+dx*.9+wd*e, cy+2)], fill=ink(c))
+        slab(d, cx, cy+6, 8, 15, .1*math.sin(f*1.57), 4, 2); d.line((cx-5, cy+1, cx-1, cy+4, cx+4, cy), fill=ink(LAVA[4])); o.append(im)
+    return o
+HID = '../../../../Assets/Games/FourMages/Art/Secrets'
 JOBS = {'ImpactSteam': lambda: steam(80, 72, 42, 38, 31, 5, 11), 'ImpactSteamBig': lambda: steam(240, 168, 88, 114, 33, 10, 19), **{f'ZoneSteam{i}': (lambda n=n, i=i: steamzone(n, 50+i)) for i, n in enumerate((96, 144, 192), 1)},
     **{f'ZoneMud{i}': (lambda n=n, i=i: mud(n, 80+i)) for i, n in enumerate((96, 144, 192), 1)}, 'ImpactMud': mudhit, 'ZoneMudslide': mudslide, **{f'ZoneMagma{i}': (lambda n=n, i=i: lavazone(n, 20+i)) for i, n in enumerate((96, 144, 192), 1)}, 'ImpactMagma': magma,
     'ImpactFaultline1': lambda: fault(48, 56, 39, 21, 61), 'ImpactFaultline2': lambda: fault(80, 88, 62, 36, 62), **{f'ImpactStorm{i}': (lambda a=a, i=i: strike(*a[:4], 30+i, a[4])) for i, a in enumerate(((48, 48, 34, 20, 4), (80, 72, 50, 35, 5), (128, 112, 78, 56, 7)), 1)},
-    'ImpactThunder': thunder, 'ImpactThunderstormBig': bigstorm, **{f'ZoneStorm{i}': (lambda n=n, i=i: stormzone(n, 40+i)) for i, n in enumerate((96, 144, 192), 1)}, 'ZoneFireWhirl2': firewhirl, 'ZoneFireWhirl1': lambda: firewhirl(88, 96, 76, 24, 56), 'FallStone': hail, 'ImpactBakedClay': blaze, **{f'ImpactFire{i}': (lambda a=a, i=i: blaze(*a[:4], 10+i, a[4], 0)) for i, a in enumerate(((48, 48, 34, 20, 5), (80, 72, 50, 34, 7), (128, 112, 78, 55, 10)), 1)}, 'ImpactBlast': lambda: blaze(seed=21, stones=0, bolts=6),
+    'ImpactThunder': thunder, 'ImpactThunderstormBig': bigstorm, **{f'ZoneStorm{i}': (lambda n=n, i=i: stormzone(n, 40+i)) for i, n in enumerate((96, 144, 192), 1)}, 'ZoneFireWhirl2': firewhirl, 'ZoneFireWhirl1': lambda: firewhirl(88, 96, 76, 24, 56), 'FallStone': hail, 'ImpactLodestone': magnet, 'FallLava': lavafall, **{n: (lambda n=n: recolour(n, elements.EARTH+elements.FIRE, ROCK[:5]+LAVA, HID)) for n in ('ZoneSinkhole', 'ImpactVolcano', 'ImpactBuriedEmber', 'ZoneBuriedEmber', 'ImpactRailstone', 'TargetLava')},
+    'ImpactEarthquakeBig': quake, **{n: (lambda n=n: recolour(n, elements.FIRE, LAVA)) for n in ('ImpactFirestormBig', 'ImpactMeteorBig', 'ImpactMeteor')},
+    **{n: (lambda n=n: recolour(n, ('1a0c22', '2a243c', '3c3650', '57506c', '7c7690', 'a8a0b4'), ('120714', '3a2436', '5b3d50', '7e5a68', 'a77c80', 'd6a59a'))) for n in (f'ImpactEarth{i}{k}' for i in (1, 2, 3) for k in ('', 'b', 'c'))}, 'ImpactBakedClay': blaze, **{f'ImpactFire{i}': (lambda a=a, i=i: blaze(*a[:4], 10+i, a[4], 0)) for i, a in enumerate(((48, 48, 34, 20, 5), (80, 72, 50, 34, 7), (128, 112, 78, 55, 10)), 1)}, 'ImpactBlast': lambda: blaze(seed=21, stones=0, bolts=6),
     'ZoneWhiteFog1': lambda: steamzone(144, 64, count=6), 'ZoneWhiteFog2': lambda: steamzone(192, 65, count=8), **{f'ZoneStormFog{i}': (lambda n=n, i=i: stormzone(n, 44+i, True)) for i, n in enumerate((144, 192, 240), 1)}}
 if __name__ == '__main__':
     for name, fn in JOBS.items():

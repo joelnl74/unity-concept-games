@@ -219,7 +219,8 @@ namespace ConceptGames.FourMages
             bool isSunk = CoversBoss(battle, burst) && burst.Radius >= SmallestReaction;
             strength *= CoversBoss(battle, burst) && !isSunk ? look.OverBossStrength : 1f;
             SpriteStrip picture = look.ImpactOf(burst.Spell, burst.Radius, burst.Hit);
-            if (burst.Radius >= SmallestReaction)
+            // What rains down around a volcano must not hide the volcano itself
+            if (burst.Radius >= SmallestReaction && burst.Hit == 0)
             {
                 impacts.Weaken(burst.To, burst.Radius, SunkUnderNewer);
                 grounds.Weaken(burst.To, burst.Radius, UnderNewer);
@@ -228,12 +229,22 @@ namespace ConceptGames.FourMages
             Remember(burst.To, burst.Radius);
             StripPlayer player = PlayerOf(burst);
             Color shown = Faded(Color.white, strength);
-            float seconds = burst.Radius > HugeRadius ? look.HugeImpactSeconds : look.ImpactSeconds;
+            float seconds = SecondsOf(burst);
             player.Play(picture, burst.To, shown, seconds, isSunk, player == impacts ? 1f : ScaleOnFloor(picture, burst));
             if (burst.Radius > HugeRadius && picture.Width < burst.Radius * FilledShare)
             {
                 PlayAround(player, burst, look.ImpactOf(burst.Spell, burst.Radius * 0.5f, burst.Hit), Faded(shown, CopyStrength));
             }
+        }
+
+        private float SecondsOf(in BattleEvent burst)
+        {
+            float own = burst.Hit == 0 && HiddenRecipes.IsSecret(burst.Spell) ? look.Secrets.Of(burst.Spell).LandingSeconds : 0f;
+            if (own > 0f)
+            {
+                return own;
+            }
+            return burst.Radius > HugeRadius ? look.HugeImpactSeconds : look.ImpactSeconds;
         }
 
         /// <summary>What already plays gets fainter as soon as a red area appears in it.</summary>
