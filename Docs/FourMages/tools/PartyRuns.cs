@@ -9,11 +9,20 @@ public static class Runs
     static T L<T>(string n) where T : ScriptableObject => AssetDatabase.LoadAssetAtPath<T>(Folder + n + ".asset");
     class Run { public string Name; public int Seed; public BattleRunner Runner; public PlainPilot[] Pilots; public int People; public HeroClass[] Party; public float Time, PlayerDown, Near, NearCount, Lead, LeadCount, Lowest; public int Mine, Theirs, Falls, PlayerFalls, Swings, Guards, WarriorFalls, Lost; public string End; public int[] FloorFalls = new int[3]; }
 
+    /// Every fight goes this way, or -1: as dealt. Only changed before the runs begin.
+    static int way = -1;
+    static FloorSettings Floor(string name)
+    {
+        FloorSettings floor = L<FloorConfig>(name).ToSettings();
+        for (int i = 0; i < floor.Encounters.Length && way >= 0; i++) { floor.Encounters[i].groups = floor.Encounters[i].GroupsOf(way); floor.Encounters[i].others = null; }
+        return floor;
+    }
+
     static Run Make(string name, HeroClass[] party, int seed, int people)
     {
         ProgressConfig levels = L<ProgressConfig>("ProgressConfig");
         var s = new BattleSettings(L<MageConfig>("MageConfig").ToSettings(), L<EnemyConfig>("EnemyConfig").ToSettings(), L<ComboConfig>("ComboConfig").ToSettings(),
-            L<SwarmConfig>("NorthWalkSwarm").ToSettings(), L<SpellBook>("SpellBook").ToSettings(), Array.ConvertAll(Floors, f => L<FloorConfig>(f).ToSettings()),
+            L<SwarmConfig>("NorthWalkSwarm").ToSettings(), L<SpellBook>("SpellBook").ToSettings(), Array.ConvertAll(Floors, Floor),
             L<PartyConfig>("PartyConfig").ToSettings(party, levels, new HeroProgress[4]), L<WarriorConfig>("WarriorConfig").ToSettings(), levels.Talents);
         var r = new Run { Name = name, Seed = seed, Party = party, People = (1 << people) - 1, Runner = new BattleRunner(s, L<AiMageConfig>("AiMageConfig"), seed, Step) };
         r.Pilots = Enumerable.Range(0, people).Select(i => new PlainPilot(i, seed * 7 + i, L<AiMageConfig>("AiMageConfig").ToSettings(), Array.ConvertAll(Floors, f => L<FloorConfig>(f).ToSettings()))).ToArray();
@@ -77,6 +86,11 @@ public static class Runs
     public static string Mixed() => Go("runs_mixed", 12, K("M+WMM", M, W, M, M, 1), K("MM+WM", M, M, W, M, 2), K("W+MMM", W, M, M, M, 1), K("MW+MM", M, W, M, M, 2));
     /// The two parties most people play: one mage or one warrior. 24 runs each in about a minute.
     public static string Alone() => Go("runs_alone", 24, K("M+WMM", M, W, M, M, 1), K("W+MMM", W, M, M, M, 1));
+    /// One way of fighting in every room: 16 runs each for a mage and a warrior.
+    static string Way(int which) { way = which; return Go("runs_way" + which, 16, K("M+WMM", M, W, M, M, 1), K("W+MMM", W, M, M, M, 1)); }
+    public static string March() => Way(0);
+    public static string Hunt() => Way(1);
+    public static string Ambush() => Way(2);
     public static string One() => Go("runs_one", 16, K("M+WMM", M, W, M, M, 1), K("MM+WM", M, M, W, M, 2));
     public static string Trace() { return TraceRun(14, 180f); }
     static string TraceRun(int seed, float upTo)
