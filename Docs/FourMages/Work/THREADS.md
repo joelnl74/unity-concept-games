@@ -10,13 +10,13 @@ The task list says what is open and how far it is. This page says who may change
 | **Combining**: Four Mages: combine and build, after playtest 9 | `claude/project-thread-n7cgl6` | The combined version, game code, config, scenes, all tests, video, release text. Merges the other branches, one at a time. Only this thread pushes here |
 | Add multiplayer to Four Mages | `claude/project-thread-o5kuv3` | `Assets/Games/FourMages/Online`, the lobby, going to the next floor together, public builds |
 | Review all Four Mages art and effects | `claude/project-thread-jmkop5`, from `claude/project-thread-k7cb6h` | The review is done; stays the check for new pictures. `Art/WardStyleA`: floors, effects, figures, interface pictures, and their scripts |
-| Four Mages: three and four players online (NET4) | none | Only tests. Playtest 8 is done, the same runs on playtest 9 follow. Changes no code |
+| Four Mages: three and four players online (NET4) | none | Only tests, now playtest 10. Changes no code |
 | Let AI friends pick different classes (FRIENDS) | `claude/project-thread-dkbe41`, pull request 4 | `AiMage`, the new `AiFriend`, `PartyRoom`; one line each in `PartyOnline`, `OnlineConfig`, `AutoPilot` |
 | Add mage blink and hidden spell combos (SPELLS) | `claude/project-thread-db7vfr` | Recipes, `SpellField`, `LookConfig`, `EffectsConfig`, spell views, HUD; a small part of `Battle`; one call in `AiMage.Plan`, agreed with FRIENDS |
 | Every figure at least 90 (MODELS) | its own, from the art branch | The figures in `Art/WardStyleA`: brute, archer, boss, mages, and the warrior last. Nothing goes into the game before the owner has seen it. Draws only, so it can run beside the code threads; the combining thread puts new sheets in |
 | Organize Four Mages like Orangutan | `claude/project-thread-5g3s10` | This folder, `.claude/agents/mages-*`, `.claude/skills/mages-*` |
 
-FRIENDS, SPELLS and the online repairs are merged for playtest 10. Then READ and HUD, each after the one before is merged, because they change the same look and HUD code.
+FRIENDS, SPELLS and the online repairs are in playtest 10. Then READ and HUD, each after the one before is merged, because they change the same look and HUD code.
 
 READ ("Make fights easier to read") has its own thread, which can start now that SPELLS is merged. Its work is the table of seven points for the game and the "Open list for the game" in `Art/WardStyleA/v2/HANDOVER.md` (`de6a12d` on `claude/project-thread-jmkop5`), first more base light: the open floor goes from 22 to 38 of 255 towards 55, with enemies and heroes clearly brighter than it, plus the gate of the Sluice hall that is often cut off at the top. EFFECTS (steam, storm clouds, magma, lightning closer to the references) is for the art review thread, after SPELLS is merged. It looks at the final pictures of SPELLS first, because SPELLS already improves ten effects, and only draws what is still below 90.
 
