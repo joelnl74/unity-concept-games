@@ -10,6 +10,9 @@ namespace ConceptGames.FourMages
         private readonly EnemyCrowd crowd;
         private readonly System.Random random;
         private readonly bool[] hasBegun;
+
+        /// <summary>Which way each fight goes in this run.</summary>
+        private readonly int[] sets;
         private readonly List<Arrival> arrivals = new List<Arrival>(64);
         private float seconds;
         private bool owesBoon;
@@ -24,11 +27,16 @@ namespace ConceptGames.FourMages
             this.crowd = crowd;
             this.random = random;
             hasBegun = new bool[settings.Encounters.Length];
+            sets = new int[settings.Encounters.Length];
+            DealSets();
             Boons = boons ?? new PartyBoons(settings.Boons, settings.BoonLockSeconds, settings.BoonWaitSeconds, random);
         }
 
         public PartyBoons Boons { get; }
         public bool IsChestOpen { get; private set; }
+
+        /// <summary>Which way this fight goes in this run. 0 is the first way.</summary>
+        public int SetOf(int encounter) => sets[encounter];
 
         /// <summary>The fight that began last, or -1 before the first.</summary>
         public int Current { get; private set; } = -1;
@@ -138,7 +146,7 @@ namespace ConceptGames.FourMages
         /// <summary>Plain skeletons on top of the fight that is on. They come through its gates.</summary>
         public void Call(int count)
         {
-            SpawnGroup[] groups = settings.Encounters[Current].groups;
+            SpawnGroup[] groups = settings.Encounters[Current].GroupsOf(sets[Current]);
             for (int i = 0; i < count; i++)
             {
                 SpawnGroup group = groups[random.Next(groups.Length)];
@@ -183,13 +191,34 @@ namespace ConceptGames.FourMages
             return false;
         }
 
+        /// <summary>Like cards: a way of fighting comes back on this floor only when every other one has been there.</summary>
+        private void DealSets()
+        {
+            var cards = new List<int>();
+            for (int i = 0; i < sets.Length; i++)
+            {
+                int count = settings.Encounters[i].SetCount;
+                cards.RemoveAll(card => card >= count);
+                if (cards.Count == 0)
+                {
+                    for (int card = 0; card < count; card++)
+                    {
+                        cards.Add(card);
+                    }
+                }
+                int drawn = random.Next(cards.Count);
+                sets[i] = cards[drawn];
+                cards.RemoveAt(drawn);
+            }
+        }
+
         private void Begin(int encounter)
         {
             hasBegun[encounter] = true;
             Current = encounter;
             Begun++;
             owesBoon |= settings.Encounters[encounter].offersBoon;
-            foreach (SpawnGroup group in settings.Encounters[encounter].groups)
+            foreach (SpawnGroup group in settings.Encounters[encounter].GroupsOf(sets[encounter]))
             {
                 int first = arrivals.Count;
                 Add(group, EnemyKind.Boss, group.bosses);

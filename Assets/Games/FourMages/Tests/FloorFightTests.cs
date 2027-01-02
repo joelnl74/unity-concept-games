@@ -61,14 +61,51 @@ namespace ConceptGames.FourMages.Tests
             Assert.IsTrue(field.CanReach(floor.Stair), "The stair");
             foreach (FloorEncounter encounter in floor.Encounters)
             {
-                foreach (SpawnGroup group in encounter.groups)
+                for (int set = 0; set < encounter.SetCount; set++)
                 {
-                    foreach (Vector2 point in group.points)
+                    foreach (SpawnGroup group in encounter.GroupsOf(set))
                     {
-                        Assert.IsTrue(field.CanReach(point), $"{encounter.title}: {group.gate} {point}");
+                        foreach (Vector2 point in group.points)
+                        {
+                            Assert.IsTrue(field.CanReach(point), $"{encounter.title}, way {set}: {group.gate} {point}");
+                        }
                     }
                 }
             }
+        }
+
+        [Test]
+        public void EveryFight_InAnotherWay_HasNoMoreEnemiesAndTheSameBoss([ValueSource(nameof(Floors))] string floorName)
+        {
+            foreach (FloorEncounter encounter in LoadFloor(floorName).Encounters)
+            {
+                Assert.AreEqual(3, encounter.SetCount, encounter.title);
+                for (int set = 1; set < encounter.SetCount; set++)
+                {
+                    Assert.LessOrEqual(CountEnemies(encounter.GroupsOf(set)), CountEnemies(encounter.groups), $"{encounter.title}, way {set}");
+                    Assert.AreEqual(CountBosses(encounter.groups), CountBosses(encounter.GroupsOf(set)), encounter.title);
+                }
+            }
+        }
+
+        private static int CountEnemies(SpawnGroup[] groups)
+        {
+            int count = 0;
+            foreach (SpawnGroup group in groups)
+            {
+                count += group.skeletons + group.runners + group.brutes + group.archers + group.bombers;
+            }
+            return count;
+        }
+
+        private static int CountBosses(SpawnGroup[] groups)
+        {
+            int count = 0;
+            foreach (SpawnGroup group in groups)
+            {
+                count += group.bosses;
+            }
+            return count;
         }
 
         [Test]

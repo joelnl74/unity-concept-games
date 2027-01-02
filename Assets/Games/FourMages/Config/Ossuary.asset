@@ -402,6 +402,76 @@ MonoBehaviour:
       archers: 2
       bombers: 0
       bosses: 0
+    others:
+    - title: The hunt
+      groups:
+      - gate: nave_right
+        points:
+        - {x: 1.5, y: 18}
+        - {x: 2.5, y: 18}
+        - {x: 3.5, y: 18}
+        - {x: 2.5, y: 17}
+        delay: 0.8
+        skeletons: 5
+        runners: 5
+        brutes: 0
+        archers: 0
+        bombers: 0
+        bosses: 0
+      - gate: nave_middle
+        points:
+        - {x: -5.5, y: 18}
+        - {x: -4.5, y: 18}
+        - {x: -3.5, y: 18}
+        - {x: -4.5, y: 17}
+        delay: 6
+        skeletons: 6
+        runners: 5
+        brutes: 1
+        archers: 0
+        bombers: 0
+        bosses: 0
+    - title: The ambush
+      groups:
+      - gate: nave_middle
+        points:
+        - {x: -5.5, y: 18}
+        - {x: -4.5, y: 18}
+        - {x: -3.5, y: 18}
+        - {x: -4.5, y: 17}
+        delay: 0.8
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 1
+        bombers: 0
+        bosses: 0
+      - gate: nave_right
+        points:
+        - {x: 1.5, y: 18}
+        - {x: 2.5, y: 18}
+        - {x: 3.5, y: 18}
+        - {x: 2.5, y: 17}
+        delay: 0.8
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 0
+        bombers: 2
+        bosses: 0
+      - gate: nave_middle
+        points:
+        - {x: -5.5, y: 18}
+        - {x: -4.5, y: 18}
+        - {x: -3.5, y: 18}
+        - {x: -4.5, y: 17}
+        delay: 10
+        skeletons: 4
+        runners: 0
+        brutes: 1
+        archers: 2
+        bombers: 0
+        bosses: 0
     guardsTheStair: 1
     offersBoon: 1
   - title: Vigil of the angels
@@ -440,6 +510,80 @@ MonoBehaviour:
       archers: 0
       bombers: 1
       bosses: 0
+    others:
+    - title: The hunt
+      groups:
+      - gate: vigil_east
+        points:
+        - {x: 38.5, y: 15}
+        - {x: 38.5, y: 14}
+        - {x: 38.5, y: 13}
+        - {x: 37.5, y: 15}
+        - {x: 37.5, y: 14}
+        - {x: 37.5, y: 13}
+        delay: 0.8
+        skeletons: 5
+        runners: 6
+        brutes: 0
+        archers: 0
+        bombers: 0
+        bosses: 0
+      - gate: vigil_north
+        points:
+        - {x: 24.5, y: 20}
+        - {x: 25.5, y: 20}
+        - {x: 24.5, y: 19}
+        - {x: 25.5, y: 19}
+        delay: 7
+        skeletons: 6
+        runners: 4
+        brutes: 1
+        archers: 0
+        bombers: 0
+        bosses: 0
+    - title: The ambush
+      groups:
+      - gate: vigil_north
+        points:
+        - {x: 24.5, y: 20}
+        - {x: 25.5, y: 20}
+        - {x: 24.5, y: 19}
+        - {x: 25.5, y: 19}
+        delay: 0.8
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 0
+        bombers: 2
+        bosses: 0
+      - gate: vigil_east
+        points:
+        - {x: 38.5, y: 15}
+        - {x: 38.5, y: 14}
+        - {x: 38.5, y: 13}
+        - {x: 37.5, y: 15}
+        - {x: 37.5, y: 14}
+        - {x: 37.5, y: 13}
+        delay: 0.8
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 2
+        bombers: 0
+        bosses: 0
+      - gate: vigil_north
+        points:
+        - {x: 24.5, y: 20}
+        - {x: 25.5, y: 20}
+        - {x: 24.5, y: 19}
+        - {x: 25.5, y: 19}
+        delay: 10
+        skeletons: 4
+        runners: 0
+        brutes: 1
+        archers: 1
+        bombers: 0
+        bosses: 0
     guardsTheStair: 0
     offersBoon: 0
   - title: Flooded graves
@@ -495,6 +639,116 @@ MonoBehaviour:
       archers: 2
       bombers: 2
       bosses: 0
+    others:
+    - title: The hunt
+      groups:
+      - gate: graves_south
+        points:
+        - {x: 2.5, y: -28}
+        - {x: 3.5, y: -28}
+        - {x: 4.5, y: -28}
+        - {x: 2.5, y: -27}
+        - {x: 3.5, y: -27}
+        - {x: 4.5, y: -27}
+        delay: 0.8
+        skeletons: 5
+        runners: 5
+        brutes: 0
+        archers: 0
+        bombers: 0
+        bosses: 0
+      - gate: graves_west
+        points:
+        - {x: -19.5, y: -16}
+        - {x: -19.5, y: -17}
+        - {x: -19.5, y: -18}
+        - {x: -18.5, y: -16}
+        - {x: -18.5, y: -17}
+        - {x: -18.5, y: -18}
+        delay: 6
+        skeletons: 5
+        runners: 5
+        brutes: 0
+        archers: 0
+        bombers: 1
+        bosses: 0
+      - gate: graves_south
+        points:
+        - {x: 2.5, y: -28}
+        - {x: 3.5, y: -28}
+        - {x: 4.5, y: -28}
+        - {x: 2.5, y: -27}
+        - {x: 3.5, y: -27}
+        - {x: 4.5, y: -27}
+        delay: 13
+        skeletons: 5
+        runners: 3
+        brutes: 1
+        archers: 0
+        bombers: 0
+        bosses: 0
+    - title: The ambush
+      groups:
+      - gate: graves_west
+        points:
+        - {x: -19.5, y: -16}
+        - {x: -19.5, y: -17}
+        - {x: -19.5, y: -18}
+        - {x: -18.5, y: -16}
+        - {x: -18.5, y: -17}
+        - {x: -18.5, y: -18}
+        delay: 0.8
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 0
+        bombers: 2
+        bosses: 0
+      - gate: graves_south
+        points:
+        - {x: 2.5, y: -28}
+        - {x: 3.5, y: -28}
+        - {x: 4.5, y: -28}
+        - {x: 2.5, y: -27}
+        - {x: 3.5, y: -27}
+        - {x: 4.5, y: -27}
+        delay: 0.8
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 2
+        bombers: 0
+        bosses: 0
+      - gate: graves_west
+        points:
+        - {x: -19.5, y: -16}
+        - {x: -19.5, y: -17}
+        - {x: -19.5, y: -18}
+        - {x: -18.5, y: -16}
+        - {x: -18.5, y: -17}
+        - {x: -18.5, y: -18}
+        delay: 11
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 1
+        bombers: 2
+        bosses: 0
+      - gate: graves_south
+        points:
+        - {x: 2.5, y: -28}
+        - {x: 3.5, y: -28}
+        - {x: 4.5, y: -28}
+        - {x: 2.5, y: -27}
+        - {x: 3.5, y: -27}
+        - {x: 4.5, y: -27}
+        delay: 15
+        skeletons: 4
+        runners: 0
+        brutes: 1
+        archers: 0
+        bombers: 0
+        bosses: 0
     guardsTheStair: 0
     offersBoon: 0
   weight:
