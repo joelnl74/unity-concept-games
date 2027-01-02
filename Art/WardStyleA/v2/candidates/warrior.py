@@ -7,7 +7,7 @@ from kit import pal, rgb, rows, close_pinholes
 CELL = 64; CAN = 96; OFF = 16  # drawn in the mages' 64 pixel cell, saved in a 96 pixel cell so that weapons have room
 STEEL = {'0': '2a2030', '1': '40334a', '2': '64546a', '3': '8e7a8c', '4': 'bda6b0', '5': 'ecd8d6', 'a': 'b87c5e'}  # mauve steel, a warm edge below
 def colours(c):
-    q = {**pal(c), **{k: rgb(v) for k, v in STEEL.items()}}; q.update({k: tuple(round(v*s) for v in q[k][:3])+(255,) for k, s in (('l', .93), ('m', .86), ('d', .82))}); q['e'] = tuple(round(v*.58) for v in q['d'][:3])+(255,); return q
+    q = {**pal(c), **{k: rgb(v) for k, v in STEEL.items()}}; q.update({k: tuple(round(v*s) for v in q[k][:3])+(255,) for k, s in (('l', 1), ('m', .94), ('d', .84))}); q['e'] = tuple(round(v*.58) for v in q['d'][:3])+(255,); return q
 HELM = {'S': rows('''
 ....oo5oo....
 ..oo13432oo..
@@ -25,16 +25,16 @@ o12k3k4k3k21o
 ...oooo5oo...
 ..o1123453o..
 .o112234543o.
-.o112234443o.
-o1112233433o.
-o11122kkkkkko
-o11123455555o
-o1112234k4k3o
-o1112234k4k3o
-.o111233k3k2o
-.o011222332o.
-..o0112232o..
-...ooooooo...'''), 'N': rows('''
+.oa12234443o.
+oa1122334333o
+oa1122kkkkkko
+oa1123455555o
+oa111234k44ko
+oa111234k44ko
+.oa11233k33ko
+.o111122333o.
+..o11112232o.
+...oooooooo..'''), 'N': rows('''
 ...ooooooo...
 ..o1233432o..
 .o112334432o.
@@ -49,17 +49,16 @@ o01112233221o
 .o123333221o.
 ..ooooooooo..''')}
 PLUME = rows('''
-........ooooooo...
-......oollllllmo..
-.....olllllmmllmo.
-....olllmmmmmmmmo.
-...olmmmddddddomo.
-...ommmdoooooooGo.
-..olmmdeo....ogGo.
-.olmmdeo......oo..
-olmmdeo...........
-ommdoo............
-ooooo.............''')
+.....oooooooooo...
+...oollllllllmmoo.
+..ollllmlllmmmmmdo
+.olllmllllmmddmmdo
+.ollmmllmmmdoodmdo
+ollmdolmmmdo.oddgo
+olmdoommddo..ogGo.
+omdo.omdoo....oo..
+omo..omo..........
+oo...oo...........''')
 PLUMEN = rows('''
 ....oooo...
 ..oolllloo.
@@ -105,8 +104,8 @@ o1233o1233321o2210o
 ...ogggGo.ogGGGo...
 ....ooooo.oooo.....'''), 'E': rows('''
 ...oooooooo...
-..oed12332o...
-..oed134432o..
+..olllmmmdo...
+..olmmmmddGo..
 ..oed234554o..
 ..oed234443o..
 ..ood123332o..
@@ -137,56 +136,54 @@ oggggdemlmmddeGGGGo
 .....ooooooooo.....
 ...................'''), 'E': rows('''
 ........oooooo
-.......ollmmgo
-......ollmmdgo
-......olmmdgoo
-.....ollmmdgoo
-.....olmmddgoo
-.....olmmdegoo
-....ollmmdgooo
-....olmmdegooo
-...ollmmdegooo
-...olmmddegooo
-...olmmdeggooo
-..ollmmdegoooo
-..olmmddegoooo
-.ollmmddegooo.
-.olmmmddeggoo.
-ogggmmdeggGo..
-.ooogggggGo...''')}
-SHIELD = {'S': rows('''
-.ooooooooooo.
+.......ollllmm
+......olllmmmm
+......ollmdmmg
+.....ollmmdmgo
+.....ollmddlgo
+....ollmmdmlgo
+....ollmmdmlgo
+....olmmddmmgo
+...ollmmdelmgo
+...ollmddlmmgo
+...olmmdelmdgo
+..ollmmdelmdgo
+..ollmddlmmdgo
+.ollmmdelmddgo
+ogmmmdelmmdgo.
+oggggGggggGo..
+.ooooooooooo..''')}
+SHIELD = {'S': rows('''.ooooooooooo.
 ogggggggggGGo
-ogeddddddddGo
-ogdddggddddGo
-ogddggggddgGo
-ogdddgggddgGo
-ogdgdgggdgdGo
-ogddgggggddGo
+ogdddddddddGo
+ogddggdddgdGo
+ogdggggddgdGo
+ogddgggdgddGo
+ogdgggggdgdGo
+ogdddgggggdGo
+ogdgggggdddGo
 ogdddggggddGo
-ogdgddgggddGo
-ogddggggggdGo
-ogddddgdgddGo
-.ogddgedgdGo.
+ogddggdggddGo
+ogddgddgdddGo
+.ogdddddddGo.
 .oggdddddGGo.
 ..oggdddGGo..
 ...oggdGGo...
 ....ogGGo....
 .....oGo.....
-......o......'''), 'E': rows('''
-..ooooo
+......o......'''), 'E': rows('''..ooooo
 .oggGGo
 ogeddGo
+ogdddGo
 ogdgdGo
-ogdggGo
-ogddgGo
-ogdggGo
 ogdgdGo
-ogdggGo
-ogddgGo
-ogdggGo
 ogdgdGo
-ogeddGo
+ogdgdGo
+ogdgdGo
+ogdgdGo
+ogdddGo
+ogdddGo
+ogdddGo
 .ogdeGo
 .ogdeGo
 ..ogGGo
@@ -221,16 +218,16 @@ LEG = {'S': rows('''
 .o1231o.
 o2344a1o
 oooooooo'''), 'E': rows('''
-.o233o...
-.o232o...
-.o121o...
-.o2344o..
-.o1332o..
-.o0110o..
-.o1231o..
-.o1341oo.
-o01234431
-oa1122332
+.oa43o...
+.oa42o...
+.oa21o...
+.oa454o..
+.oa343o..
+.oa121o..
+.oa42o...
+.oa432oo.
+oa3444321
+oa2334332
 ooooooooo''')}
 LEG['N'] = LEG['S']
 flip = lambda g: [r[::-1] for r in g]
@@ -312,7 +309,7 @@ def figure(face, col, p):
     b = p.get('bob', 0)-2; l = p.get('lean', 0); y0 = 26+b; sw = p.get('sway', 0); hand = (p['hand'][0], p['hand'][1]-2); sh = p.get('shield'); legs = p.get('legs', ((0, 0), (0, 0)))
     helm = lambda: (D.grid(G(PLUME), at(16+l-max(0, sw), PLUME), y0-6) if f != 'N' else None, D.grid(G(HELM[f]), at(25+l, HELM[f]), y0), D.grid(PLUMEN, 24+l, y0-6+(sw > 1)) if f == 'N' else None)
     def leg():
-        for i, x in (((1, 31), (0, 26)) if f == 'E' else ((0, 24), (1, 32))): g = [r.translate(str.maketrans('4321a', '21101' if f == 'E' else '32111')) for r in LEG[f]] if f == 'E' and i == 1 or f != 'E' and legs[i][1] < 0 else LEG[f]; D.grid(G(g), at(x+legs[i][0], g), 45+legs[i][1])
+        for i, x in (((1, 31), (0, 26)) if f == 'E' else ((0, 24), (1, 32))): g = [r.translate(str.maketrans('54321a', '322112' if f == 'E' else '432111')) for r in LEG[f]] if f == 'E' and i == 1 or f != 'E' and legs[i][1] < 0 else LEG[f]; D.grid(G(g), at(x+legs[i][0], g), 45+legs[i][1])
     def hold(front): 
         sx = p['shoulder']; D.arm((sx[0]+l, sx[1]+b), hand, far=not front); getattr(D, p.get('tool', 'sword'))(hand, p['deg'], *([p['length']] if 'length' in p else [])); D.arm(hand, hand, far=not front)
         if front and f != 'N': g = PAULDRON[f]; D.grid(g, sx[0]+l-4, sx[1]+b-4)

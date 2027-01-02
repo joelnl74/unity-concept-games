@@ -54,12 +54,12 @@ def nohand(im,c,x0,y0=17):
     near=grow(robe,True); z=d&~near; z[:y0]=0; z[:,:x0]=0; z[27:]=0; a[z]=0; return Image.fromarray(a)
 def wand(im,c,hx,hy,dx,dy,n=5,arm=None,over_robe=False):
     """hand of 2x2 pixels and a thin two-tone wand from it. dx,dy: direction per step"""
-    n=max(3,n-(3 if c=='orange' else 2)); p=Image.new('RGBA',im.size); L=max(abs(dx),abs(dy))
+    n=max(4,n-2); p=Image.new('RGBA',im.size); L=max(abs(dx),abs(dy))
     for t in range(1,n+1):
         x=int(round(hx+.5+dx*(t+.6)/L)); y=int(round(hy+.5+dy*(t+.6)/L))
         if 0<=x<im.width and 0<=y<im.height: p.putpixel((x,y),(*(W1[c] if t<n else W2[c]),255))
-        u,v=(x+1,y) if abs(dy)>abs(dx) else (x,y+1)          # two pixels wide, the lower one in shadow
-        if t<n and 0<=u<im.width and 0<=v<im.height and p.getpixel((u,v))[3]==0: p.putpixel((u,v),(*W2[c],255))
+        u,v=(x+1,y) if abs(dy)>abs(dx) else (x,y+1)          # the half at the hand is two pixels thick
+        if t<=n//2 and 0<=u<im.width and 0<=v<im.height and p.getpixel((u,v))[3]==0: p.putpixel((u,v),(*W2[c],255))
     a=np.array(im); m=np.array(p)[...,3]>0; e=grow(m)&~m; out=e&((a[...,3]==0)|over_robe); a[out]=(*INK,255); a[m]=np.array(p)[m]
     h=np.zeros_like(m); h[hy:hy+2,hx:hx+2]=1; e=grow(h)&~h&~m; a[e&(a[...,3]==0)]=(*INK,255); a[h]=(*SKIN[c],255); a[hy+1,hx+1]=(*[int(v*.82) for v in SKIN[c]],255); return Image.fromarray(a)
 BC='blue'
@@ -123,7 +123,9 @@ def sleeve(im,x,y,T,long=6):
     im=Image.fromarray(a); P={'k':INK,'1':T[0],'2':T[1],'3':T[2]}
     ascii(im,x,y,["..kkkk..",".k2333k.",".k2333k.",".k23333k","k223333k","k223333k","kk12333k",".kkk122k","...kkkk."],P); return im
 # walking: cape, sleeve, belt and swinging skirt as on the walking figure of the reference
-WALK=["........kk1122kk.....", "........k112223k.....", ".......k21122233k....", ".......k22223312k....", "......k233331k23k....", ".....k2333333kk3k....", "...kk1133333k12kk....", "..k22k1233332kbGk....", ".k32222kkkkkkkbgkk...", "k33323221kk2333k1k...", ".k2333221k22233332k..", "..kk33k11122333222k..", "....kk221133333222k..", "......kkkkkkkkkkkk..."]
+WALK=["........kk2222kk....", ".......k2233332kk...", "......k223333333k...", ".....k22233333333k..", "....kbb2223333333k..", "...k2bbbb122333333k.", "..k2222bbbb1123333k.", ".k2222222bbbGG1133k.", "k2222222221bGgbbb1k.", "k222333221112223332k", ".kk222333211222333k.", "...kkkk2221122233k..", ".......kkkkkkkkkk..."]
+# the side cast: one robe with long folds
+ROBE=["......k22333k.....", ".....kbbbbbGGk....", "....k222333Ggk....", "....k2223312233k..", "...k22233112233k..", "...k222331122333k.", "..k2223331122333k.", ".k222233311222333k", ".kkkkkkkkkkkkkkkkk"]
 TOE=["kkkk..","k112kk","k1222k","k1122k",".k11k.","..kk.."]; HEEL=[".kkkkk",".k112k","k1122k","k122k.","k22k..",".kk..."]; FLAT=[".kkkk.",".k11k.","k1122kk","k11222k","kkkkkkk"]
 def stride(size,cx,i):
     """two boots in turn: heel down in front, flat under the body, pushing off behind, lifted through"""
@@ -193,7 +195,7 @@ def make(c):
     for x in EYES['w'][:2]:
         for t in(0,1): K.putpixel((x,EYES['w'][2]+t),(*CREAM[c],255))
     K=tidy(K,c,None); x0={'blue':7,'green':7,'orange':7,'violet':9}[c]; kw=x0+9; HK=(x0+17,22)
-    P_={'.':INK,'k':INK,'1':T[0],'2':T[1],'3':T[2],'b':BAND[c] if c!='orange' else T[1],'G':GOLD[c][0] if c!='orange' else T[2],'g':GOLD[c][1] if c!='orange' else T[1]}
+    P_={'.':INK,'k':INK,'1':T[0],'2':T[1],'3':T[2],'b':BAND[c] if c!='orange' else T[0],'G':GOLD[c][0] if c!='orange' else T[0],'g':GOLD[c][1] if c!='orange' else T[0]}
     def w_(i,front=False,hh=None):
         b=[1,0,0,1,0,0][i]; up=cutv-16; o=stride(K.size,kw-2,i); t=Image.new('RGBA',K.size); ascii(t,x0,15+b,WALK,P_)
         t=flare(t,23+b,[0,1,2,0,1,2][i],[1,0,0,0,0,1][i]); t=rows(t,(x0+6,26+b,K.width,29+b),lambda y:[0,1,0,-1,0,1][i]) if 0 else t; o=over(o,t); o=over(o,K,0,b-up); H=hh or HK
@@ -209,9 +211,9 @@ def make(c):
             for x in range(5,19):
                 if k[y,x] and not col[y,x] and x!=15 and col[y,max(0,x-3):x].any() and col[y,x+1:x+4].any(): a[y,x,:3]=T[0] if (x+y)%3==0 else T[1]
         A=buckle(Image.fromarray(a),14,21+da,c)
-    bareA=cutlegs(A,27+da); bx={'blue':(4,15),'green':(2,13),'orange':(4,14),'violet':(6,16)}[c]
+    a=np.array(A); a[20:,:cc+4]=0; a[25:]=0; A=Image.fromarray(a); ascii(A,cc-9,20,ROBE,P_); bareA=A; bx={'blue':(4,15),'green':(2,13),'orange':(4,14),'violet':(6,16)}[c]
     def c_(b,w,front=False):
-        o=over(boots(A,bx,29,(1,0),4),sink(bareA,26) if b else bareA); return wand(o,c,HC[0],HC[1]+b,*w,6,over_robe=front)
+        o=over(boots(A,(cc-7,cc+3),29,(1,0),4),sink(bareA,26) if b else bareA); return wand(o,c,HC[0],HC[1]+b,*w,6,over_robe=front)
     fc=lambda i:frame(i,cc,32)
     for d,f in(('E',False),('W',True)):
         m=(lambda L:[i.transpose(0) for i in L]) if f else (lambda L:L); sh=(lambda L:L)
