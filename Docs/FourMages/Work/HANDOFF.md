@@ -4,7 +4,7 @@ State of 2 January 2027. This page holds only what is true now. Replace lines, d
 
 ## Goal
 
-One test version that the owner, the second tester and two computer friends play together, from the start of the dungeon to the first boss, with a lobby. An independent reviewer should rate the art at about 90 of 100. The whole way is at about 79.
+One test version that the owner, the second tester and two computer friends play together, from the start of the dungeon to the first boss, with a lobby. An independent reviewer should rate the art at about 90 of 100. The whole way is at 77 with playtest 9, from a stricter reviewer than the 79 before.
 
 ## The game now
 
@@ -19,7 +19,11 @@ One test version that the owner, the second tester and two computer friends play
 - A party is always four. The computer plays the empty places.
 - A descent through connected rooms and floors, no arena waves. Easy on purpose: it is the first level.
 - An online party goes to the next floor together.
-- Gothic pixel art, Style A. The characters look good: ask before redrawing one. Keep casting movements simple.
+- Gothic pixel art, Style A. Every figure reaches at least 90 of 100 against our own reference sheets in `Art/WardStyleA/references`, judged by an independent reviewer. A figure below 90 may be improved without asking, but it stays the same character: a new version replaces the old one only when it wins the blind comparison. Ask before changing who or what a figure is. Keep casting movements simple.
+- This is about our own references. It says nothing about the licence of the package behind the boss, brute and archer, which is still unknown.
+- Hidden spells have full strength when typed alone, and the version finished with a friend is stronger. A found spell stands in a spell book with empty places for the rest.
+- Everybody picks their own upgrade, to start with one new upgrade per element.
+- Every level is its own run of 10 to 15 minutes, restarted when the party dies. Different fights and rewards come before a town. The second tester can still object to these three lines.
 - Red on the floor means one thing: an attack that is about to land.
 - New test versions may be published and posted in Discord without asking each time.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
