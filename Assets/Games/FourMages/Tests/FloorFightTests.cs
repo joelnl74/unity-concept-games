@@ -11,6 +11,7 @@ namespace ConceptGames.FourMages.Tests
         private const string ConfigFolder = "Assets/Games/FourMages/Config/";
         private const float LongestSeconds = 1200f;
         private const float StuckSeconds = 25f;
+        private const float MageRadius = 0.4f;
 
         private static readonly string[] Floors = { "NorthWalk", "Ossuary", "DrownedWorks" };
 
@@ -136,6 +137,29 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
+        public void Stair_WithoutMeetingItsGuards_CannotBeReached([ValueSource(nameof(Floors))] string floorName)
+        {
+            FloorSettings floor = LoadFloor(floorName);
+            WalkGrid grid = floor.Grid;
+            int start = grid.FindNearest(floor.StartPlaces[0], MageRadius, true);
+            var seen = new HashSet<int> { start };
+            var open = new Queue<int>(seen);
+            while (open.Count > 0)
+            {
+                int cell = open.Dequeue();
+                Vector2 place = grid.MiddleOf(cell);
+                Assert.Greater((place - floor.Stair).magnitude, floor.StairReach, "Somebody can walk round the guards, to a stair that stays closed");
+                foreach (int side in new[] { cell - 1, cell + 1, cell - grid.Width, cell + grid.Width })
+                {
+                    if (grid.RoomAt(side, true) >= MageRadius && !IsWithTheGuards(floor, grid.MiddleOf(side)) && seen.Add(side))
+                    {
+                        open.Enqueue(side);
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void Party_OnEitherRoute_GetsThroughAllFloors([Values(false, true)] bool takesTheLongWay, [Values(1, 2)] int seed)
         {
             Battle battle = Play(takesTheLongWay, seed, out string story);
@@ -219,6 +243,11 @@ namespace ConceptGames.FourMages.Tests
             story = string.Join("; ", notes);
             Assert.GreaterOrEqual(wasOffered, battle.Phase == BattlePhase.Won ? 3 : 0, "Upgrades: " + story);
             return battle;
+        }
+
+        private static bool IsWithTheGuards(FloorSettings floor, Vector2 place)
+        {
+            return System.Array.Exists(floor.Encounters, each => each.guardsTheStair && each.zone.Contains(place));
         }
 
         private static FloorSettings LoadFloor(string name) => Load<FloorConfig>(name).ToSettings();

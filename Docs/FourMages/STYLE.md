@@ -40,3 +40,18 @@ The bell boss, the shield brute and the archer are the example for everything, r
 - Window light falls in slanted shapes from real windows only, and grows weaker towards its far end.
 - Under every loose thing lies a contact shadow, under every fire a short reflection that stops at the edge of the floor.
 - Scripts and how to run them: `tools/rooms/README.md`.
+
+## Where objects stand
+
+Agreed by the owner on 2 January 2027. Why, the sources and every object: [ROOM_OBJECTS](ROOM_OBJECTS.md).
+
+1. One room tells one sentence: what it was for, and what happened here.
+2. One place to look at first, the landmark. No loose object competes with it.
+3. One scene of three to five things at the landmark or a wall. The other corners stay empty.
+4. Every object answers "who put me here, and why". No answer, no object.
+5. Things stand where they are used, otherwise against a wall.
+6. A light lights something. Fires in pairs stand at the same height.
+7. The fight comes first: the middle, doors, side stairs and floor signs stay free.
+8. About 70% of a picture is calm.
+9. Every kind of room has its own things, and no group comes back in the same form.
+10. A broken thing shows what broke it.

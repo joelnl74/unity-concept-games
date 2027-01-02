@@ -16,6 +16,8 @@ namespace ConceptGames.FourMages.Online
     {
         private readonly string[] arguments = Environment.GetCommandLineArgs();
 
+        /// <summary>A test neither reads nor changes the name and class that a person saved on this computer.</summary>
+        public bool IsTest => Array.Exists(arguments, each => each.StartsWith("-fm", StringComparison.Ordinal));
         public bool IsDirectHost => Has("-fmHost");
         public bool IsDirectGuest => Has("-fmJoin");
         public bool IsRelayHost => Has("-fmRelayHost");

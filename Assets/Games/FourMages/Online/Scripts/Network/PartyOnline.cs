@@ -79,8 +79,8 @@ namespace ConceptGames.FourMages.Online
             starter = new SessionStarter(manager, config.ConnectSeconds, flags.Failures);
             tries = new ConnectionTries(config.ConnectTries, FaultOf);
             sessions = new RelaySessions(config, starter, flags.Profile);
-            PlayerName = flags.Name ?? PlayerPrefs.GetString(NameKey, string.Empty);
-            Hero = flags.IsWarrior ? HeroClass.Warrior : (HeroClass)PlayerPrefs.GetInt(HeroKey, 0);
+            PlayerName = flags.IsTest ? flags.Name ?? string.Empty : PlayerPrefs.GetString(NameKey, string.Empty);
+            Hero = flags.IsWarrior ? HeroClass.Warrior : flags.IsTest ? HeroClass.Mage : (HeroClass)PlayerPrefs.GetInt(HeroKey, 0);
             if (!CanChooseHero)
             {
                 Hero = HeroClass.Mage;
@@ -122,8 +122,11 @@ namespace ConceptGames.FourMages.Online
         {
             PlayerName = PartyRoom.Tidy(playerName);
             Hero = hero;
-            PlayerPrefs.SetString(NameKey, PlayerName);
-            PlayerPrefs.SetInt(HeroKey, (int)hero);
+            if (!flags.IsTest)
+            {
+                PlayerPrefs.SetString(NameKey, PlayerName);
+                PlayerPrefs.SetInt(HeroKey, (int)hero);
+            }
             Room?.Choose(PlayerName, hero, Progress);
             Changed?.Invoke();
         }
