@@ -33,6 +33,12 @@ namespace ConceptGames.FourMages
         public HeroProgress[] Progress { get; }
         public IBattleSteps Steps { get; set; }
 
+        /// <summary>The fight is over, and this player reads the result or learns a talent.</summary>
+        public bool IsOver { get; set; }
+
+        /// <summary>Played by a pilot: the experience does not go into the save of this computer.</summary>
+        public bool IsTest { get; set; }
+
         /// <summary>The fight is over and a player wants to go on.</summary>
         public event System.Action Finished;
 

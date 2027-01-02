@@ -18,6 +18,8 @@ namespace ConceptGames.FourMages.Online
 
         [SerializeField, Tooltip("Players can choose between the classes only when the warrior is ready.")]
         private bool hasWarrior;
+        [SerializeField, Tooltip("What the levels of the players cost and give, the same as in the dungeon.")]
+        private ProgressConfig progress;
 
         [Header("Scenes")]
         [SerializeField] private string lobbyScene = "Lobby";
@@ -31,6 +33,7 @@ namespace ConceptGames.FourMages.Online
         public string EnvironmentName => environmentName;
         public float ConnectSeconds => connectSeconds;
         public bool HasWarrior => hasWarrior;
+        public ProgressConfig Progress => progress;
         public ushort DirectPort => directPort;
         public string LobbyScene => lobbyScene;
         public string DungeonScene => dungeonScene;

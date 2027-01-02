@@ -19,21 +19,24 @@ namespace ConceptGames.FourMages.Online
         private readonly ulong hostId;
         private readonly PartySeat[] seats = new PartySeat[Battle.PartySize];
         private readonly HeroClass[] heroes = new HeroClass[Battle.PartySize];
+        private HeroProgress[] progress = new HeroProgress[Battle.PartySize];
         private PartyRun run;
         private HostSteps hostSteps;
         private GuestSteps guestSteps;
         private int seed;
 
-        public PartyRoom(IPartyLink link, ulong ownId, ulong hostId, string name, HeroClass hero)
+        public PartyRoom(IPartyLink link, ulong ownId, ulong hostId, string name, HeroClass hero,
+            HeroProgress ownProgress = default)
         {
             this.link = link;
             this.ownId = ownId;
             this.hostId = hostId;
             OwnName = Tidy(name);
             OwnHero = hero;
+            OwnProgress = ownProgress.Clamped(hero);
             if (IsHost)
             {
-                seats[0] = new PartySeat { Player = ownId, Name = OwnName, Hero = hero };
+                seats[0] = new PartySeat { Player = ownId, Name = OwnName, Hero = hero, Progress = OwnProgress };
             }
             link.Received += OnReceived;
         }
@@ -50,6 +53,7 @@ namespace ConceptGames.FourMages.Online
         public bool IsHost => ownId == hostId;
         public string OwnName { get; private set; }
         public HeroClass OwnHero { get; private set; }
+        public HeroProgress OwnProgress { get; private set; }
 
         /// <summary>-1 until the host has given this player a place.</summary>
         public int OwnSlot => Array.FindIndex(seats, seat => seat.Player == ownId);
@@ -70,14 +74,14 @@ namespace ConceptGames.FourMages.Online
         }
 
         /// <summary>Host only. False: every place is taken by a person.</summary>
-        public bool TryArrive(ulong player, string name, HeroClass hero)
+        public bool TryArrive(ulong player, string name, HeroClass hero, HeroProgress theirs = default)
         {
             int slot = Array.FindIndex(seats, seat => seat.Player == null);
             if (slot < 0)
             {
                 return false;
             }
-            seats[slot] = new PartySeat { Player = player, Name = Tidy(name), Hero = hero };
+            seats[slot] = new PartySeat { Player = player, Name = Tidy(name), Hero = hero, Progress = theirs.Clamped(hero) };
             // Who listens to Changed may begin a run at once, and that run takes the newcomer along by itself
             bool comesInLater = IsRunning;
             if (comesInLater)
@@ -110,14 +114,16 @@ namespace ConceptGames.FourMages.Online
             TellEverybody();
         }
 
-        public void Choose(string name, HeroClass hero)
+        public void Choose(string name, HeroClass hero, HeroProgress ownProgress = default)
         {
             OwnName = Tidy(name);
             OwnHero = hero;
+            OwnProgress = ownProgress.Clamped(hero);
             if (IsHost)
             {
                 seats[0].Name = OwnName;
                 seats[0].Hero = hero;
+                seats[0].Progress = OwnProgress;
                 TellEverybody();
                 return;
             }
@@ -139,7 +145,9 @@ namespace ConceptGames.FourMages.Online
                     hostSteps.Seat(i, player);
                 }
             }
-            run = new PartyRun(seed, 0, Names(), (HeroClass[])heroes.Clone(), hostSteps);
+            progress = HeroProgress.FillParty(
+                Array.ConvertAll(seats, seat => seat.Progress), Array.ConvertAll(seats, seat => seat.Player.HasValue), heroes);
+            run = new PartyRun(seed, 0, Names(), (HeroClass[])heroes.Clone(), hostSteps, (HeroProgress[])progress.Clone());
             ToGuests(PartyMessage.Start, StartMessage());
             RunBegan?.Invoke(run);
         }
@@ -193,7 +201,11 @@ namespace ConceptGames.FourMages.Online
                     break;
                 case PartyMessage.BackToLobby:
                     IsRunning = false;
-                    EndRun();
+                    // Whoever still reads the result or chooses a talent goes back by themselves
+                    if (run is { IsOver: false })
+                    {
+                        EndRun();
+                    }
                     Changed?.Invoke();
                     break;
             }
@@ -205,11 +217,12 @@ namespace ConceptGames.FourMages.Online
             seed = reader.ReadInt32();
             for (int i = 0; i < heroes.Length; i++)
             {
-                heroes[i] = (HeroClass)reader.ReadByte();
+                heroes[i] = HeroOf(reader.ReadByte());
+                progress[i] = ReadProgress(reader, heroes[i]);
             }
             IsRunning = true;
             guestSteps = new GuestSteps(link, seed, hostId);
-            run = new PartyRun(seed, OwnSlot, Names(), (HeroClass[])heroes.Clone(), guestSteps);
+            run = new PartyRun(seed, OwnSlot, Names(), (HeroClass[])heroes.Clone(), guestSteps, (HeroProgress[])progress.Clone());
             RunBegan?.Invoke(run);
         }
 
@@ -218,9 +231,10 @@ namespace ConceptGames.FourMages.Online
             return MessageOf(writer =>
             {
                 writer.Write(seed);
-                foreach (HeroClass hero in heroes)
+                for (int i = 0; i < heroes.Length; i++)
                 {
-                    writer.Write((byte)hero);
+                    writer.Write((byte)heroes[i]);
+                    WriteProgress(writer, progress[i]);
                 }
             });
         }
@@ -233,6 +247,7 @@ namespace ConceptGames.FourMages.Online
                 return;
             }
             seats[slot].Hero = HeroOf(reader.ReadByte());
+            seats[slot].Progress = ReadProgress(reader, seats[slot].Hero);
             seats[slot].Name = Tidy(reader.ReadString());
             TellEverybody();
         }
@@ -240,6 +255,7 @@ namespace ConceptGames.FourMages.Online
         private void WriteChoice(BinaryWriter writer)
         {
             writer.Write((byte)OwnHero);
+            WriteProgress(writer, OwnProgress);
             writer.Write(OwnName);
         }
 
@@ -260,6 +276,7 @@ namespace ConceptGames.FourMages.Online
                     writer.Write(player);
                     writer.Write(seat.Name);
                     writer.Write((byte)seat.Hero);
+                    WriteProgress(writer, seat.Progress);
                 }
             }
         }
@@ -269,16 +286,35 @@ namespace ConceptGames.FourMages.Online
             IsRunning = reader.ReadBoolean();
             for (int i = 0; i < seats.Length; i++)
             {
-                seats[i] = reader.ReadByte() == Computer ? default : new PartySeat
-                {
-                    Player = reader.ReadUInt64(), Name = Tidy(reader.ReadString()), Hero = HeroOf(reader.ReadByte())
-                };
+                seats[i] = reader.ReadByte() == Computer ? default : ReadPerson(reader);
                 if (run != null && run.Names[i] != seats[i].Name)
                 {
                     run.Rename(i, seats[i].Name);
                 }
             }
             Changed?.Invoke();
+        }
+
+        private static PartySeat ReadPerson(BinaryReader reader)
+        {
+            var seat = new PartySeat
+            {
+                Player = reader.ReadUInt64(), Name = Tidy(reader.ReadString()), Hero = HeroOf(reader.ReadByte())
+            };
+            seat.Progress = ReadProgress(reader, seat.Hero);
+            return seat;
+        }
+
+        private static void WriteProgress(BinaryWriter writer, HeroProgress progress)
+        {
+            writer.Write((byte)progress.Level);
+            writer.Write(progress.Talents);
+        }
+
+        /// <summary>From another computer, so never more than the game allows.</summary>
+        private static HeroProgress ReadProgress(BinaryReader reader, HeroClass hero)
+        {
+            return new HeroProgress(reader.ReadByte(), reader.ReadInt32()).Clamped(hero);
         }
 
         private void ToGuests(PartyMessage about, byte[] message)
@@ -294,7 +330,7 @@ namespace ConceptGames.FourMages.Online
 
         private string[] Names() => Array.ConvertAll(seats, seat => seat.Name);
 
-        private static HeroClass HeroOf(byte number) => number == (byte)HeroClass.Warrior ? HeroClass.Warrior : HeroClass.Mage;
+        internal static HeroClass HeroOf(byte number) => number == (byte)HeroClass.Warrior ? HeroClass.Warrior : HeroClass.Mage;
 
         /// <summary>A name from another computer is shown on this one, so it may not be long or hold tags.</summary>
         public static string Tidy(string name)

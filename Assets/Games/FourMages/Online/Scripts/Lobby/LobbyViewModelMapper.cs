@@ -26,7 +26,8 @@ namespace ConceptGames.FourMages.Online
             string name = string.IsNullOrEmpty(seat.Name) ? texts.NamelessPlayer : seat.Name;
             return new LobbySeatViewModel(
                 !seat.Player.HasValue ? texts.Computer : isOwn ? string.Format(texts.You, name) : name,
-                texts.NameOf(seat.Hero), seat.Hero, seat.Player.HasValue, isOwn);
+                seat.Player.HasValue ? string.Format(texts.HeroLevel, texts.NameOf(seat.Hero), seat.Progress.Level) : texts.NameOf(seat.Hero),
+                seat.Hero, seat.Player.HasValue, isOwn);
         }
     }
 }

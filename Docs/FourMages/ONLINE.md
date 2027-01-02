@@ -26,6 +26,7 @@ Break one of these and the computers drift apart. The checksum repairs it, but p
 - No `Time`, no `UnityEngine.Random` and no static state in rules. Use the seconds that `Tick` gives and the random of the fight.
 - No loop over a `Dictionary` or `HashSet` in rules: the order is not the same everywhere.
 - A player changes the fight through `MageCommand` and nothing else. A new field also goes into `CommandCodec`; a test fails when you forget.
+- Level and talents travel with the class of a player. The host fills in the whole party at the start of a run, and that stays as it is until the end. Rules never read the save of this computer.
 - Views, HUD, sound and debug buttons look at the fight and never change it.
 
 ## Make a build that can go online
@@ -39,4 +40,4 @@ FourMages.exe -fmHost -fmStart 2 -fmPlay -fmSilent
 FourMages.exe -fmJoin -fmProfile b -fmPlay -fmSilent
 ```
 
-`-fmHost` and `-fmJoin` need no internet. `-fmPlay` lets a pilot play, `-fmLag 80` makes each message 80 to 120 milliseconds late and loses one in twenty. All options are in `OnlineFlags.cs`.
+`-fmHost` and `-fmJoin` need no internet. `-fmPlay` lets a pilot play and saves no experience, `-fmLevel 3` sets the level, `-fmLag 80` makes each message 80 to 120 milliseconds late and loses one in twenty. All options are in `OnlineFlags.cs`.

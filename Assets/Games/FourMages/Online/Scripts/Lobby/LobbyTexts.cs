@@ -34,6 +34,8 @@ namespace ConceptGames.FourMages.Online
         [SerializeField] private string computer = "Computer";
         [SerializeField, Tooltip("In the order of HeroClass.")] private string[] heroes = { "Mage", "Warrior" };
 
+        [SerializeField, Tooltip("{0} is the class, {1} the level.")] private string heroLevel = "{0}, level {1}";
+
         [Header("When it does not work")]
         [SerializeField] private FaultText[] faults =
         {
@@ -70,6 +72,8 @@ namespace ConceptGames.FourMages.Online
         public string Leave => leave;
         public string You => you;
         public string Computer => computer;
+
+        public string HeroLevel => heroLevel;
 
         public string NameOf(HeroClass hero) => heroes[(int)hero];
 

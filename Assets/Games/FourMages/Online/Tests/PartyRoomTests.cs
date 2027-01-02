@@ -67,6 +67,38 @@ namespace ConceptGames.FourMages.Online.Tests
         }
 
         [Test]
+        public void BeginRun_DifferentLevels_AreTheSameOnBothSides()
+        {
+            PartyRun atHost = null;
+            PartyRun atGuest = null;
+            host.RunBegan += run => atHost = run;
+            guest.RunBegan += run => atGuest = run;
+            host.Choose("Jo", HeroClass.Mage, new HeroProgress(2, 1 << (int)Talent.LongMarks));
+            guest.Choose("Robin", HeroClass.Warrior, new HeroProgress(99, ~0));
+            Wait();
+            host.BeginRun(42);
+            Wait();
+            CollectionAssert.AreEqual(atHost.Progress, atGuest.Progress);
+            Assert.AreEqual(HeroProgress.MostLevels, atHost.Progress[1].Level, "Never more than there is");
+            Assert.IsTrue(atGuest.Progress[0].Has(Talent.LongMarks));
+            Assert.AreEqual(2, atGuest.Progress[3].Level, "The computer gets the lowest level of the players");
+        }
+
+        [Test]
+        public void Arrive_DuringARun_PlaysWithWhatTheRunBeganWith()
+        {
+            PartyRun atHost = null;
+            host.RunBegan += run => atHost = run;
+            host.BeginRun(42);
+            using var late = new PartyRoom(connection.Connect(Sam), Sam, Host, "Sam", HeroClass.Mage, new HeroProgress(4, 0));
+            PartyRun atLate = null;
+            late.RunBegan += run => atLate = run;
+            host.TryArrive(Sam, "Sam", HeroClass.Mage, late.OwnProgress);
+            Wait();
+            CollectionAssert.AreEqual(atHost.Progress, atLate.Progress);
+        }
+
+        [Test]
         public void Arrive_DuringARun_GoesStraightIntoTheDungeon()
         {
             host.BeginRun(42);
@@ -119,6 +151,27 @@ namespace ConceptGames.FourMages.Online.Tests
             Wait();
             Assert.IsTrue(isBack);
             Assert.IsFalse(guest.IsRunning);
+        }
+
+        [Test]
+        public void EndRun_HostWhileTheGuestReadsTheResult_LetsTheGuestFinish()
+        {
+            PartyRun atGuest = null;
+            int timesBack = 0;
+            guest.RunBegan += run => atGuest = run;
+            guest.RunEnded += () => timesBack++;
+            host.BeginRun(1);
+            Wait();
+            atGuest.IsOver = true;
+            host.EndRun();
+            Wait();
+            Assert.AreEqual(0, timesBack);
+            Assert.IsFalse(guest.IsRunning);
+            guest.EndRun();
+            Assert.AreEqual(1, timesBack);
+            host.BeginRun(2);
+            Wait();
+            Assert.AreEqual(2, atGuest.Seed);
         }
 
         [Test]

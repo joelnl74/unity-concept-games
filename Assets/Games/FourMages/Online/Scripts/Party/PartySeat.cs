@@ -7,5 +7,8 @@ namespace ConceptGames.FourMages.Online
         public ulong? Player;
         public string Name;
         public HeroClass Hero;
+
+        /// <summary>Level and talents of this player with this class.</summary>
+        public HeroProgress Progress;
     }
 }
