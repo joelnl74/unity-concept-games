@@ -74,6 +74,8 @@ BONES = ['''
 ........####......''']
 FIRE = ((255, 240, 176, 255), (255, 184, 69, 255), (226, 104, 31, 255), (150, 46, 28, 255))
 SPARKS = [[(8, 6, 0), (8, 7, 0), (7, 8, 1), (7, 9, 2)], [(8, 6, 0), (7, 7, 1), (7, 8, 2), (6, 9, 3)], [(8, 6, 0), (8, 7, 1), (7, 8, 2)], [(7, 6, 1), (8, 7, 1), (8, 8, 2), (9, 9, 3)], [(8, 7, 1), (8, 8, 2)], [(7, 7, 1), (8, 8, 3)], [(8, 7, 2)], [(8, 7, 3)]]
+VIOLET = ((250, 240, 255, 255), (190, 140, 255, 255), (112, 62, 190, 255)); WHITE = ((255, 255, 255, 255), (255, 255, 255, 210), (255, 255, 255, 140))
+BOLTS = [[(9, 5, 1), (8, 6, 0), (7, 7, 0), (8, 8, 0), (7, 9, 1), (6, 10, 2)], [(6, 6, 1), (7, 7, 0), (8, 7, 0), (9, 8, 1)], [(7, 5, 2), (7, 6, 1), (8, 7, 0), (7, 8, 0), (8, 9, 1)], [(8, 7, 0), (7, 8, 1)], [(9, 6, 1), (8, 7, 0), (7, 7, 1), (6, 8, 2)], [(7, 6, 1), (8, 7, 1), (8, 8, 2)], [(8, 7, 1), (7, 8, 2)], [(8, 8, 2)]]
 def bones():
     o = Image.new('RGBA', (96, 48)); p = o.load()
     for k, t in enumerate(BONES):
@@ -100,4 +102,8 @@ if __name__ == '__main__':
     for i, t in enumerate(SPARKS):  # fire: a bright head with a cooling tail, no squares
         im.paste((0, 0, 0, 0), (i*16, 0, i*16+16, 16))
         for x, y, c in t: im.putpixel((i*16+x, y), FIRE[c])
+    for i, t in enumerate(BOLTS):  # lightning and white glints: short broken strokes, no plus signs
+        for row, pal in ((2, VIOLET), (7, WHITE)):
+            im.paste((0, 0, 0, 0), (i*16, row*16, i*16+16, row*16+16))
+            for x, y, c in t: im.putpixel((i*16+x, row*16+y), pal[c])
     im.save(sys.argv[2]+'/Particles.png'); bones().save(sys.argv[2]+'/BoneDrop.png')

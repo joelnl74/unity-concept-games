@@ -127,7 +127,7 @@ for v in range(ground.height):
     for u in range(ground.width):
         e = deep[u, v]
         if 4 <= e < DEEP and (u//T, v//T) in top:
-            k = .2+.8*max(0, (e-16)/(DEEP-16)); k = min(1, math.floor(k*9+BAYER[v % 4*4+u % 4]/16)/9+.06); g_[u, v] = mix(tuple(int(z) for z in nave(u, v)), k)+(255,)
+            k = .42+.58*max(0, (e-16)/(DEEP-16)); k = min(1, math.floor(k*9+BAYER[v % 4*4+u % 4]/16)/9+.06); g_[u, v] = mix(tuple(int(z) for z in nave(u, v)), k)+(255,)
             if e == 4: g_[u, v] = mix(S.RGB[1], .3)+(255,)
 for cx, cy in L.get('bells', ()): cx, cy = int((cx+PX)*T), int((cy+PY)*T); bell(cx, cy)
 # --- floors
