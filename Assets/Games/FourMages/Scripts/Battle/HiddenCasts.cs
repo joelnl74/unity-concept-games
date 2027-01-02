@@ -61,8 +61,9 @@ namespace ConceptGames.FourMages
             {
                 float distance = spell.Roam.followsMage ? 0f
                     : spell.Roam.speed > 0f ? StartMetres : SpellField.DistanceOf(spell, caster.AimPoint - caster.Position);
+                float radius = arms > 1 ? spell.AroundRadius : spell.Radius;
                 Vector2 place = caster.Position + direction * arena.SpellReachOf(caster.Position, direction, distance);
-                Put(caster, spell, place, direction * spell.Roam.speed, spell.Radius, power);
+                Put(caster, spell, place, direction * spell.Roam.speed, radius, power);
             }
         }
 

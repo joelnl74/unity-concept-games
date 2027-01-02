@@ -17,6 +17,8 @@ namespace ConceptGames.FourMages
 
         public bool IsShown => remainingSeconds > 0f;
 
+        public void SetSortingOrder(int order) => shape.sortingOrder = order;
+
         /// <summary>Grows a little to its full size while it fades.</summary>
         public void ShowDisc(Vector2 centre, float radius, Color tint, float seconds)
         {

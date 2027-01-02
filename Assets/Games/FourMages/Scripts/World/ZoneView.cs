@@ -48,9 +48,10 @@ namespace ConceptGames.FourMages
                 ShowCircle(zone, look, left);
                 return;
             }
-            picture.sprite = look.PictureOf(zone.Kind).Pick(zone.Radius * 2f).Loop(Time.time, FramesPerSecond);
+            picture.sprite = look.PictureOf(zone).Pick(zone.Radius * 2f).Loop(Time.time, FramesPerSecond);
             Color shown = look.OfZone(zone.Kind);
-            shown.a *= shownStrength;
+            // What stands up hides figures, so it also gets fainter while it goes out
+            shown.a *= isUpright ? left : shownStrength;
             picture.color = shown;
             picture.transform.localScale = Vector3.one * (Mathf.Ceil(share * ShrinkSteps) / ShrinkSteps);
             ZoneEffects zoneEffects = effects.Of(zone.Kind);

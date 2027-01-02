@@ -52,7 +52,7 @@ Red on the floor always means an attack that is about to land. A fallen hero get
 
 ## Mages: finish each other's spells
 
-1. **Type.** Press one, two or three elements, then cast. There are 22 plain spells, and 18 secret ones that players find by themselves. The game names a spell only after you have made it; **Menu, Your spells** lists what you found. Developers have [every press](HIDDEN_SPELLS.md).
+1. **Type.** Press one, two or three elements, then cast. There are 22 plain spells, and 18 secret ones that players find by themselves. The game names a spell only after you have made it; **Menu, Your spells** lists what you found, with empty places for the rest. Developers have [every press](HIDDEN_SPELLS.md).
 2. **Mark.** An element leaves a mark on every enemy it hits, for five seconds. The ring has the colour of the mage who made it, the shape shows the element.
 3. **Finish.** Hit a mark with a different element and the two together set off the spell of that pair. When the mark is a friend's, the spell is more than twice as strong and wider, and the screen shows who set it up and who finished it. A mixed spell that you make all by yourself does less than half its damage.
 

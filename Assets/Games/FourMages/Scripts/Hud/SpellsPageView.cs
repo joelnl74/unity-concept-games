@@ -12,6 +12,7 @@ namespace ConceptGames.FourMages
         private const string NameClass = "spell__name";
         private const string ShapeClass = "spell__shape";
         private const string ThenClass = "spell__then";
+        private const string EmptyClass = "spell__empty";
 
         private readonly HudTexts texts;
         private readonly SpellBook spells;
@@ -45,6 +46,11 @@ namespace ConceptGames.FourMages
             {
                 list.Add(MakeRow(row));
             }
+            // After the found ones: a gap between two names would tell what belongs there
+            for (int i = 0; i < viewModel.EmptyCount; i++)
+            {
+                list.Add(MakeEmptyPlace());
+            }
             root.RemoveFromClassList(HiddenClass);
         }
 
@@ -65,6 +71,14 @@ namespace ConceptGames.FourMages
                 }
                 AddShapes(made, row.Casts[i]);
             }
+            return made;
+        }
+
+        private VisualElement MakeEmptyPlace()
+        {
+            var made = new VisualElement();
+            made.AddToClassList(RowClass);
+            AddLabel(made, texts.SpellsEmpty, EmptyClass);
             return made;
         }
 

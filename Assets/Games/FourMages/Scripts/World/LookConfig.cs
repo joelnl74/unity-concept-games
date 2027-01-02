@@ -156,7 +156,15 @@ namespace ConceptGames.FourMages
 
         public SpriteStrip SealOf(float radius) => seals.Pick(radius * 2f);
 
-        public SizedStrips PictureOf(ZoneKind zone) => SecretLooks.Has(zone) ? secrets.Of(zone).Pictures : zonePictures[(int)zone - 1];
+        public SizedStrips PictureOf(in SpellZone zone)
+        {
+            if (SecretLooks.Has(zone.Kind))
+            {
+                return secrets.Of(zone.Kind).Pictures;
+            }
+            bool hasOwn = HiddenRecipes.IsSecret(zone.Spell) && !secrets.Of(zone.Spell).Floor.IsEmpty;
+            return hasOwn ? secrets.Of(zone.Spell).Floor : zonePictures[(int)zone.Kind - 1];
+        }
 
         public Color OfZone(ZoneKind zone) => SecretLooks.Has(zone) ? secrets.Of(zone).Tint : zones[(int)zone - 1];
 

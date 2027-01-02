@@ -17,10 +17,13 @@ namespace ConceptGames.FourMages
         private SpriteStrip target;
         [SerializeField, Tooltip("Drawn flat on the floor: lies under everybody.")]
         private bool isFlat;
+        [SerializeField, Tooltip("What it leaves on the floor, when that is a kind that other spells leave too. Empty: looks like theirs.")]
+        private SizedStrips floor;
 
         public SpriteStrip Fall => fall;
         public SpriteStrip Target => target;
         public bool IsFlat => isFlat;
+        public SizedStrips Floor => floor;
 
         /// <param name="hit">From 0.</param>
         public SizedStrips At(int hit) => hit > 0 && !laterHits.IsEmpty ? laterHits : landing;

@@ -1,5 +1,5 @@
 // Shows every hidden spell with the keys on screen, and writes a film: one picture per frame and the sound, to ../shots/hidden/<part>.
-// Open Assets/Games/FourMages/FourMages.unity, play, and run one part at a time: HiddenSpells.Part1 to Part7, or Look for single pictures.
+// Open Assets/Games/FourMages/FourMages.unity (the yard) or NorthWalk.unity (the dungeon), play, and run one part at a time: HiddenSpells.Part1 to Part7, or Look for single pictures.
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Threading.Tasks; using ConceptGames.FourMages; using UnityEngine; using UnityEngine.InputSystem; using UnityEngine.InputSystem.LowLevel; using UnityEngine.UIElements; using MouseButton = UnityEngine.InputSystem.LowLevel.MouseButton;
 public static class HiddenSpells
 {
@@ -16,7 +16,7 @@ public static class HiddenSpells
         new("Railstone, around", "RFR<", 'r', 1.8f, "the other button casts around you"), new("Faultline, around", "FRF<", 'r', 2f, "four lines at once"), new("Mudslide, around", "EFE<", 'r', 3f, "four slides at once"), new("Fire whirl, around", "QRQ<", 'r', 4f, "three whirls at once") };
     static readonly Dictionary<char, (Key key, string pad, string element)> Keys = new() { { 'Q', (Key.Q, "A", "Fire") }, { 'E', (Key.E, "B", "Water") }, { 'R', (Key.R, "X", "Storm") }, { 'F', (Key.F, "Y", "Earth") } };
     static readonly Color[] Colours = { new(1, .48f, .2f), new(.35f, .68f, 1), new(.72f, .52f, 1), new(.72f, .6f, .45f) };
-    static readonly Vector2 Home = new(-3.5f, -2);
+    static Vector2 Home = new(-3.5f, -2), Friends = new(-22, -12.5f);
     static FourMagesGame game; static Battle b; static RenderTexture cam, ui, mix; static Texture2D tex, tex2; static string dir; static int n; static bool films; static Keyboard k; static Mouse m; static Vector2 aim; static readonly List<Key> down = new(); static MouseButton? click; static VisualElement bar; static Label title, text; static VisualElement row, padRow; static readonly List<VisualElement> caps = new();
     static void Setup(string part)
     {
@@ -49,7 +49,7 @@ public static class HiddenSpells
     static async Task Frame()
     {
         await Awaitable.NextFrameAsync(); var ks = new KeyboardState(); foreach (Key key in down) ks.Press(key); InputSystem.QueueStateEvent(k, ks); var ms = new MouseState { position = (Vector2)Camera.main.WorldToScreenPoint(aim) }; if (click.HasValue) ms = ms.WithButton(click.Value); InputSystem.QueueStateEvent(m, ms);
-        for (int i = 1; i < 4; i++) { b.Mages[i].Place(new Vector2(-22 + i, -12.5f)); b.Mages[i].Heal(1); } b.Mages[0].Heal(1); if (films) Capture();
+        for (int i = 1; i < 4; i++) { b.Mages[i].Place(Friends + Vector2.right * i); b.Mages[i].Heal(1); } b.Mages[0].Heal(1); if (films) Capture();
     }
     // Aims at the middle of the group, as a player does
     static void Aim(char crowd) { if (crowd != 'c') return; Vector2 sum = Vector2.zero; int count = 0; foreach (var e in b.Crowd.Enemies) if (e.IsAlive && e.Kind != EnemyKind.Dummy) { sum += e.Position; count++; } if (count > 0) aim = sum / count; }
@@ -84,11 +84,18 @@ public static class HiddenSpells
         }
         if (s.Title == "Storm mantle") down.Add(Key.D); await Frames(s.After); down.Clear(); Seen += " " + s.Title + " left " + b.Crowd.SkeletonCount + ";";
     }
+    // On a floor of the dungeon (open NorthWalk.unity instead): the widest room, after its own fight is over
+    static async Task Clear()
+    {
+        if (b.Arena.Grid == null) return; Home = new(17, -9); Friends = b.Mages[1].Position; films = false; Time.timeScale = 4;
+        for (int i = 0; i < 150 || b.Floor.Remaining > 0 || b.Floor.Boons.IsOpen; i++) { b.Mages[0].Place(Home); b.Crowd.BeatAll(); b.Floor.StopFight(); if (b.Floor.Boons.IsOpen) b.Floor.Boons.TryTake(0, out _); await Frame(); }
+        Time.timeScale = 1;
+    }
     static string Seen; static bool filming;
     static async Task<string> Film(int first, int count)
     {
         Setup("p" + first.ToString("00")); MakeBar(); Seen = ""; filming = true; int errors = 0; string message = ""; Application.LogCallback log = (t, s, kind) => { if (kind == LogType.Exception || kind == LogType.Error) { if (errors++ == 0) message = t + s.Split('\n')[0]; } }; Application.logMessageReceived += log; Time.captureFramerate = 30; AudioRenderer.Start(); UnityEditor.EditorUtility.audioMasterMute = false;
-        try { foreach (Show s in Shows.Skip(first).Take(count)) await Play(s); }
+        try { await Clear(); foreach (Show s in Shows.Skip(first).Take(count)) await Play(s); }
         finally { films = false; Time.captureFramerate = 0; Time.timeScale = 1; AudioRenderer.Stop(); UnityEditor.EditorUtility.audioMasterMute = true; Application.logMessageReceived -= log; }
         return $"{n} frames, rate {AudioSettings.outputSampleRate}, errors {errors} {message}{Seen}";
     }

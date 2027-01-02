@@ -71,6 +71,16 @@
     margin: 0 4px;
 }
 
+.spell__empty {
+    width: 180px;
+    height: 36px;
+    font-size: 24px;
+    color: rgb(110, 106, 134);
+    background-color: rgba(255, 255, 255, 0.05);
+    -unity-text-align: middle-center;
+    padding: 0;
+}
+
 .spells__panel .spells__back {
     margin-top: 24px;
     padding: 10px 36px;

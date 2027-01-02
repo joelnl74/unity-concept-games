@@ -49,6 +49,12 @@ namespace ConceptGames.FourMages
         private const float ShotSeconds = 0.35f;
         private const float ShotGlowWidth = 0.5f;
         private const float ShotCoreWidth = 0.1875f;
+        private const float ShotGap = 0.6f;
+        private const int ShotPieces = 8;
+        /// <summary>The order of pictures that lie on the floor.</summary>
+        private const int UnderFigures = -11;
+        private const int BeamCount = ShotPieces * 2 * 6;
+        private const float PixelsPerMetre = 16f;
         private const float GuardRingRadius = 1.2f;
         private const int FallCount = 96;
         private const int PartsOfHuge = 6;
@@ -100,6 +106,7 @@ namespace ConceptGames.FourMages
         private int nextRing;
         private ShapePool lines;
         private ShapePool cores;
+        private ShapePool beams;
 
         public void Init(Battle shownBattle, LookConfig lookConfig, int slot)
         {
@@ -120,6 +127,7 @@ namespace ConceptGames.FourMages
             seals = new StripPlayer(sealPrefab, transform, SealCount);
             lines = new ShapePool(linePrefab, transform, LineCount);
             cores = new ShapePool(corePrefab, transform, LineCount);
+            beams = new ShapePool(corePrefab, transform, BeamCount, UnderFigures);
         }
 
         /// <summary>Called after every step of the fight, because the events of a step are gone after the next one.</summary>
@@ -156,6 +164,7 @@ namespace ConceptGames.FourMages
             falls.Tick(deltaSeconds);
             lines.Tick(deltaSeconds);
             cores.Tick(deltaSeconds);
+            beams.Tick(deltaSeconds);
             seals.Tick(deltaSeconds);
             foreach (FadingRing ring in rings)
             {
@@ -183,7 +192,8 @@ namespace ConceptGames.FourMages
                     PlayShot(happened);
                     break;
                 case BattleEventKind.Reaction:
-                    ShowRing(happened.To, happened.Radius, look.OfPlayer(happened.Slot), look.ComboSeconds);
+                    // Gone with the hit, or it looks like an area that still does something
+                    ShowRing(happened.To, happened.Radius, look.OfPlayer(happened.Slot), look.BurstSeconds);
                     break;
                 case BattleEventKind.ThreatLanded:
                     PlayThreat(happened);
@@ -457,11 +467,23 @@ namespace ConceptGames.FourMages
         private void PlayShot(in BattleEvent shot)
         {
             float strength = StrengthOf(shot.Slot);
-            lines.Take().ShowLine(shot.From, shot.To, ShotGlowWidth, Faded(look.OfElement(Element.Storm), strength), ShotSeconds);
-            cores.Take().ShowLine(shot.From, shot.To, ShotCoreWidth, Faded(Color.white, strength), ShotSeconds);
-            PlayBolt(shot.From, shot.To, strength);
+            Color glow = Faded(look.OfElement(Element.Storm), strength);
+            Color heart = Faded(Color.white, strength);
+            Vector2 start = Vector2.MoveTowards(shot.From, shot.To, ShotGap);
+            for (int i = 0; i < ShotPieces; i++)
+            {
+                // From one pixel beside the mage to its full width at the stone
+                float share = (i + 1f) / ShotPieces;
+                Vector2 from = Vector2.Lerp(start, shot.To, (float)i / ShotPieces);
+                Vector2 to = Vector2.Lerp(start, shot.To, share);
+                beams.Take().ShowLine(from, to, WholePixels(ShotGlowWidth * share), glow, ShotSeconds);
+                beams.Take().ShowLine(from, to, WholePixels(ShotCoreWidth * share), heart, ShotSeconds);
+            }
+            PlayBolt(start, shot.To, strength);
             impacts.Play(look.ImpactOf(shot.Spell, 1f), shot.To, Faded(Color.white, strength), look.ImpactSeconds);
         }
+
+        private static float WholePixels(float metres) => Mathf.Max(1f, Mathf.Round(metres * PixelsPerMetre)) / PixelsPerMetre;
 
         /// <summary>A bolt is a row of short lines that bend left and right, with a white heart.</summary>
         private void PlayBolt(Vector2 from, Vector2 to, float strength)

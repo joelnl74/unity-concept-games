@@ -17,7 +17,7 @@ MonoBehaviour:
   kind: 23
   damage: 0
   radius: 2.2
-  aroundRadius: 2.4
+  aroundRadius: 1.5
   push: 0
   range: 1.5
   flightSpeed: 22

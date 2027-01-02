@@ -13,5 +13,8 @@ namespace ConceptGames.FourMages
 
         public IReadOnlyList<SpellRowViewModel> Rows { get; }
         public int Total { get; }
+
+        /// <summary>How many are still missing. Which ones is for the player to find out.</summary>
+        public int EmptyCount => Total - Rows.Count;
     }
 }

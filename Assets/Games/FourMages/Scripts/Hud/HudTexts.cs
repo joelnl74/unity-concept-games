@@ -87,6 +87,8 @@ namespace ConceptGames.FourMages
         private string spellsCount = "{0} of {1} found";
         [SerializeField, Tooltip("Between two casts onto the same place.")]
         private string spellsThen = "then";
+        [SerializeField, Tooltip("In the place of a spell that you have not found yet.")]
+        private string spellsEmpty = "?";
         [SerializeField] private string spellsBack = "Back";
 
         [Header("Team-up")]
@@ -121,6 +123,7 @@ namespace ConceptGames.FourMages
         public string SpellsTitle => spellsTitle;
         public string SpellsCount => spellsCount;
         public string SpellsThen => spellsThen;
+        public string SpellsEmpty => spellsEmpty;
         public string SpellsBack => spellsBack;
         public string TeamUpTitle => teamUpTitle;
         public string TeamUpReady => teamUpReady;

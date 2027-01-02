@@ -15,9 +15,9 @@ MonoBehaviour:
   id: spell.stonehail
   displayName: Hail of stones
   kind: 39
-  damage: 45
-  radius: 1.6
-  aroundRadius: 1.6
+  damage: 80
+  radius: 2
+  aroundRadius: 2
   push: 3
   range: 12
   flightSpeed: 22
@@ -37,8 +37,8 @@ MonoBehaviour:
   isLine: 0
   floorShare: 0.45
   repeat:
-    count: 14
-    seconds: 0.14
+    count: 7
+    seconds: 0.24
     growth: 0
     step: 0
     scatter: 4

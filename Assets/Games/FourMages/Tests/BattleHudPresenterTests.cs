@@ -89,6 +89,7 @@ namespace ConceptGames.FourMages.Tests
             found.TryAdd(SpellKind.Shatter);
             SpellsPageViewModel page = SpellsPageViewModelMapper.Map(found);
             Assert.AreEqual(5, page.Rows.Count);
+            Assert.AreEqual(FoundSpells.Total - 5, page.EmptyCount);
             SpellRowViewModel last = page.Rows[page.Rows.Count - 1];
             Assert.AreEqual(SpellKind.Shatter, last.Spell);
             Assert.AreEqual(3, last.Casts.Count);

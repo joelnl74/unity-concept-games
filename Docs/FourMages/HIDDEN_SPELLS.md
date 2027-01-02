@@ -2,7 +2,7 @@
 
 **For developers. Players are not told: the game shows nothing of this before they find it.** Films of every spell come from `tools/HiddenSpells.cs`.
 
-Twelve secret spells are typed, six come from the floor. Together with the 22 plain ones a mage has 40 spells, and the screen names none of them before you have made it once: a key shows `?`, and a secret spell looks like the strong version of its two elements. The first time, the game shows the name and how many you have found. **Menu, Your spells** lists what you found and how you typed it. That is saved on this computer and only changes the screen: in the fight everybody can cast everything from the start, so it is the same for everybody online.
+Twelve secret spells are typed, six come from the floor. Together with the 22 plain ones a mage has 40 spells, and the screen names none of them before you have made it once: a key shows `?`, and a secret spell looks like the strong version of its two elements. The first time, the game shows the name and how many you have found. **Menu, Your spells** lists what you found and how you typed it, with an empty place for every spell that is still missing. The empty places come last and say nothing about what belongs there. That is saved on this computer and only changes the screen: in the fight everybody can cast everything from the start, so it is the same for everybody online.
 
 ## Buttons
 
