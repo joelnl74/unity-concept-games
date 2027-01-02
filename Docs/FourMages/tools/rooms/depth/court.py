@@ -1,8 +1,9 @@
 """Depth for the Bell court: higher back wall, side walls of blocks, arches under the edges, shadows. Writes ground_new.png (holes where the sky shows) and the things in front as parts/*.png."""
-import numpy as np, os, json
+import numpy as np, os, json, sys
 from PIL import Image, ImageFilter
 from stone import *
-G=np.array(Image.open('ground_before.png').convert('RGBA')); a=G.astype(float); H,W=a.shape[:2]; Y,X=np.mgrid[:H,:W]; void=np.array(Image.open('void.png').convert('L'))>0; void=np.array(Image.fromarray((void*255).astype('uint8')).filter(ImageFilter.MaxFilter(3)))>0
+FLOOR=sys.argv[1] if len(sys.argv)>1 else 'ground_before.png'       # the picture that persp.py wrote has its own sunken slabs
+G=np.array(Image.open(FLOOR).convert('RGBA')); a=G.astype(float); H,W=a.shape[:2]; Y,X=np.mgrid[:H,:W]; void=np.array(Image.open('void.png').convert('L'))>0; void=np.array(Image.fromarray((void*255).astype('uint8')).filter(ImageFilter.MaxFilter(3)))>0
 ok=np.zeros((H,W),bool); ok|=void; r=np.random.default_rng(8)
 ok[166:262,1678:1697]=True; ok[366:560,1198:1282]=True; ok[463:575,1679:1760]=True      # dark leftovers of the old layer, and the old bells
 ok&=(X>1060)&(Y<648)&~((X>1590)&(X<1704+np.array([2,9,5,13,8,16,11,18,14,20])[np.clip((Y-572)//9,0,9)])&(Y>=572))&((Y<166)|(X>1136)); ok[398:600,1136:1199]|=void[398:600,1136:1199]
@@ -73,7 +74,7 @@ fl=(X>1320)&(X<1660)&(Y>300)&(Y<540); ink=fl&(a0[...,0]>a0[...,2]*.98)&(a0[...,0
 up=np.zeros_like(ink); up[:-1]=ink[1:]; dn=np.zeros_like(ink); dn[1:]=ink[:-1]; a[...,:3][up&~ink&fl]*=.72; a[...,:3][dn&~ink&fl]*=1.16
 # a few slabs sank: dark at their upper left, lit at their lower right. Only near the walls, where the fight is not
 q=np.random.default_rng(4); gx0,gy0=1296,368
-for cx,cy in((1344,416),(1360,480),(1344,512),(1616,304),(1632,352),(1616,496),(1632,512),(1440,528),(1584,528),(1328,288),(1232,320),(1408,304)):
+for cx,cy in () if FLOOR!='ground_before.png' else ((1344,416),(1360,480),(1344,512),(1616,304),(1632,352),(1616,496),(1632,512),(1440,528),(1584,528),(1328,288),(1232,320),(1408,304)):
     x0,y0=cx,cy; R=(slice(y0+1,y0+15),slice(x0+1,x0+15)); a[R][...,:3]*=.93; a[y0+1:y0+2,x0+1:x0+15,:3]*=.66; a[y0+2:y0+15,x0+1:x0+2,:3]*=.74; a[y0+14,x0+2:x0+15,:3]*=1.35; a[y0+2:y0+15,x0+14,:3]*=1.22
 # 6. the floor strip below the lower wall is the back of the parapet
 def strip(x0,x1): put(a,(X>=x0)&(X<x1)&(Y>=560)&(Y<576),S[2]); 

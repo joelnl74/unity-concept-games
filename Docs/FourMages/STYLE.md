@@ -90,8 +90,11 @@ First measurements, 2 January 2027, each by two reviewers:
 | Six other rooms in playtest 14, average | 43 and 38 | not measured |
 | Bell court side by side, old and new, fourth round | 39 to 72, 36 to 70 | 77 to 75, 78 to 77 |
 | Water in the Sluice hall, old and the sample picture | 38 to 66, 42 to 68 | not measured |
+| Floor of the Bell court, straight and lying down, second round | 73 to 73, 72 to 73 | 73 to 75, 72 to 74 |
 
 Compare only numbers of the same round. Three earlier rounds were not accepted: depth won every time, but a wall in front hid feet and red edges, and readability lost up to 8 points. In all four rounds the new room got slightly fewer points for readability, in the last one 2 and 1, which the card counts as equal.
+
+The 100 points for depth have no line for the floor, so a floor gets a line of its own, 0 to 10: does it lie down as in the concept picture, or stand up like a map? The straight floor of the Bell court got 3 and 3, the one that lies down 7 and 7, and both reviewers chose the second. In the first round the two saw no more depth on the 100 points, so the floor did not pass; for the second round they were asked to take both together. The red warnings stay true circles on it: they look a little upright beside the oval, but their edges are as easy to follow.
 
 The boss room goes against one line of this page: behind its arches there is a pale sky, while the layer behind the rooms should have little contrast and sink into the dark. The exception holds for the Bell court only; another room gets it only if the reviewers want it.
 
