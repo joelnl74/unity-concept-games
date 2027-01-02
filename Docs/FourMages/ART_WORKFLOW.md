@@ -37,6 +37,7 @@ Everything is in `Art/FourMages`. Run from the repo root and copy the result to 
 | `sounds` | All sounds and music | `py Art/FourMages/sounds/build.py Assets/Games/FourMages/Audio` |
 | `rooms/lights` | No pictures: where each light, lantern, raven, ghost light, flag and piece of water stands, in metres from the middle of the room | |
 | `mages` | The four mages in Style A and their faces in the HUD | `py Art/FourMages/mages/build.py Assets/Games/FourMages/Art` |
+| `warrior` | The four warriors and the glow of their weapons, from the strips in `Art/WardStyleA/v2/warrior` on the art branch | `py Art/FourMages/warrior/build.py <folder with the strips> Assets/Games/FourMages/Art` |
 | `characters` | The marks. Everything else it makes is the old style | `py Art/FourMages/characters/scripts/build.py <output>` |
 | `figures` | The old figures, no longer in the game | `py Art/FourMages/figures/build.py <output> <folder with the current pictures>` |
 | `rooms` | The old rooms, no longer in the game | `py Art/FourMages/rooms/build.py <output> <folder with the current pictures>` |
