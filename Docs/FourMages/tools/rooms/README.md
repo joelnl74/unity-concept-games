@@ -12,4 +12,6 @@ copy this folder there as `env`, `tr3.py` next to it, and make the folders `env/
 6. In Unity: `Open.Go`, `PlaceWater.Go`, `PlaceLight.Go`. They replace their own objects and save the scene; nothing is built when the game starts.
 7. `Look.All` in Play mode pictures 14 places. Always open the scene from disk first (`Open.Go`), Unity keeps the old one.
 
+`pew_back.py <NorthWalk art folder>` draws the bench seen from behind, `pew_back.png`, from `pew.png`.
+
 `sheets.py` and `pairs.py` make blind sheets, old against new with the sides shuffled. A new version stays only when it wins with two reviewers.
