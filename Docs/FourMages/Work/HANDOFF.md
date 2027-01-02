@@ -22,18 +22,13 @@ One test version that the owner, the second tester and two computer friends play
 - Small fault, older than playtest 13: an archer turns away right after shooting, so the arrow leaves from its back.
 - New in playtest 14: everybody picks their own upgrade, one new upgrade per element, three ways of fighting in the same rooms, and a new mage gets the elements one by one (REWARDS, pull requests 11, 13, 14 and 15). The abbey rooms are redrawn with moving water and calmer walls behind them, and the boss has a dark crack instead of a flame (LOOK and MODELS, project-thread-look at 128c51bd). 314 tests pass; a full run as mage took 314 s, as warrior 254 s, both without a fall.
 - A test mage online without `-fmLevel 3` begins with fire only.
-<<<<<<< HEAD
-- Next: floor 1 of OBJECTS (every object gets a reason), then SIGNS. OBJECTS has `NorthWalk.unity`, the floor maps and the three `Ground.png` until it hands them back. FIGURES draws four figures once more.
-- Up to playtest 14 the lobby could not be used with a controller or on a Steam Deck. Playtest 15 repairs it, tried with a simulated controller only. The owner reported it on a real one and has not tried the repair yet.
-- Never tested: levels saved by an older build in playtest 10 to 14 (the code that saves them did not change), two homes, three or four people, a slow PC, the sound by ear, the difficulty with people.
-=======
 - New in playtest 15: the lobby works with only a controller. A on a field opens a letter picker (`LetterPickerView`, `TypedText`; the rows of letters are in `LobbyTexts`, all equally long because a controller skips a shorter row). Something is always selected (`LobbyView.KeepFocus`), and the D-pad works there (`PadMenu.Prepare`). 325 tests pass. Tested with a simulated controller at 1920 x 1080 and 1280 x 800, and online. **Not tested with a real controller or a Steam Deck.**
 - Test option `-fmPad`: `-fmRelayHost` and `-fmRelayJoin` then go through the lobby with a controller that does not exist (`PadPilot`). The guest types a name, tries a wrong code and then the right one.
 - Trap: a test game saves its name and class on the PC, also with `-fmName` and `-fmWarrior`. Give both games a class, or the host plays the class of the last test. Two games on one PC: Unity switches off the controller of the window that is not in front, so `PadPilot` ignores the focus.
 - Also new in playtest 15: redrawn skeleton, runner, bomber and warrior (FIGURES, copied from d2ac6a8 of project-thread-figures-b2). Still weak: the flying cape of the warrior is stiff, the skeleton is stiff from the front, and the bomb lies there whole after the explosion.
 - Next: floor 1 of OBJECTS (every object gets a reason), then SIGNS. OBJECTS has `NorthWalk.unity`, the floor maps and the three `Ground.png` until it hands them back.
 - Never tested: levels saved by an older build in playtest 10 to 15 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
->>>>>>> origin/claude/project-thread-n7cgl6
+- Up to playtest 14 the lobby could not be used with a controller or on a Steam Deck. Playtest 15 repairs it, tried with a simulated controller only. The owner reported it on a real one and has not tried the repair yet.
 
 ## How a crowded fight stays readable
 
