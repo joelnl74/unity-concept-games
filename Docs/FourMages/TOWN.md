@@ -32,9 +32,11 @@ Everything below is advice, unless it says "checked". Checked means: read in the
 
 | C | D |
 |---|---|
-| ![Tents and a wagon around a campfire in a dark forest](status/town_forest.jpg) | ![Three old barges tied together below an abbey](status/town_barges.jpg) |
+| ![Tents around a campfire, with the abbey large behind them and a crypt door on the left](status/town_forest.jpg) | ![Three old barges tied together below an abbey](status/town_barges.jpg) |
 
 These pictures are generated. They show the direction only and are not game art.
+
+**The vote so far (2 January).** The owner: A yes, C yes with the abbey clearer in the background, B maybe as a place inside that you can enter for a certain person, D no. The second tester has not voted yet, and nothing is chosen before that. The picture of C is the second one, made after this vote.
 
 Advice: A, with the fire and the tents of C. The first people camp on the square and get a house when more levels are won.
 
