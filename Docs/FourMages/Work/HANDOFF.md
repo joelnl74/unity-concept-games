@@ -39,7 +39,7 @@ For the task READ, worst first. All seven are in the game, not in the drawings.
 - Everybody picks their own upgrade, to start with one new upgrade per element.
 - A level is three or more connected floors with one boss at the end. It is one run of 10 to 15 minutes, and dying means starting again on its first floor. Different fights and rewards come before a town. The second tester can still object to these three lines.
 - Red on the floor means one thing: an attack that is about to land.
-- Builds come regularly and do not wait for final art, mechanics or playtests. Merge one finished task at a time, as soon as its tests pass. What is not finished moves to the next build. Playtest 10 comes with the first of FRIENDS and SPELLS that is merged.
+- Builds come regularly and do not wait for final art, mechanics or playtests. Merge one finished task at a time, as soon as its tests pass. What is not finished moves to the next build. The plan for playtest 10 is both: FRIENDS, then SPELLS, as two separate merges. If SPELLS brings a crash, a run that cannot be won or players out of step, and it is not repaired quickly, playtest 10 comes out with FRIENDS alone.
 - New test versions may be published and posted in Discord without asking each time.
 - Redrawing the warrior, brute, archer and boss is approved, as the same characters. The warrior follows the knight with the lion shield in `Heroes.png`, with a sword. It has the lowest priority of the figures: its design as a character is not finished.
 - The first talent of the paladin and of the priest stays a talent. Their bigger steps come from the town, as a specialisation.
