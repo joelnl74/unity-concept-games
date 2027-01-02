@@ -71,7 +71,7 @@ The seven points of the last art review are in the game since READ. Where to cha
 - The shield of the paladin protects friends but no longer redirects spells. The owner says yes, to try it; the second tester has not answered.
 - The new look of the rooms (LOOK), with calmer walls in the background, is approved by the owner and in the combined version.
 - Every object in the rooms needs a reason (OBJECTS). The owner approved the plan on 2 January: floor by floor, 1, 2, 3.
-- The rooms should have more depth (DEPTH). The owner said yes on 2 January to a trial with only the boss room, and wants reviewers to measure the depth. The other rooms come after the owner has seen concept art, now and new.
+- The rooms should have more depth (DEPTH). The owner said yes on 2 January to a trial with only the boss room, and asked to follow the reviewers while away. Two blind reviewers gave its depth 72 and 70 against 39 and 36 for the old room, so it is planned for playtest 17, as one commit that can be taken back. The owner has not approved it yet, and still judges the pale sky behind the arches, the tall things near the boss that turn faint for enemies and warnings too, and whether the other 19 rooms follow.
 - The second tester also agrees with this advice, the owner has not chosen yet: an own team-up spell per pair of classes, a setting in which spells push friends without hurting them, and a serious abbey that is funny through what goes wrong. The game has no name yet.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
 - Art from elsewhere needs an open licence, or the line "replace later" in [ART_SOURCES](../ART_SOURCES.md).
