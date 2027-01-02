@@ -66,6 +66,7 @@ Use your own clone for the Unity Editor: two Editors cannot open one folder. The
 | Play all floors, with pictures | `LIMIT=400 game.sh play Floor.AllL`, only the boss: `Floor.BossShots` | about 2 minutes |
 | Every new spell, and every landmark room calm and in a fight | `LIMIT=200 game.sh play Floor.Marks` | under 2 minutes |
 | Two heroes press the boss into every corner | `game.sh run PressBoss.cs BossWall.Go`. A jump inside the room is fine, a place outside it is not | seconds |
+| How strong a party is: 12 whole dungeons for each of four parties, without pictures | `game.sh run PartyRuns.cs Runs.Mixed` answers at once and writes `runs_mixed.txt` beside the clone | 2 to 3 minutes |
 | 20 fights with both players down | `game.sh run SimulatedFights.cs Sim.Go` | |
 | Online, two to four windows | `/mages-online-test`, flags in [ONLINE](../ONLINE.md) | |
 
