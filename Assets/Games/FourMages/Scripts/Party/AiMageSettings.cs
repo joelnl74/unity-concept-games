@@ -54,6 +54,10 @@ namespace ConceptGames.FourMages
         public float HelpBehind;
         public int HelpRunes;
 
+        /// <summary>A strong spell on something that lies on the floor: this many enemies in it, and it stays this long.</summary>
+        public int ReactionCrowd;
+        public float ReactionSeconds;
+
         /// <summary>Only for a friend who is a warrior.</summary>
         public AiWarriorSettings Warrior;
     }

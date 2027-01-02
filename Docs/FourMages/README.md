@@ -52,7 +52,7 @@ Red on the floor always means an attack that is about to land. A fallen hero get
 
 ## Mages: finish each other's spells
 
-1. **Type.** Press one, two or three elements, then cast. There are 22 spells.
+1. **Type.** Press one, two or three elements, then cast. There are 22 plain spells, and 18 secret ones that players find by themselves. The game names a spell only after you have made it; **Menu, Your spells** lists what you found, with empty places for the rest. Developers have [every press](HIDDEN_SPELLS.md).
 2. **Mark.** An element leaves a mark on every enemy it hits, for five seconds. The ring has the colour of the mage who made it, the shape shows the element.
 3. **Finish.** Hit a mark with a different element and the two together set off the spell of that pair. When the mark is a friend's, the spell is more than twice as strong and wider, and the screen shows who set it up and who finished it. A mixed spell that you make all by yourself does less than half its damage.
 
@@ -129,7 +129,7 @@ They use the same commands as a player, at human typing speed and with imperfect
 | Q, E, R, F | A, B, X, Y, or the D-pad: down, right, left, up | Mage: fire, water, storm, earth. Warrior: sword, shield, hammer, chain |
 | Left click | Right trigger | Cast or strike where you aim |
 | Right click | Right bumper | Cast or strike around you |
-| Space | Left trigger, or press the left stick | Dodge |
+| Space | Left trigger, or press the left stick | Dodge. For a mage it is a blink |
 | Middle click or C | Left bumper, or press the right stick | Press: point out an enemy, so the others aim at it. Hold, when the meter is full: team-up |
 | Q, E, R | A, B, X | Choose an upgrade or a talent. F or Y shows three other upgrades, once, at a chest |
 | Tab | View | Mage or warrior, before the first fight when you play alone |
@@ -152,8 +152,9 @@ Every number and text is in `Assets/Games/FourMages/Config`:
 | Asset | What is in it |
 |---|---|
 | `SpellBook` | Name, damage, size and timing of each spell |
+| `SecretLooks` | How the secret spells look |
 | `NorthWalk`, `Ossuary`, `DrownedWorks` | One dungeon floor each: map, areas, fights, weight, chest, stair, upgrades |
-| `ComboConfig` | How long a mark lasts, how much stronger a shared combo is, the team-up |
+| `ComboConfig` | How long a mark lasts, how much stronger a shared combo is, how strong secret spells are, the team-up |
 | `WarriorConfig`, `WarriorBodyConfig` | Weapons, shield and borrowed magic; health and speed of the warrior |
 | `ProgressConfig` | Experience, levels and talents |
 | `PartyConfig` | Which numbers belong to which class, and which classes a good party has, the most important first |

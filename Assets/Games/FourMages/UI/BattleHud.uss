@@ -58,7 +58,6 @@
     transition-duration: 0.15s;
 }
 
-.recipes,
 .party,
 .controls,
 .boon,
@@ -249,22 +248,12 @@
     padding: 0;
 }
 
-.recipes {
+.spells-page {
     position: absolute;
-    right: 20px;
-    top: 20px;
-    width: 330px;
-    padding: 24px 22px 14px 24px;
-}
-
-.recipe {
-    flex-direction: row;
-    align-items: center;
-    margin-bottom: 8px;
-}
-
-.recipe__label {
-    margin-left: 6px;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
 }
 
 .shape {

@@ -31,6 +31,7 @@ namespace ConceptGames.FourMages
         private readonly bool canChangeClass;
         private readonly SpellBook spells;
         private readonly LookConfig look;
+        private readonly FoundSpells found;
         private readonly int ownSlot;
         private readonly VisualElement[] rows = new VisualElement[Battle.PartySize];
         private readonly VisualElement[] fills = new VisualElement[Battle.PartySize];
@@ -45,7 +46,6 @@ namespace ConceptGames.FourMages
         private readonly Label title;
         private readonly Label subtitle;
         private readonly Label controls;
-        private readonly VisualElement recipes;
         private readonly VisualElement top;
         private readonly VisualElement casting;
         private readonly VisualElement teamUp;
@@ -76,7 +76,8 @@ namespace ConceptGames.FourMages
 
         /// <param name="classes">One per slot.</param>
         public BattleHudView(
-            VisualElement root, HudTexts texts, WarriorTexts warriorTexts, SpellBook spells, LookConfig look, HeroClass[] classes, int ownSlot, bool canChangeClass)
+            VisualElement root, HudTexts texts, WarriorTexts warriorTexts, SpellBook spells, LookConfig look, HeroClass[] classes, int ownSlot, bool canChangeClass,
+            FoundSpells found)
         {
             this.warriorTexts = warriorTexts;
             this.classes = classes;
@@ -85,6 +86,7 @@ namespace ConceptGames.FourMages
             this.texts = texts;
             this.spells = spells;
             this.look = look;
+            this.found = found;
             this.ownSlot = ownSlot;
             fade = root.Q("fade");
             boss = root.Q("boss");
@@ -93,7 +95,6 @@ namespace ConceptGames.FourMages
             title = root.Q<Label>("title");
             subtitle = root.Q<Label>("subtitle");
             controls = root.Q<Label>("controls");
-            recipes = root.Q("recipes");
             top = root.Q("top");
             casting = root.Q("casting");
             boons = root.Q("boons");
@@ -228,6 +229,15 @@ namespace ConceptGames.FourMages
             comboFade.ExecuteLater(ComboMilliseconds * 2);
         }
 
+        public void AnnounceFound(SpellKind secret, int foundCount)
+        {
+            comboTitle.text = string.Format(texts.ComboTitle, spells.NameOf(secret));
+            comboCredits.text = string.Format(HiddenRecipes.IsSecret(secret) ? texts.FoundSpell : texts.NewSpell, foundCount, FoundSpells.Total);
+            combo.RemoveFromClassList(FadedClass);
+            spellName.visible = false;
+            comboFade.ExecuteLater(ComboMilliseconds * 2);
+        }
+
         public void ShowResults(bool isWon, in ResultsViewModel shown)
         {
             resultsTitle.text = isWon ? texts.WonTitle : texts.LostTitle;
@@ -275,17 +285,6 @@ namespace ConceptGames.FourMages
                 Show(key.Q("shape"), IsWarrior ? warriorLook.ShapeOf((WeaponKind)i) : look.ShapeOf((Element)i));
                 nextSpells[i] = key.Q<Label>("next");
                 keys[i] = key.Q<Label>("key");
-            }
-            foreach (VisualElement recipe in recipes.Query(className: "recipe").ToList())
-            {
-                // The name of a recipe in the UXML is the name of its spell
-                var spell = (SpellKind)Enum.Parse(typeof(SpellKind), recipe.name);
-                Element[] elements = RecipeRules.ElementsOf(spell);
-                for (int i = 0; i < runes.Length; i++)
-                {
-                    RenderRune(recipe.Q($"part{i}"), i < elements.Length ? elements[i] : (Element?)null);
-                }
-                recipe.Q<Label>("label").text = spells.NameOf(spell);
             }
         }
 
@@ -335,16 +334,26 @@ namespace ConceptGames.FourMages
         }
 
         /// <summary>Above a key there is less room.</summary>
-        private string ShortNameOf(in SpellRecipe recipe)
+        private string ShortNameOf(in SpellRecipe typed)
         {
-            string plain = spells.NameOf(recipe.Spell);
-            return recipe.IsCharged ? string.Format(texts.ChargedKey, plain) : plain;
+            return NameOf(typed, texts.ChargedKey);
         }
 
-        private string NameOf(in SpellRecipe recipe)
+        private string NameOf(in SpellRecipe typed) => NameOf(typed, texts.ChargedSpell);
+
+        /// <summary>
+        /// A spell has no name until you have made it once. A secret one does not even show that there is something
+        /// to find: it looks like the strong spell of its two elements.
+        /// </summary>
+        private string NameOf(in SpellRecipe typed, string charged)
         {
+            SpellRecipe recipe = HiddenRecipes.IsHidden(typed.Spell) && !found.Has(typed.Spell) ? HiddenRecipes.PlainOf(typed.Spell) : typed;
+            if (!found.Has(recipe.Spell))
+            {
+                return texts.UnknownSpell;
+            }
             string plain = spells.NameOf(recipe.Spell);
-            return recipe.IsCharged ? string.Format(texts.ChargedSpell, plain) : plain;
+            return recipe.IsCharged ? string.Format(charged, plain) : plain;
         }
 
         public void FadeKeys(bool isFaded) => casting.EnableInClassList(SeeThroughClass, isFaded);
@@ -370,7 +379,6 @@ namespace ConceptGames.FourMages
         {
             bool isLearning = viewModel.Phase == BattlePhase.Practice || viewModel.Level.ShowsControls;
             controls.EnableInClassList(HiddenClass, !isLearning);
-            recipes.EnableInClassList(HiddenClass, !isLearning || IsWarrior);
             bool isOnTheWay = viewModel.Phase == BattlePhase.Leaving || viewModel.Phase == BattlePhase.Travelling;
             bool isGathering = viewModel.Phase == BattlePhase.Exploring && viewModel.Level.AtStair > 0;
             top.EnableInClassList(AsideClass, !isLearning && !isOnTheWay && !isGathering);

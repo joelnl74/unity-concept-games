@@ -8,7 +8,7 @@ One test version that the owner, the second tester and two computer friends play
 
 ## The game now
 
-- Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
+- Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 plain and 18 secret spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
 - Public: [playtest 9](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-9), commit 52a84387. Older versions cannot join it.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
@@ -38,6 +38,7 @@ For the task READ, worst first. All seven are in the game, not in the drawings.
 - Hidden spells have full strength when typed alone, and the version finished with a friend is stronger. A found spell stands in a spell book with empty places for the rest.
 - Everybody picks their own upgrade, to start with one new upgrade per element.
 - A level is three or more connected floors with one boss at the end. It is one run of 10 to 15 minutes, and dying means starting again on its first floor. Different fights and rewards come before a town. The second tester can still object to these three lines.
+- The mage is for skill: secret spells are strong, and a player is never told about them. The screen names only what you have made. The warrior needs less and hits harder by default. Every press, for developers: [HIDDEN_SPELLS](../HIDDEN_SPELLS.md).
 - Red on the floor means one thing: an attack that is about to land.
 - Builds come regularly and do not wait for final art, mechanics or playtests. Merge one finished task at a time, as soon as its tests pass. What is not finished moves to the next build. Playtest 10 comes with the first of FRIENDS and SPELLS that is merged.
 - New test versions may be published and posted in Discord without asking each time.
@@ -49,6 +50,7 @@ For the task READ, worst first. All seven are in the game, not in the drawings.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
 - Art from elsewhere needs an open licence, or the line "replace later" in [ART_SOURCES](../ART_SOURCES.md).
 - No pull request into `main` until the owner asks.
+- Later, chosen: a test room for developers with every spell (the list is `SpellGuide.All`), and a small tutorial. Holy, dark and summoner magic come with specialisations.
 - Later, not chosen yet: random rooms, permanent unlocks, tank, archer, more floors.
 
 ## Build and test
@@ -58,7 +60,7 @@ Use your own clone for the Unity Editor: two Editors cannot open one folder. The
 | Step | How | Time |
 |---|---|---|
 | Open | Unity 6000.7.1f1. Add `com.unity.pipeline` to your clone only, do not commit it | |
-| Compile and all tests | `game.sh compile`, then `game.sh test`. All must pass, 180 on 2 January | 2 minutes with the line below, over 10 without |
+| Compile and all tests | `game.sh compile`, then `game.sh test`. All must pass, 223 on 2 January | 2 minutes with the line below, over 10 without |
 | Start the Editor fast | `Unity.exe -batchmode -releaseCodeOptimization -projectPath ... -logFile ...` | |
 | Choose class and floor | `game.sh run ChooseClass.cs Cls.W` or `Cls.M`, then `game.sh run OpenDungeon.cs OpenN.Go` | seconds |
 | Play all floors, with pictures | `LIMIT=400 game.sh play Floor.AllL`, only the boss: `Floor.BossShots` | about 2 minutes |
@@ -86,6 +88,7 @@ Only the multiplayer thread does this, when the combining thread asks. About hal
 - Look at the windows of all players, not only at "out of step 0". In every online version up to playtest 8 the camera of a guest followed the host, and it was in the pictures all along.
 - Two test games on one PC need different `-fmProfile` values, and two pairs at once also different code files. The host can need more than 11 seconds for its code.
 - Runs with `-fmPlay` save no experience.
+- A test build from a fresh clone stands still or opens the wrong screen: switch on `Run In Background`, and give the scenes by name with `Lobby` first, because the scene list of the profile was not used from a script. Two online tests at the same time need another `directPort` in `OnlineConfig`.
 - `git checkout -- ProjectSettings` removes the cloud link. The build then works, but cannot go online, without any message.
 - Never commit what Unity changes by itself: `Packages`, `ProjectSettings`, `Assets/Shared/ConceptURP.asset`, `Assets/UniversalRenderPipelineGlobalSettings.asset`.
 - The Windows build sometimes fails in Netcode's source generator, with "Access denied" or "Could not find a part of the path". Build again; that helped every time.

@@ -8,6 +8,8 @@ namespace ConceptGames.FourMages
         private readonly Element first;
         private readonly Element second;
         private readonly Element third;
+        /// <summary>A bit for every hidden spell that cannot be cast yet.</summary>
+        private readonly int resting;
 
         public RunesViewModel(Mage mage, in SpellRecipe spell, in SpellRecipe foreseen, int friendSlot)
         {
@@ -18,6 +20,11 @@ namespace ConceptGames.FourMages
             Spell = spell;
             Foreseen = foreseen;
             FriendSlot = friendSlot;
+            resting = 0;
+            for (int i = 0; i < HiddenRecipes.Count; i++)
+            {
+                resting |= mage.IsResting(SpellKind.Pressure + i) ? 1 << i : 0;
+            }
         }
 
         /// <summary>0 to 3.</summary>
@@ -47,14 +54,20 @@ namespace ConceptGames.FourMages
         {
             0 => new SpellRecipe(RecipeRules.Single(next), false),
             1 => new SpellRecipe(RecipeRules.Combine(first, next), false),
-            2 => RecipeRules.Combine(first, second, next),
-            _ => RecipeRules.Combine(second, third, next)
+            2 => Settled(RecipeRules.Typed(first, second, next)),
+            _ => Settled(RecipeRules.Typed(second, third, next))
         };
+
+        private SpellRecipe Settled(in SpellRecipe typed)
+        {
+            bool isResting = HiddenRecipes.IsHidden(typed.Spell) && (resting & (1 << HiddenRecipes.IndexOf(typed.Spell))) != 0;
+            return isResting ? HiddenRecipes.PlainOf(typed.Spell) : typed;
+        }
 
         public bool Equals(RunesViewModel other)
         {
             return Count == other.Count && first == other.first && second == other.second && third == other.third &&
-                FriendSlot == other.FriendSlot && Foreseen.Spell == other.Foreseen.Spell &&
+                resting == other.resting && Spell.Spell == other.Spell.Spell && FriendSlot == other.FriendSlot && Foreseen.Spell == other.Foreseen.Spell &&
                 Foreseen.IsCharged == other.Foreseen.IsCharged;
         }
 

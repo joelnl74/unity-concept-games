@@ -1,4 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Template name="SpellsPage" src="SpellsPage.uxml" />
     <Style src="BattleHud.uss" />
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
         <ui:VisualElement name="fade" class="fade" picking-mode="Ignore" />
@@ -75,68 +76,6 @@
         <ui:VisualElement name="combo" class="combo combo--faded" picking-mode="Ignore">
             <ui:Label name="comboTitle" class="combo__title" />
             <ui:Label name="comboCredits" class="combo__credits" />
-        </ui:VisualElement>
-        <ui:VisualElement name="recipes" class="recipes" picking-mode="Ignore">
-            <ui:VisualElement name="Steam" class="recipe">
-                <ui:VisualElement name="part0" class="shape shape--small" />
-                <ui:VisualElement name="part1" class="shape shape--small" />
-                <ui:VisualElement name="part2" class="shape shape--small" />
-                <ui:Label name="label" class="recipe__label" />
-            </ui:VisualElement>
-            <ui:VisualElement name="Blast" class="recipe">
-                <ui:VisualElement name="part0" class="shape shape--small" />
-                <ui:VisualElement name="part1" class="shape shape--small" />
-                <ui:VisualElement name="part2" class="shape shape--small" />
-                <ui:Label name="label" class="recipe__label" />
-            </ui:VisualElement>
-            <ui:VisualElement name="Magma" class="recipe">
-                <ui:VisualElement name="part0" class="shape shape--small" />
-                <ui:VisualElement name="part1" class="shape shape--small" />
-                <ui:VisualElement name="part2" class="shape shape--small" />
-                <ui:Label name="label" class="recipe__label" />
-            </ui:VisualElement>
-            <ui:VisualElement name="ChainLightning" class="recipe">
-                <ui:VisualElement name="part0" class="shape shape--small" />
-                <ui:VisualElement name="part1" class="shape shape--small" />
-                <ui:VisualElement name="part2" class="shape shape--small" />
-                <ui:Label name="label" class="recipe__label" />
-            </ui:VisualElement>
-            <ui:VisualElement name="Mud" class="recipe">
-                <ui:VisualElement name="part0" class="shape shape--small" />
-                <ui:VisualElement name="part1" class="shape shape--small" />
-                <ui:VisualElement name="part2" class="shape shape--small" />
-                <ui:Label name="label" class="recipe__label" />
-            </ui:VisualElement>
-            <ui:VisualElement name="Lodestone" class="recipe">
-                <ui:VisualElement name="part0" class="shape shape--small" />
-                <ui:VisualElement name="part1" class="shape shape--small" />
-                <ui:VisualElement name="part2" class="shape shape--small" />
-                <ui:Label name="label" class="recipe__label" />
-            </ui:VisualElement>
-            <ui:VisualElement name="Thunderstorm" class="recipe">
-                <ui:VisualElement name="part0" class="shape shape--small" />
-                <ui:VisualElement name="part1" class="shape shape--small" />
-                <ui:VisualElement name="part2" class="shape shape--small" />
-                <ui:Label name="label" class="recipe__label" />
-            </ui:VisualElement>
-            <ui:VisualElement name="Geyser" class="recipe">
-                <ui:VisualElement name="part0" class="shape shape--small" />
-                <ui:VisualElement name="part1" class="shape shape--small" />
-                <ui:VisualElement name="part2" class="shape shape--small" />
-                <ui:Label name="label" class="recipe__label" />
-            </ui:VisualElement>
-            <ui:VisualElement name="Meteor" class="recipe">
-                <ui:VisualElement name="part0" class="shape shape--small" />
-                <ui:VisualElement name="part1" class="shape shape--small" />
-                <ui:VisualElement name="part2" class="shape shape--small" />
-                <ui:Label name="label" class="recipe__label" />
-            </ui:VisualElement>
-            <ui:VisualElement name="Maelstrom" class="recipe">
-                <ui:VisualElement name="part0" class="shape shape--small" />
-                <ui:VisualElement name="part1" class="shape shape--small" />
-                <ui:VisualElement name="part2" class="shape shape--small" />
-                <ui:Label name="label" class="recipe__label" />
-            </ui:VisualElement>
         </ui:VisualElement>
         <ui:Label name="controls" class="controls" picking-mode="Ignore" />
         <ui:VisualElement name="casting" class="casting" picking-mode="Ignore">
@@ -221,5 +160,6 @@
                 <ui:Button name="restart" class="results__button" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:Instance template="SpellsPage" class="spells-page" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

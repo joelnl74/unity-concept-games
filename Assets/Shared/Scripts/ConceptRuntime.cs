@@ -151,6 +151,15 @@ namespace ConceptGames
         IReadOnlyList<DebugToggleRow> DebugToggles { get; }
     }
 
+    /// <summary>Optional, beside IConceptGame: a page of the game itself that opens from the pause menu.</summary>
+    public interface IPausePage
+    {
+        /// <summary>The text on the button. Null: there is no page now.</summary>
+        string PausePageTitle { get; }
+        void ShowPausePage();
+        void HidePausePage();
+    }
+
     /// <summary>Implemented by each concept game's root component so the shared pause and debug menus can drive it.</summary>
     public interface IConceptGame
     {

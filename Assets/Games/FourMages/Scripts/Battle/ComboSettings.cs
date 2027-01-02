@@ -7,6 +7,8 @@ namespace ConceptGames.FourMages
         public float PartyPower;
         public float PartySizeShare;
         public float AlonePower;
+        public float SecretPower;
+        public float SecretFriendPower;
         public float ChargedPower;
         public float ChargedSizeShare;
         public float PowerPerExtraMark;

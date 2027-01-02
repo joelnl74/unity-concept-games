@@ -55,6 +55,12 @@ namespace ConceptGames.FourMages
                         stage.Play(SoundKind.Boom, happened.To, ShareOf(happened.Slot));
                     }
                     break;
+                case BattleEventKind.LineShot:
+                    PlayElements(SoundKind.HitFire, happened, happened.To);
+                    break;
+                case BattleEventKind.Reaction:
+                    stage.Play(SoundKind.Boom, happened.To, ShareOf(happened.Slot));
+                    break;
                 case BattleEventKind.Combo when happened.IsPartyCombo && (happened.Slot == ownSlot || happened.SetterSlot == ownSlot):
                     stage.Play(happened.Marks >= config.BigComboMarks ? SoundKind.ComboBig : SoundKind.Combo, happened.To);
                     break;

@@ -13,6 +13,7 @@ namespace ConceptGames.FourMages.Online
         private readonly AiMageSettings settings;
         private readonly FloorSettings[] floors;
         private AiFriend brain;
+        private SecretPilot secrets;
         private PathField way;
         private int floor = -1;
 
@@ -29,6 +30,11 @@ namespace ConceptGames.FourMages.Online
             Mage self = battle.Mages[slot];
             brain ??= new AiFriend(settings, self, Element.Storm, new WarriorHelp(settings), seed);
             MageCommand command = brain.Think(battle, stepSeconds);
+            if (self.Warrior == null)
+            {
+                secrets ??= new SecretPilot(self);
+                secrets.Think(battle, stepSeconds, ref command);
+            }
             command.Attuned = null;
             command.TeamUp = battle.Phase == BattlePhase.Fighting && battle.TeamUp.IsFull && !battle.TeamUp.IsOpen;
             if (floor != battle.RoomNumber)

@@ -57,6 +57,8 @@ MonoBehaviour:
   helpEnemyDistance: 3
   helpBehind: 1.5
   helpRunes: 2
+  reactionCrowd: 4
+  reactionSeconds: 1.5
   warrior:
     reach: 7
     leash: 8

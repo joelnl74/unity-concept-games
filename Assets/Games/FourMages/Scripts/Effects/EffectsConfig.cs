@@ -10,6 +10,8 @@ namespace ConceptGames.FourMages
         private ElementEffects[] elements;
         [SerializeField, Tooltip("Steam, Magma, Mud, Storm, Boil.")]
         private ZoneEffects[] zones;
+        [SerializeField, Tooltip("The spells that players have to find themselves.")]
+        private SecretLooks secrets;
 
         [Header("Party combo, in the colours of both mages")]
         [SerializeField, Range(0f, 1f), Tooltip("Share of the sparks of a hit on the boss, so that you still see what it is about to do.")]
@@ -32,6 +34,13 @@ namespace ConceptGames.FourMages
         private float stepsPerSecond = 5f;
         [SerializeField, Min(0f), Tooltip("Puffs of dust per second while dodging.")]
         private float dodgePuffsPerSecond = 45f;
+        [SerializeField, Tooltip("Where a mage comes apart and where it comes together, in its colour.")]
+        private ParticlePuff blink;
+        [SerializeField, Tooltip("On its way between the two.")]
+        private ParticlePuff blinkTrail;
+        [SerializeField, Min(0f)] private float blinkTrailsPerSecond = 60f;
+        [SerializeField, Tooltip("Its colour comes from the player.")]
+        private LightFlash blinkFlash;
         [SerializeField] private ParticlePuff hurt;
         [SerializeField] private ParticlePuff fallen;
         [SerializeField] private ParticlePuff revived;
@@ -57,6 +66,10 @@ namespace ConceptGames.FourMages
         public ParticlePuff Step => step;
         public float StepsPerSecond => stepsPerSecond;
         public float DodgePuffsPerSecond => dodgePuffsPerSecond;
+        public ParticlePuff Blink => blink;
+        public ParticlePuff BlinkTrail => blinkTrail;
+        public float BlinkTrailsPerSecond => blinkTrailsPerSecond;
+        public LightFlash BlinkFlash => blinkFlash;
         public ParticlePuff Hurt => hurt;
         public ParticlePuff Fallen => fallen;
         public ParticlePuff Revived => revived;
@@ -69,6 +82,6 @@ namespace ConceptGames.FourMages
 
         public ElementEffects Of(Element element) => elements[(int)element];
 
-        public ZoneEffects Of(ZoneKind zone) => zones[(int)zone - 1];
+        public ZoneEffects Of(ZoneKind zone) => SecretLooks.Has(zone) ? secrets.Of(zone).Effects : zones[(int)zone - 1];
     }
 }

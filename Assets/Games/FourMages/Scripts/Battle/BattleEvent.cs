@@ -12,6 +12,9 @@ namespace ConceptGames.FourMages
         public Vector2 To;
         public float Radius;
 
+        /// <summary>Only for a burst: which hit of a spell that hits more than once, from 0.</summary>
+        public int Hit;
+
         /// <summary>Only for an enemy that died: what it was.</summary>
         public EnemyKind Enemy;
 

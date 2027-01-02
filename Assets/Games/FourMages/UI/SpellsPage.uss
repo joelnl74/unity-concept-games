@@ -1,0 +1,97 @@
+.spells {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(10, 9, 16, 0.8);
+}
+
+.spells__panel {
+    width: 1500px;
+    max-height: 1020px;
+    padding: 36px 48px 40px 48px;
+    align-items: center;
+    background-image: url("../Art/HudFrame.png");
+    -unity-slice-left: 8;
+    -unity-slice-right: 8;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
+    -unity-slice-scale: 3px;
+}
+
+.spells__title {
+    -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
+    font-size: 64px;
+    color: rgb(255, 226, 150);
+    padding: 0;
+}
+
+.spells__count {
+    font-size: 32px;
+    margin-bottom: 20px;
+}
+
+.spells__scroll {
+    align-self: stretch;
+    flex-shrink: 1;
+}
+
+.spells__list {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.spell {
+    width: 33.3%;
+    height: 48px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.spell__name {
+    width: 180px;
+    font-size: 28px;
+    padding: 0;
+}
+
+.spell__shape {
+    width: 28px;
+    height: 28px;
+    margin-right: 2px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.spell__then {
+    font-size: 24px;
+    color: rgb(160, 156, 182);
+    padding: 0;
+    margin: 0 4px;
+}
+
+.spell__empty {
+    width: 180px;
+    height: 36px;
+    font-size: 24px;
+    color: rgb(110, 106, 134);
+    background-color: rgba(255, 255, 255, 0.05);
+    -unity-text-align: middle-center;
+    padding: 0;
+}
+
+.spells__panel .spells__back {
+    margin-top: 24px;
+    padding: 10px 36px;
+    font-size: 32px;
+    color: rgb(30, 28, 42);
+    background-color: rgb(255, 241, 184);
+    border-width: 0;
+    border-radius: 0;
+}
+
+.spells__panel .spells__back:hover,
+.spells__panel .spells__back:focus {
+    background-color: rgb(255, 255, 255);
+}

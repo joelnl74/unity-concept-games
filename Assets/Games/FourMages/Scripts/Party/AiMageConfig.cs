@@ -118,6 +118,12 @@ namespace ConceptGames.FourMages
         [SerializeField, Range(1, 3), Tooltip("How often the element is typed.")]
         private int helpRunes = 2;
 
+        [Header("A strong spell on what lies on the floor, after a player has shown it")]
+        [SerializeField, Min(1), Tooltip("Only with this many enemies in it.")]
+        private int reactionCrowd = 4;
+        [SerializeField, Min(0f), Tooltip("Only when it stays at least this long, seconds.")]
+        private float reactionSeconds = 1.5f;
+
         [Header("Playing a warrior")]
         [SerializeField]
         private AiWarriorSettings warrior = new AiWarriorSettings
@@ -138,6 +144,8 @@ namespace ConceptGames.FourMages
                 HelpEnemyDistance = helpEnemyDistance,
                 HelpBehind = helpBehind,
                 HelpRunes = helpRunes,
+                ReactionCrowd = reactionCrowd,
+                ReactionSeconds = reactionSeconds,
                 Warrior = warrior,
                 TypeSecondsMin = typeSecondsMin,
                 TypeSecondsMax = typeSecondsMax,

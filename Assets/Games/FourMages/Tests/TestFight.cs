@@ -169,6 +169,7 @@ namespace ConceptGames.FourMages.Tests
             var combo = new ComboSettings
             {
                 MarkSeconds = MarkSeconds, PartyPower = 2f, PartySizeShare = 1f, AlonePower = AlonePower,
+                SecretPower = 1f, SecretFriendPower = 1.5f,
                 ChargedPower = 1.5f, ChargedSizeShare = 1f, PowerPerExtraMark = 0.1f, LargestMarkBonus = 0.5f,
                 TeamUp = new TeamUpSettings
                 {

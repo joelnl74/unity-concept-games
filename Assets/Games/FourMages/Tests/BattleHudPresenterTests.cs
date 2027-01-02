@@ -26,11 +26,82 @@ namespace ConceptGames.FourMages.Tests
             using var presenter = new BattleHudPresenter(battle, view, 0);
             TestFight.Cast(battle, 2, Target, Element.Water);
             TestFight.Cast(battle, 0, Target, Element.Storm);
+            Assert.AreEqual(SpellKind.ChainLightning, view.LastFound);
+            Assert.AreEqual(0, view.Announcements, "The first time it says that the spell is new, in the same place");
 
+            TestFight.Cast(battle, 2, Target, Element.Water);
+            TestFight.Cast(battle, 0, Target, Element.Storm);
             Assert.AreEqual(1, view.Announcements);
             Assert.AreEqual(SpellKind.ChainLightning, view.LastCombo.Spell);
             Assert.AreEqual(2, view.LastCombo.SetterSlot);
             Assert.AreEqual(0, view.LastCombo.FinisherSlot);
+        }
+
+        [Test]
+        public void SecretSpell_MadeTwice_IsAnnouncedOnce()
+        {
+            Battle battle = TestFight.Create();
+            var view = new FakeView();
+            using var presenter = new BattleHudPresenter(battle, view, 0);
+            TestFight.Cast(battle, 1, Target, Element.Storm, Element.Water, Element.Storm);
+            Assert.AreEqual(0, view.FoundCount, "Somebody else made it");
+            TestFight.Cast(battle, 0, Target, Element.Fire, Element.Water, Element.Fire);
+            TestFight.Cast(battle, 0, Target, Element.Fire, Element.Water, Element.Fire);
+            Assert.AreEqual(SpellKind.Pressure, view.LastFound);
+            Assert.AreEqual(5, view.FoundCount, "Beside the four single elements");
+            TestFight.Cast(battle, 0, Target, Element.Earth, Element.Fire, Element.Earth);
+            Assert.AreEqual(6, view.FoundCount);
+        }
+
+        [Test]
+        public void NextKey_WhileTheHiddenSpellRests_ShowsThePlainOne()
+        {
+            SpellSettings[] spells = TestFight.Spells();
+            spells[(int)SpellKind.Pressure].RestSeconds = 3f;
+            Battle battle = TestFight.Create(spells, new SwarmWave[0]);
+            TestFight.Cast(battle, 0, Target, Element.Fire, Element.Water, Element.Fire);
+            Assert.AreEqual(SpellKind.Steam, AfterFireWater(battle).Spell);
+            TestFight.Wait(battle, 3f);
+            Assert.AreEqual(SpellKind.Pressure, AfterFireWater(battle).Spell);
+        }
+
+        [Test]
+        public void Found_PlainSpell_CountsOnceAndSingleElementsAreKnownFromTheStart()
+        {
+            Battle battle = TestFight.Create(new SwarmWave[0]);
+            var view = new FakeView();
+            var found = new FoundSpells(false);
+            int atStart = found.Count;
+            using var presenter = new BattleHudPresenter(battle, view, 0, found);
+            TestFight.Cast(battle, 0, Target, Element.Storm);
+            Assert.AreEqual(0, view.FoundCount);
+            TestFight.Cast(battle, 0, Target, Element.Water, Element.Earth);
+            Assert.AreEqual(SpellKind.Mud, view.LastFound);
+            Assert.AreEqual(atStart + 1, view.FoundCount);
+            TestFight.Cast(battle, 0, Target, Element.Water, Element.Earth);
+            Assert.AreEqual(atStart + 1, found.Count);
+        }
+
+        [Test]
+        public void SpellsPage_ShowsOnlyWhatWasFound()
+        {
+            var found = new FoundSpells(false);
+            found.TryAdd(SpellKind.Shatter);
+            SpellsPageViewModel page = SpellsPageViewModelMapper.Map(found);
+            Assert.AreEqual(5, page.Rows.Count);
+            Assert.AreEqual(FoundSpells.Total - 5, page.EmptyCount);
+            SpellRowViewModel last = page.Rows[page.Rows.Count - 1];
+            Assert.AreEqual(SpellKind.Shatter, last.Spell);
+            Assert.AreEqual(3, last.Casts.Count);
+        }
+
+        private static SpellRecipe AfterFireWater(Battle battle)
+        {
+            foreach (Element element in new[] { Element.Storm, Element.Fire, Element.Water })
+            {
+                TestFight.Tick(battle, 0, new MageCommand { AimPoint = Target, Rune = element });
+            }
+            return BattleHudViewModelMapper.Map(battle, 0).Runes.After(Element.Fire);
         }
 
         [Test]
@@ -51,6 +122,8 @@ namespace ConceptGames.FourMages.Tests
             public int Renders { get; private set; }
             public int Announcements { get; private set; }
             public ComboViewModel LastCombo { get; private set; }
+            public SpellKind LastFound { get; private set; }
+            public int FoundCount { get; private set; }
 
             public void Render(in BattleHudViewModel viewModel) => Renders++;
 
@@ -62,6 +135,12 @@ namespace ConceptGames.FourMages.Tests
 
             public void AnnounceTeamUp(SpellKind spell)
             {
+            }
+
+            public void AnnounceFound(SpellKind secret, int foundCount)
+            {
+                LastFound = secret;
+                FoundCount = foundCount;
             }
 
             public void ShowResults(bool isWon, in ResultsViewModel results)

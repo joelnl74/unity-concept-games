@@ -9,13 +9,19 @@ namespace ConceptGames.FourMages
     /// </summary>
     public sealed class SpellField
     {
-        private const int FlightCapacity = 48;
+        private const int FlightCapacity = 80;
         private const int ZoneCapacity = 32;
         private const float StrikeHeight = 7f;
         private const float SlowestShare = 0.1f;
         private const float FlightWidth = 0.15f;
         private const int RapidShots = 3;
         private const float RapidWaitSeconds = 0.1f;
+
+        /// <summary>A doubled element, or three of it, changes what lies on the floor. One alone does not.</summary>
+        private const int StrongTier = 2;
+
+        /// <summary>What drags enemies to its middle slows down close to it, per second.</summary>
+        private const float DragPerSecond = 6f;
 
         private readonly SpellSettings[] spells;
         private ComboSettings combo;
@@ -29,6 +35,10 @@ namespace ConceptGames.FourMages
         private readonly System.Random random;
         private readonly SpellFlight[] flights = new SpellFlight[FlightCapacity];
         private readonly SpellZone[] zones = new SpellZone[ZoneCapacity];
+        private readonly HiddenCasts hidden;
+
+        /// <summary>Which spells a player has made on the floor in this run, one bit each.</summary>
+        private int shownReactions;
         private WarriorField warriors;
         private int lastChainId;
 
@@ -45,6 +55,7 @@ namespace ConceptGames.FourMages
             this.score = score;
             this.events = events;
             this.random = random;
+            hidden = new HiddenCasts(this, arena, crowd, events);
         }
 
         /// <summary>Called once: the warriors need the spells, and the spells need them.</summary>
@@ -56,9 +67,16 @@ namespace ConceptGames.FourMages
         /// <summary>Read it, never write to it.</summary>
         public SpellZone[] Zones => zones;
 
+        /// <summary>A player has made this on the floor before, so the friends know it too.</summary>
+        public bool HasShown(SpellKind reaction) => (shownReactions & (1 << HiddenRecipes.IndexOf(reaction))) != 0;
+
         public void CastForward(Mage caster, in SpellRecipe recipe)
         {
             ref readonly SpellSettings settings = ref spells[(int)recipe.Spell];
+            if (TryCastHidden(caster, settings, false))
+            {
+                return;
+            }
             Vector2 toAim = caster.AimPoint - caster.Position;
             Vector2 direction = toAim.sqrMagnitude > 0.0001f ? toAim.normalized : Vector2.up;
             float distance = arena.SpellReachOf(caster.Position, direction, DistanceOf(settings, toAim));
@@ -89,6 +107,10 @@ namespace ConceptGames.FourMages
         public void CastAround(Mage caster, in SpellRecipe recipe)
         {
             ref readonly SpellSettings settings = ref spells[(int)recipe.Spell];
+            if (TryCastHidden(caster, settings, true))
+            {
+                return;
+            }
             float radius = settings.AroundRadius * SizeOf(recipe);
             Strike(recipe.Spell, caster, caster.Position, radius, AlonePowerOf(recipe));
             warriors.MeetAround(caster, recipe.Spell, radius);
@@ -100,6 +122,17 @@ namespace ConceptGames.FourMages
                     RemainingSeconds = talents.ringSeconds, SpeedShare = 1f
                 });
             }
+        }
+
+        /// <summary>A hidden spell then rests for this mage. False when it flies like every other one.</summary>
+        private bool TryCastHidden(Mage caster, in SpellSettings settings, bool isAround)
+        {
+            if (!HiddenRecipes.IsHidden(settings.Kind))
+            {
+                return false;
+            }
+            caster.Rest(settings.Kind, settings.RestSeconds);
+            return hidden.TryCast(caster, settings, isAround, combo.SecretPower);
         }
 
         /// <summary>A large spell takes longer with the upgrade that makes small ones fast, seconds.</summary>
@@ -190,8 +223,9 @@ namespace ConceptGames.FourMages
         }
 
         /// <summary>Puts something on the floor. The one that ends first makes room for it.</summary>
-        public void Leave(in SpellZone zone)
+        public void Leave(SpellZone zone)
         {
+            zone.PreviousPosition = zone.Position;
             int place = 0;
             for (int i = 1; i < ZoneCapacity; i++)
             {
@@ -283,7 +317,7 @@ namespace ConceptGames.FourMages
 
         public float RadiusOf(in SpellRecipe recipe) => spells[(int)recipe.Spell].Radius * SizeOf(recipe);
 
-        private static float DistanceOf(in SpellSettings settings, Vector2 toAim)
+        internal static float DistanceOf(in SpellSettings settings, Vector2 toAim)
         {
             return settings.FliesOver ? Mathf.Min(settings.Range, toAim.magnitude) : settings.Range;
         }
@@ -295,6 +329,9 @@ namespace ConceptGames.FourMages
             rapid = boon.kind == BoonKind.RapidFire ? boon : rapid;
         }
 
+        /// <summary>One bit for every floor reaction that a player has shown in this run.</summary>
+        public int ShownReactions => shownReactions;
+
         private bool IsRapid(in SpellRecipe recipe) => rapid.share > 0f && recipe.Spell < SpellKind.FireBig;
 
         private float SizeOf(in SpellRecipe recipe) => recipe.IsCharged ? combo.ChargedSizeShare : 1f;
@@ -304,7 +341,7 @@ namespace ConceptGames.FourMages
         private float AlonePowerOf(in SpellRecipe recipe)
         {
             bool isMixed = RecipeRules.ElementsOf(recipe.Spell).Length > 1;
-            return PowerOf(recipe) * (isMixed ? combo.AlonePower : 1f);
+            return PowerOf(recipe) * (HiddenRecipes.IsSecret(recipe.Spell) ? combo.SecretPower : isMixed ? combo.AlonePower : 1f);
         }
 
         /// <summary>Lost when too many are in the air already.</summary>
@@ -324,15 +361,22 @@ namespace ConceptGames.FourMages
         /// <summary>It comes from the sky: everybody sees where before it hits.</summary>
         private void Drop(SpellKind spell, Mage caster, Vector2 place, float radius, float power)
         {
+            DropLater(spell, caster, place, radius, power, spells[(int)spell].FuseSeconds, 0);
+        }
+
+        /// <param name="hit">Which hit of a spell that hits more than once, from 0.</param>
+        internal void DropLater(SpellKind spell, Mage caster, Vector2 place, float radius, float power, float seconds, int hit)
+        {
             Launch(new SpellFlight
             {
                 Spell = spell,
                 OwnerSlot = caster.Slot,
                 Position = place,
                 PreviousPosition = place,
-                FuseSeconds = spells[(int)spell].FuseSeconds,
+                FuseSeconds = seconds,
                 Radius = radius,
-                Power = power
+                Power = power,
+                Repeat = hit
             });
         }
 
@@ -381,14 +425,17 @@ namespace ConceptGames.FourMages
         private void Land(ref SpellFlight flight)
         {
             flight.IsActive = false;
-            Burst(flight.Spell, mages[flight.OwnerSlot], flight.Position, flight.Radius, flight.Power);
+            Burst(flight.Spell, mages[flight.OwnerSlot], flight.Position, flight.Radius, flight.Power, flight.Repeat);
         }
 
         private void TickZone(ref SpellZone zone, float deltaSeconds)
         {
+            ref readonly RoamSettings roam = ref spells[(int)zone.Spell].Roam;
             zone.RemainingSeconds -= deltaSeconds;
+            zone.ArmSeconds -= deltaSeconds;
+            Roam(ref zone, roam, deltaSeconds);
             float reach = zone.Radius * zone.Radius;
-            if (zone.Kind == ZoneKind.Steam)
+            if (zone.Hides)
             {
                 foreach (Mage mage in mages)
                 {
@@ -415,9 +462,81 @@ namespace ConceptGames.FourMages
                 // Each one in the zone gets the same chance, without a list
                 struck = zone.StrikesPerSecond > 0f && random.Next(standing) == 0 ? i : struck;
                 crowd.SlowDown(i, zone.SpeedShare);
+                Drag(i, zone, roam);
                 crowd.Hurt(i, zone.DamagePerSecond * deltaSeconds);
             }
             TickStrikes(ref zone, struck, deltaSeconds);
+            if (roam.isTrap && zone.ArmSeconds <= 0f && standing > 0)
+            {
+                zone.RemainingSeconds = 0f;
+            }
+            if (!zone.IsActive)
+            {
+                // A copy, because what the end leaves may take this place
+                End(zone, roam);
+            }
+        }
+
+        /// <summary>Stays with its mage, or goes its way and turns back at a wall.</summary>
+        private void Roam(ref SpellZone zone, in RoamSettings roam, float deltaSeconds)
+        {
+            zone.PreviousPosition = zone.Position;
+            if (roam.followsMage)
+            {
+                zone.Position = mages[zone.OwnerSlot].Position;
+                zone.RemainingSeconds = mages[zone.OwnerSlot].IsDown ? 0f : zone.RemainingSeconds;
+                return;
+            }
+            if (zone.Velocity == Vector2.zero)
+            {
+                return;
+            }
+            Vector2 step = zone.Velocity * deltaSeconds;
+            if (!arena.IsBlocked(zone.Position + step))
+            {
+                zone.Position += step;
+            }
+            else if (roam.carries)
+            {
+                zone.RemainingSeconds = 0f;
+            }
+            else
+            {
+                bool isBeside = arena.IsBlocked(zone.Position + new Vector2(step.x, 0f));
+                bool isAhead = arena.IsBlocked(zone.Position + new Vector2(0f, step.y));
+                bool isCorner = isBeside == isAhead;
+                zone.Velocity = new Vector2(isBeside || isCorner ? -zone.Velocity.x : zone.Velocity.x, isAhead || isCorner ? -zone.Velocity.y : zone.Velocity.y);
+            }
+        }
+
+        private void Drag(int index, in SpellZone zone, in RoamSettings roam)
+        {
+            if (roam.carries)
+            {
+                // Cast around yourself it does not move, and then it only holds them
+                crowd.Carry(index, zone.Velocity);
+            }
+            else if (roam.pull > 0f)
+            {
+                crowd.Carry(index, Vector2.ClampMagnitude((zone.Position - crowd.Enemies[index].Position) * DragPerSecond, roam.pull));
+            }
+        }
+
+        private void End(SpellZone zone, in RoamSettings roam)
+        {
+            Mage caster = mages[zone.OwnerSlot];
+            if (roam.endRadius > 0f)
+            {
+                Burst(zone.Spell, caster, zone.Position, roam.endRadius, zone.Power, 1);
+            }
+            for (int i = 0; roam.leaves != ZoneKind.None && i < (int)SpellKind.Pressure; i++)
+            {
+                if (spells[i].Zone == roam.leaves && spells[i].Kind != SpellKind.Meteor)
+                {
+                    Leave(MakeZone(spells[i], caster, zone.Position, zone.Radius, 1f));
+                    return;
+                }
+            }
         }
 
         private void TickStrikes(ref SpellZone zone, int struck, float deltaSeconds)
@@ -438,9 +557,17 @@ namespace ConceptGames.FourMages
                 To = place
             });
             crowd.Hurt(struck, zone.StrikeDamage);
+            ref readonly SpellSettings settings = ref spells[(int)zone.Spell];
+            if (settings.Roam.strikeJumps > 0)
+            {
+                lastChainId++;
+                crowd.SetChain(struck, lastChainId);
+                Jump(settings, mages[zone.OwnerSlot], place, FindNextJump(place, settings.ChainRange), settings.Roam.strikeJumps, zone.StrikeDamage);
+            }
         }
 
-        private void Burst(SpellKind spell, Mage caster, Vector2 centre, float radius, float power)
+        /// <param name="hit">Which hit of a spell that hits more than once, from 0.</param>
+        private void Burst(SpellKind spell, Mage caster, Vector2 centre, float radius, float power, int hit = 0)
         {
             ref readonly SpellSettings settings = ref spells[(int)spell];
             events.Add(new BattleEvent
@@ -450,7 +577,8 @@ namespace ConceptGames.FourMages
                 Slot = caster.Slot,
                 From = caster.Position,
                 To = centre,
-                Radius = radius
+                Radius = radius,
+                Hit = hit
             });
             int finished = FindMarkToFinish(spell, caster.Slot, centre, radius);
             ElementMark mark = finished >= 0 ? crowd.Enemies[finished].Mark : default;
@@ -467,13 +595,82 @@ namespace ConceptGames.FourMages
             else
             {
                 HitAll(settings, caster, centre, radius, power);
-                LeaveZone(settings, caster, centre, radius, power);
+                if (!settings.Roam.isOnlyFloor && hit == (settings.Repeat.leavesLast ? settings.Repeat.count : 0))
+                {
+                    LeaveZone(settings, caster, centre, radius, power);
+                }
             }
+            if (hit == 0)
+            {
+                HitAgain(settings, caster, centre, radius, power);
+            }
+            // Before the combo: what that leaves on the floor is not something this spell landed on
+            React(spell, caster, centre);
             if (finished >= 0)
             {
                 RecipeRules.TryFinish(spell, mark.Element, out SpellRecipe made);
                 Finish(made, mark.OwnerSlot, marks, caster, comboCentre);
             }
+        }
+
+        /// <summary>The later hits of a spell come down one after the other.</summary>
+        private void HitAgain(in SpellSettings settings, Mage caster, Vector2 centre, float radius, float power)
+        {
+            RepeatSettings repeat = settings.Repeat;
+            for (int i = 1; i <= repeat.count; i++)
+            {
+                Vector2 place = centre;
+                float size = radius * (1f + repeat.growth * i);
+                if (repeat.scatter > 0f)
+                {
+                    float angle = (float)random.NextDouble() * 2f * Mathf.PI;
+                    float away = Mathf.Sqrt((float)random.NextDouble()) * repeat.scatter;
+                    var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                    place = centre + direction * arena.SpellReachOf(centre, direction, away);
+                    size = radius * repeat.scatterSize;
+                }
+                DropLater(settings.Kind, caster, place, size, power, repeat.seconds * i, i);
+            }
+        }
+
+        /// <summary>
+        /// A strong spell of one element lands in the middle of something else that lies there, and makes a new spell
+        /// of it. The computer only does so after a player has shown it, or there would be nothing left to find.
+        /// </summary>
+        private void React(SpellKind spell, Mage caster, Vector2 centre)
+        {
+            if (!RecipeRules.TryGetMark(spell, out Element element) || RecipeRules.TierOf(spell) < StrongTier)
+            {
+                return;
+            }
+            int found = -1;
+            SpellKind made = default;
+            float best = float.MaxValue;
+            for (int i = 0; i < ZoneCapacity; i++)
+            {
+                float distance = (zones[i].Position - centre).sqrMagnitude;
+                if (zones[i].IsActive && distance <= zones[i].Radius * zones[i].Radius && distance < best &&
+                    HiddenRecipes.TryReact(zones[i].Kind, element, out SpellKind reaction) && (caster.IsHuman || HasShown(reaction)))
+                {
+                    found = i;
+                    made = reaction;
+                    best = distance;
+                }
+            }
+            if (found < 0)
+            {
+                return;
+            }
+            SpellZone lying = zones[found];
+            zones[found].RemainingSeconds = 0f;
+            shownReactions |= 1 << HiddenRecipes.IndexOf(made);
+            ref readonly SpellSettings settings = ref spells[(int)made];
+            float radius = settings.FloorShare > 0f ? lying.Radius * settings.FloorShare : settings.Radius;
+            events.Add(new BattleEvent
+            {
+                Kind = BattleEventKind.Reaction, Spell = made, Slot = caster.Slot, From = caster.Position, To = lying.Position, Radius = radius
+            });
+            Strike(made, caster, lying.Position, radius, combo.SecretPower * (lying.OwnerSlot != caster.Slot ? combo.SecretFriendPower : 1f));
         }
 
         /// <summary>A friend's mark goes first. Of those, the one closest to the middle.</summary>
@@ -582,9 +779,13 @@ namespace ConceptGames.FourMages
         private void Chain(in SpellSettings settings, Mage caster, Vector2 centre, float radius, float power)
         {
             lastChainId++;
-            int jumps = Mathf.RoundToInt(settings.ChainJumps * power);
-            int current = crowd.FindNearest(centre, radius);
-            Vector2 from = centre;
+            Jump(
+                settings, caster, centre, crowd.FindNearest(centre, radius), Mathf.RoundToInt(settings.ChainJumps * power),
+                settings.Damage * power * caster.DamageShare);
+        }
+
+        private void Jump(in SpellSettings settings, Mage caster, Vector2 from, int current, int jumps, float damage)
+        {
             while (current >= 0 && jumps > 0)
             {
                 Vector2 to = crowd.Enemies[current].Position;
@@ -602,7 +803,7 @@ namespace ConceptGames.FourMages
                     // A spell that pulls has done so already, and a push would end that
                     crowd.PushAway(current, from, settings.Push);
                 }
-                crowd.Hurt(current, settings.Damage * power * caster.DamageShare);
+                crowd.Hurt(current, damage);
                 from = to;
                 current = FindNextJump(to, settings.ChainRange);
                 jumps--;
@@ -638,9 +839,16 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
-            Leave(new SpellZone
+            Leave(MakeZone(settings, caster, centre, radius, power));
+        }
+
+        internal SpellZone MakeZone(in SpellSettings settings, Mage caster, Vector2 centre, float radius, float power)
+        {
+            return new SpellZone
             {
                 Kind = settings.Zone,
+                Spell = settings.Kind,
+                Power = power,
                 OwnerSlot = caster.Slot,
                 Position = centre,
                 Radius = radius,
@@ -649,7 +857,7 @@ namespace ConceptGames.FourMages
                 SpeedShare = Mathf.Clamp(1f - (1f - settings.ZoneSpeedShare) * power, SlowestShare, 1f),
                 StrikesPerSecond = settings.ZoneStrikesPerSecond,
                 StrikeDamage = settings.ZoneStrikeDamage * power * caster.DamageShare
-            });
+            };
         }
 
         private bool IsHit(in Enemy enemy, Vector2 centre, float radius)

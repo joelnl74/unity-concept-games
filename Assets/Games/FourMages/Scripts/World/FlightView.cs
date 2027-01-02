@@ -24,8 +24,17 @@ namespace ConceptGames.FourMages
             Element[] elements = RecipeRules.ElementsOf(flight.Spell);
             var shown = new Color(1f, 1f, 1f, strength);
             transform.localPosition = Vector2.Lerp(flight.PreviousPosition, flight.Position, blend);
-            falling.enabled = flight.IsFalling;
-            target.enabled = flight.IsFalling;
+            SpriteStrip fall = look.MeteorFall;
+            SpriteStrip place = look.MeteorTarget;
+            if (HiddenRecipes.IsSecret(flight.Spell))
+            {
+                fall = look.Secrets.Of(flight.Spell).Fall;
+                place = look.Secrets.Of(flight.Spell).Target;
+            }
+            bool isSeen = flight.IsFalling && !fall.IsEmpty;
+            falling.enabled = isSeen;
+            target.enabled = isSeen;
+            glow.enabled = isSeen || !flight.IsFalling;
             for (int i = 0; i < parts.Length; i++)
             {
                 parts[i].enabled = !flight.IsFalling && i < elements.Length;
@@ -39,9 +48,13 @@ namespace ConceptGames.FourMages
             if (flight.IsFalling)
             {
                 transform.localRotation = Quaternion.identity;
-                falling.sprite = look.MeteorFall.Loop(Time.time, FramesPerSecond);
+                if (!isSeen)
+                {
+                    return;
+                }
+                falling.sprite = fall.Loop(Time.time, FramesPerSecond);
                 falling.transform.localPosition = new Vector3(0f, flight.FuseSeconds * fallSpeed);
-                target.sprite = look.MeteorTarget.Loop(Time.time, FramesPerSecond);
+                target.sprite = place.Loop(Time.time, FramesPerSecond);
                 return;
             }
             Vector2 along = flight.Position - flight.PreviousPosition;

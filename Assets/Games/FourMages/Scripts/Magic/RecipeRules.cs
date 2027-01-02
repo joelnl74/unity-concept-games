@@ -8,7 +8,7 @@ namespace ConceptGames.FourMages
     /// </summary>
     public static class RecipeRules
     {
-        public const int SpellCount = 22;
+        public const int SpellCount = 40;
         public const int LongestRecipe = 3;
 
         private static readonly Element[][] Parts = BuildParts();
@@ -60,6 +60,14 @@ namespace ConceptGames.FourMages
                 Element.Water => SpellKind.Meteor,
                 _ => SpellKind.Maelstrom
             }, false);
+        }
+
+        /// <summary>The same in the order in which a mage typed them. Only here does the order count.</summary>
+        public static SpellRecipe Typed(Element first, Element second, Element third)
+        {
+            return first == third && first != second
+                ? new SpellRecipe(HiddenRecipes.Of(first, second), false)
+                : Combine(first, second, third);
         }
 
         /// <summary>
@@ -123,6 +131,16 @@ namespace ConceptGames.FourMages
             parts[(int)SpellKind.Geyser] = new[] { Element.Water, Element.Earth, Element.Fire };
             parts[(int)SpellKind.Meteor] = new[] { Element.Fire, Element.Earth, Element.Storm };
             parts[(int)SpellKind.Maelstrom] = new[] { Element.Storm, Element.Water, Element.Earth };
+            for (SpellKind spell = SpellKind.Pressure; HiddenRecipes.IsHidden(spell); spell++)
+            {
+                parts[(int)spell] = new[] { HiddenRecipes.OutsideOf(spell), HiddenRecipes.InsideOf(spell) };
+            }
+            parts[(int)SpellKind.StormFog] = new[] { Element.Storm, Element.Water, Element.Fire };
+            parts[(int)SpellKind.Firedamp] = new[] { Element.Fire, Element.Water };
+            parts[(int)SpellKind.GlassBurst] = new[] { Element.Water, Element.Fire, Element.Earth };
+            parts[(int)SpellKind.BakedClay] = new[] { Element.Earth, Element.Fire, Element.Water };
+            parts[(int)SpellKind.Shatter] = new[] { Element.Earth, Element.Fire };
+            parts[(int)SpellKind.StoneHail] = new[] { Element.Earth, Element.Storm, Element.Water };
             return parts;
         }
     }
