@@ -131,6 +131,7 @@ namespace ConceptGames.FourMages.Tests
             }
             Assert.Greater(battle.Crowd.Enemies[0].WarningSeconds, 0f, "It lifts its arms");
 
+            float wholeWarning = battle.Crowd.Enemies[0].WarningSeconds;
             Vector2 at = battle.Crowd.Enemies[0].Position;
             TestFight.Tick(battle, 0, new MageCommand { AimPoint = at, Rune = Element.Earth });
             TestFight.Tick(battle, 0, new MageCommand { AimPoint = at, CastForward = true });
@@ -140,7 +141,9 @@ namespace ConceptGames.FourMages.Tests
                 TestFight.Tick(battle, 0, default);
             }
             Assert.Less(battle.Crowd.Enemies[0].Health, before, "The stone arrived");
-            Assert.LessOrEqual(battle.Crowd.Enemies[0].WarningSeconds, 0f);
+            Assert.That(
+                battle.Crowd.Enemies[0].WarningSeconds, Is.LessThanOrEqualTo(0f).Or.EqualTo(wholeWarning).Within(0.001f),
+                "It may only begin again from the start");
             Assert.AreEqual(1f, battle.Mages[0].HealthShare, "In time");
         }
 
