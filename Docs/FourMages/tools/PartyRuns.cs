@@ -18,12 +18,15 @@ public static class Runs
         return floor;
     }
 
+    /// The player never finished a run before. Only changed before the runs begin.
+    static bool isNew;
+
     static Run Make(string name, HeroClass[] party, int seed, int people)
     {
         ProgressConfig levels = L<ProgressConfig>("ProgressConfig");
         var s = new BattleSettings(L<MageConfig>("MageConfig").ToSettings(), L<EnemyConfig>("EnemyConfig").ToSettings(), L<ComboConfig>("ComboConfig").ToSettings(),
             L<SwarmConfig>("NorthWalkSwarm").ToSettings(), L<SpellBook>("SpellBook").ToSettings(), Array.ConvertAll(Floors, Floor),
-            L<PartyConfig>("PartyConfig").ToSettings(party, levels, new HeroProgress[4]), L<WarriorConfig>("WarriorConfig").ToSettings(), levels.Talents);
+            L<PartyConfig>("PartyConfig").ToSettings(party, levels, new[] { new HeroProgress(1, 0, isNew), default, default, default }), L<WarriorConfig>("WarriorConfig").ToSettings(), levels.Talents);
         var r = new Run { Name = name, Seed = seed, Party = party, People = (1 << people) - 1, Runner = new BattleRunner(s, L<AiMageConfig>("AiMageConfig"), seed, Step) };
         r.Pilots = Enumerable.Range(0, people).Select(i => new PlainPilot(i, seed * 7 + i, L<AiMageConfig>("AiMageConfig").ToSettings(), Array.ConvertAll(Floors, f => L<FloorConfig>(f).ToSettings()))).ToArray();
         return r;
@@ -91,6 +94,8 @@ public static class Runs
     public static string March() => Way(0);
     public static string Hunt() => Way(1);
     public static string Ambush() => Way(2);
+    /// The same mage, but in the first run ever: the elements open one by one.
+    public static string First() { isNew = true; return Go("runs_first", 24, K("M+WMM", M, W, M, M, 1)); }
     public static string One() => Go("runs_one", 16, K("M+WMM", M, W, M, M, 1), K("MM+WM", M, M, W, M, 2));
     public static string Trace() { return TraceRun(14, 180f); }
     static string TraceRun(int seed, float upTo)

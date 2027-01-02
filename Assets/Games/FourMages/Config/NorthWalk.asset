@@ -812,6 +812,7 @@ MonoBehaviour:
     enemyDamage: 400
     mageDamage: 25
     liftSeconds: 12
+  openElements: 1
   boons:
   - kind: 0
     user: 0

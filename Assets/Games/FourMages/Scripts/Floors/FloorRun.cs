@@ -6,6 +6,8 @@ namespace ConceptGames.FourMages
     /// <summary>How far the party is on a floor: which fights have begun, who still has to come, and whether the stair is open.</summary>
     public sealed class FloorRun
     {
+        public const int ElementCount = 4;
+
         private readonly FloorSettings settings;
         private readonly EnemyCrowd crowd;
         private readonly System.Random random;
@@ -42,8 +44,13 @@ namespace ConceptGames.FourMages
         public int Current { get; private set; } = -1;
         public int Begun { get; private set; }
 
+        public int FightsWon { get; private set; }
+
         /// <summary>How many fights of this floor are won, 0 to 1.</summary>
-        public float WonShare => hasBegun.Length == 0 ? 0f : (Begun - (Remaining > 0 ? 1 : 0)) / (float)hasBegun.Length;
+        public float WonShare => hasBegun.Length == 0 ? 0f : FightsWon / (float)hasBegun.Length;
+
+        /// <summary>How many elements somebody has who plays a mage for the first time.</summary>
+        public int OpenElements => Mathf.Min(ElementCount, settings.OpenElements + FightsWon);
         public int Remaining => arrivals.Count + crowd.SkeletonCount;
         public string FightTitle => Current < 0 ? string.Empty : settings.Encounters[Current].title;
 
@@ -80,6 +87,7 @@ namespace ConceptGames.FourMages
         /// </summary>
         public void Reward(Mage[] mages)
         {
+            FightsWon = Begun;
             if (owesBoon)
             {
                 owesBoon = false;

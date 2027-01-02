@@ -23,6 +23,14 @@ namespace ConceptGames.FourMages
         private string controls =
             "Move: W A S D\nType up to three elements: Q E R F\nCast where you aim: left click\nCast around you: right click\n" +
             "Dodge: Space\nPoint at an enemy: middle click";
+        [SerializeField, TextArea, Tooltip("In place of the controls while a new mage has one element only.")]
+        private string firstControls =
+            "Walk: W A S D, dodge: Space\nYour first element, up to three times: Q\nAhead: left click, around: right click\n" +
+            "Every fight you win gives you one more element";
+        [SerializeField, TextArea, Tooltip("The same with a controller, with the numbers of Pad Controls.")]
+        private string padFirstControls =
+            "Walk: left stick, dodge: {6}\nYour first element, up to three times: {0}\nAhead: {4}, around: {5}\n" +
+            "Every fight you win gives you one more element";
         [SerializeField, TextArea, Tooltip("The same with a controller. {0} starts the swarm.")]
         private string padPracticeHint =
             "Your friends mark the dummies. Hit a mark with a different element to finish it together.\nPress {0} when you are ready for the swarm.";
@@ -82,6 +90,8 @@ namespace ConceptGames.FourMages
         private string foundSpell = "You found a secret spell: {0} of {1}";
         [SerializeField, Tooltip("The same for a spell that is no secret, only new to you.")]
         private string newSpell = "New spell: {0} of {1}";
+        [SerializeField, Tooltip("Under the name of an element that opens for a new mage. {0}: its key.")]
+        private string elementOpened = "A new element. Press {0}, also together with the others";
         [SerializeField, Tooltip("In place of the name of a spell that you have not made yet.")]
         private string unknownSpell = "?";
 
@@ -123,6 +133,7 @@ namespace ConceptGames.FourMages
 
         public string FoundSpell => foundSpell;
         public string NewSpell => newSpell;
+        public string ElementOpened => elementOpened;
         public string UnknownSpell => unknownSpell;
         public string SpellsTitle => spellsTitle;
         public string SpellsCount => spellsCount;
@@ -146,6 +157,8 @@ namespace ConceptGames.FourMages
         public string Controls => controls;
         public string PadPracticeHint => padPracticeHint;
         public string PadControls => padControls;
+        public string FirstControls => firstControls;
+        public string PadFirstControls => padFirstControls;
         public string Restart => restart;
         public string ToLobby => toLobby;
         public string OwnName => ownName;
