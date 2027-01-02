@@ -72,4 +72,4 @@ This replaces the older rule of two blind reviewers for every step. It is for Fo
 4. A report of at most 200 words: what changed, what was tested with numbers, what was not tested, what the owner has to decide.
 5. Your row in the task list moved, and the lines in [HANDOFF.md](HANDOFF.md) that your task made untrue replaced.
 
-Then tell the combining thread, which merges it. Questions for the owner go in your own thread. Questions for the second tester go through the Discord chat.
+Then tell the combining thread, which merges it. Questions for the owner go in your own thread. Questions for the second tester, and everything else for Discord, go to the main chat or to "Organize Four Mages like Orangutan", not straight to the Discord chat. Every post asks the owner for an approval, so they put the news together: one post per playtest with everything in it, and questions in one post at a time. Old posts are never edited, also not when a new playtest comes out.
