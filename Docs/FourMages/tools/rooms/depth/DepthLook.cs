@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 /// <summary>
 /// The same pictures of the boss room before and after a change: everybody stands in the same place, the same red areas
 /// lie on the floor and time stands still. Start Play mode in NorthWalk, then run DepthLook.Court (boss room) or
-/// DepthLook.Rooms (the other rooms, calm). DepthLook.Speed measures how long a picture takes. The word in "depth_prefix.txt" beside the clone starts every file name.
+/// DepthLook.Rooms (the other rooms, calm) or DepthLook.FirstFloor and SecondFloor. DepthLook.Speed measures how long a picture takes. The word in "depth_prefix.txt" beside the clone starts every file name.
 /// </summary>
 public static class DepthLook
 {
@@ -49,6 +49,40 @@ public static class DepthLook
         await Calm("room_sluice", Works, new Vector2(-7f, 1.5f));
         await Calm("room_channel", Works, new Vector2(-4f, -9f));
         await Calm("room_wheel", Works, new Vector2(-5f, 20f));
+        return "ok";
+    }
+
+    /// <summary>All eight rooms of the first floor, calm, and a full fight in three of them.</summary>
+    public static async Task<string> FirstFloor()
+    {
+        Prepare();
+        await Calm("one_landing", 0, new Vector2(-33.5f, -17.5f));
+        await Calm("one_fork", 0, new Vector2(-8f, -10f));
+        await Calm("one_scriptorium", 0, new Vector2(-29.5f, 2.5f));
+        await Calm("one_gallery", 0, new Vector2(1.5f, 19.5f));
+        await Calm("one_weight", 0, new Vector2(7.5f, -8.5f));
+        await Calm("one_store", 0, new Vector2(8f, -22f));
+        await Calm("one_bell_hall", 0, new Vector2(24f, -4f));
+        await Calm("one_skull", 0, new Vector2(31f, 14f));
+        await Full("one_fight_fork", new Vector2(-8f, -14f), new Vector2(-8f, -9f), 22, 0);
+        await Full("one_fight_gallery", new Vector2(1.5f, 12f), new Vector2(3f, 19f), 22, 0);
+        await Full("one_fight_bell_hall", new Vector2(24f, -12f), new Vector2(24f, -6f), 22, 0);
+        return "ok";
+    }
+
+    /// <summary>All six rooms of the second floor, calm, and a full fight in three of them.</summary>
+    public static async Task<string> SecondFloor()
+    {
+        Prepare();
+        await Calm("two_landing", 1, new Vector2(-31f, 12f));
+        await Calm("two_nave", 1, new Vector2(-6f, 15.5f));
+        await Calm("two_vigil", 1, new Vector2(23.5f, 16f));
+        await Calm("two_relic", 1, new Vector2(-31.5f, -10f));
+        await Calm("two_graves", 1, new Vector2(-3f, -14f));
+        await Calm("two_stair", 1, new Vector2(28f, -12f));
+        await Full("two_fight_nave", new Vector2(-6f, 5.5f), new Vector2(-6f, 13f), 22, 1);
+        await Full("two_fight_graves", new Vector2(2f, -21f), new Vector2(3f, -14f), 22, 1);
+        await Full("two_fight_stair", new Vector2(28f, -18f), new Vector2(28f, -12f), 22, 1);
         return "ok";
     }
 
@@ -121,9 +155,9 @@ public static class DepthLook
     }
 
     /// <summary>Boss, a ring of enemies and four kinds of red areas, drawn while the fight stands still.</summary>
-    private static async Task Full(string name, Vector2 place, Vector2 boss, int enemies)
+    private static async Task Full(string name, Vector2 place, Vector2 boss, int enemies, int floor = Works)
     {
-        Threat[] threats = await StandStill(place, boss, enemies);
+        Threat[] threats = await StandStill(place, boss, enemies, floor);
         Save(name);
         for (int i = 0; i < 4; i++)
         {
@@ -132,11 +166,11 @@ public static class DepthLook
         Time.timeScale = 1f;
     }
 
-    private static async Task<Threat[]> StandStill(Vector2 place, Vector2 boss, int enemies)
+    private static async Task<Threat[]> StandStill(Vector2 place, Vector2 boss, int enemies, int floor = Works)
     {
-        await Stand(Works, place);
+        await Stand(floor, place);
         Battle fight = Fight;
-        fight.Crowd.TrySpawn(boss, EnemyKind.Boss);
+        fight.Crowd.TrySpawn(boss, floor == Works ? EnemyKind.Boss : EnemyKind.Brute);
         EnemyKind[] kinds = { EnemyKind.Skeleton, EnemyKind.Skeleton, EnemyKind.Archer, EnemyKind.Skeleton, EnemyKind.Runner, EnemyKind.Skeleton, EnemyKind.Brute, EnemyKind.Skeleton };
         for (int i = 0; i < enemies; i++)
         {
