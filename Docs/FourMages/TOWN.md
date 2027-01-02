@@ -2,7 +2,7 @@
 
 **A proposal of 2 January 2027. Build nothing before the owner and the second tester have both said yes.**
 
-Between two runs the party walks around in a safe place: choose talents, practise, meet the paladin, and leave together through a gate. What kind of place that is, is a vote between four. The rest of this plan works for all of them. "Town" below means the place that wins.
+Between two runs the party walks around in a safe place: choose talents, practise, meet the paladin, and leave together through a gate. The place is a mix of a small town and a forest camp, after a vote between four; see "The vote" below. "Town" means that place.
 
 ![Maps of four places at the same scale: a small town, a hideout inside the abbey, a forest camp and barges on a river. On each one the first screen holds the gate, the lectern and the paladin](status/town-maps.svg)
 
@@ -38,7 +38,7 @@ These pictures are generated. They show the direction only and are not game art.
 
 ### The vote of 2 January, and the mix
 
-Both voted the same: A yes, C yes with the abbey clearer in the background, B maybe as a place inside that you can enter for a certain person, D no. That is a tie between A and C. So the proposal is a mix, and **both still have to say yes to it:**
+Both voted the same: A yes, C yes with the abbey clearer in the background, B maybe as a place inside that you can enter for a certain person, D no. That is a tie between A and C. So the proposal is a mix. The owner said yes to it for now, and it can change later. **The second tester still has to say yes:**
 
 ![Tents around a campfire, with the abbey large behind them and a crypt door on the left](status/town_mix.jpg)
 
@@ -102,7 +102,7 @@ Healing stays small, so nobody needs a paladin. Computer friends keep the normal
 
 ## The talents
 
-Checked: at level 4 a player has three points for three talents, so nothing is left to choose. Proposal: six talents per class, carry three, change them for free at the lectern.
+Checked: at level 4 a player has three points for three talents, so nothing is left to choose. Proposal: six talents per class, carry three, change them for free at the lectern. The owner likes trying new things between runs and may want to lock choices later, so make free changing a setting and not a fixed rule.
 
 - **Mage, new:** wider double spells; dodge again sooner; friends who finish your marks hit harder.
 - **Warrior, new:** wider spin; walk at full speed while you block; help friends up twice as fast.
