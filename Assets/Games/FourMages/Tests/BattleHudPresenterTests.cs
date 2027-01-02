@@ -137,6 +137,10 @@ namespace ConceptGames.FourMages.Tests
             {
             }
 
+            public Element? Opened { get; private set; }
+
+            public void AnnounceElement(Element opened) => Opened = opened;
+
             public void AnnounceFound(SpellKind secret, int foundCount)
             {
                 LastFound = secret;

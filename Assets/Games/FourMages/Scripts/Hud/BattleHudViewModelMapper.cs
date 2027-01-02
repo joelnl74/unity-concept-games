@@ -63,13 +63,14 @@ namespace ConceptGames.FourMages
 
         private static RunesViewModel MapRunes(Battle battle, Mage mage)
         {
+            int closed = FloorRun.ElementCount - battle.OpenElementsOf(mage);
             if (!mage.TryGetSpell(out SpellRecipe spell))
             {
-                return default;
+                return new RunesViewModel(closed);
             }
             bool isShared = battle.TryForesee(mage, out int enemyIndex, out SpellRecipe foreseen);
             int friend = isShared ? battle.Crowd.Enemies[enemyIndex].Mark.OwnerSlot : -1;
-            return new RunesViewModel(mage, spell, foreseen, friend);
+            return new RunesViewModel(mage, spell, foreseen, friend, closed);
         }
     }
 }

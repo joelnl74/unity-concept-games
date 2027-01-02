@@ -112,6 +112,9 @@ namespace ConceptGames.FourMages
 
         public bool Has(Talent talent) => progress.Has(talent);
 
+        /// <summary>The first run with this class.</summary>
+        public bool IsNew => progress.IsNew;
+
         public Element RuneAt(int index) => runes[index];
 
         /// <summary>True when every typed element is this one. Also true when nothing is typed.</summary>

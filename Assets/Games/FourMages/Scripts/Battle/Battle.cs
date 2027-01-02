@@ -288,7 +288,7 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
-            if (command.Rune.HasValue && !isChoosing)
+            if (command.Rune.HasValue && !isChoosing && (int)command.Rune.Value < OpenElementsOf(mage))
             {
                 mage.Type(command.Rune.Value);
             }
@@ -305,6 +305,13 @@ namespace ConceptGames.FourMages
             {
                 Cast(mage, command.CastAround);
             }
+        }
+
+        /// <summary>The first so many. Only somebody who is new to the mage begins with fewer than all of them.</summary>
+        public int OpenElementsOf(Mage mage)
+        {
+            bool isLearning = Floor != null && mage.IsNew && mage.IsHuman && mage.Warrior == null;
+            return isLearning ? Floor.OpenElements : FloorRun.ElementCount;
         }
 
         /// <summary>While there are upgrades to choose from, the first three elements choose and the last one swaps them.</summary>

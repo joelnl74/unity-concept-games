@@ -47,6 +47,7 @@ namespace ConceptGames.FourMages.Online
             writer.Write((byte)Hero);
             writer.Write(Progress.Level);
             writer.Write(Progress.Talents);
+            writer.Write(Progress.IsNew);
             return stream.ToArray();
         }
 
@@ -57,7 +58,7 @@ namespace ConceptGames.FourMages.Online
             {
                 using var reader = new BinaryReader(new MemoryStream(bytes ?? Array.Empty<byte>()));
                 ticket = new PartyTicket(reader.ReadString(), new Guid(reader.ReadBytes(KeyLength)), reader.ReadString(), PartyRoom.HeroOf(reader.ReadByte()),
-                    new HeroProgress(reader.ReadInt32(), reader.ReadInt32()));
+                    new HeroProgress(reader.ReadInt32(), reader.ReadInt32(), reader.ReadBoolean()));
                 return true;
             }
             catch (Exception error) when (error is IOException || error is FormatException || error is ArgumentException)

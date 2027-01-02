@@ -41,6 +41,13 @@ namespace ConceptGames.FourMages.Tests
             return Create(new[] { floor }, players);
         }
 
+        /// <summary>A dungeon floor with four mages who are all this far.</summary>
+        public static Battle Create(FloorSettings floor, int[] players, HeroProgress progress)
+        {
+            var mage = new HeroSettings(HeroClass.Mage, Mage(), progress);
+            return Create(Spells(), new[] { Room() }, new Vector2[0], new[] { floor }, players, new[] { mage, mage, mage, mage });
+        }
+
         public static Battle Create(FloorSettings[] floors, int[] players)
         {
             return Create(Spells(), System.Array.ConvertAll(floors, each => Room()), new Vector2[0], floors, players);

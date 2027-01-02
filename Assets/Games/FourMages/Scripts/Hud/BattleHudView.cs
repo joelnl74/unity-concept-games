@@ -12,6 +12,7 @@ namespace ConceptGames.FourMages
         private const string LowClass = "top--low";
         private const string GatherClass = "top--gather";
         private const string DownClass = "mage--down";
+        private const string ClosedClass = "key--closed";
         private const string FadedClass = "combo--faded";
         private const string DarkClass = "fade--dark";
         private const string SharedClass = "casting--shared";
@@ -224,6 +225,14 @@ namespace ConceptGames.FourMages
             comboFade.ExecuteLater(ComboMilliseconds * 2);
         }
 
+        public void AnnounceElement(Element opened)
+        {
+            comboTitle.text = spells.NameOf(RecipeRules.Single(opened));
+            comboCredits.text = string.Format(texts.ElementOpened, keys[(int)opened].text);
+            combo.RemoveFromClassList(FadedClass);
+            comboFade.ExecuteLater(ComboMilliseconds * 3);
+        }
+
         public void AnnounceFound(SpellKind secret, int foundCount)
         {
             comboTitle.text = string.Format(texts.ComboTitle, spells.NameOf(secret));
@@ -298,7 +307,9 @@ namespace ConceptGames.FourMages
             }
             for (int i = 0; i < nextSpells.Length; i++)
             {
-                nextSpells[i].text = ShortNameOf(typed.After((Element)i));
+                bool isClosed = i >= FloorRun.ElementCount - typed.ClosedCount;
+                nextSpells[i].parent.EnableInClassList(ClosedClass, isClosed);
+                nextSpells[i].text = isClosed ? string.Empty : ShortNameOf(typed.After((Element)i));
             }
             LightUp(typed.Count, typed[0], typed[1], typed[2]);
             casting.EnableInClassList(SharedClass, typed.HasFriend);

@@ -345,12 +345,13 @@ namespace ConceptGames.FourMages.Online
         {
             writer.Write((byte)progress.Level);
             writer.Write(progress.Talents);
+            writer.Write(progress.IsNew);
         }
 
         /// <summary>From another computer, so never more than the game allows.</summary>
         private static HeroProgress ReadProgress(BinaryReader reader, HeroClass hero)
         {
-            return new HeroProgress(reader.ReadByte(), reader.ReadInt32()).Clamped(hero);
+            return new HeroProgress(reader.ReadByte(), reader.ReadInt32(), reader.ReadBoolean()).Clamped(hero);
         }
 
         private void ToGuests(PartyMessage about, byte[] message)

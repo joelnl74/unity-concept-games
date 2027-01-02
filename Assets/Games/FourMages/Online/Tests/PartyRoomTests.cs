@@ -74,7 +74,7 @@ namespace ConceptGames.FourMages.Online.Tests
             PartyRun atGuest = null;
             host.RunBegan += run => atHost = run;
             guest.RunBegan += run => atGuest = run;
-            host.Choose("Jo", HeroClass.Mage, new HeroProgress(2, 1 << (int)Talent.LongMarks));
+            host.Choose("Jo", HeroClass.Mage, new HeroProgress(2, 1 << (int)Talent.LongMarks, true));
             guest.Choose("Robin", HeroClass.Warrior, new HeroProgress(99, ~0));
             Wait();
             host.BeginRun(42);
@@ -82,6 +82,8 @@ namespace ConceptGames.FourMages.Online.Tests
             CollectionAssert.AreEqual(atHost.Progress, atGuest.Progress);
             Assert.AreEqual(HeroProgress.MostLevels, atHost.Progress[1].Level, "Never more than there is");
             Assert.IsTrue(atGuest.Progress[0].Has(Talent.LongMarks));
+            Assert.IsTrue(atGuest.Progress[0].IsNew);
+            Assert.IsFalse(atGuest.Progress[3].IsNew, "The computer knows all elements");
             Assert.AreEqual(2, atGuest.Progress[3].Level, "The computer gets the lowest level of the players");
         }
 

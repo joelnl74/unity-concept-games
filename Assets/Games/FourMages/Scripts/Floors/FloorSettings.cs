@@ -13,6 +13,9 @@ namespace ConceptGames.FourMages
         public FloorEncounter[] Encounters { get; set; }
         public WeightSettings Weight { get; set; }
 
+        /// <summary>How many elements a new mage has here before the first fight is won. Every fight opens one more.</summary>
+        public int OpenElements { get; set; } = FloorRun.ElementCount;
+
         /// <summary>Every upgrade of this floor. Empty: nothing to choose.</summary>
         public BoonSettings[] Boons { get; set; } = new BoonSettings[0];
 
