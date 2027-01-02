@@ -32,6 +32,22 @@ namespace ConceptGames.FourMages
             return false;
         }
 
+        /// <summary>An enemy stands farther away than this part and is hidden by it.</summary>
+        /// <param name="part">What something tall on the floor hides, from its foot up, metres.</param>
+        public static bool HasEnemyBehind(Battle battle, in Rect part)
+        {
+            foreach (Enemy enemy in battle.Crowd.Enemies)
+            {
+                bool isBoss = enemy.Kind == EnemyKind.Boss;
+                if (enemy.IsAlive && enemy.Position.y > part.yMin &&
+                    Overlaps(part, enemy.Position, isBoss ? BossHalfWidth : HalfWidth, isBoss ? BossHeight : Height))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private static bool Overlaps(in Rect part, Vector2 feet, float halfWidth, float height)
         {
             return part.Overlaps(new Rect(feet.x - halfWidth, feet.y, halfWidth * 2f, height));

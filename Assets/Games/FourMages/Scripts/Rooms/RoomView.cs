@@ -40,11 +40,11 @@ namespace ConceptGames.FourMages
             return null;
         }
 
-        public void Show(bool canLeave, Mage[] mages, float deltaSeconds)
+        public void Show(bool canLeave, Battle battle, ThreatsView threats, float deltaSeconds)
         {
             foreach (SeeThrough thing in things)
             {
-                thing.Show(mages, deltaSeconds);
+                thing.Show(battle, threats, deltaSeconds);
             }
             foreach (ExitView exit in exits)
             {

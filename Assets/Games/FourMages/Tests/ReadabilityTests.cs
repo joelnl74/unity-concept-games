@@ -88,6 +88,26 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
+        public void HasEnemyBehind_BeforeOrBesideAPillar_IsFalse()
+        {
+            Battle battle = TestFight.Create();
+            var pillar = new Rect(-1f, 2f, 2f, 4f);
+            battle.Crowd.TrySpawn(new Vector2(0f, 1f), EnemyKind.Skeleton);
+            battle.Crowd.TrySpawn(new Vector2(3f, 3f), EnemyKind.Skeleton);
+            Assert.IsFalse(Coverage.HasEnemyBehind(battle, pillar));
+            battle.Crowd.TrySpawn(new Vector2(0f, 3f), EnemyKind.Skeleton);
+            Assert.IsTrue(Coverage.HasEnemyBehind(battle, pillar));
+        }
+
+        [Test]
+        public void HasEnemyBehind_BossReachesPastThePillar_IsTrue()
+        {
+            Battle battle = TestFight.Create();
+            battle.Crowd.TrySpawn(new Vector2(2.5f, 3f), EnemyKind.Boss);
+            Assert.IsTrue(Coverage.HasEnemyBehind(battle, new Rect(-1f, 2f, 2f, 4f)));
+        }
+
+        [Test]
         public void HidesSomebody_HeadUnderThePanel_IsNoticed()
         {
             Battle battle = TestFight.Create();
