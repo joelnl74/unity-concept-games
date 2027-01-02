@@ -10,7 +10,7 @@ One test version that the owner, the second tester and two computer friends play
 
 - Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 plain and 18 secret spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
-- Public: [playtest 18](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-18), commit 17a449fc. Older versions cannot join it.
+- Public: [playtest 19](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-19), commit ce778ef7. Older versions cannot join it.
 - New in playtest 11: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991).
 - New in playtest 12: fights that are easier to read (READ, pull request 8) and all spells redrawn (EFFECTS, copied from 566399a8). Only looks changed. It was won online by two computer-played windows on one PC, over the real connection, never out of step.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
@@ -24,7 +24,7 @@ One test version that the owner, the second tester and two computer friends play
 - A test mage online without `-fmLevel 3` begins with fire only.
 - New in playtest 16: OBJECTS on floors 1 and 2, see `ROOM_OBJECTS.md`. Repaired: the zone that calls the guards of the Bell hall ended before its north wall, so the party could come to a closed stair without a fight; `Stair_WithoutMeetingItsGuards_CannotBeReached` checks every floor. 328 tests pass, full runs won as mage and as warrior, and one online.
 - New in playtest 17: the benches at the organ seen from behind (OBJECTS) and the boss room with depth (DEPTH), as a try-out. The owner leaves it to the reviewers, and both chose the new room. To take it out, revert the one commit "the boss room gets depth" (4a8ecdb).
-- New in playtest 19: the gates of the boss room and the tomb at the front wall (DEPTH, pull request 19). Both change the rules online, so older versions cannot join.
+- New in playtest 19: the gates of the boss room and the tomb at the front wall (DEPTH, pull request 19). Both change the rules online, so older versions cannot join. 366 tests pass. Won online over the real connection, never out of step: once with a guest who was closed during the fight with the boss and came back, once with a guest who never walked.
 - The gates shut when the fight with the boss begins (`RoomDoors`, `ClosedRoom`). The second tester said yes, the owner can still say no. The switch is `shutsDoors` on the last fight in `DrownedWorks.asset`; the whole change is the merge of `claude/mages-boss-doors`. Players outside get 10 seconds (`gatherSeconds`), friends of the computer 3; who is then set down inside cannot be hurt for 2 (`setDownSafeSeconds`, all in `SwarmConfig`). Measured with `Runs.Doors()` in `PartyRuns.cs`, 480 runs: the boss does not get harder. Without the gates it left its room in 145 of 239 fights, with them in none.
 - The picture of the gates is a simple one from `tools/rooms/gates.py`, in the prefab `BellCourtGates`; the scene does not know it. The real picture comes after SIGNS.
 - Film of the game: `PlayThrough.cs` records pictures and sound (`Video`), and `UnityEditor.Media.MediaEncoder` makes an mp4 of them. Do not film the pilot of a build (`-fmPlay`): its mage casts every secret spell.
