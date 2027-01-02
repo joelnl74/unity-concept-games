@@ -112,19 +112,7 @@ def damp(a,n,seed=5):
     # never a puddle: in the game those are a spell. The joints stay; a few broken upright glints, as on the wet slabs of the crypt
     f[deep]=f[deep]*.55+c[deep]*.33; slab=np.zeros((H,Wd),bool)
     if n=='DrownedWorks': slab[578:870,732:836]=True
-    # a reflection needs a source: only the fall mirrors itself, on the slabs in front of it, weaker with the distance
-    for x0,x1,y0,y1 in ([(744,824,599,664)] if n=='DrownedWorks' else []):
-        x=x0
-        while x<x1:
-            w=int(r.integers(2,6)); long=int((y1-y0)*(.45+.55*r.random())); gap=int(r.integers(1,5))
-            for q in range(long):
-                e=q/(y1-y0); o=int(r.integers(-1,2)) if (q//2)%3==0 else 0; ww=max(1,round(w*(1. if (q//2)%2 else .6)))
-                if (q//2)%4==3 and r.random()<.5: continue
-                for u in range(ww):
-                    X0=x+u+o; Y0=y0+q
-                    if not x0<=X0<x1 or l[Y0,X0]<27 or not fl[Y0,X0] or (e>.45 and (X0+Y0)%2) or (e>.75 and Y0%2): continue
-                    f[Y0,X0]=(50,70,132) if e<.22 and w>3 and 0<u<ww-1 else (40,54,108) if e<.55 else (35,45,94)
-            x+=w+gap
+    # no glints and no painted reflections: two rounds of reviewers read every one of them as noise
     a[...,:3]=f.round(); return a
 def fade(a):
     """the light of a window grows weaker towards its far end"""
