@@ -4,7 +4,7 @@ State of 2 January 2027. This page holds only what is true now. Replace lines, d
 
 ## Goal
 
-One test version that the owner, the second tester and two computer friends play together, from the start of the dungeon to the first boss, with a lobby. An independent reviewer should rate the art at about 90 of 100. The whole way got 79 and then, from a stricter reviewer, 77. Scores of different reviewers do not compare; side by side, playtest 9 beat the round before it in 8 of 8 pictures. The seven points that are left are below.
+One test version that the owner, the second tester and two computer friends play together, from the start of the dungeon to the first boss, with a lobby. An independent reviewer should rate the art at about 90 of 100. The whole way got 79 and then, from a stricter reviewer, 77. Scores of different reviewers do not compare; side by side, playtest 9 beat the round before it in 8 of 8 pictures. The seven points it left are repaired, see below.
 
 ## The game now
 
@@ -12,7 +12,7 @@ One test version that the owner, the second tester and two computer friends play
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
 - Public: [playtest 10](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-10), commit c7d9e20. Older versions cannot join it.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
-- New in playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Next: fights that are easier to read, then the gold frame interface, a tutorial and a test room. The task list has the order.
+- New in playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Combined but not public yet: fights that are easier to read. Next: the gold frame interface, a tutorial and a test room. The task list has the order.
 - Playtest 10 was won online by two computer-played windows on one PC, over the real connection, without getting out of step. A guest who was closed by force came back in 3 of 3 cases, once only at the second try.
 - Never tested: playtest 10 with levels saved by playtest 9 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
 
