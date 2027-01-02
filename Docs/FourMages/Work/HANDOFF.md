@@ -10,7 +10,7 @@ One test version that the owner, the second tester and two computer friends play
 
 - Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 plain and 18 secret spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
-- Public: [playtest 13](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-13), commit 5206315. Older versions cannot join it.
+- Public: [playtest 14](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-14), commit c98db3d. Older versions cannot join it.
 - New in playtest 11: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991).
 - New in playtest 12: fights that are easier to read (READ, pull request 8) and all spells redrawn (EFFECTS, copied from 566399a8). Only looks changed. It was won online by two computer-played windows on one PC, over the real connection, never out of step.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
@@ -20,8 +20,10 @@ One test version that the owner, the second tester and two computer friends play
 - The second try before that, over the real connection: one full run won, eight ordinary returns, and five returns with the first one or two tries made to fail (`-fmFail 1`), never out of step. A full party and a wrong code are refused at once. The full party was tested over a direct connection only.
 - New figures: put the strips of the mages in `Art/FourMages/mages` and run its `build.py`; the warrior has `Art/FourMages/warrior/build.py`. Three numbers belong to the pictures: `WandTip.cs`, `handHeight` in `WarriorLook`, `markHeight` in `LookConfig`.
 - Small fault, older than playtest 13: an archer turns away right after shooting, so the arrow leaves from its back.
-- Next: REWARDS part 1, everybody picks their own upgrade (pull request 11). It changes the rules.
-- Never tested: levels saved by an older build in playtest 10 to 13 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
+- New in playtest 14: everybody picks their own upgrade, one new upgrade per element, three ways of fighting in the same rooms, and a new mage gets the elements one by one (REWARDS, pull requests 11, 13, 14 and 15). The abbey rooms are redrawn with moving water and calmer walls behind them, and the boss has a dark crack instead of a flame (LOOK and MODELS, project-thread-look at 128c51bd). 314 tests pass; a full run as mage took 314 s, as warrior 254 s, both without a fall.
+- A test mage online without `-fmLevel 3` begins with fire only.
+- Next: floor 1 of OBJECTS (every object gets a reason), then SIGNS. OBJECTS has `NorthWalk.unity`, the floor maps and the three `Ground.png` until it hands them back. FIGURES draws four figures once more.
+- Never tested: levels saved by an older build in playtest 10 to 14 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
 
 ## How a crowded fight stays readable
 

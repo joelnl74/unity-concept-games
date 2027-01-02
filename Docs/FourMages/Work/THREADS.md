@@ -16,7 +16,7 @@ The task list says what is open and how far it is. This page says who may change
 | The same thread: the look of the abbey rooms (LOOK) | `claude/project-thread-look` | Water, light, colour, shadows, floors and props of the three abbey floors: `NorthWalk.unity`, the three `Ground.png`, `NorthWalkLighting`, `FourMagesMood`, `LitFigure.shader`, and the new water and reflection shaders. Not `LookConfig`, `FourMages.unity` or C#. Nobody else changes `NorthWalk.unity` until this is merged |
 | Organize Four Mages like Orangutan | `claude/project-thread-5g3s10` | This folder, `.claude/agents/mages-*`, `.claude/skills/mages-*` |
 
-Playtest 13 is public, with the new figures (MODELS), the gold frame (HUD) and the second try (NET4). HUD and NET4 are done. Playtest 14 gets parts 1 to 3 of REWARDS and the new rooms (LOOK, with a yes from the owner; calmer background walls may follow). HUB is only a plan.
+Playtest 14 is public, with all four parts of REWARDS, the new rooms (LOOK) and the boss without the flame. REWARDS, LOOK, HUD and NET4 are done. OBJECTS ("give every object in the rooms a reason", `claude/mages-objects`) has the scene now, floor by floor; SIGNS comes after it. FIGURES draws skeleton, runner, bomber and warrior once more and changes no code. HUB is only a plan.
 
 READ is merged and its thread is done; where to tune it stands in [HANDOFF](HANDOFF.md), under "How a crowded fight stays readable". EFFECTS (all spells drawn closer to our reference art) belongs to the art review thread and is finished.
 
