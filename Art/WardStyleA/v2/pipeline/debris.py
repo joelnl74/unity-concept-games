@@ -48,6 +48,8 @@ BONES = ['''
 ...##MoMD##.
 .....####...
 ............''']
+FIRE = ((255, 240, 176, 255), (255, 184, 69, 255), (226, 104, 31, 255), (150, 46, 28, 255))
+SPARKS = [[(8, 6, 0), (8, 7, 0), (7, 8, 1), (7, 9, 2)], [(8, 6, 0), (7, 7, 1), (7, 8, 2), (6, 9, 3)], [(8, 6, 0), (8, 7, 1), (7, 8, 2)], [(7, 6, 1), (8, 7, 1), (8, 8, 2), (9, 9, 3)], [(8, 7, 1), (8, 8, 2)], [(7, 7, 1), (8, 8, 3)], [(8, 7, 2)], [(8, 7, 3)]]
 def bones():
     o = Image.new('RGBA', (64, 32)); p = o.load()
     for k, t in enumerate(BONES):
@@ -71,4 +73,7 @@ if __name__ == '__main__':
     im = Image.open(sys.argv[1]).convert('RGBA')
     for row, pal in ((5, ((112, 100, 124, 150), (76, 68, 96, 120))), (6, ((150, 164, 200, 165), (96, 108, 150, 120)))):
         for i in range(8): im.paste(wisp(row*10, (i+.4)/8, pal), (i*16, row*16))
+    for i, t in enumerate(SPARKS):  # fire: a bright head with a cooling tail, no squares
+        im.paste((0, 0, 0, 0), (i*16, 0, i*16+16, 16))
+        for x, y, c in t: im.putpixel((i*16+x, y), FIRE[c])
     im.save(sys.argv[2]+'/Particles.png'); bones().save(sys.argv[2]+'/BoneDrop.png')

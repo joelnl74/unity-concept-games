@@ -22,15 +22,15 @@ All strips have 8 frames and lie under the figures.
 | `ImpactSteamBig.png` | 240 x 168 | steam above 6 m: one picture, no copies around it |
 | `ImpactMaelstromBig.png` | 240 x 168 | maelstrom above 6 m: one picture, no copies around it |
 | `ImpactGeyserBig`, `ThunderstormBig`, `FirestormBig`, `TidalWaveBig`, `EarthquakeBig` (each with `Impact` in front) | 240 x 168 | party spells above 6 m: one picture each |
-| `ImpactEarth1` to `3.png` | 48, 80 x 72, 128 x 112 | replaces the old ones: a low ring of spikes around an open middle, frames 5 and 6 break into pieces |
+| `ImpactEarth1` to `3.png` | 48, 80 x 72, 128 x 112 | replaces the old ones: slabs of bedrock in loose groups around an open middle, frames 5 to 7 are rubble |
 
-Made by `pipeline/burst.py`, `pipeline/party.py`, `pipeline/spikes.py`, and `pipeline/crumble.py` for the breaking frames.
+Made by `pipeline/burst.py`, `pipeline/party.py`, and `pipeline/spikes.py`.
 
 `ImpactEarth1b`, `1c`, `2b` and so on are variants of the same size: pick one at random for every cast. The stone is dark by itself, so it needs no tint.
 
 | File | Size | Use |
 |---|---|---|
 | `BoneDrop.png` | 4 pictures of 16 x 32 in a row | bones that fall from the vault, each with the streak of its fall; the bone fills the lower 11 pixels |
-| `Particles.png` | as before | only the rows for dust (5) and steam (6) are new: see-through curls instead of grey dots |
+| `Particles.png` | as before | new are the rows for fire (0, sparks with a short tail), dust (5) and steam (6, see-through curls) |
 
 Both come from `pipeline/debris.py`.
