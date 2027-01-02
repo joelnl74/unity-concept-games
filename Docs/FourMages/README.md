@@ -1,15 +1,60 @@
 # Four Mages
 
-The first playable test of the 2D co-op magic roguelike. You are one of four mages; the other three are played by the computer. The build has two questions to answer.
+A 2D co-op roguelike in gothic pixel art. Four heroes go down into the catacombs, finish each other's spells and try to beat the Bone Warden at the bottom. Play alone or online with up to four people; the computer plays the empty places.
 
-1. **Is it fun to finish a friend's spell?**
-2. **Does gothic pixel art fit?** See [how the art is made](ART_WORKFLOW.md) and [art sources](ART_SOURCES.md).
+It is a prototype. [Playtest 8](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-8) is the newest public version, for Windows. This page describes the code in this folder, which can be a little ahead of it.
 
-## The idea
+![Two mages set off a meteor among the skeletons of the North Walk](status/north-walk.jpg)
 
-1. **Type.** Press one, two or three elements. There are 22 spells.
+*The first floor, in an earlier playtest.*
+
+The main question of the prototype: **is it fun to finish a friend's spell?**
+
+## Play
+
+- **The public version:** download the zip from the release, unpack all of it and start `FourMages.exe`.
+- **From the project:** open the repository in Unity (the version is in `ProjectSettings/ProjectVersion.txt`), press Play in the hub and choose "Four Mages: the dungeon". Or open the scene `Lobby.unity`.
+
+In the lobby you choose mage or warrior, and then one of three ways in:
+
+- **Make a party** gives you a code for your friends. You start the dungeon; they can also come in later.
+- **Join** with the code of a friend.
+- **Play alone** with three friends played by the computer.
+
+No account is needed. Everybody needs the same build. Who leaves is replaced by the computer and can come back with the same code; when the host leaves, the party is over. A copy of this project needs its own Unity Cloud link before it can go online. How it works, and how to test it on one computer, is in [ONLINE](ONLINE.md).
+
+## The dungeon
+
+Three floors, each with connected rooms, a short and dangerous way, and a longer one.
+
+| Floor | Rooms with a fight |
+|---|---|
+| The North Walk | Scribe's fork, Glass gallery, Bell hall |
+| The Ossuary | Bone nave, Vigil of the angels, Flooded graves |
+| The Drowned Works | Sluice hall, Pump gallery, Valve house, and the Bone Warden in the Bell court |
+
+- **Fights.** A fight begins when a player walks into the room: 22 to 51 enemies come through its gates, and then it is over. Afterwards everybody gets 40% of their health back and the fallen get up.
+- **Upgrades.** The first fight of each floor lets the party choose one of three upgrades for the rest of the run. The chest on each floor gives one more choice.
+- **The hanging weight.** Hit it with a spell and it falls on whoever stands below, also on you.
+- **The stairs** open when the fight that guards them is won and nobody is left. They take the whole party to the next floor, healed.
+- Only players begin fights, open chests and take the stairs. Friends played by the computer follow.
+
+| Enemy | What it does | What you do |
+|---|---|---|
+| Skeleton | Walks up and hits | Keep away, group them |
+| Runner | Fast and weak | The same, sooner |
+| Brute | Slow and strong | Step back when it lifts its arms |
+| Archer | Aims along a red line, a few at a time | Step out of the line |
+| Bomber | Lights its fuse beside you and blows up, skeletons around it too | Walk away from it, or beat it between the others |
+| The Bone Warden | Slams a wedge in front of it; drops bones on circles on the floor; calls twelve skeletons, twice | Step out of the red |
+
+Red on the floor always means an attack that is about to land. A fallen hero gets up when a friend stands beside them for three seconds. The run is lost when all four are down. It is the first level, so it is meant to be easy.
+
+## Mages: finish each other's spells
+
+1. **Type.** Press one, two or three elements, then cast. There are 22 spells.
 2. **Mark.** An element leaves a mark on every enemy it hits, for five seconds. The ring has the colour of the mage who made it, the shape shows the element.
-3. **Finish.** Hit a mark with a different element and the two together set off the spell of that pair. When the mark is a friend's, the spell is twice as strong and wider, and the screen shows who set it up and who finished it.
+3. **Finish.** Hit a mark with a different element and the two together set off the spell of that pair. When the mark is a friend's, the spell is more than twice as strong and wider, and the screen shows who set it up and who finished it. A mixed spell that you make all by yourself does less than half its damage.
 
 | Pair | Spell | What it does |
 |---|---|---|
@@ -31,59 +76,29 @@ Three different elements give a big spell. It takes longer to type and lands a l
 
 The same element three times is the largest version of that element.
 
-## The level
+## The warrior: borrow a friend's magic
 
-The practice yard has dummies and no danger. Press Enter (Start on a controller) to start the level: three rooms, about four minutes.
+The warrior uses the same four buttons for sword, shield, hammer and chain. Press one or two, then strike ahead or around you.
 
-1. **Courtyard.** Three waves of skeletons. Then two doors open and you choose.
-2. **Graveyard** (left, archers) or **chapel** (right, bombers). Three waves, up to 110 enemies at once, and things on the floor to walk around.
-3. **Hall of the Bone Warden.** The boss, and the skeletons it calls.
-
-Walk into the light of an open door to go on. The others come along, everybody is healed, and who was down gets up.
-
-| Enemy | What it does | What you do |
+| Weapon | What it does | As the first of two |
 |---|---|---|
-| Skeleton | Walks up and hits | Keep away, group them |
-| Runner | Fast and weak | The same, sooner |
-| Brute | Slow and strong | Step back when it lifts its arms |
-| Archer (graveyard) | Aims along a red line, a few at a time | Step out of the line |
-| Bomber (chapel) | Lights its fuse beside you and blows up, skeletons around it too | Walk away from it, or beat it between the others |
-| The Bone Warden | Slams a wedge in front of it; drops bones on a circle under each mage; calls twelve skeletons, twice | Step out of the red |
+| Sword | A wide sweep | Makes the second one wider |
+| Shield | Blocks what comes from the front; around you it pushes enemies away | You stay covered during the strike |
+| Hammer | A slow, heavy blow that throws enemies back | The second one pushes harder |
+| Chain | Pulls enemies close | Pulls them in before the strike |
 
-At most three attack one mage at a time. Everything that will hurt shows red on the floor first. A fallen mage gets up when a friend stands beside them for three seconds. The fight is lost when all four are down.
+The same weapon twice is its heavy version.
 
-It is the first level, so it is meant to be won by somebody who joins in: in 30 simulated levels every player who joined in won, in three to five and a half minutes; a player who does nothing loses.
+- **Magic in the weapon.** A mage's spell that passes close to the warrior, or is cast around both, charges the weapon for a few hits. The chain can also take a friend's mark from an enemy. A charged hit is stronger and finishes the marks of friends, like a spell does.
+- **Redirect.** A raised shield sends a friend's spell on to where the warrior aims, stronger than before. Storm splits into five.
 
-## Controls
+## Team-up: one big spell together
 
-| Mouse and keyboard | Controller | Action |
-|---|---|---|
-| WASD | Left stick | Move |
-| Mouse | Right stick, or let go of it | Aim |
-| Q, E, R, F | A, B, X, Y, or the D-pad: down, right, left, up | Fire, Water, Storm, Earth |
-| Left click | Right trigger | Cast where you aim |
-| Right click | Right bumper | Cast around you |
-| Space | Left trigger, or press the left stick | Dodge |
-| Middle click | Left bumper, or press the right stick | Point out an enemy, so the others aim at it |
-| Enter | Start | Start the swarm, or play again |
-| Esc | View, or Start during a fight | Menu. B goes back |
-| F3 | | Debug panel: start the swarm, hurt or heal your mage, counts of every combo |
-
-**Aiming with a controller.** Push the right stick and you aim at an enemy in that direction. Let go and the aim stays on a good target by itself: the enemy you picked, a friend's mark you can finish, or the nearest. So your right thumb is free for A, B, X and Y. To keep aiming by hand, type with the D-pad. The numbers are in `PadAimConfig`.
-
-The names on screen follow what you hold: keys, Xbox buttons or PlayStation buttons. They change as soon as you press something on the other one.
-
-**Steam Deck.** Add `FourMages.exe` to Steam as a non-Steam game and choose Proton under Compatibility. The game shows the button names of the Deck. Tip: give the four back buttons A, B, X and Y in the controller settings of Steam, then you can type with your fingers and keep both thumbs on the sticks. The whole level was played with a simulated controller at the size of its screen (1280 x 800) and everything stays on screen; it has not been on a real Steam Deck yet.
-
-**Sound.** You hear your own typing, and a bomb that burns, a bow and the boss that lifts its ball before they land. Master volume, music and sound effects are in the settings of the menu. Turning screen shake off there also turns the vibration of the controller off.
-
-## Team-up
-
-Finishing each other's marks fills the meter under the party. When it is full, hold C (left shoulder button, or press the right stick) to open a circle on the floor. Whoever casts or strikes into it joins, and all those elements become one big spell. The others help by themselves when the computer plays them. Code: `Scripts/Battle/TeamUp.cs`, numbers in `ComboConfig`.
+Finishing each other's marks fills the meter under the party; twelve fill it. Hold the team-up button to open a circle on the floor. For four seconds, whoever casts or strikes into it joins, and up to three different elements become one big spell. Friends played by the computer join by themselves.
 
 ## Levels and talents
 
-Every run gives experience, also when you lose: 100, 150 and 250 for the three floors, and half of that for the fights won on a floor you did not finish. Level 2 to 4 give 1.5% health, 1% damage and one talent each. You choose it on the screen after a run with the same buttons as an upgrade, for the class you played.
+Every run through the dungeon gives experience, also when you lose: 100, 150 and 250 for the three floors, and up to half of that for the fights won on a floor you did not finish. Each class has its own level. Levels 2 to 4 each give 1.5% health, 1% damage and one talent, which you choose on the screen after a run.
 
 | Mage | Warrior |
 |---|---|
@@ -91,16 +106,42 @@ Every run gives experience, also when you lose: 100, 150 and 250 for the three f
 | Ward: earth around you leaves a ring that stops arrows | Paladin: blocking puts light in your weapon, which heals friends through their marks |
 | Bond: marks you finish fill the team-up 50% more | Priest: the hammer hits softer and leaves a circle that heals |
 
-Friends played by the computer get the lowest level of the players and no talents. Numbers and texts are in `ProgressConfig`, the code is in `Scripts/Progress`. It is saved on your own computer.
+Friends played by the computer get the lowest level of the players and no talents. Progress is saved on your own computer.
 
-## The AI mages
+## Friends played by the computer
 
-They use the same commands as a player, at human typing speed and with imperfect aim. Each has a favourite element (Fire, Water, Earth), so Storm is free for you.
+They use the same commands as a player, at human typing speed and with imperfect aim. Each has a favourite element, shown beside the name, which changes with every fight.
 
 - They look at where you aim and put marks there for you to finish. An enemy you point out always comes first.
 - They leave a mark to you until it is almost gone and only then finish it themselves.
-- They stand around you with room between them, walk around gravestones and pillars, and step out of most red areas in time.
-- They rest between spells, so they cannot beat the swarm without you.
+- They send a spell past a warrior now and then, to charge the weapon.
+- They keep room between them, walk around walls and pillars, step out of most red areas in time, and help a fallen friend.
+- They rest between spells, so the fight needs you.
+
+## Controls
+
+| Mouse and keyboard | Controller | Action |
+|---|---|---|
+| WASD | Left stick | Move |
+| Mouse | Right stick, or let go of it | Aim |
+| Q, E, R, F | A, B, X, Y, or the D-pad: down, right, left, up | Mage: fire, water, storm, earth. Warrior: sword, shield, hammer, chain |
+| Left click | Right trigger | Cast or strike where you aim |
+| Right click | Right bumper | Cast or strike around you |
+| Space | Left trigger, or press the left stick | Dodge |
+| Middle click or C | Left bumper, or press the right stick | Press: point out an enemy, so the others aim at it. Hold, when the meter is full: team-up |
+| Q, E, R | A, B, X | Choose an upgrade or a talent. F or Y shows three other upgrades, once, at a chest |
+| Tab | View | Mage or warrior, before the first fight when you play alone |
+| Enter | Start | After a run: play again, or back to the lobby. In the arena: start the swarm |
+| Esc | View, or Start during a fight | Menu. B goes back |
+| F3 | | Debug panel: hurt or heal your hero, beat everybody, counts of every combo |
+
+**Aiming with a controller.** Push the right stick and you aim at an enemy in that direction. Let go and the aim stays on a good target by itself: the enemy you picked, a friend's mark you can finish, or the nearest. So your right thumb is free for A, B, X and Y. To keep aiming by hand, type with the D-pad. The numbers are in `PadAimConfig`.
+
+The names on screen follow what you hold: keys, Xbox buttons or PlayStation buttons. They change as soon as you press something on the other one.
+
+**Steam Deck.** Add `FourMages.exe` to Steam as a non-Steam game and choose Proton under Compatibility. The game shows the button names of the Deck. Tip: give the four back buttons A, B, X and Y in the controller settings of Steam, then you can type with your fingers and keep both thumbs on the sticks. It was tested with a simulated controller at the size of its screen (1280 x 800), not yet on a real Steam Deck.
+
+**Sound.** You hear your own typing, and a bomb that burns, a bow and the boss that lifts its ball before they land. Master volume, music and sound effects are in the settings of the menu. Turning screen shake off there also turns the vibration of the controller off.
 
 ## Tuning
 
@@ -109,8 +150,12 @@ Every number and text is in `Assets/Games/FourMages/Config`:
 | Asset | What is in it |
 |---|---|
 | `SpellBook` | Name, damage, size and timing of each spell |
-| `ComboConfig` | How long a mark lasts, how much stronger a shared combo is |
-| `SwarmConfig` | The rooms: size, doors, obstacles, waves, which room is behind which exit; the dummies |
+| `NorthWalk`, `Ossuary`, `DrownedWorks` | One dungeon floor each: map, areas, fights, weight, chest, stair, upgrades |
+| `ComboConfig` | How long a mark lasts, how much stronger a shared combo is, the team-up |
+| `WarriorConfig`, `WarriorBodyConfig` | Weapons, shield and borrowed magic; health and speed of the warrior |
+| `ProgressConfig` | Experience, levels and talents |
+| `PartyConfig` | Which numbers belong to which class |
+| `SwarmConfig` | The rooms of the arena: size, doors, obstacles, waves, which room is behind which exit; the dummies. The dungeon scene has its own, `NorthWalkSwarm` |
 | `EnemyConfig` | Health, speed and damage of each enemy; `Bow` for the archer, `Bomb` for the bomber, `Boss` for the three attacks of the boss |
 | `MageConfig` | Health, speed, dodge, getting up |
 | `AiMageConfig` | Typing speed, aim, how long they leave a mark to you |
@@ -120,25 +165,44 @@ Every number and text is in `Assets/Games/FourMages/Config`:
 | `SoundConfig` | How loud every sound is, how often it may play, how soft your friends are beside you, the music of each room |
 | `RumbleConfig` | How strong the controller shakes when you are hit, when you fall, when the boss slams and for a shared combo. 0 turns a part off |
 | `FourMagesMood` | Glow, contrast and dark edges of the picture |
-| `LookConfig`, `HudTexts` | Pictures, colours and everything the player reads |
+| `LookConfig`, `WarriorLook` | Pictures and colours |
+| `HudTexts` (arena), `NorthWalkTexts` (dungeon), `WarriorTexts` | Everything the player reads in a fight |
+
+The numbers and texts of the lobby are in `Assets/Games/FourMages/Online/Config`.
+
+## The old arena
+
+The first playable test is still there as "Four Mages: the arena" in the hub, scene `FourMages.unity`. It uses the same rules, spells and figures, is played alone, and gives no experience. After a practice yard with dummies you go through three rooms: the courtyard, then the graveyard (archers) or the chapel (bombers), then the hall of the Bone Warden. Enemies come in waves, up to 110 at once.
 
 ## Code
 
-`Scripts/Battle`, `Scripts/Magic` and `Scripts/Party` are the rules in plain C#: no scene, no time of their own, one `MageCommand` per mage per step. That is what makes it possible to test whole fights, and it is the shape online play needs later. `Scripts/World` draws the fight, `Scripts/Rooms` shows the room you are in and its exits, `Scripts/Effects` adds particles, light and shake and never carries information of its own, `Scripts/Lighting` lets the whole courtyard answer to big spells and shows at which gate the next wave comes in, `Scripts/Sound` picks a sound for everything that happens and plays the music of the room, `Scripts/Hud` is the on-screen info (presenter with a passive view).
+| Folder | What it does |
+|---|---|
+| `Scripts/Battle`, `Magic`, `Warrior`, `Party`, `Floors`, `Boons` | Mostly the rules in plain C#: no scene, no time of their own, one `MageCommand` per hero per step. So whole fights can be tested, and every computer online works out the same fight |
+| `Scripts/Steps` | Steps of a fight, its save and load, and the checksum for online play |
+| `Scripts/Progress` | Experience, levels, talents and the save |
+| `Scripts/World`, `Rooms` | Draw the fight and the rooms, and read the controls. `FourMagesGame` puts the game together |
+| `Scripts/Effects`, `Lighting`, `Sound` | Particles, light, shake and sound. They never carry information of their own |
+| `Scripts/Hud` | The on-screen info: a presenter with a passive view |
+| `Online` | Lobby, party, and the connection through Unity Relay |
+| `Tests`, `Online/Tests` | Edit mode tests, including whole runs through the dungeon |
 
-The colour of a mage follows from the slot its peer ID gets (`PlayerSlots`), so every player sees the same colours.
+- **A floor** is a grid of half-metre cells (wall, everybody, enemies only, low thing) with its areas and fights. Its picture is separate, so a change in one needs the same change in the other. The order of the floors is the list `Floor Configs` on `FourMagesGame` in `NorthWalk.unity`.
+- **In the floor rules,** `WalkGrid` keeps bodies out of walls and stops spells and sight, `PathField` finds the way to a hero from everywhere, and `FloorRun` begins the fights.
+- **Colours** follow the place of a player in the party, so everybody sees the same ones.
+- **Before you change the fight,** read the rules in [ONLINE](ONLINE.md). Breaking one makes computers drift apart.
 
-## Not in this build
+## Not in the game yet
 
-Online play, friendly fire, shields, knight and archer, tank and melee roles, weapons, more levels, upgrades and talents and final art.
+Random rooms, permanent unlocks, more floors, and more classes such as an archer or a tank.
 
-## The dungeon
+Not tested yet: play between two homes, three or four people together, a real controller, and a slower PC.
 
-`NorthWalk.unity` has three connected floors: the North Walk, the Ossuary and the Drowned Works. Stairs lead from one to the next, upgrades go along, and the Bone Warden waits in the last hall. The order is the list `Floor Configs` on `FourMagesGame`. It stands beside the arena in `FourMages.unity`. Both use the same rules, spells and figures. The hub has a card for each.
+## More to read
 
-- The maps are `Config/NorthWalk.asset`, `Ossuary.asset` and `DrownedWorks.asset`: a grid of half-metre cells (wall, everybody, enemies only, low thing), the named areas, the fights with their gates, the weight, the chest and the upgrades. The picture of the floor is separate, so a change in one needs the same change in the other.
-- `Scripts/Floors`: `WalkGrid` keeps bodies out of walls and stops spells and sight, `PathField` is the way to one mage from everywhere, `FloorRun` begins a fight when a player walks in and sends a fixed number of enemies.
-- Only players begin a fight, open the chest or take the stair. Friends played by the computer follow.
-- `Scripts/Boons`: after the first fight the party chooses one of three upgrades with the first three element keys. The chest on the long way gives one more, and the fourth key swaps the three once.
-
-Not built yet: random rooms, permanent unlocks, online play.
+| Page | For |
+|---|---|
+| [Work/START_HERE](Work/START_HERE.md) | Working on this game: state, tasks, rules, tests and builds |
+| [ONLINE](ONLINE.md) | Online play |
+| [STYLE](STYLE.md), [ART_WORKFLOW](ART_WORKFLOW.md) | How the pixel art looks and how it is made |
+| [ART_SOURCES](ART_SOURCES.md) | Where pictures and sounds come from |
