@@ -10,11 +10,11 @@ One test version that the owner, the second tester and two computer friends play
 
 - Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 plain and 18 secret spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
-- Public: [playtest 9](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-9), commit 52a84387. Older versions cannot join it.
+- Public: [playtest 10](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-10), commit c7d9e20. Older versions cannot join it.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
-- Merged for playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Next: fights that are easier to read, then the gold frame interface, a tutorial and a test room. The task list has the order.
-- Playtest 9 was won online by two computer-played windows on one PC, over the real connection, without getting out of step.
-- Never tested: two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
+- New in playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Next: fights that are easier to read, then the gold frame interface, a tutorial and a test room. The task list has the order.
+- Playtest 10 was won online by two computer-played windows on one PC, over the real connection, without getting out of step. A guest who was closed by force came back in 3 of 3 cases, once only at the second try.
+- Never tested: playtest 10 with levels saved by playtest 9 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
 
 ## How a crowded fight stays readable
 
