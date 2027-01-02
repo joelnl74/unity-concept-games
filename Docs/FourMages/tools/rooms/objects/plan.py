@@ -62,8 +62,10 @@ P={
  14:(G,(39.5,5.62),'tomb in the ruin, frees the floor for the boss'),15:(G,(37.5,5.62),'candle at that tomb')},[]),
 '3f_tool_store':('Workshop of the water works','Tool wall',{
  43:(K,0,'treasure'),42:(G,(-35.5,-21.38),'stock at the bare wall, so the tools stay in view'),41:(G,(-34.5,-21.38),'stands with the barrel'),44:(X,0,'paper in a wet workshop'),45:(R,(-42.5,-29.38),'a smith needs a fire, not a church light')},
- []),
+ [('gear',(-39.5,-29.38),'the gear that is being mended, at the fire'),('winch',(-36.5,-29.38),'waits for its turn, off the floor of the fight')]),
 }
+# Floors whose plan is in the scene already. Take a floor out to work on an older scene.
+DONE=('NorthWalk','Ossuary')
 FLOOR={'1':'NorthWalk','2':'Ossuary','3':'DrownedWorks'}
 SWAP={('DrownedWorks',45):'brazier'}
 FIRE={'brazier':'fire_brazier','candles':'fire_candles','candelabra':'fire_candelabra','waypost':'fire_waypost'}
@@ -83,6 +85,7 @@ def verdicts(floor):
             for i,v in ob.items(): assert i not in d,(r,i); d[i]=(r,)+v
     return d
 def after(objs,floor,rooms=None):
+    if floor in DONE: return objs
     d=verdicts(floor); out=[]
     for o in objs:
         if o['sect']=='Things' and o['ind']>=3:

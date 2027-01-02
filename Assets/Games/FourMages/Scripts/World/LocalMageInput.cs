@@ -81,13 +81,24 @@ namespace ConceptGames.FourMages
         private void OnEnable()
         {
             map.actionTriggered += OnAction;
+            InputSystem.onDeviceChange += OnConnectionChange;
             map.Enable();
         }
 
         private void OnDisable()
         {
             map.actionTriggered -= OnAction;
+            InputSystem.onDeviceChange -= OnConnectionChange;
             map.Disable();
+        }
+
+        // On a Steam Deck the controller can come a moment after the game
+        private void OnConnectionChange(InputDevice device, InputDeviceChange change)
+        {
+            if (change == InputDeviceChange.Added && device is Gamepad pad && Pad == null && PadButtons.IsSteamDeck)
+            {
+                Use(pad);
+            }
         }
 
         // After a new start of the scene you still hold the same thing

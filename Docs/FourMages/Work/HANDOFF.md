@@ -10,7 +10,7 @@ One test version that the owner, the second tester and two computer friends play
 
 - Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 plain and 18 secret spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
-- Public: [playtest 15](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-15), commit 80c3425. Older versions cannot join it.
+- Public: [playtest 17](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-17), commit 64cdc20. Older versions cannot join it.
 - New in playtest 11: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991).
 - New in playtest 12: fights that are easier to read (READ, pull request 8) and all spells redrawn (EFFECTS, copied from 566399a8). Only looks changed. It was won online by two computer-played windows on one PC, over the real connection, never out of step.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
@@ -22,13 +22,17 @@ One test version that the owner, the second tester and two computer friends play
 - Small fault, older than playtest 13: an archer turns away right after shooting, so the arrow leaves from its back.
 - New in playtest 14: everybody picks their own upgrade, one new upgrade per element, three ways of fighting in the same rooms, and a new mage gets the elements one by one (REWARDS, pull requests 11, 13, 14 and 15). The abbey rooms are redrawn with moving water and calmer walls behind them, and the boss has a dark crack instead of a flame (LOOK and MODELS, project-thread-look at 128c51bd). 314 tests pass; a full run as mage took 314 s, as warrior 254 s, both without a fall.
 - A test mage online without `-fmLevel 3` begins with fire only.
+- New in playtest 16: OBJECTS on floors 1 and 2, see `ROOM_OBJECTS.md`. Repaired: the zone that calls the guards of the Bell hall ended before its north wall, so the party could come to a closed stair without a fight; `Stair_WithoutMeetingItsGuards_CannotBeReached` checks every floor. 328 tests pass, full runs won as mage and as warrior, and one online.
+- New in playtest 17: the benches at the organ seen from behind (OBJECTS) and the boss room with depth (DEPTH), as a try-out. The owner leaves it to the reviewers, and both chose the new room. To take it out, revert the one commit "the boss room gets depth" (4a8ecdb).
+- Also new in playtest 17: a Steam Deck always shows its own buttons (`PadButtons.ShownFor`). A touch of its screen or trackpads counts as a mouse, and the names then switched to keys; the second tester found it on a real Deck. The repair is not tested on a real one yet.
+- `Step_WithTheWholeSwarm_StaysFarBelowOneFrame` measures the slowest step and depends on how busy the PC is: the same code passed and failed within minutes, with other Unity Editors open. Try it again alone before you look for a cause, but do not raise the limit.
 - New in playtest 15: the lobby works with only a controller. A on a field opens a letter picker (`LetterPickerView`, `TypedText`; the rows of letters are in `LobbyTexts`, all equally long because a controller skips a shorter row). Something is always selected (`LobbyView.KeepFocus`), and the D-pad works there (`PadMenu.Prepare`). 325 tests pass. Tested with a simulated controller at 1920 x 1080 and 1280 x 800, and online. **Not tested with a real controller or a Steam Deck.**
 - Test option `-fmPad`: `-fmRelayHost` and `-fmRelayJoin` then go through the lobby with a controller that does not exist (`PadPilot`). The guest types a name, tries a wrong code and then the right one.
-- Trap: a test game saves its name and class on the PC, also with `-fmName` and `-fmWarrior`. Give both games a class, or the host plays the class of the last test. Two games on one PC: Unity switches off the controller of the window that is not in front, so `PadPilot` ignores the focus.
+- A game with any `-fm` option neither reads nor changes the saved name and class (since playtest 16). Two games on one PC: Unity switches off the controller of the window that is not in front, so `PadPilot` ignores the focus.
 - Also new in playtest 15: redrawn skeleton, runner, bomber and warrior (FIGURES, copied from d2ac6a8 of project-thread-figures-b2). Still weak: the flying cape of the warrior is stiff, the skeleton is stiff from the front, and the bomb lies there whole after the explosion.
 - Next: floor 1 of OBJECTS (every object gets a reason), then SIGNS. OBJECTS has `NorthWalk.unity`, the floor maps and the three `Ground.png` until it hands them back.
-- Never tested: levels saved by an older build in playtest 10 to 15 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
-- Up to playtest 14 the lobby could not be used with a controller or on a Steam Deck. Playtest 15 repairs it, tried with a simulated controller only. The owner reported it on a real one and has not tried the repair yet.
+- The repairs for a controller and a Steam Deck (the lobby in playtest 15, the names of the buttons in 17) were tried only on a PC with a simulated controller. Both faults came from real ones, and nobody has confirmed the repairs there yet.
+- Never tested: levels saved by an older build in playtest 10 to 17 (the code that saves them did not change), two homes, three or four people, a slow PC, the sound by ear, the difficulty with people.
 
 ## How a crowded fight stays readable
 
@@ -43,7 +47,7 @@ The seven points of the last art review are in the game since READ. Where to cha
 | Panels use `HudFrame.png`, one line of text uses `HudKeyCap.png`. The name of the boss lies in its bar | `BattleHud.uss`, `SpellsPage.uss` |
 | The end screen and the page with your spells take the panels of the fight away | `hud--over` and `hud--page` in `BattleHud.uss`, set in `BattleHudView` |
 | The picture shows at most 5 m of darkness below the lowest floor | `BelowFloor` in `LookConfig`, rule in `FloorFrame` |
-| The picture moves up to show something tall on a wall whole, now only the gate in the Sluice hall | `Sights` of the room in `NorthWalk.unity` |
+| The picture moves up to show something tall on a wall whole, now the gate in the Sluice hall, and the second storey of the boss room | `Sights` of the room in `NorthWalk.unity` |
 
 ## Decided
 
@@ -71,7 +75,7 @@ The seven points of the last art review are in the game since READ. Where to cha
 - The shield of the paladin protects friends but no longer redirects spells. The owner says yes, to try it; the second tester has not answered.
 - The new look of the rooms (LOOK), with calmer walls in the background, is approved by the owner and in the combined version.
 - Every object in the rooms needs a reason (OBJECTS). The owner approved the plan on 2 January: floor by floor, 1, 2, 3.
-- The rooms should have more depth (DEPTH). The owner said yes on 2 January to a trial with only the boss room, and asked to follow the reviewers while away. Two blind reviewers gave its depth 72 and 70 against 39 and 36 for the old room, so it is planned for playtest 17, as one commit that can be taken back. The owner has not approved it yet, and still judges the pale sky behind the arches, the tall things near the boss that turn faint for enemies and warnings too, and whether the other 19 rooms follow.
+- The rooms should have more depth (DEPTH). The owner said yes on 2 January to a trial with only the boss room, and wants reviewers to measure the depth. The boss room has it since playtest 17: two blind reviewers gave its depth 72 and 70 against 39 and 36 before, with equal readability ([STYLE](../STYLE.md), "Depth and readability"). On 2 January the owner answered that the reviewers and the second tester decide. So the other 19 rooms follow floor by floor, and a floor goes in only if two blind reviewers find it better and no harder to read. The pale sky stays in the boss room. The second tester asked for a boss room floor that gets smaller towards the back; it is drawn and goes to the reviewers next. The red warnings stay round, because they show exactly where an attack hits. The floor map and the places of all objects are unchanged. After a change in that room, run `tools/rooms/depth/PlaceDepth.cs` again.
 - The second tester also agrees with this advice, the owner has not chosen yet: an own team-up spell per pair of classes, a setting in which spells push friends without hurting them, and a serious abbey that is funny through what goes wrong. The game has no name yet.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
 - Art from elsewhere needs an open licence, or the line "replace later" in [ART_SOURCES](../ART_SOURCES.md).
