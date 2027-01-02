@@ -2,7 +2,7 @@
 
 A 2D co-op roguelike in gothic pixel art. Four heroes go down into the catacombs, finish each other's spells and try to beat the Bone Warden at the bottom. Play alone or online with up to four people; the computer plays the empty places.
 
-It is a prototype. [Playtest 8](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-8) is the newest public version, for Windows. This page describes the code in this folder, which can be a little ahead of it.
+It is a prototype. [Playtest 9](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-9) is the newest public version, for Windows. This page describes the code in this folder, which can be a little ahead of it.
 
 ![Two mages set off a meteor among the skeletons of the North Walk](status/north-walk.jpg)
 
