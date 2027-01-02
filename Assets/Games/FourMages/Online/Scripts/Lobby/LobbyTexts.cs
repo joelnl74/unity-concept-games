@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ConceptGames.FourMages.Online
@@ -21,6 +22,18 @@ namespace ConceptGames.FourMages.Online
         [SerializeField] private string connecting = "Connecting...";
         [SerializeField, Tooltip("{0} is the number of this try, {1} the most there will be.")]
         private string tryingAgain = "That did not work yet. Trying again ({0} of {1})...";
+
+        [Header("Typing without a keyboard")]
+        [SerializeField, Tooltip("One text per row, all equally long: a controller skips a shorter row.")]
+        private string[] letterRows = { "ABCDEFGHI", "JKLMNOPQR", "STUVWXYZ0", "123456789" };
+        [SerializeField] private string codeTitle = "The code of your friend";
+        [SerializeField] private string space = "Space";
+        [SerializeField] private string delete = "Delete";
+        [SerializeField] private string paste = "Paste";
+        [SerializeField] private string done = "Done";
+        [SerializeField] private string closeLetters = "Back";
+        [SerializeField, Tooltip("{0} is the button that picks, {1} the one that deletes.")]
+        private string lettersHint = "{0} picks a letter, {1} deletes one";
 
         [Header("In a party")]
         [SerializeField] private string partyTitle = "Your party";
@@ -64,6 +77,14 @@ namespace ConceptGames.FourMages.Online
         public string Back => back;
         public string Connecting => connecting;
         public string TryingAgain => tryingAgain;
+        public IReadOnlyList<string> LetterRows => letterRows;
+        public string CodeTitle => codeTitle;
+        public string Space => space;
+        public string Delete => delete;
+        public string Paste => paste;
+        public string Done => done;
+        public string CloseLetters => closeLetters;
+        public string LettersHint => lettersHint;
         public string PartyTitle => partyTitle;
         public string CodeHint => codeHint;
         public string Copy => copy;

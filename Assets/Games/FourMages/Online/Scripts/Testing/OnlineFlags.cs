@@ -9,6 +9,7 @@ namespace ConceptGames.FourMages.Online
     /// -fmPlay lets a pilot play, -fmSilent without sound, -fmWarrior as a warrior. -fmLag 80 makes every message 80 to 120 milliseconds late. -fmProfile b is a second player.
     /// -fmLevel 3 plays with that level and as many talents, whatever was earned.
     /// -fmFail 1 lets the first try of a guest fail, as if the host did not answer.
+    /// -fmPad makes -fmRelayHost and -fmRelayJoin go through the lobby with a controller that does not exist.
     /// -fmBack 20 goes back to the lobby so many seconds after the end of a run.
     /// </summary>
     internal sealed class OnlineFlags
@@ -19,6 +20,7 @@ namespace ConceptGames.FourMages.Online
         public bool IsDirectGuest => Has("-fmJoin");
         public bool IsRelayHost => Has("-fmRelayHost");
         public bool IsRelayGuest => Has("-fmRelayJoin");
+        public bool IsWithPad => Has("-fmPad");
         public bool IsPiloted => Has("-fmPlay");
         public bool IsSilent => Has("-fmSilent");
         public bool IsWarrior => Has("-fmWarrior");

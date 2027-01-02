@@ -10,7 +10,7 @@ One test version that the owner, the second tester and two computer friends play
 
 - Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 plain and 18 secret spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
-- Public: [playtest 14](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-14), commit c98db3d. Older versions cannot join it.
+- Public: [playtest 15](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-15), commit 80c3425. Older versions cannot join it.
 - New in playtest 11: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991).
 - New in playtest 12: fights that are easier to read (READ, pull request 8) and all spells redrawn (EFFECTS, copied from 566399a8). Only looks changed. It was won online by two computer-played windows on one PC, over the real connection, never out of step.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
@@ -22,9 +22,18 @@ One test version that the owner, the second tester and two computer friends play
 - Small fault, older than playtest 13: an archer turns away right after shooting, so the arrow leaves from its back.
 - New in playtest 14: everybody picks their own upgrade, one new upgrade per element, three ways of fighting in the same rooms, and a new mage gets the elements one by one (REWARDS, pull requests 11, 13, 14 and 15). The abbey rooms are redrawn with moving water and calmer walls behind them, and the boss has a dark crack instead of a flame (LOOK and MODELS, project-thread-look at 128c51bd). 314 tests pass; a full run as mage took 314 s, as warrior 254 s, both without a fall.
 - A test mage online without `-fmLevel 3` begins with fire only.
+<<<<<<< HEAD
 - Next: floor 1 of OBJECTS (every object gets a reason), then SIGNS. OBJECTS has `NorthWalk.unity`, the floor maps and the three `Ground.png` until it hands them back. FIGURES draws four figures once more.
-- With a controller or on a Steam Deck, a player cannot fill in a name or a party code in the lobby. The owner reported it on 2 January and it has the highest priority. The rest of the game is unknown there.
+- Up to playtest 14 the lobby could not be used with a controller or on a Steam Deck. Playtest 15 repairs it, tried with a simulated controller only. The owner reported it on a real one and has not tried the repair yet.
 - Never tested: levels saved by an older build in playtest 10 to 14 (the code that saves them did not change), two homes, three or four people, a slow PC, the sound by ear, the difficulty with people.
+=======
+- New in playtest 15: the lobby works with only a controller. A on a field opens a letter picker (`LetterPickerView`, `TypedText`; the rows of letters are in `LobbyTexts`, all equally long because a controller skips a shorter row). Something is always selected (`LobbyView.KeepFocus`), and the D-pad works there (`PadMenu.Prepare`). 325 tests pass. Tested with a simulated controller at 1920 x 1080 and 1280 x 800, and online. **Not tested with a real controller or a Steam Deck.**
+- Test option `-fmPad`: `-fmRelayHost` and `-fmRelayJoin` then go through the lobby with a controller that does not exist (`PadPilot`). The guest types a name, tries a wrong code and then the right one.
+- Trap: a test game saves its name and class on the PC, also with `-fmName` and `-fmWarrior`. Give both games a class, or the host plays the class of the last test. Two games on one PC: Unity switches off the controller of the window that is not in front, so `PadPilot` ignores the focus.
+- Also new in playtest 15: redrawn skeleton, runner, bomber and warrior (FIGURES, copied from d2ac6a8 of project-thread-figures-b2). Still weak: the flying cape of the warrior is stiff, the skeleton is stiff from the front, and the bomb lies there whole after the explosion.
+- Next: floor 1 of OBJECTS (every object gets a reason), then SIGNS. OBJECTS has `NorthWalk.unity`, the floor maps and the three `Ground.png` until it hands them back.
+- Never tested: levels saved by an older build in playtest 10 to 15 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
+>>>>>>> origin/claude/project-thread-n7cgl6
 
 ## How a crowded fight stays readable
 
@@ -46,7 +55,7 @@ The seven points of the last art review are in the game since READ. Where to cha
 - A party is always four. The computer plays the empty places, with the classes that the players did not bring ([FRIENDS](../FRIENDS.md)).
 - A descent through connected rooms and floors, no arena waves. Easy on purpose: it is the first level.
 - An online party goes to the next floor together.
-- Gothic pixel art, Style A. Every figure reaches at least 90 of 100 against our own reference sheets in `Art/WardStyleA/references`, judged by two independent reviewers. Playtest 13 has figures of 71 to 84, none at 90 yet. Playtest 9 stood at: heroes 76 (mages about 82, knight about 61), boss 68, rooms and light 66, enemies 63, spells 59. Older scores answered another question and must not be compared. The task MODELS redraws them, and the owner sees reference, old and new side by side before a new one goes into the game. A figure stays the same character: a new version replaces the old one only when it wins the blind comparison. Ask before changing who or what a figure is. Keep casting movements simple.
+- Gothic pixel art, Style A. Every figure reaches at least 90 of 100 against our own reference sheets in `Art/WardStyleA/references`, judged by two independent reviewers. None is at 90 yet. Playtest 13 has figures of 71 to 84. Playtest 15 has new drawings of four of them, scored by two reviewers: warrior 82 and 82, bomber 80 and 78, skeleton 78 and 76, runner 73 and 80. Playtest 9 stood at: heroes 76 (mages about 82, knight about 61), boss 68, rooms and light 66, enemies 63, spells 59. Older scores answered another question and must not be compared. The task MODELS redraws them, and the owner sees reference, old and new side by side before a new one goes into the game. A figure stays the same character: a new version replaces the old one only when it wins the blind comparison. Ask before changing who or what a figure is. Keep casting movements simple.
 - The package Ward_Catacombs_v2, behind the boss, brute, archer and floors, was made by the owner with ChatGPT, confirmed on 2 January 2027. It counts as our own reference art. The references of the runner and the bomber are its `crawler.png` and `bomber.png`.
 - Hidden spells have full strength when typed alone, and the version finished with a friend is stronger. A found spell stands in a spell book with empty places for the rest.
 - Everybody picks their own upgrade, one new upgrade per element, different fights per run, and elements that open one by one for a new mage: done in REWARDS, parts 1 to 4.

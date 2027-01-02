@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Lobby.uss" />
-    <ui:VisualElement class="lobby">
+    <ui:VisualElement name="lobby" class="lobby">
         <ui:Label name="title" class="lobby__title" />
         <ui:VisualElement name="door" class="panel">
             <ui:Label name="intro" class="text text--soft" />
@@ -50,6 +50,19 @@
                 <ui:Button name="start" class="button button--main" />
                 <ui:Button name="leave" class="button" />
             </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="letters" class="panel panel--wide is-hidden">
+            <ui:Label name="lettersTitle" class="panel__title" />
+            <ui:Label name="lettersText" class="code code--typed" />
+            <ui:VisualElement name="lettersRows" />
+            <ui:VisualElement class="row row--centre">
+                <ui:Button name="lettersSpace" class="button key key--word" />
+                <ui:Button name="lettersDelete" class="button key key--word" />
+                <ui:Button name="lettersPaste" class="button key key--word" />
+                <ui:Button name="lettersDone" class="button key key--word" />
+                <ui:Button name="lettersClose" class="button key key--word" />
+            </ui:VisualElement>
+            <ui:Label name="lettersHint" class="text text--soft" />
         </ui:VisualElement>
         <ui:VisualElement name="heroRow" class="row row--centre heroes">
             <ui:Label name="heroLabel" class="text" />

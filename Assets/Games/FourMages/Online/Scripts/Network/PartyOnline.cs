@@ -8,6 +8,7 @@ using Unity.Netcode.Transports.UTP;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 namespace ConceptGames.FourMages.Online
 {
@@ -434,7 +435,11 @@ namespace ConceptGames.FourMages.Online
         private void FollowFlags()
         {
             AudioListener.volume = flags.IsSilent ? 0f : 1f;
-            if (flags.IsDirectHost || flags.IsDirectGuest)
+            if (flags.IsWithPad)
+            {
+                FollowPad();
+            }
+            else if (flags.IsDirectHost || flags.IsDirectGuest)
             {
                 transport.SetConnectionData("127.0.0.1", config.DirectPort);
                 _ = ConnectAsync(() => starter.StartAsync(flags.IsDirectGuest, leaving.Token));
@@ -450,6 +455,23 @@ namespace ConceptGames.FourMages.Online
             else if (flags.IsRelayGuest)
             {
                 Join(File.ReadAllText(flags.CodeFile));
+            }
+        }
+
+        private async void FollowPad()
+        {
+            try
+            {
+                VisualElement root = FindAnyObjectByType<UIDocument>().rootVisualElement;
+                await new PadPilot(this, flags, root, destroyCancellationToken).PlayAsync();
+            }
+            catch (OperationCanceledException)
+            {
+                // The game was closed during the test
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
             }
         }
 
