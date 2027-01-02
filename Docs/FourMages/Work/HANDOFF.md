@@ -75,7 +75,7 @@ Look at the pictures: passed tests do not show a hero behind a wall.
 
 ## Public build and release
 
-Only the multiplayer thread does this, when the combining thread asks. About half an hour, of which two minutes for the build.
+Only the combining thread does this. About half an hour, of which two minutes for the build.
 
 1. Merge the exact commit and compile.
 2. Link the cloud project in the `ProjectSettings` of your clone. Leave organization and project name empty, they end up in the build. Never commit it.
