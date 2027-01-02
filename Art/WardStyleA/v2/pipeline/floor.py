@@ -116,21 +116,22 @@ for (x, y) in sorted(free, key=lambda c: (c[1], c[0])):
     if q.random() < (.14 if wall else .025):
         cx, cy = q.randrange(x0+4, x1-3), y0+2
         for i in range(q.randrange(6, 12)): d.point((cx, cy+i), fill='#201c33'); cx += q.choice((-1, 0, 1, 0))
+# carpets are dull violet: red on the floor is only for warnings
 # carpets: cloth with folds, a woven border, torn and fringed ends
 for x0, y0, x1, y1 in dict(L['surfaces']).get('rug', []):
-    a, b, c, e = x0*T, y0*T, x1*T+15, y1*T+15; q = random.Random(a+b); d.rectangle((a, b, c, e), fill='#1d1929'); wine = ('#26142b', '#351a31', '#452138', '#562a42', '#6b3a4b')
+    a, b, c, e = x0*T, y0*T, x1*T+15, y1*T+15; q = random.Random(a+b); d.rectangle((a, b, c, e), fill='#1d1929'); wine = ('#1e1428', '#291a31', '#34223a', '#413044', '#54404f')
     for v in range(b+3, e-2):
         for u in range(a+1, c):
             dx = min(u-a, c-u); dy = min(v-b-3, e-3-v); i = min(dx, dy)
-            if i in (3, 7): col = '#7d5a3c' if (u+v) % 6 else '#a67e4a'
+            if i in (3, 7): col = '#644c40' if (u+v) % 6 else '#8a6c4c'
             elif 3 < i < 7: col = wine[1] if (u+v) % 4 else wine[3]
             elif i < 1: col = wine[0]
             else:  # woven lozenges with a small flower, cloth worn paler along the middle
                 mu, mv = (u-a-(c-a)//2) % 16-8, (v-(b+e)//2) % 24-12; z = abs(mu)*3+abs(mv)*2; worn = abs(u-(a+c)/2) < (c-a)*.17+math.sin(v*.11+a)*3
                 col = wine[2] if z in (23, 24, 25) else wine[3] if abs(abs(mu)-8)+abs(abs(mv)-12) in (1, 2) else wine[1] if abs(abs(mu)-8)+abs(abs(mv)-12) == 0 else None
-                if col is None: col = '#442239' if worn else '#3e1e35'
+                if col is None: col = '#33233b' if worn else '#2d1e36'
             d.point((u, v), fill=col)
-    for u in range(a+1, c, 2): d.line((u, b+1, u, b+2), fill='#7d5a3c'); d.line((u, e-2, u, e-1), fill='#7d5a3c')
+    for u in range(a+1, c, 2): d.line((u, b+1, u, b+2), fill='#644c40'); d.line((u, e-2, u, e-1), fill='#644c40')
 dress(ground, body, L)
 # --- wall fronts, drawn per run so that the courses go on without a seam
 left = set(front)

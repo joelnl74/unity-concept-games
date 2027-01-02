@@ -21,6 +21,7 @@ All strips have 8 frames and lie under the figures.
 | `ImpactSteam.png` | 80 x 72 | steam up to 6 m radius, replaces the old one |
 | `ImpactSteamBig.png` | 240 x 168 | steam above 6 m: one picture, no copies around it |
 | `ImpactMaelstromBig.png` | 240 x 168 | maelstrom above 6 m: one picture, no copies around it |
-| `ImpactEarth1` to `3.png` | 48, 80 x 72, 128 x 112 | as before, frames 5 and 6 now break into pieces |
+| `ImpactGeyserBig`, `ThunderstormBig`, `FirestormBig`, `TidalWaveBig`, `EarthquakeBig` (each with `Impact` in front) | 240 x 168 | party spells above 6 m: one picture each |
+| `ImpactEarth1` to `3.png` | 48, 80 x 72, 128 x 112 | replaces the old ones: a low ring of spikes around an open middle, frames 5 and 6 break into pieces |
 
-Made by `pipeline/burst.py` and `pipeline/crumble.py` (the latter reads the strips of the game before this change).
+Made by `pipeline/burst.py`, `pipeline/party.py`, `pipeline/spikes.py`, and `pipeline/crumble.py` for the breaking frames.
