@@ -84,7 +84,7 @@ def geyser():
         o.append(im)
     return o
 def thunder():
-    """a storm front that creeps over the floor with lightning running out to its edge, a star where each bolt ends"""
+    """a storm front that creeps over the floor with lightning running out to its edge, where each bolt thins out"""
     n, m = field(71), field(72); q = random.Random(73); o = []
     for f in range(8):
         t = f/7; size = (.55, .8, .96, 1, 1, .98, .92, .8)[f]; s = R/size; bend = n(U*3+20, V*4+20+f*.15); z = m(U*4.5+bend*2.6+20-f*.12, V*6.5+bend*2.6+20)*.7+n(U*9+bend*3+40, V*12+40)*.3; z = (z-.5)*2+.5-.55*np.clip(s-.5, 0, 1)-max(0, t-.55)*.9
@@ -93,8 +93,8 @@ def thunder():
             line(d, p, 1, (90, 56, 180, 255), 5-2*k, False)
             line(d, p, 1, (190, 156, 255, 255), 3-k if not k else 1, False); line(d, p, 1, (250, 244, 255, 255), 1, False)
             if not k and p:
-                x, y = map(int, at(*p[-1])); [d.line(e, fill=(250, 244, 255, 255)) for e in ((x-4, y, x+4, y), (x, y-3, x, y+3))]; d.rectangle((x-1, y-1, x+1, y+1), fill=(255, 255, 255, 255))
-        if f < 6: x, y = W//2, H//2; z = (9, 11, 8, 6, 5, 3)[f]; d.ellipse((x-z*1.5, y-z, x+z*1.5, y+z), fill=(168, 132, 244, 255)); d.ellipse((x-z, y-z*.66, x+z, y+z*.66), fill=(250, 244, 255, 255))
+                (x, y), (x0, y0) = at(*p[-1]), at(*p[max(0, len(p)-3)]); g = math.atan2(y-y0, x-x0); [d.line((x, y, x+l*math.cos(g+b), y+l*FL*math.sin(g+b)), fill=(190, 156, 255, 255)) for b, l in ((.1, 10), (-.7, 5))]
+        if f < 6: x, y = W//2, H//2; z = (9, 11, 8, 6, 5, 3)[f]; [d.polygon([(x+z*k*(1.5+1.3*(i % 2))*math.cos(i*math.pi/9+f), y+z*k*(1+.9*(i % 2))*math.sin(i*math.pi/9+f)) for i in range(18)], fill=c) for k, c in ((1.3, (90, 56, 180, 255)), (1, (168, 132, 244, 255)), (.68, (250, 244, 255, 255)))]
         o.append(im)
     return o
 def meteor():

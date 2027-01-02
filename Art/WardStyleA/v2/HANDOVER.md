@@ -1,6 +1,6 @@
 # Handover of the art, 2 January 2027
 
-State of branch `claude/project-thread-k7cb6h`. Everything drawn so far is pushed. Start here, then read `README.md` and `effects/README.md`.
+State of branch `claude/project-thread-jmkop5`, which continues `claude/project-thread-k7cb6h`. Everything drawn so far is pushed. Start here, then read `README.md` and `effects/README.md`.
 
 ## Where the art stands
 
@@ -28,6 +28,9 @@ The reviewer of round 11 expected 86 to 88 from all three together, not 90.
 - Darker arches around the rooms (`Ground.png` of all three floors).
 - `effects/Particles.png`: lightning and white glints without plus signs.
 - `effects/WarriorCut.png`, `effects/TeamRing.png`, `effects/ZoneStorm1` to `3.png`.
+- All three floors with light only under real windows and fires (see "Light on the floor" in `README.md`). Lights, flames and props have to be placed again from `floor.json`.
+- The small and middle spells of `pipeline/elements.py`.
+- Pivots that do not fit their picture: see the table at the end of `effects/README.md`.
 
 ## Open list for the game (handed over after round 12, no answer yet)
 
@@ -44,7 +47,6 @@ The reviewer of round 11 expected 86 to 88 from all three together, not 90.
 
 - One landmark for each ordinary room, and about a third fewer repeated wheels, window lights and rubble there (Pump gallery, Bone nave).
 - Boss: reviewers call the armour round and pinkish. Joeru said that the characters look good, so ask before changing figures.
-- Spells that still mix styles: soft haze beside hard shapes. `ImpactThunder`, `ImpactLodestone` and `ZoneBoil` have not been redrawn.
 - Later, if wanted: a holy look for the warrior.
 
 ## Scripts in `pipeline/`
@@ -56,6 +58,7 @@ The reviewer of round 11 expected 86 to 88 from all three together, not 90.
 | `burst.py <out>` | steam, steam that stays, whirlpool |
 | `party.py <out>` | large spells of the whole party, both meteors |
 | `spikes.py <out>` | earth spell |
+| `elements.py <out>` | small and middle spells: fire, lightning, explosion, cloud, magnet, geyser, boiling pool, mud |
 | `strokes.py <out>` | blade strokes, party ring, storm cloud |
 | `debris.py <Particles.png> <out>` | sparks, smoke puffs, falling bones |
 | `warrior.py`, `figures.py`, `archer.py`, `figurecheck.py` | figures |

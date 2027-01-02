@@ -43,3 +43,40 @@ Both come from `pipeline/debris.py`.
 | `WarriorCut.png` | 4 x 5 cells of 112: down, left, right, up, all around | replaces `warrior/cut`: strokes with a bright edge and streaks, the last row as three blades; white and grey, tint it |
 | `TeamRing.png` | 112 x 112 | replaces the old one: twelve stones of a broken ring, tint it |
 | `ZoneStorm1` to `3.png` | 4 frames of 96, 144, 192 | replaces the old ones: a low storm bank with one or two short bolts at a time |
+
+# Small and middle spells, drawn anew
+
+Made by `pipeline/elements.py <out> [folder with the old ImpactWater pictures]`. Same names, sizes and order of frames as before, so the game only swaps the pictures.
+
+| File | What changed |
+|---|---|
+| `ImpactFire1` to `3`, `ImpactBlast` | flames in six flat tones: flash, closed blaze, a ring that opens around the figures, single tongues, scorch |
+| `ImpactStorm1` to `3` | a kinked bolt from above, a star where it lands, arcs that run over the floor, a violet scorch |
+| `ImpactThunder` | a small cloud above that the bolt leaves, a storm bank of puffs on the floor |
+| `ImpactLodestone` | stones are dragged in on violet threads, crash in frame 5, fall apart |
+| `ImpactGeyser` | one tall and four small jets, heads that open and fall back, loose steam, rings at each foot |
+| `ImpactWater1` to `3` | the crown is the old one, the pillar in its middle that looked like a chess pawn is a thin jet now |
+| `ZoneBoil1` to `3` | domes that swell and burst in turn, heaps of small bubbles, thin steam, a light rim |
+| `ZoneMud1` to `3` | wet mud: a film of water with cool light on it, slow bubbles, splashes around the rim |
+| `ImpactThunderstormBig` (`party.py`) | bolts thin out at their end instead of plus signs, a jagged star in the middle |
+
+# Frames and pivots
+
+The pivot is the point that the game puts on the floor, measured from below as a part of the height. "Drawn for" is where the picture has its middle; where the game differs, the picture lands beside its target.
+
+| Sheet | Frames | Size of one | Drawn for | In the game on 2 January 2027 |
+|---|---|---|---|---|
+| `ImpactFire`, `Storm`, `Water` 1, 2, 3 | 8 | 48 x 48, 80 x 72, 128 x 112 | 0.3 | 0.3 |
+| `ImpactBlast`, `Thunder`, `Lodestone` | 8 | 128 x 112 | 0.3 | 0.3 |
+| `ImpactGeyser` | 8 | 128 x 144 | 0.3 | 0.3 |
+| `ImpactMagma`, `ImpactMud` | 8 | 80 x 72 | 0.3 | 0.3 |
+| `ImpactEarth1` to `3`, each also `b` and `c` | 8 | 48 x 48, 80 x 72, 128 x 112 | **0.4** | 0.3, and 0.5 for `b` and `c` |
+| `ImpactSteam` | 8 | 80 x 72 | **0.5** | 0.3 |
+| `ImpactMeteor` | 8 | 136 x 96 | **0.5** | 0.3 |
+| all `Impact...Big` | 8 | 240 x 168 | 0.5 | 0.5 |
+| all `Zone...` 1, 2, 3 | 4, loop | 96, 144, 192 square | 0.5 | 0.5 |
+| `Flight...` | 4, loop | 24 wide | 0.5 | 0.5 |
+| `MeteorTarget` | 4, loop | 96 x 64 | 0.5 | 0.5 |
+| `MeteorFall` | 6, loop | 40 wide | 0.15 | 0.15 |
+| `BoneDrop` | 4 | 24 x 48 | 0 | 0 |
+| `WarriorCut` | 4 x 5 | 112 square | 0.125 | 0.125 |
