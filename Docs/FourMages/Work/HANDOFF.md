@@ -42,7 +42,7 @@ The seven points of the last art review are in the game since READ. Where to cha
 | Panels use `HudFrame.png`, one line of text uses `HudKeyCap.png`. The name of the boss lies in its bar | `BattleHud.uss`, `SpellsPage.uss` |
 | The end screen and the page with your spells take the panels of the fight away | `hud--over` and `hud--page` in `BattleHud.uss`, set in `BattleHudView` |
 | The picture shows at most 5 m of darkness below the lowest floor | `BelowFloor` in `LookConfig`, rule in `FloorFrame` |
-| The picture moves up to show something tall on a wall whole, now only the gate in the Sluice hall | `Sights` of the room in `NorthWalk.unity` |
+| The picture moves up to show something tall on a wall whole, now the gate in the Sluice hall, and the second storey of the boss room | `Sights` of the room in `NorthWalk.unity` |
 
 ## Decided
 
@@ -70,7 +70,7 @@ The seven points of the last art review are in the game since READ. Where to cha
 - The shield of the paladin protects friends but no longer redirects spells. The owner says yes, to try it; the second tester has not answered.
 - The new look of the rooms (LOOK), with calmer walls in the background, is approved by the owner and in the combined version.
 - Every object in the rooms needs a reason (OBJECTS). The owner approved the plan on 2 January: floor by floor, 1, 2, 3.
-- The rooms should have more depth (DEPTH). The owner said yes on 2 January to a trial with only the boss room, and wants reviewers to measure the depth. The other rooms come after the owner has seen concept art, now and new.
+- The rooms should have more depth (DEPTH). The owner said yes on 2 January to a trial with only the boss room, and wants reviewers to measure the depth. The boss room has it since the version after playtest 15: two blind reviewers gave its depth 72 and 70 against 39 and 36 before, with equal readability ([STYLE](../STYLE.md), "Depth and readability"). The owner has not judged it yet. A no takes it out: revert the one commit "the boss room gets depth", before floor 3 of OBJECTS changes the scene. The owner also still judges the pale sky behind its arches, the other 19 rooms, and that tall things in the boss room turn faint for enemies and red warnings too. The floor map and the places of all objects are unchanged. After a change in that room, run `tools/rooms/depth/PlaceDepth.cs` again.
 - The second tester also agrees with this advice, the owner has not chosen yet: an own team-up spell per pair of classes, a setting in which spells push friends without hurting them, and a serious abbey that is funny through what goes wrong. The game has no name yet.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
 - Art from elsewhere needs an open licence, or the line "replace later" in [ART_SOURCES](../ART_SOURCES.md).
