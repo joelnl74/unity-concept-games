@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 702500390320ee74eaabc0bc265831c0, type: 3}
   m_Name: NorthWalkLighting
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.LightingConfig
-  moonColour: {r: 0.83, g: 0.755, b: 0.84, a: 1}
+  moonColour: {r: 0.81, g: 0.775, b: 0.8, a: 1}
   moonStrength: 1.9
   smallestRadius: 2.4
   darkness: 0.45
