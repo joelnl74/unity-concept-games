@@ -6,7 +6,8 @@ namespace ConceptGames.FourMages
     [RequireComponent(typeof(Camera))]
     public sealed class CameraFollow : MonoBehaviour
     {
-        [SerializeField] private Transform target;
+        [SerializeField, Tooltip("Who it follows until the game says which hero is yours.")]
+        private Transform target;
         [SerializeField, Min(0f), Tooltip("Time to catch up with the mage, seconds.")]
         private float catchUpSeconds = 0.12f;
         [SerializeField, Tooltip("How far past the floor you can see, metres. Keeps a mage by the wall clear of the on-screen info.")]
@@ -55,6 +56,9 @@ namespace ConceptGames.FourMages
             velocity = Vector2.zero;
             bossShift = Vector2.zero;
         }
+
+        /// <summary>Your own hero. In a party that is not always the first one.</summary>
+        public void Follow(Transform hero) => target = hero;
 
         /// <summary>A stronger shake replaces a weaker one. They never add up, so a big fight stays calm.</summary>
         public void Shake(float metres) => shake = Mathf.Max(shake, Mathf.Min(metres, largestShake));

@@ -10,6 +10,7 @@ namespace ConceptGames.FourMages
         private const string HiddenClass = "is-hidden";
         private const string AsideClass = "top--side";
         private const string LowClass = "top--low";
+        private const string GatherClass = "top--gather";
         private const string DownClass = "mage--down";
         private const string FadedClass = "combo--faded";
         private const string DarkClass = "fade--dark";
@@ -371,6 +372,7 @@ namespace ConceptGames.FourMages
             bool isGathering = viewModel.Phase == BattlePhase.Exploring && viewModel.Level.AtStair > 0;
             top.EnableInClassList(AsideClass, !isLearning && !isOnTheWay && !isGathering);
             top.EnableInClassList(LowClass, isOnTheWay);
+            top.EnableInClassList(GatherClass, isGathering);
             casting.EnableInClassList(HiddenClass, isOnTheWay);
             fade.EnableInClassList(DarkClass, viewModel.Phase == BattlePhase.Travelling);
             bool hasBoss = viewModel.Level.BossPercent > 0;
