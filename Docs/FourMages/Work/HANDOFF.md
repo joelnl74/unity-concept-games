@@ -50,7 +50,7 @@ The seven points of the last art review are in the game since READ. Where to cha
 - The first talent of the paladin and of the priest stays a talent. Their bigger steps come from the town, as a specialisation.
 - The first level stays short. Winning the first level opens the town, and nobody has to repeat that level every session.
 - Won levels and unlocks are saved on every player's own PC, for now, not on a server. The host's state counts in a shared session. An older or shorter save is carried over, never replaced by an empty one. This is the task SAVE, after the plan for the town.
-- A town between runs, in the style of Diablo 2 and Hades: both testers agreed on 2 January. It opens when the first level is won, and starts small, with talents, a test room and one new inhabitant. It gets a design and a plan now (HUB). It is built after the new fights and rewards.
+- A place between runs, in the style of Diablo 2 and Hades: both testers agreed on 2 January. What kind of place is open again: a town, a hideout inside, a camp in the forest or something else. Both vote on it. "Town" below means that place. It opens when the first level is won, and starts small, with talents, a test room and one new inhabitant. It gets a design and a plan now (HUB). It is built after the new fights and rewards.
 - Specialisations come from the town: meet a condition, somebody moves in, do a short task, then swap one slot. The paladin comes first. A talent improves a slot, a specialisation replaces one.
 - The four elements open one by one on the first floor, and then stay open.
 - The second tester also agrees with this advice, the owner has not chosen yet: an own team-up spell per pair of classes, a setting in which spells push friends without hurting them, and a serious abbey that is funny through what goes wrong. The game has no name yet.
@@ -61,6 +61,8 @@ The seven points of the last art review are in the game since READ. Where to cha
 - Later, not chosen yet: random rooms, permanent unlocks, tank, archer, more floors.
 
 ## Build and test
+
+The owner plays on the same PC. Before you start Unity, a build or a test game, and right before publishing, run `Get-CimInstance Win32_Process -Filter "Name='FourMages.exe'" | Select-Object ProcessId, CommandLine`. A game without any `-fm` option is a person playing: start nothing heavy, close your own windows, do not publish, and never touch that game. An empty line can be a game that is closing; look again after 5 seconds.
 
 Use your own clone for the Unity Editor: two Editors cannot open one folder. The scripts are in `Docs/FourMages/tools`; they arrive with art round 13.
 
