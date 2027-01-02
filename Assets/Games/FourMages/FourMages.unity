@@ -67679,9 +67679,9 @@ ParticleSystem:
         m_Curve:
         - serializedVersion: 3
           time: 0
-          value: 0
+          value: 0.625
           inSlope: 0
-          outSlope: 0.999
+          outSlope: 0.374
           tangentMode: 0
           weightedMode: 0
           inWeight: 0
@@ -67689,7 +67689,7 @@ ParticleSystem:
         - serializedVersion: 3
           time: 1
           value: 0.999
-          inSlope: 0.999
+          inSlope: 0.374
           outSlope: 0
           tangentMode: 0
           weightedMode: 0

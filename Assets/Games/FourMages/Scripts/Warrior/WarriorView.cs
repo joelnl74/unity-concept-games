@@ -91,7 +91,9 @@ namespace ConceptGames.FourMages
             if (cut.enabled)
             {
                 cut.sprite = pictures.CutOf(warrior.Facing, isAround).At(share);
-                cut.color = swingColour;
+                Color shown = swingColour;
+                shown.a = shown == Color.white ? pictures.PlainCutStrength : shown.a;
+                cut.color = shown;
             }
         }
 

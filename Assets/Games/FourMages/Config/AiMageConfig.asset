@@ -41,8 +41,8 @@ MonoBehaviour:
   lookAheadMetres: 1.6
   decideSeconds: 0.12
   dangerWeight: 3
-  behindBossWeight: 5
-  behindBossRoom: {x: 2.6, y: 5.5}
+  behindBossWeight: 8
+  behindBossRoom: {x: 3.2, y: 7.5}
   threatRoom: 0.7
   threatWeight: 9
   threatNoticeSeconds: 0.3
@@ -50,6 +50,8 @@ MonoBehaviour:
   roomWeight: 3
   aimLineWeight: 1.5
   placeWeight: 0.12
+  reviveReach: 1.2
+  reviveWeight: 6
   helpWaitSeconds: 6
   helpDistance: 9
   helpEnemyDistance: 3

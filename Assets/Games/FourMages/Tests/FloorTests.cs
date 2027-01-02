@@ -165,6 +165,40 @@ namespace ConceptGames.FourMages.Tests
             Assert.Less((battle.Mages[3].Position - battle.Mages[0].Position).magnitude, 12f);
         }
 
+        [Test]
+        public void Friend_WhoHelps_StaysInReachAndStepsOutOfARedArea()
+        {
+            FloorSettings floor = MakeFloor();
+            floor.Grid = new WalkGrid(System.Array.ConvertAll(new int[60], row => new string(WalkGrid.Everybody, 60)), 0.5f);
+            floor.StartPlaces = new[] { Vector2.zero, new Vector2(9f, 9f), new Vector2(-9f, 9f), new Vector2(1f, 0f) };
+            Battle battle = TestFight.Create(floor, new[] { 0 });
+            battle.Mages[0].TryHurt(1000f);
+            AiMageConfig config = ScriptableObject.CreateInstance<AiMageConfig>();
+            var steering = new AiMageSteering(config.ToSettings(), battle.Mages[3]);
+            Object.DestroyImmediate(config);
+            Walk(battle, steering, 1f);
+            Assert.Less((battle.Mages[3].Position - battle.Mages[0].Position).magnitude, 1.5f, "In reach");
+
+            battle.Threats[0] = new Threat
+            {
+                IsActive = true, Shape = ThreatShape.Circle, Place = new Vector2(1.5f, 0f), Reach = 1.5f, TotalSeconds = 2f, RemainingSeconds = 1.5f
+            };
+            Walk(battle, steering, 1f);
+            Assert.IsFalse(battle.Threats[0].Covers(battle.Mages[3].Position, 0f), "Out of the red");
+
+            battle.Threats[0] = default;
+            Walk(battle, steering, 1.5f);
+            Assert.Less((battle.Mages[3].Position - battle.Mages[0].Position).magnitude, 1.5f, "Back again");
+        }
+
+        private static void Walk(Battle battle, AiMageSteering steering, float seconds)
+        {
+            for (float passed = 0f; passed < seconds; passed += TestFight.Step)
+            {
+                battle.Mages[3].Move(new MageCommand { Move = steering.Steer(battle, TestFight.Step) }, battle.Arena, TestFight.Step);
+            }
+        }
+
         private static Battle CreateFloor(params int[] players)
         {
             FloorSettings floor = MakeFloor(new SpawnGroup { points = new[] { new Vector2(5f, 4f) }, skeletons = 3 });

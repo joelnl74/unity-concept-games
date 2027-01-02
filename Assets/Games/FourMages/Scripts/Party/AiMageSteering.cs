@@ -17,6 +17,7 @@ namespace ConceptGames.FourMages
         private const float LastMomentSeconds = 0.3f;
         private const float InTheWallCost = 10f;
         private const float StrayShare = 2f;
+        private const float SmallStep = 0.6f;
 
         private readonly AiMageSettings settings;
         private readonly Mage self;
@@ -37,9 +38,7 @@ namespace ConceptGames.FourMages
             Mage fallen = FindFallenToHelp(battle);
             if (fallen != null)
             {
-                Vector2 toFallen = fallen.Position - self.Position;
-                WantsToDodge &= toFallen.magnitude > CloseEnough;
-                return toFallen.magnitude > CloseEnough ? WalkTo(battle, fallen) : Vector2.zero;
+                return Help(battle, fallen, deltaSeconds);
             }
             Mage leader = battle.Paths == null ? null : FindLeader(battle);
             if (leader != null && HasLost(battle, leader))
@@ -47,11 +46,30 @@ namespace ConceptGames.FourMages
                 waitSeconds = 0f;
                 return WalkTo(battle, leader);
             }
+            return WalkToBestPlace(battle, null, deltaSeconds);
+        }
+
+        /// <summary>Close enough to help, and there on the side with the fewest enemies and out of every red area.</summary>
+        private Vector2 Help(Battle battle, Mage fallen, float deltaSeconds)
+        {
+            if ((fallen.Position - self.Position).magnitude > settings.ReviveReach + SmallStep)
+            {
+                waitSeconds = 0f;
+                return WalkTo(battle, fallen);
+            }
+            // A roll away from a crowd would end the help, one out of a red area saves both
+            WantsToDodge &= IsAboutToBeHit(battle);
+            return WalkToBestPlace(battle, fallen, deltaSeconds);
+        }
+
+        /// <param name="helped">The friend to stay beside. Null: nobody.</param>
+        private Vector2 WalkToBestPlace(Battle battle, Mage helped, float deltaSeconds)
+        {
             waitSeconds -= deltaSeconds;
             if (waitSeconds <= 0f)
             {
                 waitSeconds = settings.DecideSeconds;
-                direction = PickDirection(battle);
+                direction = PickDirection(battle, helped);
             }
             return WalkAround(battle, direction);
         }
@@ -72,18 +90,19 @@ namespace ConceptGames.FourMages
             return (leader.Position - self.Position).sqrMagnitude > far * far || !battle.Arena.CanSee(self.Position, leader.Position);
         }
 
-        private Vector2 PickDirection(Battle battle)
+        private Vector2 PickDirection(Battle battle, Mage helped)
         {
             Mage leader = FindLeader(battle);
+            float step = helped == null ? settings.LookAheadMetres : SmallStep;
             Vector2 best = Vector2.zero;
-            float bestCost = CostOf(battle, leader, self.Position) - SmallestGain;
+            float bestCost = CostOf(battle, leader, self.Position) + LeavingCost(helped, self.Position) - SmallestGain;
             for (int i = 0; i < DirectionCount; i++)
             {
                 float angle = i * Mathf.PI * 2f / DirectionCount;
                 var tried = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
                 // Turning back costs a little, or a mage between two equal places trembles
-                float cost = CostOf(battle, leader, self.Position + tried * settings.LookAheadMetres) -
-                    TurnCost * Vector2.Dot(tried, direction);
+                Vector2 place = self.Position + tried * step;
+                float cost = CostOf(battle, leader, place) + LeavingCost(helped, place) - TurnCost * Vector2.Dot(tried, direction);
                 if (cost < bestCost)
                 {
                     bestCost = cost;
@@ -91,6 +110,11 @@ namespace ConceptGames.FourMages
                 }
             }
             return best;
+        }
+
+        private float LeavingCost(Mage helped, Vector2 place)
+        {
+            return helped == null ? 0f : settings.ReviveWeight * Mathf.Max(0f, (helped.Position - place).magnitude - settings.ReviveReach);
         }
 
         private float CostOf(Battle battle, Mage leader, Vector2 place)

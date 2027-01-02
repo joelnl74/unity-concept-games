@@ -7,6 +7,9 @@ namespace ConceptGames.FourMages
     public sealed class MageView : MonoBehaviour
     {
         private const float HiddenStrength = 0.6f;
+
+        /// <summary>Less than this, and a hero who rolls through a red area turns red and grey itself.</summary>
+        private const float DodgingStrength = 0.88f;
         private const float BeaconFramesPerSecond = 6f;
         private const float PlateBorder = 0.25f;
         private const int ForwardOrder = 24;
@@ -86,8 +89,8 @@ namespace ConceptGames.FourMages
             BringForward((isInEffect || isInCrowd) && !isBehindBoss);
             transform.localPosition = Vector2.Lerp(mage.PreviousPosition, mage.Position, blend);
             figure.localRotation = Quaternion.Euler(0f, 0f, mage.IsDown && mage.Warrior == null ? 90f : 0f);
-            bool isFaint = !mage.IsDown && (mage.IsHidden || mage.IsDodging);
-            body.color = new Color(1f, 1f, 1f, isFaint ? HiddenStrength : 1f);
+            float strength = mage.IsDown ? 1f : mage.IsHidden ? HiddenStrength : mage.IsDodging ? DodgingStrength : 1f;
+            body.color = new Color(1f, 1f, 1f, strength);
             Vector2 toAim = mage.AimPoint - mage.Position;
             bool isWalking = mage.Position != mage.PreviousPosition;
             body.sprite = mage.Warrior != null ? warrior.Show(mage, isWalking) : PickPose(mage, toAim, isWalking);

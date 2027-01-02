@@ -66,6 +66,8 @@ namespace ConceptGames.FourMages
         private float markTint = 0.3f;
         [SerializeField, Min(0f), Tooltip("Enemies closer together than this show one mark between them, metres.")]
         private float markSpacing = 1.6f;
+        [SerializeField, Min(0f), Tooltip("A small skeleton shows its mark when it is this close to your own mage, metres.")]
+        private float markReach = 9f;
 
         [Header("Floor: Steam, Magma, Mud, Storm, Boil")]
         [SerializeField] private Color[] zones;
@@ -103,6 +105,7 @@ namespace ConceptGames.FourMages
         public float DummyMarkHeight => dummyMarkHeight;
         public float MarkTint => markTint;
         public float MarkSpacing => markSpacing;
+        public float MarkReach => markReach;
         public float HugeImpactSeconds => hugeImpactSeconds;
         public float ImpactSeconds => impactSeconds;
         public float FallSeconds => fallSeconds;

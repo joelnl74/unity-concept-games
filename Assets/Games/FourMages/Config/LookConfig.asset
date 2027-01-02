@@ -1450,7 +1450,7 @@ MonoBehaviour:
       - {fileID: 598107161978681874, guid: d49b951262382fe4eb066259cc8a7d6b, type: 3}
       - {fileID: -2357160515576151474, guid: d49b951262382fe4eb066259cc8a7d6b, type: 3}
       - {fileID: -8385777308747755365, guid: d49b951262382fe4eb066259cc8a7d6b, type: 3}
-  skeleton: {r: 1, g: 1, b: 1, a: 1}
+  skeleton: {r: 0.9, g: 0.88, b: 0.9, a: 1}
   boss: {r: 0.76, g: 0.76, b: 0.79, a: 1}
   lightColour: {r: 1, g: 0.86, b: 0.45, a: 1}
   stoneRing: {r: 0.62, g: 0.8, b: 0.45, a: 1}
@@ -1458,6 +1458,7 @@ MonoBehaviour:
   hurt: {r: 1, g: 1, b: 1, a: 1}
   markTint: 0.3
   markSpacing: 2.4
+  markReach: 9
   zones:
   - {r: 1, g: 1, b: 1, a: 0.62}
   - {r: 1, g: 1, b: 1, a: 0.72}

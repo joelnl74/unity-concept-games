@@ -39,6 +39,10 @@ namespace ConceptGames.FourMages
         public float RoomWeight;
         public float AimLineWeight;
         public float PlaceWeight;
+
+        /// <summary>This close to a fallen friend it helps, metres.</summary>
+        public float ReviveReach;
+        public float ReviveWeight;
         public float FreshMarkSeconds;
         public float SameTargetMetres;
         public float SameTargetShare;

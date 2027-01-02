@@ -93,6 +93,10 @@ namespace ConceptGames.FourMages
         private float aimLineWeight = 1.5f;
         [SerializeField, Min(0f), Tooltip("How much they want to be at their own side of you, for every metre away from it.")]
         private float placeWeight = 0.12f;
+        [SerializeField, Min(0f), Tooltip("They stay this close to a fallen friend while they help, metres. Less than the revive range of the mages.")]
+        private float reviveReach = 1.2f;
+        [SerializeField, Min(0f), Tooltip("How much they mind leaving it, for every metre. Less than a red area, so that they step out of one.")]
+        private float reviveWeight = 6f;
 
         /// <param name="waveNumber">From 1. 0 is the practice.</param>
         public Element FavouriteOf(int aiIndex, int waveNumber)
@@ -167,6 +171,8 @@ namespace ConceptGames.FourMages
                 RoomWeight = roomWeight,
                 AimLineWeight = aimLineWeight,
                 PlaceWeight = placeWeight,
+                ReviveReach = reviveReach,
+                ReviveWeight = reviveWeight,
                 FreshMarkSeconds = freshMarkSeconds,
                 SameTargetMetres = sameTargetMetres,
                 SameTargetShare = sameTargetShare

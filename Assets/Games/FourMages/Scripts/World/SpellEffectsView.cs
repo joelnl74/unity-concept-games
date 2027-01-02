@@ -32,6 +32,13 @@ namespace ConceptGames.FourMages
         /// <summary>A picture that is at least this wide, as a share of the radius, needs no copies around it.</summary>
         private const float FilledShare = 0.75f;
         private const float CopyStrength = 0.5f;
+        /// <summary>A flat picture of which less than this lies on the floor is drawn smaller, down to the smallest scale.</summary>
+        private const float EnoughOnFloor = 0.8f;
+        private const float SmallestScale = 0.55f;
+        private const float ScaleStep = 0.15f;
+        private const int FloorSamples = 16;
+        /// <summary>A warning is new this long, seconds.</summary>
+        private const float NewWarningSeconds = 0.1f;
         private const int GroundCount = 24;
         private const float ComboWidth = 0.125f;
         private const float TrailPiece = 0.3f;
@@ -125,6 +132,7 @@ namespace ConceptGames.FourMages
         {
             floorMask.Show(battle.Arena.Grid);
             waterMask.Show(battle.Arena.Grid);
+            StepBackForWarnings();
             for (int i = 0; i < flights.Length; i++)
             {
                 SpellFlight flight = battle.Flights[i];
@@ -206,11 +214,56 @@ namespace ConceptGames.FourMages
             StripPlayer player = PlayerOf(burst);
             Color shown = Faded(Color.white, strength);
             float seconds = burst.Radius > HugeRadius ? look.HugeImpactSeconds : look.ImpactSeconds;
-            player.Play(picture, burst.To, shown, seconds, isSunk);
+            player.Play(picture, burst.To, shown, seconds, isSunk, player == impacts ? 1f : ScaleOnFloor(picture, burst));
             if (burst.Radius > HugeRadius && picture.Width < burst.Radius * FilledShare)
             {
                 PlayAround(player, burst, look.ImpactOf(burst.Spell, burst.Radius * 0.5f), Faded(shown, CopyStrength));
             }
+        }
+
+        /// <summary>What already plays gets fainter as soon as a red area appears in it.</summary>
+        private void StepBackForWarnings()
+        {
+            foreach (Threat threat in battle.Threats)
+            {
+                if (threat.IsActive && !threat.IsHarmless && threat.TotalSeconds - threat.RemainingSeconds < NewWarningSeconds)
+                {
+                    bool isCircle = threat.Shape == ThreatShape.Circle;
+                    float radius = isCircle ? threat.Reach : threat.Reach * 0.5f;
+                    Vector2 middle = isCircle ? threat.Place : threat.Place + threat.Direction * radius;
+                    impacts.Weaken(middle, radius, UnderWarning);
+                    grounds.Weaken(middle, radius, UnderWarning);
+                    waters.Weaken(middle, radius, UnderWarning);
+                }
+            }
+        }
+
+        /// <summary>A whirlpool that ends in a straight line at a wall looks like a fault.</summary>
+        private float ScaleOnFloor(SpriteStrip picture, in BattleEvent burst)
+        {
+            if (battle.Arena.Grid == null || burst.Radius > HugeRadius)
+            {
+                return 1f;
+            }
+            float scale = 1f;
+            while (scale > SmallestScale && ShareOnFloor(burst.To, picture.Width * 0.5f * scale) < EnoughOnFloor)
+            {
+                scale -= ScaleStep;
+            }
+            return scale;
+        }
+
+        /// <summary>How much of the edge of a flat picture lies on the floor. They are drawn about two thirds as high as wide.</summary>
+        private float ShareOnFloor(Vector2 place, float halfWidth)
+        {
+            int count = 0;
+            for (int i = 0; i < FloorSamples; i++)
+            {
+                float angle = i * Mathf.PI * 2f / FloorSamples;
+                var away = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle) * 0.67f) * (halfWidth * 0.9f);
+                count += battle.Arena.Grid.StopsShots(place + away) ? 0 : 1;
+            }
+            return (float)count / FloorSamples;
         }
 
         private void PlayThreat(in BattleEvent landed)

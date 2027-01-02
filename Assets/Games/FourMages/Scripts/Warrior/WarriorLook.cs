@@ -24,6 +24,8 @@ namespace ConceptGames.FourMages
         private float cutDelay = 0.08f;
         [SerializeField, Min(0.01f), Tooltip("How long the cut shows, seconds.")]
         private float cutSeconds = 0.2f;
+        [SerializeField, Range(0f, 1f), Tooltip("How much of the cut shows while the weapon holds no magic. Plain white is the brightest thing on screen.")]
+        private float plainCutStrength = 0.5f;
         [SerializeField, Min(0f), Tooltip("From the start of a throw until the chain flies, seconds.")]
         private float chainDelay = 0.1f;
         [SerializeField, Min(0.01f), Tooltip("How long the chain takes out and back, seconds.")]
@@ -37,6 +39,7 @@ namespace ConceptGames.FourMages
 
         public float CutDelay => cutDelay;
         public float CutSeconds => cutSeconds;
+        public float PlainCutStrength => plainCutStrength;
         public float ChainDelay => chainDelay;
         public float ChainSeconds => chainSeconds;
         public float HandHeight => handHeight;

@@ -20,9 +20,10 @@ namespace ConceptGames.FourMages
 
         /// <summary>When all are busy, the oldest one stops.</summary>
         /// <param name="isSunk">Under the figures, even when the picture usually stands over them.</param>
-        public void Play(SpriteStrip strip, Vector2 place, Color tint, float seconds, bool isSunk = false)
+        /// <param name="scale">1 is its own size.</param>
+        public void Play(SpriteStrip strip, Vector2 place, Color tint, float seconds, bool isSunk = false, float scale = 1f)
         {
-            views[next].Play(strip, place, tint, seconds, isSunk);
+            views[next].Play(strip, place, tint, seconds, isSunk, scale);
             next = (next + 1) % views.Length;
         }
 

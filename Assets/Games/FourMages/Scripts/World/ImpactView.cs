@@ -36,8 +36,10 @@ namespace ConceptGames.FourMages
         }
 
         /// <param name="isSunk">Under the figures, even when the picture usually stands over them.</param>
-        public void Play(SpriteStrip shown, Vector2 place, Color tint, float seconds, bool isSunk)
+        /// <param name="scale">1 is its own size.</param>
+        public void Play(SpriteStrip shown, Vector2 place, Color tint, float seconds, bool isSunk, float scale)
         {
+            transform.localScale = Vector3.one * scale;
             picture.sortingOrder = isSunk ? Mathf.Min(ownOrder, SunkOrder) : ownOrder;
             strip = shown;
             totalSeconds = seconds;

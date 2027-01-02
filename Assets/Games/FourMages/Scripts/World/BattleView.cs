@@ -87,8 +87,8 @@ namespace ConceptGames.FourMages
             {
                 bool isOwn = i == ownSlot;
                 Vector2 place = battle.Mages[i].Position;
-                // Beside the boss your own hero counts as covered, and so comes to the front at full strength
-                bool isCovered = spells.Covers(place) || (isOwn && (IsBehindBoss(place, 0f) || threats.Touches(place)));
+                // Every hero stands in front of a warning. Beside the boss only your own comes to the front
+                bool isCovered = spells.Covers(place) || threats.Touches(place) || (isOwn && IsBehindBoss(place, 0f));
                 mages[i].Show(battle.Mages[i], blend, IsBehindBoss(place, isOwn ? look.BesideBoss : 0f), isCovered, isOwn || !IsBoxOverSomebody(i),
                     isOwn ? OwnBoxAside() : 0f,
                     isOwn && IsInCrowd(place));
@@ -221,6 +221,21 @@ namespace ConceptGames.FourMages
             return Mathf.Abs(away.x) < OwnBoxReach.x && Mathf.Abs(away.y) < OwnBoxReach.y;
         }
 
+        /// <summary>
+        /// A small skeleton shows its mark only when your own hero can do something with it now: it is close, and what
+        /// you typed finishes it. Your own marks always show.
+        /// </summary>
+        private bool IsMarkUseful(in Enemy enemy)
+        {
+            Mage own = battle.Mages[ownSlot];
+            if (!enemy.IsWalker || enemy.Mark.OwnerSlot == ownSlot)
+            {
+                return true;
+            }
+            bool isNear = (enemy.Position - own.Position).sqrMagnitude <= look.MarkReach * look.MarkReach;
+            return isNear && (!own.TryGetSpell(out SpellRecipe typed) || RecipeRules.TryFinish(typed.Spell, enemy.Mark.Element, out _));
+        }
+
         private bool IsBehindBoss(Vector2 place, float from)
         {
             int boss = battle.Crowd.FindBoss();
@@ -239,7 +254,7 @@ namespace ConceptGames.FourMages
             float spacing = look.MarkSpacing * look.MarkSpacing;
             for (int i = 0; i < crowd.Length; i++)
             {
-                showsMark[i] = crowd[i].IsAlive && crowd[i].Mark.IsActive && !IsMarkOverOwnBox(crowd[i]);
+                showsMark[i] = crowd[i].IsAlive && crowd[i].Mark.IsActive && !IsMarkOverOwnBox(crowd[i]) && IsMarkUseful(crowd[i]);
                 for (int j = 0; j < i && showsMark[i] && i != foreseenIndex; j++)
                 {
                     bool isSame = showsMark[j] && crowd[j].Mark.Element == crowd[i].Mark.Element &&
