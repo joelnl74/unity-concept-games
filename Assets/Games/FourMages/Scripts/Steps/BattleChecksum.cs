@@ -22,6 +22,10 @@ namespace ConceptGames.FourMages
                 sum = Add(sum, mage.Health);
                 sum = Add(sum, mage.RuneCount);
                 sum = Add(sum, mage.RestingSeconds);
+                if (battle.Floor != null)
+                {
+                    sum = Add(sum, battle.Floor.Boons[mage.Slot].Checksum);
+                }
             }
             foreach (SpellZone zone in battle.Zones)
             {

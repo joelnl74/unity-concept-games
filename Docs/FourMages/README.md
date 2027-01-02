@@ -33,8 +33,10 @@ Three floors, each with connected rooms, a short and dangerous way, and a longer
 | The Ossuary | Bone nave, Vigil of the angels, Flooded graves |
 | The Drowned Works | Sluice hall, Pump gallery, Valve house, and the Bone Warden in the Bell court |
 
-- **Fights.** A fight begins when a player walks into the room: 22 to 51 enemies come through its gates, and then it is over. Afterwards everybody gets 40% of their health back and the fallen get up.
-- **Upgrades.** The first fight of each floor lets the party choose one of three upgrades for the rest of the run. The chest on each floor gives one more choice.
+- **Fights.** A fight begins when a player walks into the room: 16 to 51 enemies come through its gates, and then it is over. Afterwards everybody gets 40% of their health back and the fallen get up.
+- **Upgrades.** After the first fight of each floor, and at the chest on each floor, everybody chooses one of three upgrades for the rest of the run. It is yours alone, and everybody gets other cards. Friends played by the computer choose for themselves. When one player has chosen, the others have 15 seconds left, and so has somebody who drops out and comes back; alone you have all the time you want. Four of them change how you play: your dodge leaves fire, your steam heals, lightning jumps on from an enemy that falls with your storm mark, or your stones pull enemies together.
+- **The first run.** A new mage begins with fire, and gets water, storm and earth after the first, second and third fight. From the second floor on all four are there, and so they are in every run once all fights of the first floor are won, in one run or spread over a few. Friends of the computer and warriors are not affected.
+- **Other fights in every run.** The rooms stay, but each fight can go in three ways: a march from both gates, a hunt with many runners from the far gate, or an ambush with archers, bombers and a late brute. On one floor no way comes back before the others have been there. Online everybody gets the same fights.
 - **The hanging weight.** Hit it with a spell and it falls on whoever stands below, also on you.
 - **The stairs** open when the fight that guards them is won and nobody is left. They take the whole party to the next floor, healed. They wait for the other players who stand, ten seconds at most.
 - Only players begin fights, open chests and take the stairs. Friends played by the computer follow.

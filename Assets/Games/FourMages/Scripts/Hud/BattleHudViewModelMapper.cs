@@ -11,7 +11,7 @@ namespace ConceptGames.FourMages
                 MapRow(battle.Mages[0]), MapRow(battle.Mages[1]), MapRow(battle.Mages[2]), MapRow(battle.Mages[3]));
             return new BattleHudViewModel(
                 battle.Phase, MapLevel(battle, ownSlot), battle.WaveNumber, battle.EnemiesLeft, party, MapRunes(battle, battle.Mages[ownSlot]),
-                battle.PartyComboCount, battle.Floor != null && battle.Floor.Boons.IsOpen ? new BoonsViewModel(battle.Floor.Boons) : default,
+                battle.PartyComboCount, battle.Floor != null ? new BoonsViewModel(battle.Floor.Boons, ownSlot) : default,
                 battle.Mages[ownSlot].Warrior != null ? new WeaponsViewModel(battle.Mages[ownSlot]) : default,
                 new TeamUpViewModel(battle.TeamUp, battle.Score.TeamUps, ownSlot));
         }
@@ -63,13 +63,14 @@ namespace ConceptGames.FourMages
 
         private static RunesViewModel MapRunes(Battle battle, Mage mage)
         {
+            int closed = FloorRun.ElementCount - battle.OpenElementsOf(mage);
             if (!mage.TryGetSpell(out SpellRecipe spell))
             {
-                return default;
+                return new RunesViewModel(closed);
             }
             bool isShared = battle.TryForesee(mage, out int enemyIndex, out SpellRecipe foreseen);
             int friend = isShared ? battle.Crowd.Enemies[enemyIndex].Mark.OwnerSlot : -1;
-            return new RunesViewModel(mage, spell, foreseen, friend);
+            return new RunesViewModel(mage, spell, foreseen, friend, closed);
         }
     }
 }

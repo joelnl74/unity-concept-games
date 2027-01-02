@@ -31,6 +31,20 @@ MonoBehaviour:
     Ahead: left click, around: right click
 
     Finish the marks of your friends'
+  firstControls: 'Walk: W A S D, dodge: Space
+
+    Your first element, up to three times: Q
+
+    Ahead: left click, around: right click
+
+    Every fight you win gives you one more element'
+  padFirstControls: 'Walk: left stick, dodge: {6}
+
+    Your first element, up to three times: {0}
+
+    Ahead: {4}, around: {5}
+
+    Every fight you win gives you one more element'
   padPracticeHint: 'Your friends mark the dummies. Hit a mark with a different element to finish it together.
 
     Press {0} when you are ready for the swarm.'
@@ -58,7 +72,11 @@ MonoBehaviour:
   bossHint: Step out of the red
   exploreHint: Find the stair down
   stairOpenHint: The stair down is open
-  boonsTitle: Choose one for the whole party
+  gatherTitle: Going on together
+  gatherHint: '{0} of {1} at the stairs, leaving in {2}'
+  boonsTitle: Choose your upgrade
+  boonsHurry: 'Your friends wait: {0}'
+  boonsWaiting: 'A friend still chooses: {0}'
   boonsSwap: '{0}: show three others, once'
   chargedSpell: Strong {0}
   chargedKey: '{0} +'
@@ -66,6 +84,15 @@ MonoBehaviour:
   comboTitle: '{0}!'
   comboCredits: '{0} + {1}'
   comboCreditsWithMarks: '{0} + {1}, {2} marks'
+  foundSpell: 'You found a secret spell: {0} of {1}'
+  newSpell: 'New spell: {0} of {1}'
+  elementOpened: A new element. Press {0}, also together with the others
+  unknownSpell: '?'
+  spellsTitle: Your spells
+  spellsCount: '{0} of {1} found'
+  spellsThen: then
+  spellsEmpty: '?'
+  spellsBack: Back
   teamUpTitle: Team-up
   teamUpReady: 'Team-up: hold {0}'
   teamUpJoin: Cast into the circle

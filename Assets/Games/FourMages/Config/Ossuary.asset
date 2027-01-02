@@ -402,6 +402,76 @@ MonoBehaviour:
       archers: 2
       bombers: 0
       bosses: 0
+    others:
+    - title: The hunt
+      groups:
+      - gate: nave_right
+        points:
+        - {x: 1.5, y: 18}
+        - {x: 2.5, y: 18}
+        - {x: 3.5, y: 18}
+        - {x: 2.5, y: 17}
+        delay: 0.8
+        skeletons: 5
+        runners: 5
+        brutes: 0
+        archers: 0
+        bombers: 0
+        bosses: 0
+      - gate: nave_middle
+        points:
+        - {x: -5.5, y: 18}
+        - {x: -4.5, y: 18}
+        - {x: -3.5, y: 18}
+        - {x: -4.5, y: 17}
+        delay: 6
+        skeletons: 6
+        runners: 5
+        brutes: 1
+        archers: 0
+        bombers: 0
+        bosses: 0
+    - title: The ambush
+      groups:
+      - gate: nave_middle
+        points:
+        - {x: -5.5, y: 18}
+        - {x: -4.5, y: 18}
+        - {x: -3.5, y: 18}
+        - {x: -4.5, y: 17}
+        delay: 0.8
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 1
+        bombers: 0
+        bosses: 0
+      - gate: nave_right
+        points:
+        - {x: 1.5, y: 18}
+        - {x: 2.5, y: 18}
+        - {x: 3.5, y: 18}
+        - {x: 2.5, y: 17}
+        delay: 0.8
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 0
+        bombers: 2
+        bosses: 0
+      - gate: nave_middle
+        points:
+        - {x: -5.5, y: 18}
+        - {x: -4.5, y: 18}
+        - {x: -3.5, y: 18}
+        - {x: -4.5, y: 17}
+        delay: 10
+        skeletons: 4
+        runners: 0
+        brutes: 1
+        archers: 2
+        bombers: 0
+        bosses: 0
     guardsTheStair: 1
     offersBoon: 1
   - title: Vigil of the angels
@@ -440,6 +510,80 @@ MonoBehaviour:
       archers: 0
       bombers: 1
       bosses: 0
+    others:
+    - title: The hunt
+      groups:
+      - gate: vigil_east
+        points:
+        - {x: 38.5, y: 15}
+        - {x: 38.5, y: 14}
+        - {x: 38.5, y: 13}
+        - {x: 37.5, y: 15}
+        - {x: 37.5, y: 14}
+        - {x: 37.5, y: 13}
+        delay: 0.8
+        skeletons: 5
+        runners: 6
+        brutes: 0
+        archers: 0
+        bombers: 0
+        bosses: 0
+      - gate: vigil_north
+        points:
+        - {x: 24.5, y: 20}
+        - {x: 25.5, y: 20}
+        - {x: 24.5, y: 19}
+        - {x: 25.5, y: 19}
+        delay: 7
+        skeletons: 6
+        runners: 4
+        brutes: 1
+        archers: 0
+        bombers: 0
+        bosses: 0
+    - title: The ambush
+      groups:
+      - gate: vigil_north
+        points:
+        - {x: 24.5, y: 20}
+        - {x: 25.5, y: 20}
+        - {x: 24.5, y: 19}
+        - {x: 25.5, y: 19}
+        delay: 0.8
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 0
+        bombers: 2
+        bosses: 0
+      - gate: vigil_east
+        points:
+        - {x: 38.5, y: 15}
+        - {x: 38.5, y: 14}
+        - {x: 38.5, y: 13}
+        - {x: 37.5, y: 15}
+        - {x: 37.5, y: 14}
+        - {x: 37.5, y: 13}
+        delay: 0.8
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 2
+        bombers: 0
+        bosses: 0
+      - gate: vigil_north
+        points:
+        - {x: 24.5, y: 20}
+        - {x: 25.5, y: 20}
+        - {x: 24.5, y: 19}
+        - {x: 25.5, y: 19}
+        delay: 10
+        skeletons: 4
+        runners: 0
+        brutes: 1
+        archers: 1
+        bombers: 0
+        bosses: 0
     guardsTheStair: 0
     offersBoon: 0
   - title: Flooded graves
@@ -495,6 +639,116 @@ MonoBehaviour:
       archers: 2
       bombers: 2
       bosses: 0
+    others:
+    - title: The hunt
+      groups:
+      - gate: graves_south
+        points:
+        - {x: 2.5, y: -28}
+        - {x: 3.5, y: -28}
+        - {x: 4.5, y: -28}
+        - {x: 2.5, y: -27}
+        - {x: 3.5, y: -27}
+        - {x: 4.5, y: -27}
+        delay: 0.8
+        skeletons: 5
+        runners: 5
+        brutes: 0
+        archers: 0
+        bombers: 0
+        bosses: 0
+      - gate: graves_west
+        points:
+        - {x: -19.5, y: -16}
+        - {x: -19.5, y: -17}
+        - {x: -19.5, y: -18}
+        - {x: -18.5, y: -16}
+        - {x: -18.5, y: -17}
+        - {x: -18.5, y: -18}
+        delay: 6
+        skeletons: 5
+        runners: 5
+        brutes: 0
+        archers: 0
+        bombers: 1
+        bosses: 0
+      - gate: graves_south
+        points:
+        - {x: 2.5, y: -28}
+        - {x: 3.5, y: -28}
+        - {x: 4.5, y: -28}
+        - {x: 2.5, y: -27}
+        - {x: 3.5, y: -27}
+        - {x: 4.5, y: -27}
+        delay: 13
+        skeletons: 5
+        runners: 3
+        brutes: 1
+        archers: 0
+        bombers: 0
+        bosses: 0
+    - title: The ambush
+      groups:
+      - gate: graves_west
+        points:
+        - {x: -19.5, y: -16}
+        - {x: -19.5, y: -17}
+        - {x: -19.5, y: -18}
+        - {x: -18.5, y: -16}
+        - {x: -18.5, y: -17}
+        - {x: -18.5, y: -18}
+        delay: 0.8
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 0
+        bombers: 2
+        bosses: 0
+      - gate: graves_south
+        points:
+        - {x: 2.5, y: -28}
+        - {x: 3.5, y: -28}
+        - {x: 4.5, y: -28}
+        - {x: 2.5, y: -27}
+        - {x: 3.5, y: -27}
+        - {x: 4.5, y: -27}
+        delay: 0.8
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 2
+        bombers: 0
+        bosses: 0
+      - gate: graves_west
+        points:
+        - {x: -19.5, y: -16}
+        - {x: -19.5, y: -17}
+        - {x: -19.5, y: -18}
+        - {x: -18.5, y: -16}
+        - {x: -18.5, y: -17}
+        - {x: -18.5, y: -18}
+        delay: 11
+        skeletons: 5
+        runners: 0
+        brutes: 0
+        archers: 1
+        bombers: 2
+        bosses: 0
+      - gate: graves_south
+        points:
+        - {x: 2.5, y: -28}
+        - {x: 3.5, y: -28}
+        - {x: 4.5, y: -28}
+        - {x: 2.5, y: -27}
+        - {x: 3.5, y: -27}
+        - {x: 4.5, y: -27}
+        delay: 15
+        skeletons: 4
+        runners: 0
+        brutes: 1
+        archers: 0
+        bombers: 0
+        bosses: 0
     guardsTheStair: 0
     offersBoon: 0
   weight:
@@ -505,79 +759,121 @@ MonoBehaviour:
     enemyDamage: 400
     mageDamage: 25
     liftSeconds: 12
+  openElements: 4
   boons:
   - kind: 0
+    user: 0
     title: Pilgrim's boots
-    text: Everybody walks 15% faster
+    text: You walk 15% faster
     share: 0.15
     amount: 0
     reach: 0
   - kind: 1
+    user: 0
     title: Quick fingers
-    text: Casting takes 30% less time
+    text: You cast and strike in 30% less time
     share: 0.3
     amount: 0
     reach: 0
   - kind: 2
+    user: 0
     title: Thick robes
-    text: 30% more health for everybody
+    text: You have 30% more health
     share: 0.3
     amount: 0
     reach: 0
   - kind: 3
+    user: 0
     title: Light feet
-    text: Dodge again 40% sooner
+    text: You can dodge again 40% sooner
     share: 0.4
     amount: 0
     reach: 0
   - kind: 4
+    user: 0
     title: Strong bond
-    text: Combos with a friend hit 25% harder
+    text: When you finish a friend's spell, it hits 25% harder
     share: 0.25
     amount: 0
     reach: 0
   - kind: 5
+    user: 0
     title: Wide bond
-    text: Combos with a friend reach 20% further
+    text: When you finish a friend's spell, it reaches 20% further
     share: 0.2
     amount: 0
     reach: 0
   - kind: 6
+    user: 0
     title: Helping hands
-    text: Fallen friends get up 40% sooner
+    text: Fallen friends get up 40% sooner beside you
     share: 0.4
     amount: 0
     reach: 0
   - kind: 2
+    user: 0
     title: Iron prayer
-    text: 20% more health for everybody
+    text: You have 20% more health
     share: 0.2
     amount: 0
     reach: 0
   - kind: 4
+    user: 0
     title: Sworn bond
-    text: Combos with a friend hit 20% harder
+    text: When you finish a friend's spell, it hits 20% harder
     share: 0.2
     amount: 0
     reach: 0
   - kind: 7
+    user: 1
     title: Flurry of sparks
     text: One element fires three times. Three of the same take longer
     share: 0.45
     amount: 0.4
     reach: 0
   - kind: 8
+    user: 0
     title: Close friends
-    text: 20% more damage beside a friend, 10% less alone
+    text: You do 20% more damage beside a friend, 10% less alone
     share: 0.2
     amount: 0.1
     reach: 4
   - kind: 9
+    user: 2
     title: Thirsty blade
-    text: Magic stays in a weapon 3 hits longer
+    text: Magic stays in your weapon 3 hits longer
     share: 1
     amount: 3
     reach: 0
+  - kind: 10
+    user: 0
+    title: Burning steps
+    text: Your dodge leaves fire where you stood
+    share: 0.5
+    amount: 12
+    reach: 1.3
+  - kind: 11
+    user: 1
+    title: Kind steam
+    text: Your steam also heals everybody in it
+    share: 0.05
+    amount: 0
+    reach: 0
+  - kind: 12
+    user: 1
+    title: Last spark
+    text: When an enemy falls with your storm mark, lightning strikes the next ones
+    share: 0.7
+    amount: 3
+    reach: 4
+  - kind: 13
+    user: 1
+    title: Gathering stone
+    text: Your stones pull enemies together instead of pushing them away
+    share: 0.6
+    amount: 0
+    reach: 1.5
   boonLockSeconds: 0.8
+  boonWaitSeconds: 15
   chest: {x: -31.5, y: -6.075}
   chestReach: 1.9

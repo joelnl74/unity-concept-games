@@ -411,6 +411,10 @@
     background-image: url("../Art/HudKeyOn.png");
 }
 
+.key--closed {
+    opacity: 0.25;
+}
+
 .key__label {
     min-width: 45px;
     height: 39px;

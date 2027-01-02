@@ -9,12 +9,24 @@ public static class Runs
     static T L<T>(string n) where T : ScriptableObject => AssetDatabase.LoadAssetAtPath<T>(Folder + n + ".asset");
     class Run { public string Name; public int Seed; public BattleRunner Runner; public PlainPilot[] Pilots; public int People; public HeroClass[] Party; public float Time, PlayerDown, Near, NearCount, Lead, LeadCount, Lowest; public int Mine, Theirs, Falls, PlayerFalls, Swings, Guards, WarriorFalls, Lost; public string End; public int[] FloorFalls = new int[3]; }
 
+    /// Every fight goes this way, or -1: as dealt. Only changed before the runs begin.
+    static int way = -1;
+    static FloorSettings Floor(string name)
+    {
+        FloorSettings floor = L<FloorConfig>(name).ToSettings();
+        for (int i = 0; i < floor.Encounters.Length && way >= 0; i++) { floor.Encounters[i].groups = floor.Encounters[i].GroupsOf(way); floor.Encounters[i].others = null; }
+        return floor;
+    }
+
+    /// The player never finished a run before. Only changed before the runs begin.
+    static bool isNew;
+
     static Run Make(string name, HeroClass[] party, int seed, int people)
     {
         ProgressConfig levels = L<ProgressConfig>("ProgressConfig");
         var s = new BattleSettings(L<MageConfig>("MageConfig").ToSettings(), L<EnemyConfig>("EnemyConfig").ToSettings(), L<ComboConfig>("ComboConfig").ToSettings(),
-            L<SwarmConfig>("NorthWalkSwarm").ToSettings(), L<SpellBook>("SpellBook").ToSettings(), Array.ConvertAll(Floors, f => L<FloorConfig>(f).ToSettings()),
-            L<PartyConfig>("PartyConfig").ToSettings(party, levels, new HeroProgress[4]), L<WarriorConfig>("WarriorConfig").ToSettings(), levels.Talents);
+            L<SwarmConfig>("NorthWalkSwarm").ToSettings(), L<SpellBook>("SpellBook").ToSettings(), Array.ConvertAll(Floors, Floor),
+            L<PartyConfig>("PartyConfig").ToSettings(party, levels, new[] { new HeroProgress(1, 0, isNew), default, default, default }), L<WarriorConfig>("WarriorConfig").ToSettings(), levels.Talents);
         var r = new Run { Name = name, Seed = seed, Party = party, People = (1 << people) - 1, Runner = new BattleRunner(s, L<AiMageConfig>("AiMageConfig"), seed, Step) };
         r.Pilots = Enumerable.Range(0, people).Select(i => new PlainPilot(i, seed * 7 + i, L<AiMageConfig>("AiMageConfig").ToSettings(), Array.ConvertAll(Floors, f => L<FloorConfig>(f).ToSettings()))).ToArray();
         return r;
@@ -55,7 +67,7 @@ public static class Runs
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var runs = kinds.SelectMany(k => Enumerable.Range(1, seeds).Select(s => Make(k.name, k.party, s, k.people))).ToArray();
         string path = Application.dataPath + "/../../" + file + ".txt"; System.IO.File.Delete(path);
-        Task.Run(() => { try { Parallel.ForEach(runs, new ParallelOptions { MaxDegreeOfParallelism = 8 }, r => { try { Play(r); } catch (Exception e) { r.End = e.ToString(); } }); System.IO.File.WriteAllText(path, Report(runs, watch)); } catch (Exception e) { System.IO.File.WriteAllText(path, e.ToString()); } });
+        Task.Run(() => { try { Parallel.ForEach(runs, new ParallelOptions { MaxDegreeOfParallelism = Mathf.Clamp(Environment.ProcessorCount / 2, 4, 16) }, r => { try { Play(r); } catch (Exception e) { r.End = e.ToString(); } }); System.IO.File.WriteAllText(path, Report(runs, watch)); } catch (Exception e) { System.IO.File.WriteAllText(path, e.ToString()); } });
         return runs.Length + " runs started";
     }
     static string Report(Run[] runs, System.Diagnostics.Stopwatch watch)
@@ -75,6 +87,15 @@ public static class Runs
     public static string OnlyMages() => Go("runs_only", 12, K("M+MMM", M, M, M, M, 1), K("MM+MM", M, M, M, M, 2));
     public static string Compare() => Go("runs_cmp", 12, K("M+MMM", M, M, M, M, 1), K("W+MMM", W, M, M, M, 1));
     public static string Mixed() => Go("runs_mixed", 12, K("M+WMM", M, W, M, M, 1), K("MM+WM", M, M, W, M, 2), K("W+MMM", W, M, M, M, 1), K("MW+MM", M, W, M, M, 2));
+    /// The two parties most people play: one mage or one warrior. 24 runs each in about a minute.
+    public static string Alone() => Go("runs_alone", 24, K("M+WMM", M, W, M, M, 1), K("W+MMM", W, M, M, M, 1));
+    /// One way of fighting in every room: 16 runs each for a mage and a warrior.
+    static string Way(int which) { way = which; return Go("runs_way" + which, 16, K("M+WMM", M, W, M, M, 1), K("W+MMM", W, M, M, M, 1)); }
+    public static string March() => Way(0);
+    public static string Hunt() => Way(1);
+    public static string Ambush() => Way(2);
+    /// The same mage, but in the first run ever: the elements open one by one.
+    public static string First() { isNew = true; return Go("runs_first", 24, K("M+WMM", M, W, M, M, 1)); }
     public static string One() => Go("runs_one", 16, K("M+WMM", M, W, M, M, 1), K("MM+WM", M, M, W, M, 2));
     public static string Trace() { return TraceRun(14, 180f); }
     static string TraceRun(int seed, float upTo)

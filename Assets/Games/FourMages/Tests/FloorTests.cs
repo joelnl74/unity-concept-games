@@ -134,7 +134,7 @@ namespace ConceptGames.FourMages.Tests
             top.Boons = new BoonSettings[BoonOffer.Choices];
             FloorSettings below = MakeFloor(new SpawnGroup { points = new[] { new Vector2(5f, 4f) }, skeletons = 2 });
             Battle battle = TestFight.Create(new[] { top, below }, new[] { 0 });
-            BoonOffer boons = battle.Floor.Boons;
+            PartyBoons boons = battle.Floor.Boons;
             battle.Mages[0].Place(new Vector2(5f, 0f));
             TestFight.Wait(battle, 0.5f);
             battle.Crowd.BeatAll();
@@ -292,20 +292,6 @@ namespace ConceptGames.FourMages.Tests
             }
         }
 
-        [TestCase(0, true)]
-        [TestCase(1, false)]
-        public void Upgrades_ForAWeapon_OnlyComeWhenAPersonPlaysTheWarrior(int player, bool isOffered)
-        {
-            FloorSettings floor = MakeFloor();
-            floor.Boons = System.Array.ConvertAll(new[] { BoonKind.ThirstyBlade, BoonKind.Health, BoonKind.WalkingSpeed }, kind => new BoonSettings { kind = kind });
-            Battle battle = TestFight.CreateWithWarrior(floor, player);
-            TestFight.Tick(battle, player, default);
-
-            battle.Floor.Boons.Open(false);
-
-            Assert.AreEqual(isOffered, battle.Floor.Boons.IsOpen, "Without the weapon there are too few to choose from");
-        }
-
         /// <summary>The fight of the only floor is won, and its stair is open.</summary>
         private static Battle CreateClearedFloor(params int[] players)
         {
@@ -324,7 +310,7 @@ namespace ConceptGames.FourMages.Tests
             return TestFight.Create(floor, players.Length == 0 ? new[] { 0 } : players);
         }
 
-        private static FloorSettings MakeFloor(params SpawnGroup[] groups)
+        internal static FloorSettings MakeFloor(params SpawnGroup[] groups)
         {
             return new FloorSettings
             {

@@ -10,22 +10,27 @@ namespace ConceptGames.FourMages
         public const int TalentsPerClass = 3;
 
         /// <param name="talents">One bit for every talent.</param>
-        public HeroProgress(int level, int talents)
+        /// <param name="isNew">Less experience with this class than all fights of the first floor are worth.</param>
+        public HeroProgress(int level, int talents, bool isNew = false)
         {
             Level = level;
             Talents = talents;
+            IsNew = isNew;
         }
 
         /// <summary>From 1. 0 is the same as 1.</summary>
         public int Level { get; }
         public int Talents { get; }
 
+        /// <summary>The first run with this class: the elements open one by one on the first floor.</summary>
+        public bool IsNew { get; }
+
         /// <summary>One point for every level after the first.</summary>
         public int PointsLeft => (Level > 1 ? Level - 1 : 0) - CountTalents();
 
         public bool Has(Talent talent) => (Talents & (1 << (int)talent)) != 0;
 
-        public HeroProgress With(Talent talent) => new HeroProgress(Level, Talents | (1 << (int)talent));
+        public HeroProgress With(Talent talent) => new HeroProgress(Level, Talents | (1 << (int)talent), IsNew);
 
         public static Talent TalentOf(HeroClass hero, int path) => (Talent)((int)hero * TalentsPerClass + path);
 
@@ -33,7 +38,7 @@ namespace ConceptGames.FourMages
         public HeroProgress Clamped(HeroClass hero)
         {
             int level = Level < 1 ? 1 : Level > MostLevels ? MostLevels : Level;
-            var clean = new HeroProgress(level, 0);
+            var clean = new HeroProgress(level, 0, IsNew);
             for (int i = 0; i < TalentsPerClass; i++)
             {
                 Talent talent = TalentOf(hero, i);

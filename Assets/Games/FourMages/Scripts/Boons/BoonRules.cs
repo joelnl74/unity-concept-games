@@ -19,25 +19,8 @@ namespace ConceptGames.FourMages
                 case BoonKind.DodgeWait:
                     mage.DodgeWaitSeconds *= 1f - boon.share;
                     break;
-                case BoonKind.ReviveTime:
-                    mage.ReviveSeconds *= 1f - boon.share;
-                    break;
             }
             return mage;
-        }
-
-        public static ComboSettings Improve(ComboSettings combo, in BoonSettings boon)
-        {
-            switch (boon.kind)
-            {
-                case BoonKind.PartyPower:
-                    combo.PartyPower *= 1f + boon.share;
-                    break;
-                case BoonKind.PartySize:
-                    combo.PartySizeShare *= 1f + boon.share;
-                    break;
-            }
-            return combo;
         }
     }
 }
