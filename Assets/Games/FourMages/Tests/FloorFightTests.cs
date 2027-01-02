@@ -99,6 +99,36 @@ namespace ConceptGames.FourMages.Tests
             }
         }
 
+        [Test]
+        public void BossRoom_WithItsDoorsShut_HoldsTheWholeFightAndTheStair([Values(0.05f, 0.4f)] float radius)
+        {
+            FloorSettings floor = LoadFloor("DrownedWorks");
+            int boss = floor.Encounters.Length - 1;
+            ClosedRoom room = floor.ClosedRoomOf(boss);
+            Assert.IsNotNull(room, "The boss shuts its doors");
+            var field = new PathField(room.Grid, radius);
+            field.Aim(floor.Encounters[boss].zone.center);
+            for (int set = 0; set < floor.Encounters[boss].SetCount; set++)
+            {
+                foreach (SpawnGroup group in floor.Encounters[boss].GroupsOf(set))
+                {
+                    foreach (Vector2 point in group.points)
+                    {
+                        Assert.IsTrue(room.IsInside(point) && field.CanReach(point), $"Way {set}: {point}");
+                    }
+                }
+            }
+            Assert.IsTrue(room.IsInside(floor.Stair) && field.CanReach(floor.Stair), "The stair");
+            Assert.IsFalse(room.IsInside(floor.StartPlaces[0]), "The start");
+            Assert.IsFalse(field.CanReach(floor.StartPlaces[0]), "A gap in a door");
+            foreach (DoorSettings door in room.Doors)
+            {
+                Assert.IsFalse(room.IsInside(door.opening.center - door.inward), $"Outside the door at {door.opening}");
+                Assert.IsTrue(room.IsInside(door.opening.center + door.inward), $"Inside the door at {door.opening}");
+                Assert.IsTrue(floor.Grid.RoomAt(floor.Grid.CellAt(door.opening.center), true) > 0f, "Open before the fight");
+            }
+        }
+
         private static int CountEnemies(SpawnGroup[] groups)
         {
             int count = 0;

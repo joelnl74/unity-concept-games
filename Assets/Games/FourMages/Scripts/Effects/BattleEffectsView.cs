@@ -93,6 +93,9 @@ namespace ConceptGames.FourMages
                 case BattleEventKind.LineShot:
                     PlayShot(happened);
                     break;
+                case BattleEventKind.DoorsShut:
+                    follow.Shake(effects.GateShake);
+                    break;
                 case BattleEventKind.TeamUpCast:
                     particles.Emit(effects.ComboBurst, happened.To, happened.Radius * 0.6f, look.OfPlayer(happened.Slot), 2f);
                     Flash(effects.ComboFlash, happened.To, happened.Radius, BossShareOf(happened));

@@ -67,6 +67,7 @@ namespace ConceptGames.FourMages
 
         /// <summary>False while the computer plays this mage. It changes when somebody joins or leaves.</summary>
         public bool IsHuman { get; set; }
+        public float Radius => settings.Radius;
         public Vector2 Position { get; private set; }
         public Vector2 PreviousPosition { get; private set; }
         public Vector2 AimPoint { get; private set; }
@@ -223,7 +224,7 @@ namespace ConceptGames.FourMages
         /// <summary>The shield is between this warrior and that place.</summary>
         public bool Covers(Vector2 from) => IsGuarding && Warrior.Covers(from - Position, Facing);
 
-        /// <summary>Puts the mage somewhere else at once, in a new room.</summary>
+        /// <summary>Puts the mage somewhere else at once, in a new room or behind a door.</summary>
         public void Place(Vector2 position)
         {
             Position = position;

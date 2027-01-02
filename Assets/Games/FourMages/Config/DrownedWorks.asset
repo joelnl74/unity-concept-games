@@ -498,6 +498,8 @@ MonoBehaviour:
         bosses: 0
     guardsTheStair: 0
     offersBoon: 1
+    shutsDoors: 0
+    doors: []
   - title: Pump gallery
     zone:
       serializedVersion: 2
@@ -610,6 +612,8 @@ MonoBehaviour:
         bosses: 0
     guardsTheStair: 0
     offersBoon: 0
+    shutsDoors: 0
+    doors: []
   - title: Valve house
     zone:
       serializedVersion: 2
@@ -775,6 +779,8 @@ MonoBehaviour:
         bosses: 0
     guardsTheStair: 0
     offersBoon: 0
+    shutsDoors: 0
+    doors: []
   - title: Bell court
     zone:
       serializedVersion: 2
@@ -917,6 +923,22 @@ MonoBehaviour:
         bosses: 0
     guardsTheStair: 1
     offersBoon: 0
+    shutsDoors: 1
+    doors:
+    - opening:
+        serializedVersion: 2
+        x: 21
+        y: 18
+        width: 1
+        height: 6.5
+      inward: {x: 1, y: 0}
+    - opening:
+        serializedVersion: 2
+        x: 28
+        y: 4.5
+        width: 6
+        height: 1
+      inward: {x: 0, y: 1}
   weight:
     isThere: 1
     place: {x: 14.5, y: -6}
@@ -1043,3 +1065,4 @@ MonoBehaviour:
   boonWaitSeconds: 15
   chest: {x: -40.5, y: -24.075}
   chestReach: 1.9
+  doorsPrefab: {fileID: 2531114248131272503, guid: 0dd2417ef13e0824cb422248c416f1c5, type: 3}

@@ -16,6 +16,8 @@ namespace ConceptGames.FourMages
             sum = Add(sum, battle.Score.Kills);
             sum = Add(sum, battle.PartyComboCount);
             sum = Add(sum, battle.ShownReactions);
+            sum = Add(sum, battle.Doors.AreShut ? 1 : 0);
+            sum = Add(sum, battle.Doors.SecondsLeft);
             foreach (Mage mage in battle.Mages)
             {
                 sum = Add(sum, mage.Position);

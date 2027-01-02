@@ -12,5 +12,8 @@ namespace ConceptGames.FourMages
         public float ExitReach;
         public float TravelSeconds;
         public float GatherSeconds;
+
+        /// <summary>The same for the friends of the computer, before the doors of a room shut.</summary>
+        public float FriendGatherSeconds;
     }
 }

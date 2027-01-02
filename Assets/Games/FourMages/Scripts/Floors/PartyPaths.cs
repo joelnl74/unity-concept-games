@@ -23,6 +23,16 @@ namespace ConceptGames.FourMages
             }
         }
 
+        /// <summary>A door opened or shut. The ways follow in the next steps, one mage at a time.</summary>
+        public void Use(WalkGrid grid)
+        {
+            for (int i = 0; i < small.Length; i++)
+            {
+                small[i].Use(grid);
+                large[i].Use(grid);
+            }
+        }
+
         /// <summary>One mage per step: a way that is a few hundredths of a second old is good enough.</summary>
         public void Tick(Mage[] mages)
         {

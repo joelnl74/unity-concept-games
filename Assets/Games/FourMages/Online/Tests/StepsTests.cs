@@ -161,6 +161,53 @@ namespace ConceptGames.FourMages.Online.Tests
         }
 
         [Test]
+        public void State_WhenSomebodyComesBackToTheBoss_HasTheSameDoors([Values] bool areShut)
+        {
+            const int Both = 0b0011;
+            BattleRunner first = DungeonRun.Create(4);
+            BattleRunner second = DungeonRun.Create(5);
+            var commands = new MageCommand[Battle.PartySize];
+            AutoPilot host = DungeonRun.Pilot(0, 4);
+            AutoPilot guest = DungeonRun.Pilot(1, 9);
+            for (int i = 0; i < 20000 && (areShut ? !first.Battle.Doors.AreShut : first.Battle.Doors.Room == null); i++)
+            {
+                if (!first.Battle.TryGetBossHealth(out _) && first.Battle.Doors.Room == null)
+                {
+                    // Quickly down to the last hall
+                    first.Battle.Crowd.BeatAll();
+                }
+                commands[0] = host.Think(first.Battle, DungeonRun.Step);
+                first.Step(commands, 1);
+            }
+            Assert.AreEqual(areShut, first.Battle.Doors.AreShut);
+            second.Load(first.Save());
+            Assert.AreEqual(areShut, second.Battle.Doors.AreShut);
+            for (int step = 0; step < 1500 && !first.Battle.IsOver; step++)
+            {
+                commands[0] = host.Think(first.Battle, DungeonRun.Step);
+                commands[1] = guest.Think(first.Battle, DungeonRun.Step);
+                first.Step(commands, Both);
+                second.Step(commands, Both);
+                Assert.AreEqual(first.Checksum(), second.Checksum(), $"{step} steps after coming back");
+                if (first.Battle.Doors.AreShut)
+                {
+                    Assert.IsTrue(second.Battle.Doors.Room.IsInside(second.Battle.Mages[1].Position), $"Outside after {step} steps");
+                }
+            }
+        }
+
+        [Test]
+        public void Checksum_WhenTheDoorsWaitOnOneSideOnly_Differs()
+        {
+            BattleRunner first = DungeonRun.Create(4);
+            BattleRunner second = DungeonRun.Create(4);
+            Assert.AreEqual(first.Checksum(), second.Checksum());
+            second.Battle.Doors.Begin(DungeonRun.BossRoom());
+            second.Battle.Doors.Tick(10f, 10f, DungeonRun.Step);
+            Assert.AreNotEqual(first.Checksum(), second.Checksum());
+        }
+
+        [Test]
         public void Party_OnABadConnection_PlaysTheSameFight([Values(0, 2, 5)] int delay, [Values(0d, 0.1d)] double lost)
         {
             var connection = new BadConnection(3, delay, 2, lost);

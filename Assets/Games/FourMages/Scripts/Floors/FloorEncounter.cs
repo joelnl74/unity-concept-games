@@ -18,6 +18,11 @@ namespace ConceptGames.FourMages
         [Tooltip("Afterwards everybody chooses an upgrade.")]
         public bool offersBoon;
 
+        [Tooltip("Nobody gets in or out of the room before this fight is over.")]
+        public bool shutsDoors;
+        [Tooltip("Every opening of the room.")]
+        public DoorSettings[] doors;
+
         /// <summary>In how many ways this fight can go.</summary>
         public int SetCount => 1 + (others?.Length ?? 0);
 

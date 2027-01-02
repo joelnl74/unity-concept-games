@@ -15,12 +15,21 @@ namespace ConceptGames.FourMages
         private int shownRoom = -1;
         private float belowFloor;
 
+        /// <summary>At the index of the floor. Null where no fight shuts its doors.</summary>
+        private RoomDoorsView[] doors;
+
         public RoomView Current => rooms[shownRoom];
 
         /// <param name="redAreas">Things in front of one of these turn faint.</param>
         /// <param name="darknessBelow">How much the picture shows below the lowest floor, metres.</param>
-        public void Init(Battle shownBattle, ThreatsView redAreas, int slot, Transform ownHero, float darknessBelow)
+        /// <param name="doorPrefabs">At the index of the floor. Empty places are fine.</param>
+        public void Init(Battle shownBattle, ThreatsView redAreas, int slot, Transform ownHero, float darknessBelow, RoomDoorsView[] doorPrefabs)
         {
+            doors = new RoomDoorsView[rooms.Length];
+            for (int i = 0; i < doorPrefabs.Length; i++)
+            {
+                doors[i] = doorPrefabs[i] != null ? Instantiate(doorPrefabs[i], rooms[i].transform) : null;
+            }
             belowFloor = darknessBelow;
             battle = shownBattle;
             threats = redAreas;
@@ -48,6 +57,10 @@ namespace ConceptGames.FourMages
             if (battle.Floor != null)
             {
                 Current.ShowFloor(battle.Floor, battle.Weight, deltaSeconds);
+                if (doors[shownRoom] != null)
+                {
+                    doors[shownRoom].Show(battle.Doors, deltaSeconds);
+                }
             }
         }
     }
