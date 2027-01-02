@@ -17,16 +17,18 @@ namespace ConceptGames.FourMages
         private float lockedFor;
 
         /// <param name="lockSeconds">Keys do nothing for so long, or the last key of a fight would choose.</param>
-        /// <param name="hasWarrior">Without one, upgrades for weapons never come.</param>
-        public BoonOffer(BoonSettings[] boons, float lockSeconds, Random random, bool hasWarrior = false)
+        public BoonOffer(BoonSettings[] boons, float lockSeconds, Random random)
         {
             this.boons = boons;
             this.lockSeconds = lockSeconds;
             this.random = random;
-            isTaken = System.Array.ConvertAll(boons, boon => boon.kind == BoonKind.ThirstyBlade && !hasWarrior);
+            isTaken = new bool[boons.Length];
         }
 
         public bool IsOpen { get; private set; }
+
+        /// <summary>A person plays a warrior. Without one, upgrades for weapons never come: nobody spends a choice on a friend of the computer.</summary>
+        public bool HasWarrior { get; set; }
 
         /// <summary>Whether you may still ask for three others.</summary>
         public bool CanSwap { get; private set; }
@@ -73,12 +75,14 @@ namespace ConceptGames.FourMages
         private int CountFree()
         {
             int free = 0;
-            foreach (bool taken in isTaken)
+            for (int i = 0; i < boons.Length; i++)
             {
-                free += taken ? 0 : 1;
+                free += IsFree(i) ? 1 : 0;
             }
             return free;
         }
+
+        private bool IsFree(int index) => !isTaken[index] && (HasWarrior || boons[index].kind != BoonKind.ThirstyBlade);
 
         /// <param name="wantsOthers">The ones you see now only come back when there are not enough others.</param>
         private bool TryDeal(bool wantsOthers)
@@ -86,7 +90,7 @@ namespace ConceptGames.FourMages
             pool.Clear();
             for (int i = 0; i < boons.Length; i++)
             {
-                if (!isTaken[i] && !(wantsOthers && Array.IndexOf(shown, i) >= 0))
+                if (IsFree(i) && !(wantsOthers && Array.IndexOf(shown, i) >= 0))
                 {
                     pool.Add(i);
                 }

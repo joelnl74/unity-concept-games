@@ -17,6 +17,7 @@ MonoBehaviour:
   directPort: 7799
   hasWarrior: 1
   progress: {fileID: 11400000, guid: c8d96ed21f734394989624f7c43cb3bd, type: 2}
+  party: {fileID: 11400000, guid: a63f73449239aaa4b90087c9eb1095e5, type: 2}
   lobbyScene: Lobby
   dungeonScene: NorthWalk
   pilot: {fileID: 11400000, guid: e243190ce40191f4db0f1078562b7cde, type: 2}

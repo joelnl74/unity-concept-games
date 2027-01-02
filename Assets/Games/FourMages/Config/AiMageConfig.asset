@@ -57,6 +57,21 @@ MonoBehaviour:
   helpEnemyDistance: 3
   helpBehind: 1.5
   helpRunes: 2
-  warriorReach: 7
-  warriorGap: 0.9
-  warriorStrike: 1.9
+  warrior:
+    reach: 7
+    leash: 8
+    stragglers: 3
+    protectMetres: 2.5
+    protectWeight: 4
+    comboWeight: 3
+    stickWeight: 1
+    gap: 0.9
+    strike: 1.9
+    chainReach: 5.5
+    crowd: 4
+    restSecondsMin: 1
+    restSecondsMax: 1.8
+    carefulHealthShare: 0.3
+    guardWaitSeconds: 4
+    guardCrowd: 2
+    guardMetres: 2.5

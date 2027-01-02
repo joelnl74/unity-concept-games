@@ -1,6 +1,6 @@
 # Four Mages
 
-The first playable test of the 2D co-op magic roguelike. You are one of four mages; the other three are played by the computer. The build has two questions to answer.
+The first playable test of the 2D co-op magic roguelike. You are one of four heroes, a mage or a warrior; the other three are played by the computer. The build has two questions to answer.
 
 1. **Is it fun to finish a friend's spell?**
 2. **Does gothic pixel art fit?** See [how the art is made](ART_WORKFLOW.md) and [art sources](ART_SOURCES.md).
@@ -93,9 +93,11 @@ Every run gives experience, also when you lose: 100, 150 and 250 for the three f
 
 Friends played by the computer get the lowest level of the players and no talents. Numbers and texts are in `ProgressConfig`, the code is in `Scripts/Progress`. It is saved on your own computer.
 
-## The AI mages
+## The AI friends
 
-They use the same commands as a player, at human typing speed and with imperfect aim. Each has a favourite element (Fire, Water, Earth), so Storm is free for you.
+They fill in the classes that the players did not bring: beside one mage, a warrior and two mages. How they choose, how a warrior plays and how to add a class is in [FRIENDS](FRIENDS.md). The mages:
+
+They use the same commands as a player, at human typing speed and with imperfect aim. Each opens with an element of its own, which changes every wave, so there is always one left for you.
 
 - They look at where you aim and put marks there for you to finish. An enemy you point out always comes first.
 - They leave a mark to you until it is almost gone and only then finish it themselves.
@@ -113,7 +115,8 @@ Every number and text is in `Assets/Games/FourMages/Config`:
 | `SwarmConfig` | The rooms: size, doors, obstacles, waves, which room is behind which exit; the dummies |
 | `EnemyConfig` | Health, speed and damage of each enemy; `Bow` for the archer, `Bomb` for the bomber, `Boss` for the three attacks of the boss |
 | `MageConfig` | Health, speed, dodge, getting up |
-| `AiMageConfig` | Typing speed, aim, how long they leave a mark to you |
+| `AiMageConfig` | Typing speed, aim, how long they leave a mark to you, and how a computer warrior plays |
+| `PartyConfig` | Which classes a good party has, the most important first |
 | `PadAimConfig` | How a controller picks what you aim at |
 | `EffectsConfig` | How many particles, how much light and how much camera shake each event gives. `Shake Per Metre` 0 turns shaking off |
 | `LightingConfig` | How far the moon dims for a big spell, the shadows that spells throw, the light of the gates, how the mages appear. `Darkness` and `Shadow Strength` 0 turn those off |

@@ -6,6 +6,8 @@ namespace ConceptGames.FourMages.Online
         /// <summary>Null: the computer plays this character.</summary>
         public ulong? Player;
         public string Name;
+
+        /// <summary>What the player chose, or what the host gave the computer.</summary>
         public HeroClass Hero;
 
         /// <summary>Level and talents of this player with this class.</summary>

@@ -199,6 +199,20 @@ namespace ConceptGames.FourMages.Tests
             }
         }
 
+        [TestCase(0, true)]
+        [TestCase(1, false)]
+        public void Upgrades_ForAWeapon_OnlyComeWhenAPersonPlaysTheWarrior(int player, bool isOffered)
+        {
+            FloorSettings floor = MakeFloor();
+            floor.Boons = System.Array.ConvertAll(new[] { BoonKind.ThirstyBlade, BoonKind.Health, BoonKind.WalkingSpeed }, kind => new BoonSettings { kind = kind });
+            Battle battle = TestFight.CreateWithWarrior(floor, player);
+            TestFight.Tick(battle, player, default);
+
+            battle.Floor.Boons.Open(false);
+
+            Assert.AreEqual(isOffered, battle.Floor.Boons.IsOpen, "Without the weapon there are too few to choose from");
+        }
+
         private static Battle CreateFloor(params int[] players)
         {
             FloorSettings floor = MakeFloor(new SpawnGroup { points = new[] { new Vector2(5f, 4f) }, skeletons = 3 });

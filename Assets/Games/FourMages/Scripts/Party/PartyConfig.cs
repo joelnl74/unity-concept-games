@@ -2,29 +2,29 @@ using UnityEngine;
 
 namespace ConceptGames.FourMages
 {
-    /// <summary>Who is in the party: one class per place, and the numbers of every class.</summary>
+    /// <summary>What a good party looks like, and the numbers of every class.</summary>
     [CreateAssetMenu(menuName = "Concept Games/Four Mages/Party", fileName = "PartyConfig")]
     public sealed class PartyConfig : ScriptableObject
     {
-        [SerializeField, Tooltip("One per place, in the order of the colours.")]
-        private HeroClass[] classes = new HeroClass[Battle.PartySize];
+        [SerializeField, Tooltip("What a good party has, the most important first. The friends of the computer fill in what the players did not bring.")]
+        private HeroClass[] wanted = { HeroClass.Warrior, HeroClass.Mage, HeroClass.Mage, HeroClass.Mage };
         [SerializeField, Tooltip("In the order of HeroClass.")]
         private MageConfig[] numbers;
 
-        /// <summary>The classes as they are set up here. A copy, so a lobby can change it.</summary>
-        public HeroClass[] Classes => (HeroClass[])classes.Clone();
+        /// <summary>What a good party has, for <see cref="FriendClasses"/>. A copy.</summary>
+        public HeroClass[] Wanted => (HeroClass[])wanted.Clone();
 
         /// <summary>The numbers for every place, as the rules use them.</summary>
-        /// <param name="chosen">What the players chose in the lobby. Null: the party of this asset.</param>
+        /// <param name="party">One class per place, of the players and of the computer.</param>
         /// <param name="progress">One per place. Null: everybody begins anew.</param>
-        public HeroSettings[] ToSettings(HeroClass[] chosen = null, ProgressConfig levels = null, HeroProgress[] progress = null)
+        public HeroSettings[] ToSettings(HeroClass[] party, ProgressConfig levels = null, HeroProgress[] progress = null)
         {
-            HeroSettings[] party = System.Array.ConvertAll(chosen ?? classes, each => new HeroSettings(each, numbers[(int)each].ToSettings()));
-            for (int i = 0; levels != null && progress != null && i < party.Length; i++)
+            HeroSettings[] heroes = System.Array.ConvertAll(party, each => new HeroSettings(each, numbers[(int)each].ToSettings()));
+            for (int i = 0; levels != null && progress != null && i < heroes.Length; i++)
             {
-                party[i] = levels.Improve(party[i], progress[i]);
+                heroes[i] = levels.Improve(heroes[i], progress[i]);
             }
-            return party;
+            return heroes;
         }
     }
 }

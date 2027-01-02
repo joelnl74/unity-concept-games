@@ -16,7 +16,7 @@ One test version that the owner, the second tester and two computer friends play
 
 ## Decided
 
-- A party is always four. The computer plays the empty places.
+- A party is always four. The computer plays the empty places, with the classes that the players did not bring ([FRIENDS](../FRIENDS.md)).
 - A descent through connected rooms and floors, no arena waves. Easy on purpose: it is the first level.
 - An online party goes to the next floor together.
 - Gothic pixel art, Style A. The characters look good: ask before redrawing one. Keep casting movements simple.

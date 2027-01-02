@@ -3,8 +3,9 @@ using UnityEngine;
 namespace ConceptGames.FourMages
 {
     /// <summary>
-    /// How the three AI mages play. They use the same controls as a player, so these are human limits:
-    /// how fast they type, how well they aim, how quickly they answer you and how much room they leave you.
+    /// How the friends of the computer play. They use the same controls as a player, so these are human limits:
+    /// how fast they type, how well they aim, how quickly they answer you and how much room they leave you. Typing and
+    /// moving are the same for every class.
     /// </summary>
     [CreateAssetMenu(menuName = "Concept Games/Four Mages/AI Mage", fileName = "AiMageConfig")]
     public sealed class AiMageConfig : ScriptableObject
@@ -117,13 +118,15 @@ namespace ConceptGames.FourMages
         [SerializeField, Range(1, 3), Tooltip("How often the element is typed.")]
         private int helpRunes = 2;
 
-        [Header("Playing a warrior itself")]
-        [SerializeField, Min(0f), Tooltip("It goes for an enemy this close, metres.")]
-        private float warriorReach = 7f;
-        [SerializeField, Min(0f), Tooltip("It stops this far from it, metres.")]
-        private float warriorGap = 0.9f;
-        [SerializeField, Min(0f), Tooltip("It swings from this distance, metres.")]
-        private float warriorStrike = 1.9f;
+        [Header("Playing a warrior")]
+        [SerializeField]
+        private AiWarriorSettings warrior = new AiWarriorSettings
+        {
+            reach = 7f, leash = 8f, stragglers = 3, gap = 0.9f, strike = 1.9f, chainReach = 5.5f, crowd = 4,
+            restSecondsMin = 1f, restSecondsMax = 1.8f, carefulHealthShare = 0.3f,
+            protectMetres = 2.5f, protectWeight = 4f, comboWeight = 3f, stickWeight = 1f,
+            guardWaitSeconds = 4f, guardCrowd = 2, guardMetres = 2.5f
+        };
 
         /// <summary>A plain copy for the brain, so that a fight never touches the asset.</summary>
         public AiMageSettings ToSettings()
@@ -135,9 +138,7 @@ namespace ConceptGames.FourMages
                 HelpEnemyDistance = helpEnemyDistance,
                 HelpBehind = helpBehind,
                 HelpRunes = helpRunes,
-                WarriorReach = warriorReach,
-                WarriorGap = warriorGap,
-                WarriorStrike = warriorStrike,
+                Warrior = warrior,
                 TypeSecondsMin = typeSecondsMin,
                 TypeSecondsMax = typeSecondsMax,
                 RestSecondsMin = restSecondsMin,

@@ -167,12 +167,13 @@ namespace ConceptGames.FourMages
             return false;
         }
 
+        /// <summary>Of the computer mages. A warrior is often closer, but has nothing to finish a mark with most of the time.</summary>
         private bool IsNearestHelper(Battle battle, Vector2 place)
         {
             float own = (self.Position - place).sqrMagnitude;
             foreach (Mage mage in battle.Mages)
             {
-                bool canHelp = mage != self && !mage.IsHuman && !mage.IsDown;
+                bool canHelp = mage != self && mage.Class == HeroClass.Mage && !mage.IsHuman && !mage.IsDown;
                 if (canHelp && (mage.Position - place).sqrMagnitude < own)
                 {
                     return false;

@@ -226,7 +226,11 @@ namespace ConceptGames.FourMages
                 return;
             }
             Vector2 direction = away.sqrMagnitude > 0.0001f ? away.normalized : (Slot < other.Slot ? Vector2.left : Vector2.right);
-            Position = arena.KeepInside(Position + direction * (missing * (other.IsHuman ? 1f : 0.5f)), settings.Radius, true);
+            // In short steps: one long one can end behind a thin wall
+            for (float left = missing * (other.IsHuman ? 1f : 0.5f); left > 0f; left -= settings.Radius)
+            {
+                Position = arena.KeepInside(Position + direction * Mathf.Min(left, settings.Radius), settings.Radius, true);
+            }
         }
 
         public void StandStill() => PreviousPosition = Position;

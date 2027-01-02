@@ -18,6 +18,7 @@ namespace ConceptGames.FourMages.Online
         private readonly ulong ownId;
         private readonly ulong hostId;
         private readonly PartySeat[] seats = new PartySeat[Battle.PartySize];
+        private readonly HeroClass[] wanted;
         private readonly HeroClass[] heroes = new HeroClass[Battle.PartySize];
         private HeroProgress[] progress = new HeroProgress[Battle.PartySize];
         private PartyRun run;
@@ -25,9 +26,11 @@ namespace ConceptGames.FourMages.Online
         private GuestSteps guestSteps;
         private int seed;
 
+        /// <param name="wanted">Host only: what a good party has, for the class of the empty places. Null: mages.</param>
         public PartyRoom(IPartyLink link, ulong ownId, ulong hostId, string name, HeroClass hero,
-            HeroProgress ownProgress = default)
+            HeroProgress ownProgress = default, HeroClass[] wanted = null)
         {
+            this.wanted = wanted ?? Array.Empty<HeroClass>();
             this.link = link;
             this.ownId = ownId;
             this.hostId = hostId;
@@ -37,6 +40,7 @@ namespace ConceptGames.FourMages.Online
             if (IsHost)
             {
                 seats[0] = new PartySeat { Player = ownId, Name = OwnName, Hero = hero, Progress = OwnProgress };
+                FillEmptySeats();
             }
             link.Received += OnReceived;
         }
@@ -73,10 +77,13 @@ namespace ConceptGames.FourMages.Online
             LeaveRun();
         }
 
-        /// <summary>Host only. False: every place is taken by a person.</summary>
+        /// <summary>
+        /// Host only. False: every place is taken by a person. Who comes in during a run takes over a hero that is
+        /// already there: one of the class they chose, or any other when there is none.
+        /// </summary>
         public bool TryArrive(ulong player, string name, HeroClass hero, HeroProgress theirs = default)
         {
-            int slot = Array.FindIndex(seats, seat => seat.Player == null);
+            int slot = FindSeatFor(hero);
             if (slot < 0)
             {
                 return false;
@@ -166,6 +173,35 @@ namespace ConceptGames.FourMages.Online
                 ToGuests(PartyMessage.BackToLobby, Array.Empty<byte>());
             }
             RunEnded?.Invoke();
+        }
+
+        private int FindSeatFor(HeroClass hero)
+        {
+            int first = -1;
+            for (int i = 0; i < seats.Length; i++)
+            {
+                if (seats[i].Player.HasValue)
+                {
+                    continue;
+                }
+                if (!IsRunning || heroes[i] == hero)
+                {
+                    return i;
+                }
+                first = first < 0 ? i : first;
+            }
+            return first;
+        }
+
+        /// <summary>Host only. What the computer plays in the next run depends on what the players chose.</summary>
+        private void FillEmptySeats()
+        {
+            HeroClass[] party = Array.ConvertAll(seats, seat => seat.Hero);
+            FriendClasses.Fill(party, Array.ConvertAll(seats, seat => seat.Player.HasValue), wanted);
+            for (int i = 0; i < seats.Length; i++)
+            {
+                seats[i].Hero = party[i];
+            }
         }
 
         private void LeaveRun()
@@ -261,6 +297,7 @@ namespace ConceptGames.FourMages.Online
 
         private void TellEverybody()
         {
+            FillEmptySeats();
             ToGuests(PartyMessage.Lobby, MessageOf(WriteSeats));
             Changed?.Invoke();
         }
@@ -271,11 +308,11 @@ namespace ConceptGames.FourMages.Online
             foreach (PartySeat seat in seats)
             {
                 writer.Write(seat.Player.HasValue ? Person : Computer);
+                writer.Write((byte)seat.Hero);
                 if (seat.Player is ulong player)
                 {
                     writer.Write(player);
                     writer.Write(seat.Name);
-                    writer.Write((byte)seat.Hero);
                     WriteProgress(writer, seat.Progress);
                 }
             }
@@ -286,7 +323,9 @@ namespace ConceptGames.FourMages.Online
             IsRunning = reader.ReadBoolean();
             for (int i = 0; i < seats.Length; i++)
             {
-                seats[i] = reader.ReadByte() == Computer ? default : ReadPerson(reader);
+                bool isPerson = reader.ReadByte() == Person;
+                HeroClass hero = HeroOf(reader.ReadByte());
+                seats[i] = isPerson ? ReadPerson(reader, hero) : new PartySeat { Hero = hero };
                 if (run != null && run.Names[i] != seats[i].Name)
                 {
                     run.Rename(i, seats[i].Name);
@@ -295,13 +334,10 @@ namespace ConceptGames.FourMages.Online
             Changed?.Invoke();
         }
 
-        private static PartySeat ReadPerson(BinaryReader reader)
+        private static PartySeat ReadPerson(BinaryReader reader, HeroClass hero)
         {
-            var seat = new PartySeat
-            {
-                Player = reader.ReadUInt64(), Name = Tidy(reader.ReadString()), Hero = HeroOf(reader.ReadByte())
-            };
-            seat.Progress = ReadProgress(reader, seat.Hero);
+            var seat = new PartySeat { Player = reader.ReadUInt64(), Name = Tidy(reader.ReadString()), Hero = hero };
+            seat.Progress = ReadProgress(reader, hero);
             return seat;
         }
 
@@ -330,7 +366,8 @@ namespace ConceptGames.FourMages.Online
 
         private string[] Names() => Array.ConvertAll(seats, seat => seat.Name);
 
-        internal static HeroClass HeroOf(byte number) => number == (byte)HeroClass.Warrior ? HeroClass.Warrior : HeroClass.Mage;
+        /// <summary>From another computer, so never a class that the game does not have.</summary>
+        internal static HeroClass HeroOf(byte number) => Enum.IsDefined(typeof(HeroClass), (int)number) ? (HeroClass)number : HeroClass.Mage;
 
         /// <summary>A name from another computer is shown on this one, so it may not be long or hold tags.</summary>
         public static string Tidy(string name)
