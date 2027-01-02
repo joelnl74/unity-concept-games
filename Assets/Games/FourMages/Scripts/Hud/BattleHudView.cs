@@ -368,7 +368,8 @@ namespace ConceptGames.FourMages
             controls.EnableInClassList(HiddenClass, !isLearning);
             recipes.EnableInClassList(HiddenClass, !isLearning || IsWarrior);
             bool isOnTheWay = viewModel.Phase == BattlePhase.Leaving || viewModel.Phase == BattlePhase.Travelling;
-            top.EnableInClassList(AsideClass, !isLearning && !isOnTheWay);
+            bool isGathering = viewModel.Phase == BattlePhase.Exploring && viewModel.Level.AtStair > 0;
+            top.EnableInClassList(AsideClass, !isLearning && !isOnTheWay && !isGathering);
             top.EnableInClassList(LowClass, isOnTheWay);
             casting.EnableInClassList(HiddenClass, isOnTheWay);
             fade.EnableInClassList(DarkClass, viewModel.Phase == BattlePhase.Travelling);
@@ -380,6 +381,10 @@ namespace ConceptGames.FourMages
                 case BattlePhase.Practice:
                     title.text = texts.PracticeTitle;
                     subtitle.text = practiceHint;
+                    break;
+                case BattlePhase.Exploring when isGathering:
+                    title.text = texts.GatherTitle;
+                    subtitle.text = string.Format(texts.GatherHint, viewModel.Level.AtStair, viewModel.Level.People, viewModel.Level.SecondsToGather);
                     break;
                 case BattlePhase.Exploring:
                     title.text = viewModel.Level.Title;

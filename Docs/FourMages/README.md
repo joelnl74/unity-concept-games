@@ -139,6 +139,7 @@ Online play, friendly fire, shields, knight and archer, tank and melee roles, we
 - The maps are `Config/NorthWalk.asset`, `Ossuary.asset` and `DrownedWorks.asset`: a grid of half-metre cells (wall, everybody, enemies only, low thing), the named areas, the fights with their gates, the weight, the chest and the upgrades. The picture of the floor is separate, so a change in one needs the same change in the other.
 - `Scripts/Floors`: `WalkGrid` keeps bodies out of walls and stops spells and sight, `PathField` is the way to one mage from everywhere, `FloorRun` begins a fight when a player walks in and sends a fixed number of enemies.
 - Only players begin a fight, open the chest or take the stair. Friends played by the computer follow.
+- With more than one player the stair waits until everybody who stands is there, at most `gatherSeconds` (10) in the swarm config after the first one. Who is down gets up on the next floor.
 - `Scripts/Boons`: after the first fight the party chooses one of three upgrades with the first three element keys. The chest on the long way gives one more, and the fourth key swaps the three once.
 
 Not built yet: random rooms, permanent unlocks, online play.

@@ -11,5 +11,6 @@ namespace ConceptGames.FourMages
         public float RestSeconds;
         public float ExitReach;
         public float TravelSeconds;
+        public float GatherSeconds;
     }
 }
