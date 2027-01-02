@@ -104,6 +104,34 @@ namespace ConceptGames.FourMages.Online.Tests
         }
 
         [Test]
+        public void Checksum_OnePlayerTakesAnotherUpgrade_Differs([Values(0, 1, 2)] int slot)
+        {
+            BattleRunner first = ChooseWith(slot, Element.Fire);
+            BattleRunner same = ChooseWith(slot, Element.Fire);
+            BattleRunner other = ChooseWith(slot, Element.Water);
+            Assert.AreEqual(first.Checksum(), same.Checksum());
+            Assert.AreNotEqual(first.Checksum(), other.Checksum(), "Before the upgrade changes anything in the fight");
+        }
+
+        /// <summary>The same fight up to the choice of one player. The others still read.</summary>
+        private static BattleRunner ChooseWith(int slot, Element key)
+        {
+            const int ThreePeople = 0b0111;
+            BattleRunner runner = DungeonRun.Create(4);
+            var commands = new MageCommand[Battle.PartySize];
+            runner.Step(commands, ThreePeople);
+            BoonOffer offer = runner.Battle.Floor.Boons[slot];
+            runner.Battle.Floor.Boons.Open(runner.Battle.Mages, true);
+            for (int i = 0; i < 200 && offer.IsOpen; i++)
+            {
+                commands[slot].Rune = offer.CanTake ? key : (Element?)null;
+                runner.Step(commands, ThreePeople);
+            }
+            Assert.IsFalse(offer.IsOpen);
+            return runner;
+        }
+
+        [Test]
         public void State_AtTheBoss_GoesOnTheSame()
         {
             BattleRunner first = DungeonRun.Create(4);
