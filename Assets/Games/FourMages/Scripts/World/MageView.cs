@@ -40,6 +40,8 @@ namespace ConceptGames.FourMages
 
         [SerializeField, Tooltip("Only the line.")]
         private Material lineOnly;
+        [SerializeField, Tooltip("A dim shape in its colour, for a friend behind the boss.")]
+        private Material dimmed;
         [SerializeField, Tooltip("The faint figure with its line, for your own mage behind the boss.")]
         private Material filled;
 
@@ -79,7 +81,7 @@ namespace ConceptGames.FourMages
         /// <param name="isInEffect">A large effect lies over it: then it stands in front of that.</param>
         public void Show(Mage mage, float blend, bool isBehindBoss, bool isInEffect, bool showsRunes, bool isInCrowd)
         {
-            BringForward(isInEffect && !isBehindBoss);
+            BringForward((isInEffect || isInCrowd) && !isBehindBoss);
             transform.localPosition = Vector2.Lerp(mage.PreviousPosition, mage.Position, blend);
             figure.localRotation = Quaternion.Euler(0f, 0f, mage.IsDown && mage.Warrior == null ? 90f : 0f);
             bool isFaint = !mage.IsDown && (mage.IsHidden || mage.IsDodging);
@@ -88,7 +90,7 @@ namespace ConceptGames.FourMages
             bool isWalking = mage.Position != mage.PreviousPosition;
             body.sprite = mage.Warrior != null ? warrior.Show(mage, isWalking) : PickPose(mage, toAim, isWalking);
             outline.enabled = (isBehindBoss || isInCrowd || (isOwn && isInEffect)) && !mage.IsDown;
-            outline.sharedMaterial = isBehindBoss && isOwn ? filled : lineOnly;
+            outline.sharedMaterial = !isBehindBoss ? lineOnly : isOwn ? filled : dimmed;
             outline.color = isBehindBoss && !isOwn ? ring.color : Color.Lerp(ring.color, Color.white, CrowdLineLight);
             outline.sprite = body.sprite;
             wandLight.localPosition = WandTip.PlaceOf(mage);

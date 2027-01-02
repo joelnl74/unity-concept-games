@@ -121,7 +121,12 @@ namespace ConceptGames.FourMages
             resultsText = root.Q<Label>("resultsText");
             restart = root.Q<Button>("restart");
             restart.clicked += OnRestartClicked;
-            comboFade = combo.schedule.Execute(() => combo.AddToClassList(FadedClass));
+            comboFade = combo.schedule.Execute(() =>
+            {
+                combo.AddToClassList(FadedClass);
+                // It hangs at the same place, so only one of them shows
+                spellName.visible = true;
+            });
             comboFade.Pause();
             PrepareParty(root);
             PrepareElements(root);
@@ -203,6 +208,7 @@ namespace ConceptGames.FourMages
                 announced.Marks > 1 ? texts.ComboCreditsWithMarks : texts.ComboCredits,
                 ColouredName(announced.SetterSlot), ColouredName(announced.FinisherSlot), announced.Marks);
             combo.RemoveFromClassList(FadedClass);
+            spellName.visible = false;
             comboFade.ExecuteLater(ComboMilliseconds);
         }
 
@@ -212,7 +218,11 @@ namespace ConceptGames.FourMages
             comboCredits.text = texts.TeamUpCredits;
             // First you see the spell come down, then its name
             combo.AddToClassList(FadedClass);
-            combo.schedule.Execute(() => combo.RemoveFromClassList(FadedClass)).ExecuteLater(ComboMilliseconds / 2);
+            combo.schedule.Execute(() =>
+            {
+                combo.RemoveFromClassList(FadedClass);
+                spellName.visible = false;
+            }).ExecuteLater(ComboMilliseconds / 2);
             comboFade.ExecuteLater(ComboMilliseconds * 2);
         }
 

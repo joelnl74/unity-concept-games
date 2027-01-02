@@ -19,9 +19,10 @@ namespace ConceptGames.FourMages
         [SerializeField] private LevelView level;
         [SerializeField] private TeamUpView teamUp;
 
-        private const int SmallestCrowd = 2;
-        private static readonly Vector2 CrowdReach = new Vector2(0.9f, 1.4f);
+        private const int SmallestCrowd = 1;
+        private static readonly Vector2 CrowdReach = new Vector2(0.9f, 1.3f);
         private static readonly Vector2 RearReach = new Vector2(0.9f, 1.3f);
+        private static readonly Vector2 SignReach = new Vector2(1.1f, 2f);
         private const float BoxHeight = 2.3f;
         private static readonly Vector2 BoxReach = new Vector2(1.1f, 1.7f);
 
@@ -102,13 +103,25 @@ namespace ConceptGames.FourMages
                             lighting.ShowEntrance(enemy.Position);
                         }
                     }
-                    enemies[i].Show(enemy, blend, enemy.Mark.RemainingSeconds / markSeconds, showsMark[i], IsBehindOther(i));
+                    enemies[i].Show(enemy, blend, enemy.Mark.RemainingSeconds / markSeconds, showsMark[i], IsBehindOther(i), SignAsideOf(enemy));
                     lighting.AddFigure(enemies[i].Body);
                 }
             }
             lighting.EndFigures();
             spells.Show(blend, deltaSeconds);
             effects.Show(deltaSeconds);
+        }
+
+        /// <summary>A sign that would lie over your own hero moves to the side, metres.</summary>
+        private float SignAsideOf(in Enemy enemy)
+        {
+            if (enemy.IsDummy || enemy.Kind == EnemyKind.Boss)
+            {
+                return 0f;
+            }
+            Vector2 away = enemy.Position + Vector2.up * look.OfEnemy(enemy.Kind).MarkHeight - battle.Mages[ownSlot].Position;
+            bool isOver = Mathf.Abs(away.x) < SignReach.x && away.y > 0f && away.y < SignReach.y;
+            return !isOver ? 0f : (away.x < 0f ? -SignReach.x : SignReach.x) - away.x;
         }
 
         private bool IsBehindOther(int index)
@@ -125,7 +138,7 @@ namespace ConceptGames.FourMages
             return false;
         }
 
-        /// <summary>At least two skeletons stand in front of this place.</summary>
+        /// <summary>Skeletons stand in front of this place.</summary>
         private bool IsInCrowd(Vector2 place)
         {
             int count = 0;

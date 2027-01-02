@@ -214,7 +214,7 @@
 
 .combo {
     position: absolute;
-    bottom: 205px;
+    bottom: 148px;
     height: 57px;
     align-self: center;
     padding: 0 60px;

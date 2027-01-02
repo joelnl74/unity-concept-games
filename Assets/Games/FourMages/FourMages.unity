@@ -2984,7 +2984,7 @@ MonoBehaviour:
   edge: {x: 9, y: 7}
   aimShare: 0.16
   largestAimShift: 2
-  lift: 0.8
+  lift: 1.5
   bossShare: 0.4
   largestBossShift: 4
   bossShiftSpeed: 5

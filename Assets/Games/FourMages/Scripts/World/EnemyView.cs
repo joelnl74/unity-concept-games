@@ -7,7 +7,8 @@ namespace ConceptGames.FourMages
     {
         private const float SmallestStep = 0.005f;
         private const float MarkBesideSign = -0.75f;
-        private const float RearShade = 0.72f;
+        private const float SignBelowMark = -0.3f;
+        private const float RearShade = 0.8f;
 
         /// <summary>A full flash turns the iron of the boss pinkish white.</summary>
         private const float BossHurtShare = 0.3f;
@@ -56,8 +57,9 @@ namespace ConceptGames.FourMages
 
         /// <param name="markShare">How much of its time the mark has left, 0 to 1.</param>
         /// <param name="showsMark">Off for an enemy whose neighbour already shows the same mark.</param>
+        /// <param name="signAside">How far the signs above it move to the side, metres.</param>
         /// <param name="isBehindOther">Another skeleton stands in front: one step darker, so that a group is not one shape.</param>
-        public void Show(in Enemy enemy, float blend, float markShare, bool showsMark, bool isBehindOther)
+        public void Show(in Enemy enemy, float blend, float markShare, bool showsMark, bool isBehindOther, float signAside)
         {
             transform.localPosition = Vector2.Lerp(enemy.PreviousPosition, enemy.Position, blend);
             bool isWarning = enemy.WarningSeconds > 0f;
@@ -69,7 +71,8 @@ namespace ConceptGames.FourMages
             // The others have their own red area on the floor
             warning.enabled = isWarning && enemy.IsWalker;
             // The mark steps aside, so that neither covers the other
-            MoveMark(isWarning ? MarkBesideSign : 0f);
+            MoveMark(signAside + (isWarning ? MarkBesideSign : 0f));
+            warningSign.transform.localPosition = new Vector3(signAside, markHeight + SignBelowMark);
             warningSign.enabled = isWarning;
             warningLine.enabled = isWarning && enemy.IsWalker;
             mark.enabled = showsMark;
@@ -85,7 +88,7 @@ namespace ConceptGames.FourMages
         private void PlaceSigns(float height)
         {
             markHeight = height;
-            warningSign.transform.localPosition = new Vector3(0f, height - 0.3f);
+            warningSign.transform.localPosition = new Vector3(0f, height + SignBelowMark);
         }
 
         private void MoveMark(float aside)

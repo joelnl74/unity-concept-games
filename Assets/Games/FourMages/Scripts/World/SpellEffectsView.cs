@@ -24,10 +24,12 @@ namespace ConceptGames.FourMages
         private const float UnderWarning = 0.5f;
 
         /// <summary>What an older spell keeps when a newer one lands on it.</summary>
-        private const float UnderNewer = 0.4f;
+        private const float UnderNewer = 0.3f;
 
         /// <summary>Smaller hits leave the others alone, metres.</summary>
-        private const float SmallestReaction = 2f;
+        private const float SmallestReaction = 1.5f;
+        /// <summary>A picture that is at least this wide, as a share of the radius, needs no copies around it.</summary>
+        private const float FilledShare = 0.75f;
         private const float CopyStrength = 0.5f;
         private const int GroundCount = 24;
         private const float ComboWidth = 0.125f;
@@ -193,7 +195,7 @@ namespace ConceptGames.FourMages
             Color tint = TintOf(burst.Spell);
             float seconds = burst.Radius > HugeRadius ? look.HugeImpactSeconds : look.ImpactSeconds;
             player.Play(picture, burst.To, Faded(tint, strength), seconds);
-            if (burst.Radius > HugeRadius && picture.Width < burst.Radius)
+            if (burst.Radius > HugeRadius && picture.Width < burst.Radius * FilledShare)
             {
                 PlayAround(player, burst, look.ImpactOf(burst.Spell, burst.Radius * 0.5f), Faded(tint, strength * CopyStrength));
             }
@@ -211,7 +213,7 @@ namespace ConceptGames.FourMages
 
         private static bool IsStone(SpellKind spell)
         {
-            return spell == SpellKind.Meteor || spell == SpellKind.EarthSmall || spell == SpellKind.EarthBig || spell == SpellKind.Earthquake;
+            return spell == SpellKind.Meteor;
         }
 
         private static bool IsGround(SpellKind spell) => spell == SpellKind.Steam || spell == SpellKind.Maelstrom;

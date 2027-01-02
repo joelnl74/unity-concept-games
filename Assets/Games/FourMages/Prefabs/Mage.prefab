@@ -255,6 +255,7 @@ MonoBehaviour:
   warrior: {fileID: 2428888741598298734}
   outline: {fileID: 1956192222334611214}
   lineOnly: {fileID: 2100000, guid: 4dc239078a2945a4c88c9b637e079d56, type: 2}
+  dimmed: {fileID: 2100000, guid: 909481db90eecbc499f3043c0e801404, type: 2}
   filled: {fileID: 2100000, guid: 9c00f701782d1f64886f33a5ba76aca4, type: 2}
   upright:
   - {fileID: 2644413971080097177}

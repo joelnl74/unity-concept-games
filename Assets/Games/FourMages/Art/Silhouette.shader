@@ -4,6 +4,8 @@ Shader "Concept Games/Four Mages/Silhouette"
     Properties
     {
         [PerRendererData] _MainTex ("Sprite", 2D) = "white" {}
+        [Toggle] _Flat ("The inside in the colour of the player", Float) = 0
+        _Line ("Strength of the line", Range(0, 1)) = 1
         _Fill ("Strength of the inside", Range(0, 1)) = 0.35
     }
     SubShader
@@ -27,6 +29,8 @@ Shader "Concept Games/Four Mages/Silhouette"
             float4 _MainTex_TexelSize;
 
             CBUFFER_START(UnityPerMaterial)
+                float _Flat;
+                float _Line;
                 float _Fill;
             CBUFFER_END
 
@@ -65,8 +69,8 @@ Shader "Concept Games/Four Mages/Silhouette"
                 float around = max(max(AlphaAt(input.uv + float2(pixel.x, 0)), AlphaAt(input.uv - float2(pixel.x, 0))),
                     max(AlphaAt(input.uv + float2(0, pixel.y)), AlphaAt(input.uv - float2(0, pixel.y))));
                 float3 picture = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).rgb;
-                float alpha = inside > 0 ? _Fill : around;
-                return half4(inside > 0 ? picture : input.colour.rgb, input.colour.a * alpha);
+                float alpha = inside > 0 ? _Fill : around * _Line;
+                return half4(inside > 0 ? lerp(picture, input.colour.rgb, _Flat) : input.colour.rgb, input.colour.a * alpha);
             }
             ENDHLSL
         }

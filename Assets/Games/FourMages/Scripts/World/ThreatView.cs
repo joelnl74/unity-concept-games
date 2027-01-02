@@ -11,6 +11,7 @@ namespace ConceptGames.FourMages
         private const int CurvePoints = 32;
         private const float DropShare = 0.7f;
         private const float DropMetres = 9f;
+        private const float SmallestShadow = 0.3f;
 
         /// <summary>Not from the feet of an archer, but from the bow in front.</summary>
         private const float BowMetres = 0.7f;
@@ -23,6 +24,10 @@ namespace ConceptGames.FourMages
         private LineRenderer[] edges;
         [SerializeField, Tooltip("What comes down on it. Only for the bones of the boss.")]
         private SpriteRenderer falling;
+        [SerializeField, Tooltip("It takes one of these.")]
+        private Sprite[] bones;
+        [SerializeField, Tooltip("On the floor where the bone lands. It grows until then.")]
+        private SpriteRenderer fallingShadow;
 
         private readonly Vector3[] points = new Vector3[CurvePoints + 1];
         private readonly int[] triangles = new int[CurvePoints * 3];
@@ -65,6 +70,7 @@ namespace ConceptGames.FourMages
             if (IsAnotherOne(threat))
             {
                 Draw(threat);
+                falling.sprite = bones[Random.Range(0, bones.Length)];
             }
             shown = threat;
             // A lane fills along its length, the others to all sides
@@ -129,9 +135,11 @@ namespace ConceptGames.FourMages
         private void ShowFalling(in Threat threat)
         {
             falling.enabled = threat.Kind == EnemyKind.Boss && threat.Shape == ThreatShape.Circle && threat.Share > DropShare;
+            fallingShadow.enabled = falling.enabled;
             if (falling.enabled)
             {
                 float left = (1f - threat.Share) / (1f - DropShare);
+                fallingShadow.transform.localScale = Vector3.one * Mathf.Lerp(SmallestShadow, 1f, 1f - left);
                 falling.transform.localPosition = new Vector3(0f, left * DropMetres);
             }
         }
