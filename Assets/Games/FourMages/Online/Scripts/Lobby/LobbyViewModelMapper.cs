@@ -6,7 +6,7 @@ namespace ConceptGames.FourMages.Online
         public static LobbyViewModel Map(PartyOnline party, LobbyTexts texts)
         {
             PartyRoom room = party.Room;
-            string message = party.IsConnecting ? texts.Connecting : texts.TextOf(party.Fault);
+            string message = party.IsConnecting ? ConnectingText(party.Try, party.MostTries, texts) : texts.TextOf(party.Fault);
             if (room == null || party.IsConnecting)
             {
                 return new LobbyViewModel(false, party.IsConnecting, message, string.Empty, false, string.Empty, party.Hero,
@@ -19,6 +19,12 @@ namespace ConceptGames.FourMages.Online
             }
             string hint = room.IsHost ? texts.HostHint : room.IsRunning ? texts.RunningHint : texts.GuestHint;
             return new LobbyViewModel(true, false, message, party.Code, room.IsHost, hint, party.Hero, party.CanChooseHero, seats);
+        }
+
+        /// <summary>From the second try on, the player reads that it goes on by itself.</summary>
+        public static string ConnectingText(int number, int most, LobbyTexts texts)
+        {
+            return number > 1 ? string.Format(texts.TryingAgain, number, most) : texts.Connecting;
         }
 
         private static LobbySeatViewModel MapSeat(in PartySeat seat, bool isOwn, LobbyTexts texts)
