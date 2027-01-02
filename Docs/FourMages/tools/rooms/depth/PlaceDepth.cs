@@ -1,0 +1,32 @@
+using System.Collections.Generic; using System.IO; using System.Linq; using UnityEngine; using UnityEditor; using UnityEditor.SceneManagement; using UnityEngine.Rendering; using ConceptGames.FourMages;
+/// <summary>Puts the depth of the Bell court into NorthWalk: the distance behind the floor, the walls and piers in front of it, the tomb with a side and the thrown shadows. Run it again after a change: it replaces its own work.
+/// Positions on the floor and the floor map stay as they are.</summary>
+public static class PlaceDepth {
+  const string Art="Assets/Games/FourMages/Art/", Dir=Art+"Floors/DrownedWorks/Depth/", Lists="Docs/FourMages/tools/rooms/depth/", Group="Depth", Shade="Thrown shadow";
+  static readonly Rect Court=new Rect(21,4,29,22);
+  static Vector2 World(float px,float py)=>new Vector2((px-944)/16f,(648-py)/16f);
+  static Sprite Pic(string name,float px,float py,int w,int h){ string p=Dir+name+".png"; AssetDatabase.ImportAsset(p); var i=(TextureImporter)AssetImporter.GetAtPath(p); i.textureType=TextureImporterType.Sprite; i.spriteImportMode=SpriteImportMode.Single; i.spritePixelsPerUnit=16; i.filterMode=FilterMode.Point; i.mipmapEnabled=false; i.alphaIsTransparency=true; i.npotScale=TextureImporterNPOTScale.None; i.wrapMode=TextureWrapMode.Clamp; i.textureCompression=TextureImporterCompression.Uncompressed;
+    var s=new TextureImporterSettings(); i.ReadTextureSettings(s); s.spriteMeshType=SpriteMeshType.FullRect; s.spriteAlignment=(int)SpriteAlignment.Custom; s.spritePivot=new Vector2(px/w,1f-py/h); s.spriteGenerateFallbackPhysicsShape=false; i.SetTextureSettings(s); i.SaveAndReimport(); return AssetDatabase.LoadAssetAtPath<Sprite>(p); }
+  static SpriteRenderer Put(Transform parent,string name,Sprite s,Material m,Vector2 at,int order){ var g=new GameObject(name); g.transform.SetParent(parent,false); g.transform.position=at; var r=g.AddComponent<SpriteRenderer>(); r.sprite=s; r.sharedMaterial=m; r.sortingOrder=order; return r; }
+  static void Set(Object o,System.Action<SerializedObject> change){ var so=new SerializedObject(o); change(so); so.ApplyModifiedPropertiesWithoutUndo(); }
+  public static string Go(){ AssetDatabase.Refresh(); var scene=EditorSceneManager.OpenScene("Assets/Games/FourMages/NorthWalk.unity"); var level=scene.GetRootGameObjects().First(g=>g.name=="Level").transform; var root=level.Find("The Drowned Works"); var room=root.GetComponent<RoomView>();
+    var old=root.Find(Group); if(old!=null) Object.DestroyImmediate(old.gameObject); foreach(var t in root.GetComponentsInChildren<Transform>(true).Where(t=>t.name==Shade).ToArray()) Object.DestroyImmediate(t.gameObject);
+    var lit=AssetDatabase.LoadAssetAtPath<Material>(Art+"SpriteLit.mat"); var dark=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Games/FourMages/Prefabs/ThrownShadow.prefab").GetComponentInChildren<SpriteRenderer>(true).sharedMaterial;
+    var view=Object.FindObjectsByType<CameraFollow>(FindObjectsInactive.Include).First().transform; var group=new GameObject(Group).transform; group.SetParent(root,false);
+    void Far(string name,int w,int h,float px,float py,int order,float share){ var r=Put(group,name,Pic(name,0,0,w,h),lit,World(px,py),order); Set(r.gameObject.AddComponent<FarLayer>(),so=>{ so.FindProperty("view").objectReferenceValue=view; so.FindProperty("share").floatValue=share; so.FindProperty("drawnFrom").vector2Value=new Vector2(33.5f,15f); }); }
+    Far("sky",1120,720,1020,-20,-120,.20f); Far("far",1120,420,1020,180,-119,.10f);
+    var things=new List<Object>(); var keep=new SerializedObject(room).FindProperty("things"); for(int i=0;i<keep.arraySize;i++){ var v=keep.GetArrayElementAtIndex(i).objectReferenceValue; if(v!=null) things.Add(v); }
+    var candles=root.Find("Things/candles 15"); var made=new List<string>();
+    foreach(var line in File.ReadAllLines(Lists+"places.txt")){ var c=line.Split(' '); string pic=c[1]; int w=int.Parse(c[2]),h=int.Parse(c[3]); float x=float.Parse(c[4]),y=float.Parse(c[5]); bool tall=c[6]=="tall"; float light=float.Parse(c[7]);
+      var g=new GameObject(c[0]); g.transform.SetParent(group,false); g.transform.position=World(x,y); var sg=g.AddComponent<SortingGroup>(); var r=Put(g.transform,"Picture",Pic(pic,w/2,h,w,h),lit,g.transform.position,0); made.Add(c[0]);
+      if(light>0) foreach(Transform ch in candles) if(ch.GetComponent<SpriteRenderer>()!=null){ var k=Object.Instantiate(ch.gameObject,g.transform); k.name=ch.name; k.transform.position=(Vector2)g.transform.position+Vector2.up*light/16f; k.GetComponent<SpriteRenderer>().sortingOrder+=1; if(k.TryGetComponent(out LoopingSprite l)) Set(l,so=>so.FindProperty("startSeconds").floatValue=x%7f); }
+      if(tall){ var s=g.AddComponent<SeeThrough>(); Set(s,so=>so.FindProperty("picture").objectReferenceValue=r); things.Add(s); } }
+    candles.GetComponent<SortingGroup>().sortingOrder=1;   // they stand on the low wall, which is drawn in front of everybody in the court
+    int shades=0; foreach(var line in File.ReadAllLines(Lists+"shadows.txt")){ var c=line.Split(' '); int w=int.Parse(c[2]),h=int.Parse(c[3]); var s=Pic(c[1],float.Parse(c[4]),float.Parse(c[5]),w,h); foreach(Transform t in root.Find("Things")) if(t.name.StartsWith(c[0]+" ")&&Court.Contains(t.position)){ Put(t,Shade,s,dark,(Vector2)t.position+Vector2.up*float.Parse(c[6])/16f,-90); shades++; } }
+    var tomb=root.Find("Things/sarcophagus 14/Picture").GetComponent<SpriteRenderer>(); tomb.sprite=Pic("tomb",28,44,65,44);
+    foreach(SeeThrough s in things.Cast<SeeThrough>().Where(s=>Court.Contains(s.transform.position))) Set(s,so=>so.FindProperty("showsFightBehind").boolValue=true);
+    Set(room,so=>{ var a=so.FindProperty("things"); a.arraySize=things.Count; for(int i=0;i<things.Count;i++) a.GetArrayElementAtIndex(i).objectReferenceValue=things[i]; });
+    // near the back wall and on the way in, the picture moves up so that the second storey shows
+    Set(room,so=>{ var a=so.FindProperty("sights"); var zones=new[]{new Rect(5,18.5f,17,6),new Rect(22,21,23,4)}; a.arraySize=zones.Length; for(int i=0;i<zones.Length;i++){ a.GetArrayElementAtIndex(i).FindPropertyRelative("zone").rectValue=zones[i]; a.GetArrayElementAtIndex(i).FindPropertyRelative("top").floatValue=35.2f; } });
+    EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets(); return $"in front: {string.Join(", ",made)}; thrown shadows {shades}; see-through {things.Count}"; }
+}

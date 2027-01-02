@@ -1,0 +1,6 @@
+front_left front_left 112 35 1336 578 low 0
+front_right front_right 193 35 1583 578 low 0
+pier_gate_west pier_gate 25 50 1383 582 tall 0
+pier_gate_east pier_gate 25 50 1495 582 tall 0
+pier_corner_west pier_corner 27 62 1288 584 tall 53
+pier_corner_east pier_corner 27 62 1672 584 tall 53

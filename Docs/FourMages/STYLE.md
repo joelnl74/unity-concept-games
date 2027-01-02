@@ -40,3 +40,30 @@ The bell boss, the shield brute and the archer are the example for everything, r
 - Window light falls in slanted shapes from real windows only, and grows weaker towards its far end.
 - Under every loose thing lies a contact shadow, under every fire a short reflection that stops at the edge of the floor.
 - Scripts and how to run them: `tools/rooms/README.md`.
+
+## Depth and readability, two scores of their own
+
+Since 2 January 2027. The owner wants reviewers to measure the 2.5D depth of the concept art. These two scores stand apart from every art score and are never added to it or compared with it. Nor are they compared with each other.
+
+**Depth, 0 to 100.** Full points on a line is what the concept picture shows (`Bell_Tower.png` for the boss room, `Flooded_Crypt.png` for a room with water); nothing is a flat floor plan.
+
+| Line | Points | Look for |
+|---|---|---|
+| Height of the back wall | 15 | Does it tower over the heroes, with more than one storey? |
+| Side and lower walls | 15 | Do they have a top, a thickness and a side you can see, or are they flat strips? |
+| Objects | 15 | Do tombs, fires and pillars show top, front and side? |
+| In front of and behind | 15 | Do things overlap, are some cut off by the edge of the picture, does something stand in front of the room? |
+| Shadows | 15 | Do they say how high a wall or a thing is? |
+| Stone and water | 10 | Have blocks a lit and a dark side? Does water lie lower than the floor, with an edge and a shadow on it? |
+| Near and far | 15 | Is the distance clearly lighter, softer or calmer than the room? |
+
+**Readability, 0 to 100**, only from pictures of a full fight at playing size (1920x1080).
+
+| Line | Points | Look for |
+|---|---|---|
+| Own hero | 30 | Found within a second |
+| Red warnings | 30 | The whole edge can be followed, nothing lies over it |
+| Enemies and boss | 25 | Each one can be counted, none melts into the room |
+| The room keeps out of it | 15 | Calm floor, nothing in front hides anybody, no decoration looks like a spell or a way out |
+
+How to use it: two fresh reviewers who are told neither who made a picture nor which is newer, each with the concept picture beside it. For a comparison the sides are swapped for the second one. A gap under 5 points means nothing. A change for more depth stays only when depth wins with both and readability does not get worse. The same moments come from `tools/rooms/depth/DepthLook.cs`.
