@@ -8,12 +8,19 @@ namespace ConceptGames.FourMages
         /// <summary>A hero this close to a red area touches its edge, metres.</summary>
         private const float EdgeMargin = 1.5f;
 
+        /// <summary>One that lands this much sooner is an earlier one, seconds.</summary>
+        private const float EarlierSeconds = 0.1f;
+
         [SerializeField] private ThreatView threatPrefab;
         [SerializeField] private Transform arrowPrefab;
         [SerializeField, Min(1), Tooltip("With this many circles at once the red inside gets calmer.")]
         private int manyCircles = 4;
         [SerializeField, Range(0f, 1f), Tooltip("How much of the red inside is left then.")]
         private float calmStrength = 0.65f;
+        [SerializeField, Range(0f, 1f), Tooltip("How strong the line of a warning begins while an earlier one still shows.")]
+        private float laterStrength = 0.5f;
+        [SerializeField, Range(0.01f, 1f), Tooltip("It has its full strength after this share of its time.")]
+        private float laterShare = 0.4f;
 
         private Battle battle;
         private ThreatView[] threats;
@@ -40,7 +47,7 @@ namespace ConceptGames.FourMages
             float strength = CountCircles() >= manyCircles ? calmStrength : 1f;
             for (int i = 0; i < threats.Length; i++)
             {
-                threats[i].Show(battle.Threats[i], strength);
+                threats[i].Show(battle.Threats[i], strength, EdgeStrengthOf(battle.Threats[i]));
             }
             for (int i = 0; i < arrows.Length; i++)
             {
@@ -68,6 +75,18 @@ namespace ConceptGames.FourMages
                 }
             }
             return false;
+        }
+
+        private float EdgeStrengthOf(in Threat threat)
+        {
+            foreach (Threat other in battle.Threats)
+            {
+                if (other.IsActive && !other.IsHarmless && other.RemainingSeconds < threat.RemainingSeconds - EarlierSeconds)
+                {
+                    return Mathf.Lerp(laterStrength, 1f, threat.Share / laterShare);
+                }
+            }
+            return 1f;
         }
 
         private int CountCircles()

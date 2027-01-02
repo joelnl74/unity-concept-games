@@ -36,6 +36,7 @@ namespace ConceptGames.FourMages
         private MeshRenderer areaPicture;
         private MeshRenderer fullPicture;
         private float shownStrength = 1f;
+        private float shownEdgeStrength = 1f;
         private Mesh mesh;
         private Threat shown;
 
@@ -64,8 +65,9 @@ namespace ConceptGames.FourMages
 
         private void OnDestroy() => Destroy(mesh);
 
-        /// <param name="strength">How strong the red inside is. The edge always stays the same.</param>
-        public void Show(in Threat threat, float strength)
+        /// <param name="strength">How strong the red inside is.</param>
+        /// <param name="edgeStrength">How strong its line is.</param>
+        public void Show(in Threat threat, float strength, float edgeStrength)
         {
             bool isVisible = threat.IsActive && !threat.IsHarmless;
             if (gameObject.activeSelf != isVisible)
@@ -85,8 +87,16 @@ namespace ConceptGames.FourMages
             if (!Mathf.Approximately(strength, shownStrength))
             {
                 shownStrength = strength;
-                Fill(areaPicture);
-                Fill(fullPicture);
+                Fill(areaPicture, strength);
+                Fill(fullPicture, strength);
+            }
+            if (!Mathf.Approximately(edgeStrength, shownEdgeStrength))
+            {
+                shownEdgeStrength = edgeStrength;
+                foreach (LineRenderer edge in edges)
+                {
+                    Fill(edge, edgeStrength);
+                }
             }
             // A lane fills along its length, the others to all sides
             full.transform.localScale = threat.Shape == ThreatShape.Lane
@@ -95,10 +105,10 @@ namespace ConceptGames.FourMages
             ShowFalling(threat);
         }
 
-        private void Fill(MeshRenderer part)
+        private void Fill(Renderer part, float strength)
         {
             Color colour = part.sharedMaterial.GetColor(ColourId);
-            colour.a *= shownStrength;
+            colour.a *= strength;
             block.SetColor(ColourId, colour);
             part.SetPropertyBlock(block);
         }

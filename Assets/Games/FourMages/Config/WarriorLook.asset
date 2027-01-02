@@ -754,6 +754,7 @@ MonoBehaviour:
     - {fileID: 215595119437303351, guid: ce34b59c651f9ce4d8366e302720c0c1, type: 3}
   cutDelay: 0.08
   cutSeconds: 0.2
+  plainCutStrength: 1
   chainDelay: 0.1
   chainSeconds: 0.34
   handHeight: 0.6

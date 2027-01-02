@@ -1,0 +1,1 @@
+using UnityEngine; using ConceptGames.FourMages; public static class Cls { public static string W(){ ClassChoice.Save(HeroClass.Warrior); return "warrior"; } public static string M(){ ClassChoice.Save(HeroClass.Mage); return "mage"; } }

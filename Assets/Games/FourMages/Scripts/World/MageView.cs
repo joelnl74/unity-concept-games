@@ -6,7 +6,7 @@ namespace ConceptGames.FourMages
     /// <summary>The picture of one mage in the robe of the player, with the typed elements and the ring under your own feet.</summary>
     public sealed class MageView : MonoBehaviour
     {
-        private const float HiddenStrength = 0.6f;
+        private const float HiddenStrength = 0.85f;
 
         /// <summary>Less than this, and a hero who rolls through a red area turns red and grey itself.</summary>
         private const float DodgingStrength = 0.88f;
