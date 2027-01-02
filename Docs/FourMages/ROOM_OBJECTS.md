@@ -59,7 +59,7 @@ Floor 2 went the same way. Both reviewers chose the new version in all 10 pictur
 | One full run in the game, as mage and as warrior | 282 and 290 s | 251 and 276 s |
 | Online, two windows on one PC, without and with lag | both won, 0 out of step | both won, 0 out of step |
 
-Still wanted, and not made yet: a bench seen from behind. The benches in front of the organ now look away from it. Also named by the reviewers, older than this change: the light under some fires starts at a straight tile line, and the wet floor round the pools has visible edges.
+The benches in front of the organ now have a picture from behind (`pew_back.png`), so they face it. Not repaired, and also named by the reviewers, older than this change: the light under some fires starts at a straight tile line, and the wet floor round the pools has visible edges.
 
 Found on the way, and older than this change: in about 1 of 48 simulated dungeons the party stands on the closed stair of floor 1 with no enemy left. It ran through the Bell hall while the fight of the Glass gallery was still going on, so the guards of the stair never came. Walking back into the Bell hall brings them. `FloorRun.NoticeFight` already solves this for the moment of choosing an upgrade, not for a fight.
 
