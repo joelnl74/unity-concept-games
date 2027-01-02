@@ -32,13 +32,22 @@ Everything below is advice, unless it says "checked". Checked means: read in the
 
 | C | D |
 |---|---|
-| ![Tents around a campfire, with the abbey large behind them and a crypt door on the left](status/town_forest.jpg) | ![Three old barges tied together below an abbey](status/town_barges.jpg) |
+| ![Tents and a wagon around a campfire in a dark forest](status/town_forest.jpg) | ![Three old barges tied together below an abbey](status/town_barges.jpg) |
 
 These pictures are generated. They show the direction only and are not game art.
 
-**The vote so far (2 January).** The owner: A yes, C yes with the abbey clearer in the background, B maybe as a place inside that you can enter for a certain person, D no. The second tester has not voted yet, and nothing is chosen before that. The picture of C is the second one, made after this vote.
+### The vote of 2 January, and the mix
 
-Advice: A, with the fire and the tents of C. The first people camp on the square and get a house when more levels are won.
+Both voted the same: A yes, C yes with the abbey clearer in the background, B maybe as a place inside that you can enter for a certain person, D no. That is a tie between A and C. So the proposal is a mix, and **both still have to say yes to it:**
+
+![Tents around a campfire, with the abbey large behind them and a crypt door on the left](status/town_mix.jpg)
+
+- It starts as a camp: a fire and tents right below the abbey. Houses appear as more people move in.
+- The hideout is a crypt door that opens later, for one certain person.
+- **Steps 1 to 3 can start in the courtyard we have, without new pictures.** So the mix costs nothing extra to try.
+- After that it needs one big new picture (ground, path and the front of the abbey), a fire and a tent. That is more than A and about the same as C. Houses and the crypt come one at a time.
+- Use the size of the courtyard, 48 by 28 metres, for the new picture as well. Then nothing that is built has to move.
+- Checked: the camera moves up at most 3 metres to show something tall. The front of the abbey is taller, so this place needs its own number for that.
 
 What other games teach:
 
