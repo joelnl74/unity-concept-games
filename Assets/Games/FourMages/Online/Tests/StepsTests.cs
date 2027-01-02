@@ -203,7 +203,7 @@ namespace ConceptGames.FourMages.Online.Tests
             BattleRunner second = DungeonRun.Create(4);
             Assert.AreEqual(first.Checksum(), second.Checksum());
             second.Battle.Doors.Begin(DungeonRun.BossRoom());
-            second.Battle.Doors.Tick(10f, 10f, DungeonRun.Step);
+            second.Battle.Doors.Tick(10f, 10f, 2f, DungeonRun.Step);
             Assert.AreNotEqual(first.Checksum(), second.Checksum());
         }
 

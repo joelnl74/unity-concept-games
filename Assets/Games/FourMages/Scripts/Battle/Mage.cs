@@ -77,6 +77,8 @@ namespace ConceptGames.FourMages
         public float RevivedSeconds { get; private set; }
         public float RevivedShare => RevivedSeconds / settings.ReviveSeconds;
         public bool IsDodging => dodgingSeconds > 0f;
+        /// <summary>Was set down here and cannot be hurt yet. Longer than the moment after a hit.</summary>
+        public bool IsSafe => !IsDown && safeSeconds > settings.HurtSafeSeconds;
         public bool CanDodge => !IsDown && dodgeWaitSeconds <= 0f;
         public bool IsCasting => castingSeconds > 0f;
 
@@ -271,6 +273,9 @@ namespace ConceptGames.FourMages
             Vector2 direction = away.sqrMagnitude > 0.0001f ? away.normalized : (Slot < other.Slot ? Vector2.left : Vector2.right);
             Position = arena.Push(Position, Position + direction * (missing * (other.IsHuman ? 1f : 0.5f)), settings.Radius, true);
         }
+
+        /// <summary>No hit lands for so long.</summary>
+        public void KeepSafe(float seconds) => safeSeconds = Mathf.Max(safeSeconds, seconds);
 
         public void StandStill() => PreviousPosition = Position;
 

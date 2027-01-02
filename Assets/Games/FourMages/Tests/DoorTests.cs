@@ -67,6 +67,43 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
+        public void Doors_WhenTheySetAPlayerDown_KeepThatPlayerSafeForAMoment()
+        {
+            Battle battle = CreateFight(0, 1);
+            PlaceEverybody(battle, new Vector2(4f, -4f));
+            Mage late = battle.Mages[1];
+            late.Place(Outside);
+            for (float time = 0f; time < TestFight.GatherSeconds + 1f && !battle.Doors.AreShut; time += TestFight.Step)
+            {
+                TestFight.Wait(battle, TestFight.Step);
+            }
+            Assert.IsTrue(battle.Doors.AreShut);
+            float health = late.Health;
+            for (float time = 0f; time < TestFight.SetDownSafeSeconds - 0.5f; time += TestFight.Step)
+            {
+                Assert.IsFalse(late.TryHurt(1f), $"Hit {time} seconds after the doors shut");
+                TestFight.Wait(battle, TestFight.Step);
+            }
+            Assert.AreEqual(health, late.Health);
+            battle.Crowd.BeatAll();
+            TestFight.Wait(battle, 1f);
+            Assert.IsTrue(late.TryHurt(1f), "It is over after a moment");
+        }
+
+        [Test]
+        public void Doors_WhenTheyShut_KeepNobodySafeWhoWalkedIn()
+        {
+            Battle battle = CreateFight(0, 1);
+            PlaceEverybody(battle, new Vector2(4f, -4f));
+            for (float time = 0f; time < 1f && !battle.Doors.AreShut; time += TestFight.Step)
+            {
+                TestFight.Wait(battle, TestFight.Step);
+            }
+            Assert.IsTrue(battle.Doors.AreShut);
+            Assert.IsTrue(battle.Mages[0].TryHurt(1f));
+        }
+
+        [Test]
         public void Doors_WithAFriendOutside_WaitOnlyAMoment()
         {
             Battle battle = CreateFight(0);

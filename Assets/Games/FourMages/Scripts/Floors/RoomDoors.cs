@@ -50,7 +50,8 @@ namespace ConceptGames.FourMages
         /// <summary>True when the doors shut in this step.</summary>
         /// <param name="waitSeconds">The longest wait, for players and for enemies of another fight.</param>
         /// <param name="friendSeconds">The same for the friends of the computer.</param>
-        public bool Tick(float waitSeconds, float friendSeconds, float deltaSeconds)
+        /// <param name="safeSeconds">Who is set down inside cannot be hurt for so long.</param>
+        public bool Tick(float waitSeconds, float friendSeconds, float safeSeconds, float deltaSeconds)
         {
             if (Room == null || AreShut)
             {
@@ -64,7 +65,7 @@ namespace ConceptGames.FourMages
             {
                 return false;
             }
-            Shut();
+            Shut(safeSeconds);
             return true;
         }
 
@@ -97,7 +98,7 @@ namespace ConceptGames.FourMages
             return AreShut && !Room.IsInside(place) ? Room.PlaceBehindDoor(place, number, 0f, false) : place;
         }
 
-        private void Shut()
+        private void Shut(float safeSeconds)
         {
             AreShut = true;
             arena.Use(Room.Grid);
@@ -106,6 +107,7 @@ namespace ConceptGames.FourMages
                 if (!Room.IsInside(mage.Position))
                 {
                     mage.Place(Room.PlaceBehindDoor(mage.Position, mage.Slot, mage.Radius, true));
+                    mage.KeepSafe(safeSeconds);
                 }
             }
             for (int i = 0; i < EnemyCrowd.Capacity; i++)

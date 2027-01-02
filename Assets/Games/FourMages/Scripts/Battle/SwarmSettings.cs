@@ -15,5 +15,8 @@ namespace ConceptGames.FourMages
 
         /// <summary>The same for the friends of the computer, before the doors of a room shut.</summary>
         public float FriendGatherSeconds;
+
+        /// <summary>Who is set down behind those doors cannot be hurt for so long.</summary>
+        public float SetDownSafeSeconds;
     }
 }

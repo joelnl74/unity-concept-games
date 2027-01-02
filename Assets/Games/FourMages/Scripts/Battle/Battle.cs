@@ -577,7 +577,7 @@ namespace ConceptGames.FourMages
                     Doors.Begin(room);
                 }
             }
-            if (Doors.Tick(settings.Swarm.GatherSeconds, settings.Swarm.FriendGatherSeconds, deltaSeconds))
+            if (Doors.Tick(settings.Swarm.GatherSeconds, settings.Swarm.FriendGatherSeconds, settings.Swarm.SetDownSafeSeconds, deltaSeconds))
             {
                 Paths.Use(arena.Grid);
                 events.Add(new BattleEvent { Kind = BattleEventKind.DoorsShut });
