@@ -48,9 +48,12 @@ The seven points of the last art review are in the game since READ. Where to cha
 - New test versions may be published and posted in Discord without asking each time.
 - Redrawing the warrior, brute, archer and boss is approved, as the same characters. The warrior follows the knight with the lion shield in `Heroes.png`, with a sword. It has the lowest priority of the figures: its design as a character is not finished.
 - The first talent of the paladin and of the priest stays a talent. Their bigger steps come from the town, as a specialisation.
-- The first level stays short. If the town comes, winning the first level opens it, and nobody has to repeat that level every session.
+- The first level stays short. Winning the first level opens the town, and nobody has to repeat that level every session.
 - Won levels and unlocks are saved on every player's own PC, for now, not on a server. The host's state counts in a shared session. An older or shorter save is carried over, never replaced by an empty one. This is the task SAVE, after the plan for the town.
-- A town in the style of Diablo 2 and Hades gets a design and a plan as soon as the second tester agrees, before the warrior is redrawn. Nothing is built before that.
+- A town between runs, in the style of Diablo 2 and Hades: both testers agreed on 2 January. It opens when the first level is won, and starts small, with talents, a test room and one new inhabitant. It gets a design and a plan now (HUB). It is built after the new fights and rewards.
+- Specialisations come from the town: meet a condition, somebody moves in, do a short task, then swap one slot. The paladin comes first. A talent improves a slot, a specialisation replaces one.
+- The four elements open one by one on the first floor, and then stay open.
+- The second tester also agrees with this advice, the owner has not chosen yet: an own team-up spell per pair of classes, a setting in which spells push friends without hurting them, and a serious abbey that is funny through what goes wrong. The game has no name yet.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
 - Art from elsewhere needs an open licence, or the line "replace later" in [ART_SOURCES](../ART_SOURCES.md).
 - No pull request into `main` until the owner asks.
