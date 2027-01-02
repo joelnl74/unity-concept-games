@@ -30,7 +30,7 @@ For the task READ, worst first. All seven are in the game, not in the drawings.
 
 ## Decided
 
-- A party is always four. The computer plays the empty places.
+- A party is always four. The computer plays the empty places, with the classes that the players did not bring ([FRIENDS](../FRIENDS.md)).
 - A descent through connected rooms and floors, no arena waves. Easy on purpose: it is the first level.
 - An online party goes to the next floor together.
 - Gothic pixel art, Style A. Every figure reaches at least 90 of 100 against our own reference sheets in `Art/WardStyleA/references`, judged by two independent reviewers. Playtest 9 stands at: heroes 76 (mages about 82, knight about 61), boss 68, rooms and light 66, enemies 63, spells 59. Older scores answered another question and must not be compared. The task MODELS redraws them, and the owner sees reference, old and new side by side before a new one goes into the game. A figure stays the same character: a new version replaces the old one only when it wins the blind comparison. Ask before changing who or what a figure is. Keep casting movements simple.

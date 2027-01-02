@@ -110,7 +110,9 @@ Friends played by the computer get the lowest level of the players and no talent
 
 ## Friends played by the computer
 
-They use the same commands as a player, at human typing speed and with imperfect aim. Each has a favourite element, shown beside the name, which changes with every fight.
+They fill in the classes that the players did not bring: beside one mage, a warrior and two mages. How they choose, how a warrior plays and how to add a class is in [FRIENDS](FRIENDS.md).
+
+They use the same commands as a player, at human typing speed and with imperfect aim. Each mage has a favourite element, shown beside the name, which changes with every fight. The mages:
 
 - They look at where you aim and put marks there for you to finish. An enemy you point out always comes first.
 - They leave a mark to you until it is almost gone and only then finish it themselves.
@@ -154,11 +156,11 @@ Every number and text is in `Assets/Games/FourMages/Config`:
 | `ComboConfig` | How long a mark lasts, how much stronger a shared combo is, the team-up |
 | `WarriorConfig`, `WarriorBodyConfig` | Weapons, shield and borrowed magic; health and speed of the warrior |
 | `ProgressConfig` | Experience, levels and talents |
-| `PartyConfig` | Which numbers belong to which class |
+| `PartyConfig` | Which numbers belong to which class, and which classes a good party has, the most important first |
 | `SwarmConfig` | The rooms of the arena: size, doors, obstacles, waves, which room is behind which exit; the dummies. The dungeon scene has its own, `NorthWalkSwarm` |
 | `EnemyConfig` | Health, speed and damage of each enemy; `Bow` for the archer, `Bomb` for the bomber, `Boss` for the three attacks of the boss |
 | `MageConfig` | Health, speed, dodge, getting up |
-| `AiMageConfig` | Typing speed, aim, how long they leave a mark to you |
+| `AiMageConfig` | Typing speed, aim, how long they leave a mark to you, and how a computer warrior plays |
 | `PadAimConfig` | How a controller picks what you aim at |
 | `EffectsConfig` | How many particles, how much light and how much camera shake each event gives. `Shake Per Metre` 0 turns shaking off |
 | `LightingConfig` | How far the moon dims for a big spell, the shadows that spells throw, the light of the gates, how the mages appear. `Darkness` and `Shadow Strength` 0 turn those off |

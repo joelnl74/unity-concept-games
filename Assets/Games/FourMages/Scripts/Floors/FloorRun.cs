@@ -15,13 +15,13 @@ namespace ConceptGames.FourMages
         private bool owesBoon;
 
         /// <param name="boons">The upgrades of the whole run. Null: this floor has its own.</param>
-        public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random, BoonOffer boons = null, bool hasWarrior = false)
+        public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random, BoonOffer boons = null)
         {
             this.settings = settings;
             this.crowd = crowd;
             this.random = random;
             hasBegun = new bool[settings.Encounters.Length];
-            Boons = boons ?? new BoonOffer(settings.Boons, settings.BoonLockSeconds, random, hasWarrior);
+            Boons = boons ?? new BoonOffer(settings.Boons, settings.BoonLockSeconds, random);
         }
 
         public BoonOffer Boons { get; }

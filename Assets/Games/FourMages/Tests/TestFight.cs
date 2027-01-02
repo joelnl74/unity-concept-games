@@ -60,6 +60,14 @@ namespace ConceptGames.FourMages.Tests
             return Create(Spells(), new[] { Room() }, dummies, null, new[] { 0 }, new[] { warrior, mage, mage, mage });
         }
 
+        /// <summary>A dungeon floor with a warrior in the first place and three mages.</summary>
+        public static Battle CreateWithWarrior(FloorSettings floor, params int[] players)
+        {
+            var warrior = new HeroSettings(HeroClass.Warrior, Mage());
+            var mage = new HeroSettings(HeroClass.Mage, Mage());
+            return Create(Spells(), new[] { Room() }, new Vector2[0], new[] { floor }, players, new[] { warrior, mage, mage, mage });
+        }
+
         public static readonly TalentSettings Talents = new TalentSettings
         {
             markSeconds = 2f, ringSeconds = 3f, bondShare = 0.5f, masterHits = 2, lightHits = 2, lightHeal = 0.04f,

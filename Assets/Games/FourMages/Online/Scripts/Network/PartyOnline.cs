@@ -195,7 +195,8 @@ namespace ConceptGames.FourMages.Online
         {
             link = new PartyLink(manager);
             slowLink = flags.Lag > 0 ? new SlowLink(link, flags.Lag / 1000.0) : null;
-            Room = new PartyRoom(slowLink ?? (IPartyLink)link, manager.LocalClientId, NetworkManager.ServerClientId, PlayerName, Hero, Progress);
+            Room = new PartyRoom(slowLink ?? (IPartyLink)link, manager.LocalClientId, NetworkManager.ServerClientId, PlayerName, Hero, Progress,
+                config.Party.Wanted);
             Room.Changed += OnRoomChanged;
             Room.RunBegan += OnRunBegan;
             Room.RunEnded += OnRunEnded;

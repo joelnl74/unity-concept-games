@@ -4,7 +4,7 @@ Up to four people play the dungeon together. The computer plays the empty places
 
 ## How it works
 
-Every computer works out the whole fight by itself, from the same seed and the same commands. Only the commands of people travel. The AI mages and the skeletons cost no network at all.
+Every computer works out the whole fight by itself, from the same seed and the same commands. Only the commands of people travel. The friends of the computer and the skeletons cost no network at all.
 
 1. A guest sends what its player does to the host, 50 times a second. Presses are sent again until the host has them.
 2. The host never waits. Each step it takes what has arrived, plays the step, and sends everybody what was in it.
@@ -26,7 +26,7 @@ Break one of these and the computers drift apart. The checksum repairs it, but p
 - No `Time`, no `UnityEngine.Random` and no static state in rules. Use the seconds that `Tick` gives and the random of the fight.
 - No loop over a `Dictionary` or `HashSet` in rules: the order is not the same everywhere.
 - A player changes the fight through `MageCommand` and nothing else. A new field also goes into `CommandCodec`; a test fails when you forget.
-- Level and talents travel with the class of a player. The host fills in the whole party at the start of a run, and that stays as it is until the end. Rules never read the save of this computer.
+- Level and talents travel with the class of a player. The host fills in the whole party at the start of a run, also the classes of the computer, and that stays as it is until the end. Rules never read the save of this computer.
 - Views, HUD, sound and debug buttons look at the fight and never change it.
 
 ## Make a build that can go online

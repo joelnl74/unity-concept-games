@@ -220,11 +220,11 @@ namespace ConceptGames.FourMages
                 progress.Has(Talent.Paladin) ? settings.Talents.lightHits : 0);
         }
 
-        private bool HasWarrior()
+        private bool HasWarriorPlayer()
         {
             foreach (Mage mage in Mages)
             {
-                if (mage.Warrior != null)
+                if (mage.IsHuman && mage.Warrior != null)
                 {
                     return true;
                 }
@@ -495,7 +495,7 @@ namespace ConceptGames.FourMages
         private void BeginFloor()
         {
             Stair.Clear();
-            Floor = new FloorRun(FloorNumbers, Crowd, random, Floor?.Boons, HasWarrior());
+            Floor = new FloorRun(FloorNumbers, Crowd, random, Floor?.Boons);
             Weight = new HangingWeight(FloorNumbers.Weight, threats);
             Paths = new PartyPaths(FloorNumbers.Grid, Mages);
             Crowd.Use(Paths);
@@ -526,6 +526,7 @@ namespace ConceptGames.FourMages
                 return;
             }
             Floor.Boons.Tick(deltaSeconds);
+            Floor.Boons.HasWarrior = HasWarriorPlayer();
             if (Floor.Boons.IsOpen)
             {
                 // Nobody attacks and nobody leaves before the choice is made
