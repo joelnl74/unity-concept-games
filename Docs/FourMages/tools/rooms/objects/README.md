@@ -8,3 +8,11 @@ Python with numpy and Pillow. Work in an empty folder outside the clone.
 4. `python <here>/doc.py`: the tables of `ROOM_OBJECTS.md`.
 
 `plan.py` holds the verdict and the new place of every object. The numbers are those in the names in the scene (`brazier 24`), and start again on every floor.
+
+## Put the plan for one floor into the game
+
+Start from a clean floor; `apply.py` runs only once per floor.
+
+1. `python <here>/scene.py > tree.txt`, then `python <here>/apply.py NorthWalk tree.txt`. It changes the floor map in `Config` and `Ground.png` (`glow.py` moves the painted warm spots), and writes `moves.txt` beside the clone.
+2. In Unity, with `tools/game.sh run`: `rooms/Open.cs Open.Go`, `rooms/objects/MoveObjects.cs MoveObjects.Go`, `rooms/PlaceLight.cs PlaceLight.Go`. They save the scene. A fire takes its lights along.
+3. In Play mode `RoomPictures.Go` takes one picture per room, always from the same places. `rooms.txt` beside the clone says the file name and the floor: `after_ 0`.

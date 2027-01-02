@@ -1,6 +1,6 @@
 # Every object in the rooms has a reason
 
-Review of 2 January 2027, on the redrawn rooms (commit c18fb2f6). **A proposal: nothing in the scene has changed yet.** The owner asked for it, because objects sometimes feel placed without thought.
+Review of 2 January 2027, on the redrawn rooms (commit c18fb2f6). **The owner agreed on 2 January, floor 1 first.** Floor 1 was tried in a copy; the scene itself has not changed yet. The owner asked for this, because objects sometimes feel placed without thought.
 
 ## What is wrong now
 
@@ -29,13 +29,23 @@ The numbers are our own starting points. Sources are below.
 
 ## What it changes
 
-Of the 124 objects, 60 stay, 45 join a group, 7 move, 11 go, 1 is replaced, and 6 are added. Objects with nothing within 3.2 metres go from 88 of 124 to 43 of 119; most of those left belong to something that is no loose object: fires and columns at doors, angels, chests, sign posts, a winch or gear at its machine. New places are in metres, in the scene.
+Of the 124 objects, 59 stay, 45 join a group, 8 move, 11 go, 1 is replaced, and 6 are added. Objects with nothing within 3.2 metres go from 88 of 124 to 43 of 119; most of those left belong to something that is no loose object: fires and columns at doors, angels, chests, sign posts, a winch or gear at its machine. New places are in metres, in the scene.
 
 ## What the reviewers said about the change
 
 Two fresh reviewers compared pictures of all 20 rooms before and after, without knowing which was which and with the sides swapped. Both chose the new version in all 20 rooms. The first called four of them close, the second two: Bell hall and Flooded graves were close for both. The pictures are sketches made from the scene file, not pictures of the running game.
 
 They also named faults that were left in the new version. Those named by both are repaired in the list below: the shrine that covered the rose window, the winch on a wall corner, the crowded cart and coffin, the stack over the tools, the urns near the side stairs, the bare south half of the Lower stair. The repaired rooms have not been judged again; that happens per floor, with pictures of the game.
+
+Floor 1 was then tried in the game (redrawn rooms and the new fights together). Two other fresh reviewers compared pictures from the running game, sides swapped: both chose the new version in all 8 rooms. Repaired after that: the altar hid a torch and now stands a step in front of the wall, the winch covered the light of a torch, the barrels hid a foot of the cask, and the candles stand in front of the angel instead of against it.
+
+| Floor 1 | Before | After |
+|---|---|---|
+| Tests of Four Mages | | 314 pass |
+| 48 simulated dungeons, won | 47 | 46 |
+| The same, average time for four kinds of party | 341, 421, 318, 326 s | 338, 431, 321, 317 s |
+
+The simulated dungeons ran before the last small repairs. Not tested yet: online, and people.
 
 ## The list
 
@@ -62,10 +72,10 @@ They also named faults that were left in the new version. Those named by both ar
 | angel 20 | keep | pair beside the passage |
 | waypost 31 | keep | sign post where ways split |
 | pillar 42 | keep | broken pillar with its rubble, in a corner |
-| candles 22 | group to (-10.5, -3.38) | lit alone in a corner; now an offering at the angel |
-| candles 43 | group to (0.5, -17.38) | lit nothing; now beside the grave slabs |
-| barrel 23 | group to (9.5, -19.38) | barrel in a cloister; goes to the store room |
-| crate 33 | group to (8.5, -20.38) | crate in a cloister; goes to the store room |
+| candles 22 | group to (-11.5, -4.38) | lit alone in a corner; now an offering at the angel |
+| candles 43 | group to (0.5, -19.38) | lit nothing; now beside the grave slabs |
+| barrel 23 | group to (9.5, -20.38) | barrel in a cloister; goes to the store room |
+| crate 33 | group to (8.5, -21.38) | crate in a cloister; goes to the store room |
 
 **1c Scriptorium.** Writing room: monks copied books in daylight. Landmark: book wall.
 
@@ -75,7 +85,7 @@ They also named faults that were left in the new version. Those named by both ar
 | desk 17 | group to (-26.5, 1.62) | a writer needs the window light |
 | candelabra 21 | group to (-28.5, 2.62) | light beside the desk for the evening |
 | pilgrim closed 16 | move to (-35.5, 2.62) | looks like a treasure in the middle; now against the wall |
-| scroll crate 15 | group to (-33.5, 1.62) | scrolls stand with the travel chest |
+| scroll crate 15 | group to (-32.5, 1.62) | scrolls stand with the travel chest |
 
 **1d Glass gallery.** Church gallery: the rose window shines on the water. Landmark: rose window and its pool.
 
@@ -83,26 +93,26 @@ They also named faults that were left in the new version. Those named by both ar
 |---|---|---|
 | column 1 | keep | carries the wall |
 | column 2 | keep | carries the wall |
-| reliquary 3 | group to (2.5, 21.62) | altar hid in a corner; now beside the rose window |
+| reliquary 3 | group to (1.5, 20.62) | altar hid in a corner; now beside the rose window |
 | chest locked 5 | keep | treasure, seen from far |
 | pillar 4 | remove | broken pillar in the window light, no ruin around it |
 | urns 9 | group to (7.5, 14.62) | jugs belong at the water |
-| candelabra 10 | group to (4.5, 21.62) | light at the altar |
-| candles 11 | group to (1.5, 20.62) | candles in front of the altar |
+| candelabra 10 | group to (3.5, 20.62) | light at the altar |
+| candles 11 | group to (2.5, 19.62) | candles in front of the altar |
 | pew broken 12 | group to (-29.5, -20.38) | one broken bench alone; now the fourth bench of the porch |
 
 **1e Weight crossing.** Gear house: the weight is lifted here. Landmark: gear wall and the hanging weight.
 
 | Object | Verdict | Why |
 |---|---|---|
-| winch | add at (3.5, -8.38) | somebody has to lift the weight |
+| winch | add at (2.5, -8.38) | somebody has to lift the weight |
 
 **1f Store room.** Store room: wine, food and paper. Landmark: great cask.
 
 | Object | Verdict | Why |
 |---|---|---|
-| barrel 39 | group to (10.5, -19.38) | barrels together under the cask |
-| crate 38 | group to (10.5, -21.38) | stood in the doorway; now in the stack |
+| barrel 39 | group to (10.5, -20.38) | barrels together under the cask |
+| crate 38 | group to (10.5, -22.38) | stood in the doorway; now in the stack |
 | scroll crate 44 | remove | scrolls in a wine cellar |
 | candles 45 | remove | open candles on the floor of a wooden store |
 
@@ -115,7 +125,7 @@ They also named faults that were left in the new version. Those named by both ar
 | grave 32 | keep | grave of the ringer |
 | bell frame 34 | keep | his bell |
 | candles 36 | keep | candles for him |
-| pillar 35 | keep | ruin in the corner with its rubble |
+| pillar 35 | move to (32.5, -17.38) | ruin with its rubble; one step away from the fire |
 
 **1h Skull stair.** Tomb entrance: the dead were laid out before going down. Landmark: skull gate.
 
@@ -281,8 +291,7 @@ They also named faults that were left in the new version. Those named by both ar
 ## To remember when the scene changes
 
 - Every object blocks walking, also candles. Each move changes the floor map (`rows` in `Config`), so each floor is a changed rule for online play. In a simple check every new place is free and players and enemies still reach everything. The game itself has not been tested with it.
-- **The warm spot under a fire is painted into `Ground.png`.** A fire that moves leaves it behind. Move the spot in `ground.py` too, then run `PlaceLight.cs`. Never let the new spot get red.
-- An object that is removed leaves an empty place in the lists of its `RoomView`; clear it.
+- **The warm spot under a fire is painted into `Ground.png`.** A fire that moves leaves it behind. `glow.py` takes it away and paints it at the new place, orange and never red. The steps are in `tools/rooms/objects/README.md`.
 - Broken pillar 4 in the Glass gallery stops arrows. Without it the west side has no cover: look at the archers there.
 - The chest is one thing with `chest` in `Config`. None of them moves.
 - Floor signs for SIGNS, middle and free space around them: Moon (-7.5, -13) in Scribe's fork; Bell (24.6, -9.5) in Bell hall; Sun (-31.5, -10.5) in the Relic room; Anchor (-40.5, -7) on the works landing. Nothing in this plan stands on them.

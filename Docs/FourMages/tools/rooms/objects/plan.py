@@ -7,22 +7,22 @@ P={
  },[]),
 '1b_scribes_fork':("Cloister crossing: the ways split here",'Moon sign in the floor',{
  19:(K,0,'pair beside the passage'),20:(K,0,'pair beside the passage'),31:(K,0,'sign post where ways split'),42:(K,0,'broken pillar with its rubble, in a corner'),
- 22:(G,(-10.5,-3.38),'lit alone in a corner; now an offering at the angel'),43:(G,(.5,-17.38),'lit nothing; now beside the grave slabs'),
- 23:(G,(9.5,-19.38),'barrel in a cloister; goes to the store room'),33:(G,(8.5,-20.38),'crate in a cloister; goes to the store room')},[]),
+ 22:(G,(-11.5,-4.38),'lit alone in a corner; now an offering at the angel'),43:(G,(.5,-19.38),'lit nothing; now beside the grave slabs'),
+ 23:(G,(9.5,-20.38),'barrel in a cloister; goes to the store room'),33:(G,(8.5,-21.38),'crate in a cloister; goes to the store room')},[]),
 '1c_scriptorium':('Writing room: monks copied books in daylight','Book wall',{
  18:(M,(-31.5,3.62),'on the middle line of the book wall'),17:(G,(-26.5,1.62),'a writer needs the window light'),21:(G,(-28.5,2.62),'light beside the desk for the evening'),
- 16:(M,(-35.5,2.62),'looks like a treasure in the middle; now against the wall'),15:(G,(-33.5,1.62),'scrolls stand with the travel chest')},[]),
+ 16:(M,(-35.5,2.62),'looks like a treasure in the middle; now against the wall'),15:(G,(-32.5,1.62),'scrolls stand with the travel chest')},[]),
 '1d_glass_gallery':('Church gallery: the rose window shines on the water','Rose window and its pool',{
- 1:(K,0,'carries the wall'),2:(K,0,'carries the wall'),3:(G,(2.5,21.62),'altar hid in a corner; now beside the rose window'),5:(K,0,'treasure, seen from far'),
+ 1:(K,0,'carries the wall'),2:(K,0,'carries the wall'),3:(G,(1.5,20.62),'altar hid in a corner; now beside the rose window'),5:(K,0,'treasure, seen from far'),
  4:(X,0,'broken pillar in the window light, no ruin around it'),9:(G,(7.5,14.62),'jugs belong at the water'),
- 10:(G,(4.5,21.62),'light at the altar'),11:(G,(1.5,20.62),'candles in front of the altar'),
+ 10:(G,(3.5,20.62),'light at the altar'),11:(G,(2.5,19.62),'candles in front of the altar'),
  12:(G,(-29.5,-20.38),'one broken bench alone; now the fourth bench of the porch')},[]),
 '1e_weight_crossing':('Gear house: the weight is lifted here','Gear wall and the hanging weight',{},
- [('winch',(3.5,-8.38),'somebody has to lift the weight')]),
+ [('winch',(2.5,-8.38),'somebody has to lift the weight')]),
 '1f_store_room':('Store room: wine, food and paper','Great cask',{
- 39:(G,(10.5,-19.38),'barrels together under the cask'),38:(G,(10.5,-21.38),'stood in the doorway; now in the stack'),44:(X,0,'scrolls in a wine cellar'),45:(X,0,'open candles on the floor of a wooden store')},[]),
+ 39:(G,(10.5,-20.38),'barrels together under the cask'),38:(G,(10.5,-22.38),'stood in the doorway; now in the stack'),44:(X,0,'scrolls in a wine cellar'),45:(X,0,'open candles on the floor of a wooden store')},[]),
 '1g_bell_hall':('Hall of the bell ringer','Bell sign in the floor',{
- 24:(K,0,'one of the two fires of the hall'),28:(M,(33.5,-13.38),'stood in the mouth of the side stairs'),32:(K,0,'grave of the ringer'),34:(K,0,'his bell'),36:(K,0,'candles for him'),35:(K,0,'ruin in the corner with its rubble')},[]),
+ 24:(K,0,'one of the two fires of the hall'),28:(M,(33.5,-13.38),'stood in the mouth of the side stairs'),32:(K,0,'grave of the ringer'),34:(K,0,'his bell'),36:(K,0,'candles for him'),35:(M,(32.5,-17.38),'ruin with its rubble; one step away from the fire')},[]),
 '1h_skull_stair':('Tomb entrance: the dead were laid out before going down','Skull gate',{
  6:(K,0,'pair at the gate'),7:(K,0,'pair at the gate'),8:(G,(25.5,14.62),'between coffin and niche'),13:(G,(26.5,11.62),'lay loose; now under the niche with the coffins'),14:(G,(37.5,14.62),'ashes under the niche with bones')},[]),
 '2a_ossuary_landing':('Organ chapel: songs for the dead','Organ with the stairs',{
