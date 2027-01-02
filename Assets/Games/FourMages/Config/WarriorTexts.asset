@@ -24,6 +24,7 @@ MonoBehaviour:
   - Hard {0}
   - Pull + {0}
   charged: '{0} in your weapon: {1} hits'
+  chargedOnce: '{0} in your weapon: 1 hit'
   elements:
   - Fire
   - Water

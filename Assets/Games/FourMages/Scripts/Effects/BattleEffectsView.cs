@@ -162,7 +162,7 @@ namespace ConceptGames.FourMages
             float countShare = share * effects.LandingShare * Mathf.Clamp(burst.Radius, 1f, LargestCountSize) * bossShare;
             foreach (ParticlePuff puff in element.Landing)
             {
-                particles.Emit(puff, burst.To, burst.Radius * 0.5f, countShare);
+                particles.Emit(puff, burst.To, burst.Radius * 0.35f, countShare);
             }
             Flash(element.Flash, burst.To, burst.Radius, share * bossShare);
         }

@@ -13,7 +13,8 @@ namespace ConceptGames.FourMages
         [SerializeField] private SpriteRenderer picture;
         [SerializeField] private Light2D glow;
 
-        public void Show(in SpellZone zone, LookConfig look, EffectsConfig effects)
+        /// <param name="strength">1 is plain, less is fainter.</param>
+        public void Show(in SpellZone zone, LookConfig look, EffectsConfig effects, float strength)
         {
             picture.enabled = zone.IsActive;
             if (!zone.IsActive)
@@ -22,7 +23,7 @@ namespace ConceptGames.FourMages
                 return;
             }
             transform.localPosition = zone.Position;
-            float left = Mathf.Clamp01(zone.RemainingSeconds / FadeSeconds);
+            float left = Mathf.Clamp01(zone.RemainingSeconds / FadeSeconds) * strength;
             if (zone.Kind >= ZoneKind.StoneRing)
             {
                 ShowCircle(zone, look, left);

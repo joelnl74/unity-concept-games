@@ -14,6 +14,8 @@ namespace ConceptGames.FourMages
         private string[] firsts = { "Wide {0}", "Guard + {0}", "Hard {0}", "Pull + {0}" };
         [SerializeField, Tooltip("Magic in the weapon. {0} is the element, {1} the number of hits.")]
         private string charged = "{0} in your weapon: {1} hits";
+        [SerializeField, Tooltip("{0} is the element. For the last hit.")]
+        private string chargedOnce = "{0} in your weapon: 1 hit";
         [SerializeField, Tooltip("Fire, water, storm, earth.")]
         private string[] elements = { "Fire", "Water", "Storm", "Earth" };
         [SerializeField, Tooltip("The name for the light of a paladin.")]
@@ -43,9 +45,11 @@ namespace ConceptGames.FourMages
             return !first.HasValue ? plain : string.Format(first == weapon ? heavy : firsts[(int)first.Value], plain.ToLowerInvariant());
         }
 
-        public string ChargeOf(Element element, int hits) => string.Format(charged, elements[(int)element], hits);
+        public string ChargeOf(Element element, int hits) => Charged(elements[(int)element], hits);
 
-        public string LightOf(int hits) => string.Format(charged, light, hits);
+        public string LightOf(int hits) => Charged(light, hits);
+
+        private string Charged(string magic, int hits) => hits == 1 ? string.Format(chargedOnce, magic) : string.Format(charged, magic, hits);
 
         public string ChangeOf(bool isWarrior, bool isPad) => string.Format(isWarrior ? becomeMage : becomeWarrior, isPad ? classButton : classKey);
     }

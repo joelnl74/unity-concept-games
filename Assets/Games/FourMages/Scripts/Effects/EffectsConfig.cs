@@ -15,7 +15,7 @@ namespace ConceptGames.FourMages
         [SerializeField, Range(0f, 1f), Tooltip("Share of the sparks of a hit on the boss, so that you still see what it is about to do.")]
         private float overBossShare = 0.4f;
         [SerializeField, Range(0f, 1f), Tooltip("Share of the sparks of every landing. Fewer keep the fight readable.")]
-        private float landingShare = 0.55f;
+        private float landingShare = 0.3f;
         [SerializeField] private ParticlePuff comboBurst;
         [SerializeField, Min(0.1f), Tooltip("Sparkles on the line from both mages, per metre.")]
         private float comboSparklesPerMetre = 3f;

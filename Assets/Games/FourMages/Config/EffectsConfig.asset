@@ -127,6 +127,8 @@ MonoBehaviour:
     perSecond: 0.1
     lightColour: {r: 0.78431374, g: 0.6901961, b: 0.4392157, a: 1}
     lightStrength: 0.25
+  overBossShare: 0.4
+  landingShare: 0.3
   comboBurst:
     kind: 7
     count: 3

@@ -18,6 +18,10 @@ namespace ConceptGames.FourMages
         private const float CoreWidth = 0.0625f;
         /// <summary>A picture is a little larger than what it hits, and a figure stands up into it, metres.</summary>
         private const float CoverMargin = 1f;
+
+        /// <summary>Dust and sparks stay longer than the picture.</summary>
+        private const float DustSeconds = 0.8f;
+        private const float UnderWarning = 0.5f;
         private const float ComboWidth = 0.125f;
         private const float TrailPiece = 0.3f;
         private const float TrailStart = 0.8f;
@@ -44,6 +48,7 @@ namespace ConceptGames.FourMages
         private FadingRing ringPrefab;
         [SerializeField] private ZoneView zonePrefab;
         [SerializeField] private EffectsConfig effects;
+        [SerializeField] private FloorMask floorMask;
 
         private struct Cover
         {
@@ -97,6 +102,7 @@ namespace ConceptGames.FourMages
 
         public void Show(float blend, float deltaSeconds)
         {
+            floorMask.Show(battle.Arena.Grid);
             for (int i = 0; i < flights.Length; i++)
             {
                 SpellFlight flight = battle.Flights[i];
@@ -109,7 +115,7 @@ namespace ConceptGames.FourMages
             }
             for (int i = 0; i < zones.Length; i++)
             {
-                zones[i].Show(battle.Zones[i], look, effects);
+                zones[i].Show(battle.Zones[i], look, effects, IsWarnedOf(battle.Zones[i]) ? UnderWarning : 1f);
             }
             impacts.Tick(deltaSeconds);
             falls.Tick(deltaSeconds);
@@ -178,9 +184,29 @@ namespace ConceptGames.FourMages
             return spell == SpellKind.Meteor || spell == SpellKind.EarthSmall || spell == SpellKind.EarthBig || spell == SpellKind.Earthquake;
         }
 
-        /// <summary>A large picture lies over this place.</summary>
+        /// <summary>A red area lies over it. The spell of a friend must not hide that.</summary>
+        private bool IsWarnedOf(in SpellZone zone)
+        {
+            foreach (Threat threat in battle.Threats)
+            {
+                if (zone.IsActive && threat.IsActive && !threat.IsHarmless && threat.Covers(zone.Position, zone.Radius))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>A large picture or its dust lies over this place.</summary>
         public bool Covers(Vector2 place)
         {
+            foreach (SpellZone zone in battle.Zones)
+            {
+                if (zone.IsActive && (zone.Position - place).magnitude < zone.Radius + CoverMargin)
+                {
+                    return true;
+                }
+            }
             foreach (Cover cover in covers)
             {
                 if (cover.Until > Time.time && (cover.Place - place).magnitude < cover.Radius + CoverMargin)
@@ -193,7 +219,7 @@ namespace ConceptGames.FourMages
 
         private void Remember(Vector2 place, float radius)
         {
-            covers[nextCover] = new Cover { Place = place, Radius = radius, Until = Time.time + look.ImpactSeconds };
+            covers[nextCover] = new Cover { Place = place, Radius = radius, Until = Time.time + look.ImpactSeconds + DustSeconds };
             nextCover = (nextCover + 1) % covers.Length;
         }
 

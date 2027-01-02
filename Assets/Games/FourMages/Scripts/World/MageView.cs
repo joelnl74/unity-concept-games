@@ -8,7 +8,7 @@ namespace ConceptGames.FourMages
         private const float HiddenStrength = 0.6f;
         private const float BeaconFramesPerSecond = 6f;
         private const float PlateBorder = 0.25f;
-        private const int ForwardOrders = 20;
+        private const int ForwardOrders = 24;
         private const float WeaponRuneScale = 0.67f;
 
         [SerializeField, Tooltip("Turns on its side when the mage falls.")]
@@ -68,8 +68,9 @@ namespace ConceptGames.FourMages
 
         /// <param name="blend">How far between the last two steps of the fight, 0 to 1.</param>
         /// <param name="isBehindBoss">Only its line shows.</param>
+        /// <param name="showsRunes">Off while the box would lie over somebody else.</param>
         /// <param name="isInEffect">A large effect lies over it: then it stands in front of that.</param>
-        public void Show(Mage mage, float blend, bool isBehindBoss, bool isInEffect)
+        public void Show(Mage mage, float blend, bool isBehindBoss, bool isInEffect, bool showsRunes)
         {
             BringForward(isInEffect && !isBehindBoss);
             transform.localPosition = Vector2.Lerp(mage.PreviousPosition, mage.Position, blend);
@@ -84,7 +85,7 @@ namespace ConceptGames.FourMages
             wandLight.localPosition = WandTip.PlaceOf(mage);
             wandLight.gameObject.SetActive(!mage.IsDown && (mage.Warrior == null || mage.Warrior.IsCharged));
             ring.enabled = !mage.IsDown;
-            ShowRunes(mage);
+            ShowRunes(mage, showsRunes ? mage.RuneCount : 0);
             ShowFallen(mage);
         }
 
@@ -117,14 +118,14 @@ namespace ConceptGames.FourMages
                 : sheet.Pick(toAim, isWalking, Time.time + walkOffset);
         }
 
-        private void ShowRunes(Mage mage)
+        private void ShowRunes(Mage mage, int count)
         {
             float spacing = isOwn ? runeSpacing : friendRuneSpacing;
-            runePlate.enabled = mage.RuneCount > 0;
+            runePlate.enabled = count > 0;
             runePlate.size = new Vector2(mage.RuneCount * spacing + PlateBorder, spacing + PlateBorder);
             for (int i = 0; i < runes.Length; i++)
             {
-                bool isTyped = i < mage.RuneCount;
+                bool isTyped = i < count;
                 runes[i].enabled = isTyped;
                 if (isTyped)
                 {

@@ -19,7 +19,11 @@ namespace ConceptGames.FourMages
         [SerializeField] private LevelView level;
         [SerializeField] private TeamUpView teamUp;
 
+        private const float BoxHeight = 2.3f;
+        private static readonly Vector2 BoxReach = new Vector2(1f, 1.3f);
+
         private Battle battle;
+        private int ownSlot;
         private float markSeconds;
         private EnemyView[] enemies;
         private readonly int[] generations = new int[EnemyCrowd.Capacity];
@@ -27,8 +31,9 @@ namespace ConceptGames.FourMages
 
         public LookConfig Look => look;
 
-        public void Init(Battle shownBattle, int ownSlot, float markLifeSeconds)
+        public void Init(Battle shownBattle, int slot, float markLifeSeconds)
         {
+            ownSlot = slot;
             battle = shownBattle;
             markSeconds = markLifeSeconds;
             for (int i = 0; i < mages.Length; i++)
@@ -71,7 +76,7 @@ namespace ConceptGames.FourMages
             lighting.Show(deltaSeconds);
             for (int i = 0; i < mages.Length; i++)
             {
-                mages[i].Show(battle.Mages[i], blend, IsBehindBoss(battle.Mages[i].Position), spells.Covers(battle.Mages[i].Position));
+                mages[i].Show(battle.Mages[i], blend, IsBehindBoss(battle.Mages[i].Position), spells.Covers(battle.Mages[i].Position), i == ownSlot || !IsBoxOverSomebody(i));
                 lighting.AddFigure(mages[i].Body);
             }
             PickMarks(aim.Show());
@@ -100,6 +105,21 @@ namespace ConceptGames.FourMages
             lighting.EndFigures();
             spells.Show(blend, deltaSeconds);
             effects.Show(deltaSeconds);
+        }
+
+        /// <summary>The typed elements of this friend would hide another one who stands behind.</summary>
+        private bool IsBoxOverSomebody(int slot)
+        {
+            Vector2 box = battle.Mages[slot].Position + Vector2.up * BoxHeight;
+            foreach (Mage other in battle.Mages)
+            {
+                Vector2 away = other.Position + Vector2.up - box;
+                if (other.Slot != slot && Mathf.Abs(away.x) < BoxReach.x && Mathf.Abs(away.y) < BoxReach.y)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private bool IsBehindBoss(Vector2 place)
