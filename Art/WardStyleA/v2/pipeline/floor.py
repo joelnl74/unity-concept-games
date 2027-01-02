@@ -357,43 +357,30 @@ def portal(cx, by, w, h):
     return True
 def lit(u, v, col, f):
     if body.get((u//T, v//T)) in ('stone', 'tiles') and v % 16 and u % 16: c = ground.getpixel((u, v)); ground.putpixel((u, v), tuple(int(a+(b-a)*f) for a, b in zip(c, col))+(255,))
-def sheen(cx, y0, half, length, col, k):
-    """light on worn, damp stones below its source: a faint narrow core and broken glints over it, brightest on the upper edge of each slab, gone at the joints"""
-    q = random.Random(cx*31+y0); v = y0
-    for j in range(y0, y0+length):
-        t = (j-y0)/length
-        if (cx//T, j//T) not in body: break  # a wall in front ends it
-        w = half*(.5-.3*t)+q.choice((-1, 0, 0, 1))
-        for u in range(int(cx-w), int(cx+w)+1): lit(u, j, col, k*.34*(1-t))
-    while v < y0+length and (cx//T, v//T) in body:
-        t = (v-y0)/length; reach = half*(1.05-.55*t); f = k*(1-t)**1.1*(1.35 if v % 16 < 4 else 1)
-        for _ in range(q.choice((2, 2, 3, 3))):
-            u0 = int(cx+q.triangular(-1, 1)*reach); n = q.randrange(2, 8); g_ = min(.62, f*q.choice((.45, .6, .8, 1.1)))
-            for j in range(v, min(v+q.choice((1, 1, 2, 3)), y0+length)):
-                for u in range(u0-n//2, u0+n//2+1):
-                    if abs(u-cx) <= half: lit(u, j, col, g_)
-        v += q.choice((1, 1, 2, 3))
-def lancets():
-    """moonlight through high windows that stand outside the picture: two pointed lights with bars, slanted over the floor of large empty places"""
-    busy = [(x, y) for k, x, y in L['props']]+[(x+a, y+b) for x, y in L.get('roses', ()) for a in (-2, 0, 2) for b in (-2, 0, 2)]+[(x+a, y+b) for x, y, r in L.get('seals', ()) for a in (-4, 0, 4) for b in (-4, 0, 4)]+[(x+a, y+1) for x, y in L.get('graves', ()) for a in (0, 1)]; spots = []; C_ = (112, 142, 226)
-    for (x, y) in sorted(body, key=lambda c: random.Random(c[0]*97+c[1]*389).random()):
-        if all(body.get((x+a, y+b)) == 'stone' for a in range(0, 5) for b in range(0, 6)) and all(not (-1 < u-x < 5 and -1 < w-y < 6) for u, w in busy) and all(abs(u-x)+abs(w-y) > 14 for u, w in spots): spots.append((x, y))
-    for n, (x, y) in enumerate(spots[:9]):
-        light_ = lambda i, j: lit(x*T+i+j//4, y*T+6+j, C_, .3 if j < 30 else .23 if j < 54 else .16)
-        if n % 3 == 1:  # a round window, pulled long by the low moon
-            for j in range(70):
-                for i in range(-25, 26):
-                    r = math.hypot(i/25, (j-35)/35); t = math.degrees(math.atan2((j-35)/35, i/25)) % 60
-                    if r < 1 and not .9 < r < .95 and not r < .2 and not .2 < r < .9 and (r < .28 or not (t < 5 or t > 55)) or r < .16 or .28 < r < .88 and 5 < t < 55: light_(32+i, j)
-            continue
-        for mid, half, rise, drop in ((18, 11, 15, 0), (47, 11, 15, 0)) if n % 3 == 0 else ((12, 6, 9, 12), (32, 8, 12, 0), (52, 6, 9, 12)):  # two lancets, or three narrow ones
-            for j in range(drop, 74-drop//2):
-                v = j-drop; top_ = half if v > rise else half*math.sqrt(max(0, 1-((rise-v)/rise)**1.6))
-                for i in range(-half, half+1):
-                    if abs(i) > top_: continue
-                    bar = half > 8 and abs(i) < 1 or j in (17, 18, 35, 36, 53, 54) or abs(abs(i)-top_) < 1.2 and v <= rise or half > 8 and v < 17 and abs(math.hypot(i, v-10)-4) < .8
-                    if not bar: light_(mid+i, j)
-    return spots[:9]
+def catch(cx, cy, reach, col, k):
+    """firelight on dry slabs: rings that fade from the fire outwards, strongest on the slab edges that face it. Nothing mirrors: the stones are not wet"""
+    for v in range(int(cy-reach*.3), int(cy+reach*.8)+1):
+        for u in range(int(cx-reach), int(cx+reach)+1):
+            e = math.hypot((u-cx)/reach, (v-cy)/(reach*.8))
+            if e >= 1: continue
+            f = math.floor((1-e)**1.5*6+BAYER[v % 4*4+u % 4]/16)/6*k; x, y = u % 16, v % 16
+            if y == 1 and v > cy or x == 1 and u > cx+6 or x == 15 and u < cx-6: f = min(.5, f*1.9+.05*(1-e))
+            if f > 0: lit(u, v, col, f)
+SLANT = .3  # the moon stands in the same place for the whole abbey: every window throws its light a little to the right
+def throw(cx, y0, half, rise, length, slant, k, panes, col=(112, 142, 226)):
+    """the light of an opening on the floor in front of it: its own shape, the sill at the wall and the pointed top farthest away, paler the farther it falls. Returns the middle of the patch, or None"""
+    hit = []
+    for j in range(length):
+        left_ = length-1-j; top_ = half if left_ > rise else half*(1-((rise-left_)/rise)**1.8)**.7; f = k*(1-.6*j/length); f = math.floor(f*20+.5)/20; sh_ = int(j*slant)
+        for i in range(-half, half+1):
+            if abs(i) > top_: continue
+            u, v = cx+i+sh_, y0+j
+            if body.get((u//T, v//T)) not in ('stone', 'tiles', 'rug'): continue
+            q_ = .2 if panes and (abs(i) == half//3+1 or j % 15 == 14) else 1  # lead and bars keep most of the light back
+            if panes and left_ < rise*1.1 and abs(math.hypot(i, left_-rise*.62)-4.2) < .6: q_ = .3
+            if v % 16 == 0 or u % 16 == 0: q_ *= .5
+            o = ground.getpixel((u, v)); ground.putpixel((u, v), tuple(int(x_+(w_-x_)*f*q_) for x_, w_ in zip(o, col))+(255,)); hit.append((u, v))
+    return (sum(u for u, v in hit)//len(hit), sum(v for u, v in hit)//len(hit)) if hit else None
 def litter():
     """what gathers along the walls and never in the middle of a room: small stones, dry petals, moss in the joints"""
     for (x, y), t in sorted(body.items()):
@@ -407,7 +394,7 @@ def litter():
                 w = q.randrange(1, 4); d.rectangle((u-1, v, u+w, v+2), fill='#15111f'); d.rectangle((u, v, u+w-1, v+1), fill=S.RAMP[4]); d.line((u, v, u+w-1, v), fill=S.RAMP[6])
             elif kind == 'petals': d.line((u, v, u+1, v), fill=q.choice(('#54283c', '#6a3346', '#472338'))); d.point((u+1, v+1), fill='#1d1526')
             else: d.line((u, v, u+q.randrange(1, 4), v), fill=q.choice(('#26332c', '#31422f', '#1f2a29'))); d.point((u, v-1), fill='#3c4f35')
-litter(); MOON = lancets(); print('moonlight', MOON)
+litter()
 LONG = {}; props = []; light = Image.new('RGBA', ground.size); LIGHTS = []
 def glow(x, y, r, c, top=62):
     global light
@@ -418,7 +405,6 @@ def glow(x, y, r, c, top=62):
             e = math.hypot((a-r)/r, (b-r)/(r*.8))
             if e < 1: p[a, b] = c+(int(round(top*(1-e)**1.6/3)*3),)
     light.alpha_composite(g, (max(0, x-r), max(0, y-r)), (max(0, r-x), max(0, r-y)))
-for x, y in MOON: glow(x*T+40, y*T+44, 72, (104, 134, 232), 54)  # the moonlight also lights the floor around it and whoever stands there
 for k, x, y in sorted(L['props'], key=lambda p: p[2]):
     m = meta[k]; w, h = m['width'], m['height']; cx = x*T+8; by = y*T+14; solidc = []
     wallp = k in WALL or k.startswith(('iron_', 'oak_', 'seal_', 'stair_')) and not k.endswith('_side') or k in ('bookcase', 'burial_bay', 'ossuary')
@@ -444,26 +430,18 @@ for k, x, y in sorted(L['props'], key=lambda p: p[2]):
     props.append(e)
     if k == 'banner': continue  # waves in the game, see animated
     if e['layer'] == 'ground': ground.alpha_composite(im, (e['x'], e['y']))
-    if k in ('window', 'seal_shut', 'stair_light'):
-        y0 = by
-        while y0 < by+60 and (x, y0//T) not in body: y0 += 1
-        q = random.Random(x+y); col = ((112, 140, 255) if k != 'sconce' else (255, 160, 80)); n = 9 if k != 'sconce' else 5
-        for i in range(-n, n+1, 2):
-            v = y0+3+q.randrange(0, 6); stop = y0+46-abs(i)*2
-            while v < stop:
-                l_ = q.randrange(3, 9)
-                for j in range(v, min(v+l_, stop)):
-                    for u in (cx+i, cx+i+1):
-                        if body.get((u//T, j//T)) == 'stone':
-                            f = .2 if j-y0 < 13 else .14 if j-y0 < 23 else .08; f *= (j % 16 > 1); c = ground.getpixel((u, j)); ground.putpixel((u, j), tuple(int(g_+(w_-g_)*f) for g_, w_ in zip(c, col))+(255,))
-                v += l_+q.randrange(1, 4)
-    if k in ('window', 'seal_shut', 'stair_light'): sheen(cx, y0+2, 13, 82, (122, 158, 255), .42)
-    if k in ('brazier', 'candelabra', 'waypost', 'bell_frame', 'sconce', 'candles'):
-        v0 = by+1
-        while k == 'sconce' and v0 < by+60 and (cx//T, v0//T) not in body: v0 += 1
-        half, n = dict(brazier=(12, 54), sconce=(8, 38), candles=(6, 20)).get(k, (8, 30)); sheen(cx, v0, half, n, (255, 158, 78), .44 if k == 'brazier' else .36)
+    floor0 = by  # first row of floor in front of a thing on the wall
+    while floor0 < by+60 and (cx//T, floor0//T) not in body: floor0 += 1
+    if k == 'window':
+        at = throw(cx, floor0+5, 12, 20, 66, SLANT, .42, True)
+        if at: glow(*at, 50, (104, 134, 232), 50)  # also lights whoever stands in it
+    if k == 'stair_light':  # the way out: daylight falls down the stairs straight into the hall
+        at = throw(cx, floor0+2, 15, 24, 74, 0, .4, False, (136, 160, 232))
+        if at: glow(*at, 64, (122, 150, 236), 54)
+    if k == 'seal_shut': glow(cx, by-h//2+6, 30, (70, 170, 190), 40)  # only the stone in the seal glows
+    fire = dict(brazier=(50, .3), candelabra=(34, .26), waypost=(32, .24), bell_frame=(30, .2), sconce=(36, .26), candles=(24, .24)).get(k)
+    if fire: catch(cx, floor0+2 if k == 'sconce' else by-2, fire[0], (255, 150, 74), fire[1])
     if k in ('sconce', 'brazier', 'candles', 'candelabra', 'waypost', 'bell_frame'): glow(cx, by-12, (84 if k == 'brazier' else 52), (255, 150, 60), 78 if k == 'brazier' else 62)
-    if k in ('window', 'seal_shut'): glow(cx, by+14, 46, (98, 123, 255))
 os.makedirs(OUT, exist_ok=True); ground.convert('RGB').save(f'{OUT}/Ground.png')
 # light falls on floor and walls only, not into the void
 m = Image.new('L', ground.size, 0); q = ImageDraw.Draw(m)

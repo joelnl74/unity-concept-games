@@ -32,3 +32,8 @@ Changed from the package's North Walk: wider rooms and passages (at least 5 m), 
 ## Floors and side gates
 - `pipeline/floorlife.py` puts rose medallions, grave slabs, worn ways, broken slabs and moss into `Ground.png`. Medallions and graves are placed by `roses` and `graves` in each layout. All of it is flat: nothing blocks.
 - `pipeline/gates.py` draws the side gates of the first four rooms: closed masonry and stairs into the dark. The openings keep their place and size.
+
+## Light on the floor
+- Every patch of cool light belongs to an opening you can see: `throw()` in `floor.py` draws the shape of a `window` on the floor in front of it, sill at the wall, pointed top farthest away, always slanted the same way because the moon stands still. The stairs to daylight (`stair_light`) throw a straight one.
+- No moonlight from windows outside the picture any more (Joeru, 2027-01-02: it looked randomly placed). A passage or room that needs cool light gets a window in its wall. `floorcheck.py` counts a cool light without an opening as a fault.
+- Fire lights dry slabs in rings (`catch()`), strongest on the edges that face it. No mirror streaks: the floor is not wet.

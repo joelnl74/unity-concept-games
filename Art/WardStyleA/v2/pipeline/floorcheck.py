@@ -40,5 +40,11 @@ for e in j['encounters']:
             d = np.hypot(p[0]-ent[e['id']][0], p[1]-ent[e['id']][1]); c = A[ix(p)]; w = dist(A >= .38, p); ok = near(w, ent[e['id']]) >= 0
             if d < 10 or c < .7 or not ok: bad += 1; print('  ', k, p, 'from entry %.1f clear %.2f reaches %s' % (d, c, ok))
 im = Image.open(f'{o}/Ground.png').convert('RGB'); a = np.asarray(im).astype(float); L = a@[.299, .587, .114]; big = np.kron(g[::-1], np.ones((8, 8), bool)); print('floor brightness median %.0f, 5-95%% %.0f-%.0f' % (np.median(L[big]), *np.percentile(L[big], (5, 95))))
+# every cool light needs an opening it comes from: a window, the stairs to daylight or the stone in a seal, straight behind it
+src = [(p['foot'], p['name']) for p in j['props'] if p['name'] in ('window', 'stair_light', 'seal_shut')]; loose = 0
+for l in j['lights']:
+    c = l['colour']; cool = int(c[5:7], 16) > int(c[1:3], 16)
+    if cool and not any(-1 < l['at'][0]-f[0] < 2.5 and -3 < f[1]-l['at'][1] < 6 for f, _ in src): loose += 1; print('light without a window', l['at'])
+bad += loose; print('cool lights', sum(int(l['colour'][5:7], 16) > int(l['colour'][1:3], 16) for l in j['lights']), 'without a source', loose)
 red = (a[..., 0] > 150) & (a[..., 0] > 2.2*a[..., 1]) & (a[..., 0] > 2.2*a[..., 2]); print('red pixels', int(red.sum())); print('FAULTS', bad)
 ys, xs = np.where(red); print('red at', sorted({(int(x/16), H-1-int(y/16)) for x, y in zip(xs, ys)}))
