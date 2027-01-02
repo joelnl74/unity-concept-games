@@ -34,3 +34,8 @@ Made by `pipeline/burst.py`, `pipeline/party.py`, and `pipeline/spikes.py`.
 | `Particles.png` | as before | new are the rows for fire (0, sparks with a short tail), dust (5) and steam (6, see-through curls) |
 
 Both come from `pipeline/debris.py`.
+
+| File | Size | Use |
+|---|---|---|
+| `ImpactMeteorBig.png` | 8 frames of 240 x 168 | the blow of the meteor, flat on the floor under the figures, ends as a black crater |
+| `ZoneSteam1` to `3.png` | 4 frames of 96, 144, 192 | replaces the old ones: torn streaks that circle over the floor, open in the middle |

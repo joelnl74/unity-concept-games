@@ -33,7 +33,8 @@ def whirl(w, h, seed):
         crest = np.abs(arm-.5)*2; z = .5-.5*crest+.18*(fine > .8)+.22*(n(np.cos(a)*3+20, np.sin(a)*3+20+s*6+f*.4)-.5); z -= .35*np.clip((.3-s)/.3, 0, 1)
         idx = np.clip((z*7.2).astype(int), 0, 4); idx[(crest < .07) & (s > .2) & (n(np.cos(a)*4+9, np.sin(a)*4+9+s*5+f) > .42)] = 5
         keep = s < .99-.52*crest**1.15-.05*n(np.cos(a)*5+10, np.sin(a)*5+10+f*.5)
-        keep &= ~((t > .6) & (n(u*7+f, v*9+5)*1.0 < (t-.6)*1.7)); im = np.zeros((h, w, 4))
+        keep &= crest < 1-max(0, t-.5)*1.5  # at the end the arms get thin, they never tear into pieces
+        im = np.zeros((h, w, 4))
         for i, c in enumerate(BLUE): im[(idx == i) & keep] = (*rgb(c), (120, 175, 225, 255, 255, 255)[i])
         eye = s < .1; im[eye] = (*rgb('0a0818'), 255); im[(s >= .1) & (s < .135) & keep] = (*rgb('b98aff'), 255)
         p = Image.fromarray(im.astype('uint8'), 'RGBA'); d = ImageDraw.Draw(p)
@@ -46,6 +47,17 @@ def whirl(w, h, seed):
                 d.line(pts, fill=(112, 62, 190, 255), width=3); d.line(pts, fill=(236, 214, 255, 255), width=1)
         out.append(p)
     return out
+def steamzone(n, seed):
+    """the steam that stays: torn streaks that circle low over the floor, with clear gaps between them. 4 frames that loop"""
+    x, y, u, v, r, a = space(n, n, .98); n1, n2, n3 = field(seed), field(seed+1), field(seed+2); out = []; k = n/96
+    for f in range(4):
+        w = math.tau*f/4; bend = (n2(u*3+9, v*4+9)-.5)*1.4; q = a+bend+r*2.1+.09*math.sin(w); c, s = np.cos(q), np.sin(q); ac = 5*k**.5
+        m = n1(c*1.6+30+.12*math.cos(w), s*1.6+30+r*ac)*.62+n2(c*3+r*ac*2+40, s*3+40+.12*math.sin(w))*.38; m = np.clip((m-.5)*2.5+.5, 0, 1)
+        z = m*(1.02-.3*np.exp(-(r/.3)**2))-np.clip((r-.72-.16*(n3(np.cos(a)*3+20, np.sin(a)*3+20)-.5))/.24, 0, 1)*.75; im = np.zeros((n, n, 4))
+        for lim, col, al in ((.3, '3a4462', 50), (.56, '55617f', 120), (.72, '6a7696', 130), (.93, '93a1bf', 145)): im[(z > lim) & (r < .99)] = (*rgb(col), al)
+        out.append(Image.fromarray(im.astype('uint8'), 'RGBA'))
+    return out
 def strip(fr): o = Image.new('RGBA', (fr[0].width*len(fr), fr[0].height)); [o.paste(i, (k*i.width, 0)) for k, i in enumerate(fr)]; return o
 if __name__ == '__main__':
     O = sys.argv[1]; strip(steam(80, 72, 3, 1.5, 5)).save(O+'/ImpactSteam.png'); strip(steam(240, 168, 11, 2.6, 11)).save(O+'/ImpactSteamBig.png'); strip(whirl(240, 168, 21)).save(O+'/ImpactMaelstromBig.png')
+    for i, n in enumerate((96, 144, 192), 1): strip(steamzone(n, 80+i)).save(f'{O}/ZoneSteam{i}.png')

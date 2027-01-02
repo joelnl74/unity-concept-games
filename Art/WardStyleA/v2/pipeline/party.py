@@ -94,5 +94,22 @@ def thunder():
         if f < 6: x, y = W//2, H//2; z = (9, 11, 8, 6, 5, 3)[f]; d.ellipse((x-z*1.5, y-z, x+z*1.5, y+z), fill=(168, 132, 244, 255)); d.ellipse((x-z, y-z*.66, x+z, y+z*.66), fill=(250, 244, 255, 255))
         o.append(im)
     return o
+def meteor():
+    """the blow of the meteor, flat on the floor: white heart, a crown of flame that runs outward, a black crater with glowing cracks"""
+    n, m = field(81), field(82); q = random.Random(83); net = branches(q, 8, .62, .26); stones = [(q.uniform(.3, 1), q.uniform(0, math.tau), q.choice((3, 4, 5)), q.uniform(8, 20)) for _ in range(22)]; o = []
+    for f in range(8):
+        t = (f+1)/8; c = .98*(1-(1-t)**2.1); lick = m(CA*9+20, SA*9+20+f*.6)*.6+n(CA*4+20, SA*4+20+f*.3)*.4; out_ = c*(.72+.36*lick); w = np.maximum(.06, .5*(1-t)**.8+.05); d = (out_-R)/w; gone = max(0, t-.5)*1.7
+        idx = np.where(d < .16, 2, np.where(d < .36, 3, np.where(d < .72, 4, 5 if f < 3 else 3))); idx = np.where(m(U*8+20, V*11+20+f*.5) > .6, idx-1, idx); mask = (d > 0) & (d < 1) & (R < 1) & ~(m(U*7+60, V*9+60+f*.3) < gone*.85)
+        if f < 2: mask |= R < out_*.8; idx = np.where(R < out_*.62, 5, idx)
+        pit = (R < min(c*.8, .6)*(.8+.35*n(CA*5+40, SA*5+40))) & ~mask; im = np.zeros((H, W, 4)); im[pit] = (*rgb('140c18'), (225, 225, 225, 220, 205, 170, 120, 70)[f]); base = Image.fromarray(im.astype('uint8'), 'RGBA'); dr = ImageDraw.Draw(base)
+        if f > 1:
+            for p, k in net: line(dr, p, min(.58, c*.75), (*map(int, rgb(('e8741f', 'e8741f', 'e8741f', 'e8741f', 'b23a1a', 'b23a1a', '6e1c18', '3a1018')[f])), 255), 3-k); line(dr, p, .34 if f < 6 else 0, (*map(int, rgb('ffb845' if f < 5 else 'e8741f')), 255), 1, False)
+        base.alpha_composite(paint(idx, mask, FIRE, (150, 200, 240, 255, 255, 255))); dr = ImageDraw.Draw(base)
+        for r, a, z, h in stones:
+            g = t*1.35-.15
+            if not 0 < g < 1: continue
+            x, y = at(r*g**.6, a); y -= h*4*g*(1-g); x, y = int(x), int(y); dr.polygon([(x-z*.6, y), (x-z*.2, y-z*.7), (x+z*.5, y-z*.5), (x+z*.6, y+z*.2), (x, y+z*.5)], fill=(60, 46, 56, 255), outline=(26, 12, 34, 255)); dr.line((x-z*.2, y-z*.4, x+z*.3, y-z*.3), fill=(255, 184, 69, 255) if f < 4 else (140, 120, 120, 255))
+        o.append(base)
+    return o
 if __name__ == '__main__':
-    for name, fn in (('TidalWave', tidal), ('Firestorm', firestorm), ('Earthquake', quake), ('Geyser', geyser), ('Thunderstorm', thunder)): strip(fn()).save(f'{sys.argv[1]}/Impact{name}Big.png')
+    for name, fn in (('TidalWave', tidal), ('Firestorm', firestorm), ('Earthquake', quake), ('Geyser', geyser), ('Thunderstorm', thunder), ('Meteor', meteor)): strip(fn()).save(f'{sys.argv[1]}/Impact{name}Big.png')
