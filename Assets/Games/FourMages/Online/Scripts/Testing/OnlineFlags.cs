@@ -7,6 +7,7 @@ namespace ConceptGames.FourMages.Online
     /// -fmHost and -fmJoin connect directly, without internet. -fmRelayHost and -fmRelayJoin use the real service
     /// and pass the code through the file of -fmCodeFile. -fmStart 2 begins the run when two people are there.
     /// -fmPlay lets a pilot play, -fmSilent without sound, -fmWarrior as a warrior. -fmLag 80 makes every message 80 to 120 milliseconds late. -fmProfile b is a second player.
+    /// -fmLevel 3 plays with that level and as many talents, whatever was earned.
     /// </summary>
     internal sealed class OnlineFlags
     {
@@ -23,6 +24,7 @@ namespace ConceptGames.FourMages.Online
         public string Name => ValueOf("-fmName");
         public string Profile => ValueOf("-fmProfile") ?? string.Empty;
         public int PeopleToStart => NumberOf("-fmStart");
+        public int Level => NumberOf("-fmLevel");
         public int Lag => NumberOf("-fmLag");
 
         private bool Has(string flag) => Array.IndexOf(arguments, flag) >= 0;

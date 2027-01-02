@@ -94,6 +94,10 @@ namespace ConceptGames.FourMages
             if (Battle.IsOver && !isRewarded)
             {
                 isRewarded = true;
+                if (online != null)
+                {
+                    online.IsOver = true;
+                }
                 Reward();
             }
         }
@@ -158,7 +162,10 @@ namespace ConceptGames.FourMages
             int gained = progressConfig.ExperienceFor(Battle.FloorsFinished, Battle.Floor.WonShare);
             ProgressSave save = ProgressSave.Load();
             save.Add(hero, gained);
-            save.Save();
+            if (online is not { IsTest: true })
+            {
+                save.Save();
+            }
             hud.ShowProgress(progressConfig, save, hero, gained);
         }
 

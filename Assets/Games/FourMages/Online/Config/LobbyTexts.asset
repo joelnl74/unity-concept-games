@@ -20,6 +20,7 @@ MonoBehaviour:
   makeParty: Make a party
   codeLabel: Or type the code of a friend
   join: Join
+  alone: Play alone
   back: Back to all games
   connecting: Connecting...
   partyTitle: Your party
@@ -36,6 +37,7 @@ MonoBehaviour:
   heroes:
   - Mage
   - Warrior
+  heroLevel: '{0}, level {1}'
   faults:
   - fault: 1
     text: Online play is not set up in this version of the game.

@@ -56,6 +56,10 @@ namespace ConceptGames.FourMages.Online
         public HeroClass Hero { get; private set; }
         public bool CanChooseHero => config.HasWarrior;
 
+        /// <summary>What this player has earned with the class they chose.</summary>
+        private HeroProgress Progress => flags.Level > 0
+            ? new HeroProgress(flags.Level, ~0).Clamped(Hero) : ProgressSave.Load().Of(Hero, config.Progress);
+
         private void Awake()
         {
             Current = this;
@@ -108,7 +112,7 @@ namespace ConceptGames.FourMages.Online
             Hero = hero;
             PlayerPrefs.SetString(NameKey, PlayerName);
             PlayerPrefs.SetInt(HeroKey, (int)hero);
-            Room?.Choose(PlayerName, hero);
+            Room?.Choose(PlayerName, hero, Progress);
             Changed?.Invoke();
         }
 
@@ -145,7 +149,7 @@ namespace ConceptGames.FourMages.Online
             Changed?.Invoke();
             try
             {
-                manager.NetworkConfig.ConnectionData = new PartyTicket(PlayerName, Hero).ToBytes();
+                manager.NetworkConfig.ConnectionData = new PartyTicket(PlayerName, Hero, Progress).ToBytes();
                 await connect();
                 IsConnecting = false;
             }
@@ -186,7 +190,7 @@ namespace ConceptGames.FourMages.Online
         {
             link = new PartyLink(manager);
             slowLink = flags.Lag > 0 ? new SlowLink(link, flags.Lag / 1000.0) : null;
-            Room = new PartyRoom(slowLink ?? (IPartyLink)link, manager.LocalClientId, NetworkManager.ServerClientId, PlayerName, Hero);
+            Room = new PartyRoom(slowLink ?? (IPartyLink)link, manager.LocalClientId, NetworkManager.ServerClientId, PlayerName, Hero, Progress);
             Room.Changed += OnRoomChanged;
             Room.RunBegan += OnRunBegan;
             Room.RunEnded += OnRunEnded;
@@ -220,7 +224,7 @@ namespace ConceptGames.FourMages.Online
             response.CreatePlayerObject = false;
             if (response.Approved && !isHost)
             {
-                expected[request.ClientNetworkId] = new PartySeat { Name = ticket.Name, Hero = ticket.Hero };
+                expected[request.ClientNetworkId] = new PartySeat { Name = ticket.Name, Hero = ticket.Hero, Progress = ticket.Progress };
             }
         }
 
@@ -233,7 +237,7 @@ namespace ConceptGames.FourMages.Online
             }
             else if (data.EventType == ConnectionEvent.ClientConnected && manager.IsHost && expected.Remove(data.ClientId, out PartySeat seat))
             {
-                Room.TryArrive(data.ClientId, seat.Name, seat.Hero);
+                Room.TryArrive(data.ClientId, seat.Name, seat.Hero, seat.Progress);
             }
             else if (data.EventType == ConnectionEvent.ClientDisconnected && manager.IsHost && !isOwn)
             {
@@ -277,6 +281,7 @@ namespace ConceptGames.FourMages.Online
             {
                 piloted = new PilotedSteps(run.Steps, config.MakePilot(run.OwnSlot, run.OwnSlot), Time.fixedDeltaTime);
                 run.Steps = piloted;
+                run.IsTest = true;
             }
             run.Finished += Room.EndRun;
             PartyRun.Next = run;
@@ -290,6 +295,8 @@ namespace ConceptGames.FourMages.Online
         {
             if (scene.name == config.LobbyScene)
             {
+                // A run gives experience and talents: the others have to know before the next one
+                Room?.Choose(PlayerName, Hero, Progress);
                 return;
             }
             bool isDungeon = scene.name == config.DungeonScene;

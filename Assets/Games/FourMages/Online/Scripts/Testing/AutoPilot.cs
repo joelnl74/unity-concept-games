@@ -30,6 +30,7 @@ namespace ConceptGames.FourMages.Online
             brain ??= new AiMage(settings, self, Element.Storm, new WarriorHelp(settings), seed);
             MageCommand command = brain.Think(battle, stepSeconds);
             command.Attuned = null;
+            command.TeamUp = battle.Phase == BattlePhase.Fighting && battle.TeamUp.IsFull && !battle.TeamUp.IsOpen;
             if (floor != battle.RoomNumber)
             {
                 floor = battle.RoomNumber;
