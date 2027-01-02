@@ -6,7 +6,7 @@ The task list says what is open and how far it is. This page says who may change
 
 | Thread | Branch | Owns |
 |---|---|---|
-| **Combining**: Build co-op magic roguelike slice | `claude/project-thread-n7cgl6` | The combined version, game code, config, scenes, all tests, video, release text. Merges the other branches. Until playtest 9 is out; then a fresh thread takes over |
+| **Combining**: Four Mages: combine and build, after playtest 9 | `claude/project-thread-n7cgl6` | The combined version, game code, config, scenes, all tests, video, release text. Merges the other branches. Took over from "Build co-op magic roguelike slice" after playtest 9 |
 | Add multiplayer to Four Mages | `claude/project-thread-o5kuv3` | `Assets/Games/FourMages/Online`, the lobby, going to the next floor together, public builds |
 | Review all Four Mages art and effects | `claude/project-thread-jmkop5`, from `claude/project-thread-k7cb6h` | `Art/WardStyleA`: floors, effects, figures, interface pictures, and their scripts |
 | Organize Four Mages like Orangutan | `claude/project-thread-5g3s10` | This folder, `.claude/agents/mages-*`, `.claude/skills/mages-*` |

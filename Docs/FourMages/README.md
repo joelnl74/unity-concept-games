@@ -112,7 +112,7 @@ Friends played by the computer get the lowest level of the players and no talent
 
 They fill in the classes that the players did not bring: beside one mage, a warrior and two mages. How they choose, how a warrior plays and how to add a class is in [FRIENDS](FRIENDS.md).
 
-They use the same commands as a player, at human typing speed and with imperfect aim. Each has a favourite element, shown beside the name, which changes with every fight.
+They use the same commands as a player, at human typing speed and with imperfect aim. Each mage has a favourite element, shown beside the name, which changes with every fight. The mages:
 
 - They look at where you aim and put marks there for you to finish. An enemy you point out always comes first.
 - They leave a mark to you until it is almost gone and only then finish it themselves.
