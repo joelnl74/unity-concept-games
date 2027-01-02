@@ -13,18 +13,18 @@ def slab(d, x, y, w, h, lean, moss, seed):
     d.line([(x-w*.28+lean*.3, y-h*.34), (x-w*.06+lean*.2, y-h*.24), (x-w*.12, y-h*.08)], fill=DEEP); d.polygon([bl, (x, y-2), br, b], fill=DEEP)
     if moss: d.line([tl, tm], fill=MOSS); d.line([(tl[0], tl[1]+1), (tl[0]+w*.2, tl[1]+2+h*.05)], fill=MOSS2)
 def rock(d, x, y, z, q):
-    """one piece of rubble with a flat lit top and a shadow"""
-    x, y = round(x), round(y); z = max(2, z); t = z*.55; d.ellipse((x-z*.7, y-1, x+z*.9, y+2), fill='#17101f')
-    p = [(x-z*.6, y-t*.5), (x-z*.25, y-t*1.5), (x+z*.3, y-t*1.35), (x+z*.6, y-t*.4), (x+z*.3, y+1), (x-z*.35, y+1)]; d.polygon(p, fill=DARK, outline=INK)
-    if z > 3: d.polygon([(x-z*.35, y-t*.8), (x-z*.15, y-t*1.25), (x+z*.22, y-t*1.15), (x+z*.1, y-t*.6)], fill=LIGHT)
-    else: d.line([(x-1, y-t), (x, y-t)], fill=LIGHT)
+    """one angular chunk: a lit top plane, a dark front, a shadow; the smallest are plain chips"""
+    x, y = round(x), round(y)
+    if z < 4: d.line([(x, y), (x+1, y)], fill=LIGHT); d.line([(x, y+1), (x+2, y+1)], fill=DEEP); return
+    f = q.choice((-1, 1)); t = z*q.uniform(.5, .7); P = lambda *c: [(x+f*a*z, y-b*t) for a, b in c]; d.ellipse((x-z*.7, y-1, x+z*.8, y+2), fill='#17101f')
+    d.polygon(P((-.6, .1), (-.5, .9), (-.05, 1.5), (.55, 1), (.65, .2), (.1, -.25)), fill=DARK, outline=INK); d.polygon(P((-.42, .85), (-.05, 1.3), (.42, .95), (-.02, .62)), fill=LIGHT if f > 0 else MID); d.polygon(P((-.45, .7), (-.06, .5), (.02, 0), (-.45, .2)), fill=MID if f > 0 else LIGHT)
 def strip(W, H, count, size, top, seed):
     q = random.Random(seed); S = []; cx, cy = W/2, H*.6; rx, ry = W*.5-size*.7, H*.4-5; a = q.uniform(0, 6); groups = max(3, round(count/2.6))
     for g in range(groups):
         a += math.tau/groups*q.uniform(.86, 1.14); big = q.uniform(.85, 1.15)
         for i in range(q.choice((2, 3, 3))):
             b = a+(i-1)*size/rx*.95*q.uniform(.8, 1.2); r = (.92, .8, .98)[i]*q.uniform(.92, 1); z = big*(1 if i == 1 else q.uniform(.5, .75)); c, s = math.cos(b), math.sin(b); S.append((cx+rx*r*c, cy+ry*r*s, size*z, top*z*(1 if s < .3 else .75), c*size*.3+q.uniform(-1, 1), q.random() < .3, q.uniform(0, .3), q.randrange(9999)))
-    S.sort(key=lambda e: e[1]); bits = [(q.uniform(0, math.tau), q.uniform(.45, 1), q.uniform(5, 15), q.choice((1, 2, 2, 3))) for _ in range(W//9)]; o = Image.new('RGBA', (W*8, H))
+    S.sort(key=lambda e: e[1]); bits = [(q.uniform(0, math.tau), q.uniform(.45, 1), q.uniform(5, 15), q.choice((2, 2, 4))) for _ in range(W//16)]; o = Image.new('RGBA', (W*8, H))
     for f in range(8):
         im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im)
         if f < 7:  # the floor is cracked from group to group
@@ -35,8 +35,8 @@ def strip(W, H, count, size, top, seed):
             elif f < 7:
                 k = random.Random(sd)
                 if f == 5: slab(d, x, y, w*.95, h*.34, lean*.3, False, sd)
-                for i in range(3 if f == 5 else 2): rock(d, x+k.uniform(-.7, .7)*w, y+k.uniform(-1, 3)-(h*.3*k.random() if f == 5 and i == 0 else 0), w*k.uniform(.32, .5)*(1 if f == 5 else .8), k)
-            elif sd % 3 == 0: rock(d, x, y, w*.28, random.Random(sd))
+                for i in range(2 if f == 5 or sd % 2 else 1): rock(d, x+(i-.3)*w*k.uniform(.6, .9), y+k.uniform(0, 3), w*(k.uniform(.55, .75) if i == 0 else .3)*(1 if f == 5 else .85), k)
+            elif sd % 3 == 0: rock(d, x, y, w*.42, random.Random(sd))
         for a, r, h, z in bits:
             g = (f+1)/8*1.15-.1
             if 0 < g < 1: rock(d, cx+rx*r*math.cos(a)*(.6+.4*g), cy+ry*r*math.sin(a)*(.6+.4*g)-h*4*g*(1-g), z+1, q)

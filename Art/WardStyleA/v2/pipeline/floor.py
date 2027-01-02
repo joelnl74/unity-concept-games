@@ -509,5 +509,13 @@ js['strips'] = {k: {q: v for q, v in i.items() if q != 'above'} for k, i in ALIV
 js['animated'] = [dict(m, foot=px(*m['foot'])) for m in moving]
 js['water'] = [dict(x=round(a/T, 4), y=round(H-e/T, 4), w=round((c-a)/T, 4), h=round((e-b)/T, 4)) for a, b, c, e in pools]
 js['walk'] = dict(cell=.5, rows_from='top', meaning='1 everybody, 2 enemies only, 0 blocked', rows=[''.join(('0' if block[x, y] else '2' if body.get((x, y)) == 'dark' else '1')*2 for x in range(W)) for y in range(H) for _ in (0, 1)])
+# half cells under the stone kerb of a pool: people may stand there, puddles and spells may not be drawn there
+kerb = set()
+for (x, y), t in body.items():
+    if wet(t) or t == 'bridge': continue
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            if (a or b) and wet(body.get((x+a, y+b))): kerb |= {(x*2+i, y*2+j) for i in (0, 1) for j in (0, 1) if (not a or i == (a > 0)) and (not b or j == (b > 0))}
+js['kerb'] = dict(cell=.5, rows_from='top', meaning='1 stone kerb of a pool: draw no puddle or spell here, walking is allowed', rows=[''.join('1' if (x, y) in kerb else '0' for x in range(W*2)) for y in range(H*2)])
 json.dump(js, open(f'{OUT}/floor.json', 'w'), indent=1)
 print('props', len(props), 'size m', W, H)
