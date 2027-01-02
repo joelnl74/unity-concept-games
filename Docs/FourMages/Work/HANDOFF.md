@@ -64,7 +64,7 @@ Only the multiplayer thread does this, when the combining thread asks. About hal
 
 ## Traps
 
-- `ProgressSave` starts a fresh save when the version number differs. Raising the number without a migration wipes everybody's levels and talents.
+- `ProgressSave` starts a fresh save when the version number differs. The same happens when a class is added, because the lists get longer. Without a migration both wipe everybody's levels and talents.
 - Look at the windows of all players, not only at "out of step 0". In every online version up to playtest 8 the camera of a guest followed the host, and it was in the pictures all along.
 - Two test games on one PC need different `-fmProfile` values, and two pairs at once also different code files. The host can need more than 11 seconds for its code.
 - Runs with `-fmPlay` save no experience.
