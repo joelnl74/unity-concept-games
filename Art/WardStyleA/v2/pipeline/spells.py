@@ -8,7 +8,7 @@ import elements
 from burst import field, rgb, strip
 FLAT = .58; OUT = '120714'
 STEAM = ('3a3050', '5f4d68', '82687e', 'a88592', 'cba6a0', 'ecccb6')  # from the reference, the darkest tones a little cooler
-CLOUD = ('150d2b', '251a47', '3b2a68', '573f8e', '7c60b6', 'b296e0')
+CLOUD = ('120a26', '20153e', '352560', '573f92', '8a6cc8', 'cdb2f4')
 MUD = ('170c12', '35201f', '4f302b', '683f35', '8f5d4b', 'c19078'); TEAL = ('245a70', '318ca5', '46c4dd', 'b6f2f4')
 LAVA = ('431018', '8a2416', 'd8400e', 'f7740c', 'fdb01c', 'fdecb9'); ROCK = ('120714', '2a1826', '4a3240', '745660', 'aa8c86', 'dec4b0')
 VOLT = ('2c1160', '5a17a8', '8c2ce4', 'c55ff6', 'f0b4fc', 'fdf3ff')
@@ -49,9 +49,9 @@ def puffs(w, h, discs, pal, al, seed, tear=0.):
 def curl(x, y, r, way, seed, turn=0., k=1.):
     """the head of a wave of steam: a full round lump with one hook cut into it from the front. (x, y) is its middle, way: 1 rolls to the left"""
     return [('curl', x, y, r*k, way, seed, turn)]
-def train(x, y, long_, way, big, seed, wob=0., heads=((.42, .56), (.86, 1.))):
+def train(x, y, long_, way, big, seed, wob=0., heads=((.42, .56), (.86, 1.)), rise=.62):
     """a stream of steam that creeps over the floor and rises: thin flat tail, lumps that get larger, waves on its back, the last one the largest"""
-    q = random.Random(seed); o = []; n = 30; X = lambda s: x+way*long_*(s-.5); Yy = lambda s: y-big*.62*s**1.5-big*.14*math.sin(s*8+seed)
+    q = random.Random(seed); o = []; n = 30; X = lambda s: x+way*long_*(s-.5); Yy = lambda s: y-big*rise*s**1.5-big*.14*math.sin(s*8+seed)
     for i in range(n+1):
         s = i/n; r = big*(.07+.36*s**.9)*(1+.14*math.sin(i*1.9+seed)); o.append((X(s), Yy(s)-r*.25+.5*math.sin(wob+i*.7), r, 0))
     for s, k in heads:
@@ -65,7 +65,7 @@ def crumbs(d, q, w, h, x, y, rx, ry, n, pal, g=0):
         if 1 < px < w-4 and 1 < py < h-3: d.rectangle((px, py, px+k, py+(k > 1)), fill=ink(pal[q.choice((2, 3, 4))]))
 def steamzone(n, seed, pal=STEAM, al=232, count=None, big=None):
     """steam that stays: streams with hooked waves, drops and sparks that rise between them"""
-    o = []; c = count or (3 if n < 120 else 4 if n < 170 else 5); S = streams(n, seed, c, big or n/(c+.6)*.66)
+    o = []; S = streams(n, seed, *(((.62, 1, .5), big or n*.215) if n < 120 else ((.6, 1, .72, .42), big or n*.18) if n < 170 else ((.55, .8, 1, .7, .42), big or n*.145)))
     for f in range(4):
         im = Image.new('RGBA', (n, n)); X, Y = grid(n, n); r = np.hypot(X-n/2, (Y-n/2)*1.06)/(n/2-3); k = field(seed+3); veil = (r+.3*(k(X/15+20, Y/11+20)-.5) < .9) & (k(X/26+40+.1*math.cos(f*math.pi/2), Y/9+40+.1*math.sin(f*math.pi/2)) > .42); im.alpha_composite(paint(n, n, [(veil, pal[1], 70)]))
         for s, t in S: im.alpha_composite(puffs(n, n, t(math.tau*f/4), pal, al, s))
@@ -94,11 +94,11 @@ def puddle(w, h, cx, cy, rx, ry, seed, arms, f, swirls, bubbles, size=1., lively
     for i in range(arms):
         b = math.tau*(i+q.uniform(-.34, .34))/arms; l = q.choice((.07, .14, .2, .27)); wd = q.uniform(.19, .33)*8/arms; da = np.abs((a-b+.28*(r-.8)*q.choice((-1, 1))+math.pi) % math.tau-math.pi); edge = np.maximum(edge, .73+l*np.exp(-(da/wd)**4)+.05*(n(np.cos(a)*5+50, np.sin(a)*5+50)-.5))
     edge *= size*(1+lively*.05*np.sin(w_+a*3)); body = r < edge; wall = shift(body, 0, 1) | shift(body, 0, 2) | body; line = grow(wall) & ~wall; dd = depth(body, 9); inner = r/edge
-    low = m(u*2.4+20, v*3.4+20); i = np.where(low > .56, 3, 2); i = np.where(low < .34, 1, i); i = np.where(dd <= 2, 3, i); i = np.where((dd == 2) & (v < .1) | (dd == 3) & (m(u*5+50, v*5+50) > .52), 4, i); i = np.where((dd == 4) | (dd == 5) & (low < .5), 1, i); i = np.where((dd == 2) & (m(u*7+70, v*7+70) > .68), 5, i)
-    flow = ((np.abs((inner*3.1+.5*n(u*1.5+60, v*2+60)) % 1-.5) < .05) & (dd > 6) & (m(u*4+30, v*6+30) > .46)); i = np.where(flow, 4, i); T = np.full((h, w), -1)
+    low = m(u*2.4+20, v*3.4+20); i = np.where(low > .56, 3, 2); i = np.where(low < .3, 1, i); i = np.where(dd <= 2, 3, i); i = np.where((dd == 2) & (v < .1) | (dd == 3) & (m(u*5+50, v*5+50) > .52), 4, i); i = np.where((dd == 4) | (dd == 5) & (low < .5), 1, i); i = np.where((dd == 2) & (m(u*7+70, v*7+70) > .68), 5, i)
+    flow = ((np.abs((inner*3.1+.5*n(u*1.5+60, v*2+60)) % 1-.5) < .1) & (dd > 5) & (m(u*4+30, v*6+30) > .42)); i = np.where(flow, np.minimum(i+1, 4), i); T = np.full((h, w), -1)
     for k, (sx, sy, sr, way) in enumerate(swirls):
         du, dv = (X-cx-sx*rx)/(sr*rx), (Y-cy-sy*ry)/(sr*ry*.9); rr = np.hypot(du, dv); an = np.arctan2(dv, du); ph = (rr*1.9-way*an/math.tau-f/4) % 1; zone = (rr < 1) & (dd > 3); cut = n(np.cos(an-way*w_/4)*2+10*k+9, np.sin(an-way*w_/4)*2+rr*2+20)
-        i = np.where(zone & (ph < .5), 1, i); i = np.where(zone & (ph >= .5), 3, i); i = np.where(zone & (ph > .9), 4, i); t = zone & (ph < .3) & (cut > .4) & (rr > .25); T = np.where(t, 0, T); T = np.where(t & (ph < .24) & (ph > .05), 1, T); T = np.where(t & (ph < .2) & (ph > .07) & (cut > .5), 2, T); T = np.where(t & (ph < .17) & (ph > .09) & (cut > .72), 3, T)
+        i = np.where(zone & (ph < .5), 1, i); i = np.where(zone & (ph >= .5), 3, i); i = np.where(zone & (ph > .9), 4, i); t = zone & (ph < .3) & (cut > .47) & (rr > .25); T = np.where(t, 0, T); T = np.where(t & (ph < .24) & (ph > .05), 1, T); T = np.where(t & (ph < .2) & (ph > .07) & (cut > .56), 2, T); T = np.where(t & (ph < .17) & (ph > .09) & (cut > .72), 3, T)
     im = paint(w, h, [(line, OUT, 235), (wall, MUD[0], 255), (shift(body, 0, 1), MUD[1], 255)]+[(body & (i == k), c, 255) for k, c in enumerate(MUD)]+[(body & (T == k), c, 255) for k, c in enumerate(TEAL)]); d = ImageDraw.Draw(im)
     for bx, by, z, s in sorted(bubbles, key=lambda b: b[1]):  # swell, stand, burst, close
         g = (f+s) % 4; x, y = int(cx+bx*rx), int(cy+by*ry); k = z*(.6, .85, 1, .9)[g]; d.ellipse((x-z*1.5, y-z*.55, x+z*1.5, y+z*.95), outline=ink(TEAL[1])); d.arc((x-z*1.5, y-z*.55, x+z*1.5, y+z*.95), -40, 60, fill=ink(TEAL[2])); d.ellipse((x-z*1.2, y-z*.4, x+z*1.2, y+z*.75), fill=ink(MUD[1]))
@@ -111,7 +111,7 @@ def puddle(w, h, cx, cy, rx, ry, seed, arms, f, swirls, bubbles, size=1., lively
 def mud(n, seed):
     R = n/2-5; sw = [(-.36, -.16, .42, 1), (.32, .4, .34, -1)]+[(.42, -.36, .26, 1)]*(n > 100)+[(-.3, .5, .22, -1)]*(n > 150); k = (n/96)**.7; bu = [(.42, -.4, 6*k, 0), (.29, .36, 4.6*k, 2)]+[(-.55, .3, 4*k, 1)]*(n > 100)+[(-.1, -.56, 5*k, 3)]*(n > 150)
     return [puddle(n, n, n/2, n/2, R, R*.68, seed, 8 if n < 120 else 10 if n < 170 else 12, f, sw, bu) for f in range(4)]
-def mudhit(w=80, h=72, oy=50, rx=36):
+def mudhit(w=80, h=72, oy=50, rx=32.5):
     """the ground turns to mud: a crown of brown lumps, then the puddle"""
     q = random.Random(4); L = [(math.tau*(i*.618 % 1), q.uniform(.7, 1.05), q.uniform(.3, 1), q.choice((1, 2, 2, 3))) for i in range(13)]; o = []
     for f in range(8):
@@ -167,12 +167,15 @@ FIRELIGHT = ('5e2018', 'a8380e', 'ee7a18'); BOLTLIGHT = (VOLT[0], VOLT[1], VOLT[
 def spires(w, h, oy, rx, seed):
     """the earth spell: shards burst up in a loose ring around an open middle, break, and lie there as rubble"""
     global ROCK
-    keep, ROCK = ROCK, ('120a10', '2a1e26', '483a3e', '70605e', 'a08c80', 'd2beaa'); q = random.Random(seed); k = rx/52; m = 9 if rx > 45 else 7 if rx > 25 else 5; A = []; o = []; oy += rx*.06
+    keep, ROCK = ROCK, ('120a10', '2a1a24', '4a333c', '745658', 'aa8a7c', 'dcc0a8'); q = random.Random(seed); k = rx/52; m = 9 if rx > 45 else 7 if rx > 25 else 5; A = []; o = []; oy += rx*.06
     for i in range(m):
         a = math.tau*(i+q.uniform(-.2, .2))/m+seed; x, y = w/2+rx*.74*math.cos(a), oy+rx*FLAT*.8*math.sin(a)
-        for j in range(q.choice((2, 2, 3))): z = (11, 7, 5)[j]*k**.75*q.uniform(.85, 1.1); A.append((y+(0, 3, 5)[j]*k, x+(0, 9, -8)[j]*k, z, z*(3, 2.1, 1.1)[j]*q.uniform(.85, 1.15), .28*math.cos(a), i*3+j, q.uniform(0, .5)))
+        e = (1.2, .5, .85, .42, 1.05, .6, .36, .8, .48)[i % 9]*(1 if math.sin(a) < .25 else .62)
+        for j in range(3 if e > .7 else 2): z = (11, 6.5, 5)[j]*k**.75*(.62+.38*min(1.2, e))*q.uniform(.9, 1.1); A.append((y+(0, 3, 5)[j]*k, x+(0, 9, -8)[j]*k*(.7+.4*e), z, z*((1.5+1.9*e), 1.3+.6*e, 1.1)[j], .42*math.cos(a)+.06, i*3+j, q.uniform(0, .5)))
     for f in range(8):
         im = Image.new('RGBA', (w, h)); X, Y = grid(w, h); im.alpha_composite(paint(w, h, [(disc(w, h, w/2, oy, rx*1.05, rx*.66) > .3, '140c14', (50, 90, 110, 110, 100, 80, 60, 30)[f])])); d = ImageDraw.Draw(im)
+        if f < 6:
+            for i in range(int(6+rx/5)): a = math.tau*(i*.618 % 1); t = (f+.5)/6; z = (1.4, 2, 2.8)[i % 3]*max(.7, k); slab(d, w/2+rx*(.5+.48*t)*math.cos(a), oy+rx*FLAT*(.5+.45*t)*math.sin(a)-rx*.7*(.4+.6*(i*.37 % 1))*4*t*(1-t), z, z*1.1, 0, i+90)
         for y, x, z, t, l, s, late in sorted(A):
             up = float(np.interp(f-late, (-1, 0, 1, 2, 4), (0, .35, 1.08, 1, .96))) if f < 5 else 0
             if up: slab(d, x, y, z*(.6+.4*min(1, up)), max(3, t*up), l, s); slab(d, x+z*.9, y+z*.35, z*.42, z*.45, 0, s+50)
@@ -180,8 +183,6 @@ def spires(w, h, oy, rx, seed):
                 for i in range(3 if z > 5*k else 1):
                     if f == 7 and (i+s) % 2: continue
                     e = z*(.74, .54, .46)[i]*(1, .9, .75)[f-5]; slab(d, x+(0, -.9, 1)[i]*z*(1+.12*(f-5)), y+(0, .3, .45)[i]*z, e, e*1.05, 0, s+70+i)
-        if f < 6:
-            for i in range(int(6+rx/5)): a = math.tau*(i*.618 % 1); t = (f+.5)/6; z = (1.4, 2, 2.8)[i % 3]*max(.7, k); slab(d, w/2+rx*(.5+.48*t)*math.cos(a), oy+rx*FLAT*(.5+.45*t)*math.sin(a)-rx*.7*(.4+.6*(i*.37 % 1))*4*t*(1-t), z, z*1.1, 0, i+90)
         o.append(im)
     ROCK = keep; return o
 def flame(d, x, y, z, hh, pal, lean=0.):
@@ -202,26 +203,26 @@ def rubble(d, w, oy, rx, seed, front, f, hot=0, n=None):
         c, s = math.cos(a), math.sin(a)*FLAT; x, y = w/2+rx*e*g*c, oy+rx*e*g*s
         if i % 2:
             e_ = rx*.15*l; u, v = (c*e_, s*e_); m, o_ = (-math.sin(a)*z*.95, math.cos(a)*FLAT*z*.95); P = [(x-u*.6+m, y-v*.6+o_), (x+u*.5+m*1.1, y+v*.5+o_*1.1), (x+u*1.2+m*.2, y+v*1.2+o_*.2), (x+u*.6-m, y+v*.6-o_), (x-u*.7-m*.8, y-v*.7-o_*.8)]
-            d.polygon([(a_, b_+2) for a_, b_ in P], fill=ink(OUT)); d.polygon(P, fill=ink(ROCK[3]), outline=ink(ROCK[1])); d.line((P[0], P[1]) if c < 0 else (P[4], P[3]), fill=ink(ROCK[4]))
+            d.polygon([(a_, b_+2) for a_, b_ in P], fill=ink(OUT)); M_ = [((a_*3+x)/4, (b_*3+y)/4-.6) for a_, b_ in P]; d.polygon(P, fill=ink(ROCK[2]), outline=ink(ROCK[1])); d.polygon(M_, fill=ink(ROCK[4])); d.line((M_[1], (x, y), M_[3]), fill=ink(ROCK[2])); d.line((M_[0], M_[4]), fill=ink(ROCK[5]))
         else: boulder(d, x, y+z*.4, z, z*1.25, seed+i, hot if f < 5 else 0)
 def volcano(w=128, h=144, oy=101, rx=50):
     """a mountain of broken slabs grows out of the floor, fire shoots out of its mouth like a blast, glowing stones fly, then it sinks"""
     o = []; q0 = random.Random(8); S = []
     for row, (t, m, wd, z, tl) in enumerate(((.5, 3, .36, 7.5, 24), (.16, 5, .68, 10, 27), (-.1, 6, .98, 9, 16))):
         for i in range(m): a = (i+.5+q0.uniform(-.2, .2))/m*2-1; S.append((t, a*wd, z*q0.uniform(.85, 1.15), tl*q0.uniform(.85, 1.2), -a*.55, row*20+i))
-    L = [(jag(q0, 0, 0, e, 1, .16, .05), k) for e, k in ((-.5, .9), (.08, 1), (.52, .8))]; P = [(q0.uniform(-1, 1), q0.uniform(.55, 1), q0.choice((2.5, 3.5, 5)), i) for i in range(11)]
+    L = [(jag(q0, 0, 0, e, 1, .16, .05), k) for e, k in ((-.5, .9), (.08, 1), (.52, .8))]; P = [((i-5)/5.2+q0.uniform(-.06, .06), q0.uniform(.5, 1), q0.choice((2.5, 3.5, 5.5)), i) for i in range(11)]
     for f in range(8):
         up = (.3, .8, 1.04, 1, 1, .92, .7, .42)[f]; top = 44*up; im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im); q = random.Random(f//2+3); r = (16, 42, 52, 46, 38, 27, 14, 0)[f]; B = rx*.62; cx = w/2; rubble(d, w, oy, rx*.9, 31, False, f, 1)
         d.polygon([(cx-B, oy+4), (cx-10, oy-top), (cx+10, oy-top), (cx+B, oy+4), (cx, oy+13)], fill=ink(ROCK[1]))
         if r: fan(d, q, cx, oy-top+1, r, 26, [(LAVA[2], 1, 1.2), (LAVA[3], .86, 1.05), (LAVA[4], .64, .9), (LAVA[5], .42, .85)][:4 if f < 5 else 3], .12, 1)
         for t, a, z, tl, l, s in S: bulge = math.sqrt(max(0, 1-(a/1.05)**2)); slab(d, cx+a*B, oy-top*max(0, t)+(7*bulge if t < .5 else 2), z*(.7+.3*up), max(4, tl*up), l, s, 1 if s % 3 == 0 and f < 6 else 0)
-        M = [(cx-10, oy-top), (cx-5, oy-top-3), (cx+4, oy-top-3), (cx+10, oy-top), (cx+6, oy-top+4), (cx-5, oy-top+4)]; d.polygon(M, fill=ink(LAVA[4] if f < 5 else LAVA[2] if f < 7 else ROCK[0]), outline=ink(OUT)); 
-        if f < 5: d.line([(cx-7, oy-top), (cx, oy-top-1), (cx+7, oy-top)], fill=ink(LAVA[5]), width=2)
+        M = [(cx-11, oy-top+1), (cx-8, oy-top-2), (cx-5, oy-top-1), (cx-1, oy-top-3), (cx+4, oy-top-1), (cx+7, oy-top-3), (cx+11, oy-top+1), (cx+6, oy-top+5), (cx+2, oy-top+3), (cx-2, oy-top+6), (cx-6, oy-top+3)]; d.polygon(M, fill=ink(LAVA[4] if f < 5 else LAVA[2] if f < 7 else ROCK[0]))
+        for b, e in ((-10, 5), (-5, 4), (1, 5), (6, 4), (10, 5)): boulder(d, cx+b, oy-top+5+2*(abs(b) < 6), 3.6, e, int(b)+40, 2 if f < 5 else 0)
         for p, k in L: pts = [(cx+x*B*(.3+.7*y)+x*3, oy-top+4+y*(top+5)) for x, y in p]; cut(d, [(pts[:max(2, int(len(pts)*min(1, .5+f*.25)))], .7)], (3.4, 4, 4, 3.6, 3, 2.2, 1.2, .6)[f]*k, 1, (1, 1, 1, .9, .8, .5, .3, .1)[f])
         rubble(d, w, oy+5, rx*.9, 33, True, f, 2 if f < 5 else 1)
         if f < 7: im = shine(cells(im, disc(w, h, cx, oy+5, rx, rx*.56)*(.8, 1.1, 1, .9, .8, .6, .3)[f], ('4a1a20', '8a2c16', 'd8500e'), 5), cx, oy+8, rx, FIRELIGHT, (.7, 1, 1, 1, .9, .6, .3)[f]); d = ImageDraw.Draw(im)
         if 0 < f < 7:
-            for b, hi, z, i in P: t = (f-.4)/6.4; x, y = cx+b*rx*1.05*t, oy-44*(1-t)-62*hi*4*t*(1-t)*.72; d.line((x, y-z, x-b*6, y-z-5*(1-2*t)), fill=ink(LAVA[3] if f < 5 else LAVA[1]), width=2); boulder(d, x, max(z*1.5, y), z, z*1.3, i, 2 if f < 5 else 1)
+            for b, hi, z, i in P: t = (f-.4)/6.4; x, y = cx+b*rx*1.1*t**.6, oy-44*(1-t)-62*hi*4*t*(1-t)*.72; d.line((x, y-z, x-b*6, y-z-5*(1-2*t)), fill=ink(LAVA[3] if f < 5 else LAVA[1]), width=2); boulder(d, x, max(z*1.5, y), z, z*1.3, i, 2 if f < 5 else 1)
         o.append(im)
     return o
 def dots(im, n, R, seed, f, count):
@@ -232,12 +233,12 @@ def dots(im, n, R, seed, f, count):
         if not (4 < x < n-5 and 6 < y < n-6): continue
         if i % 2: d.polygon([(x, y-4), (x+2, y), (x+1, y+2), (x-1, y+2), (x-2, y)], fill=ink('1a3f9c')); d.rectangle((x-1, y-1, x+1, y+1), fill=ink('3a9cf0')); d.point((x-1, y-1), fill=ink('e6f8ff')); d.point((x, y-3), fill=ink('3a9cf0'))
         else: d.line((x-1, y, x+1, y), fill=ink(LAVA[3])); d.line((x, y-1, x, y+1), fill=ink(LAVA[3])); d.point((x, y), fill=ink(LAVA[5])); d.point((x+1, y+1), fill=ink(LAVA[2])); d.point((x-1, y+1), fill=ink(LAVA[2]))
-def streams(n, seed, c, big):
-    """long streams above each other that roll over the floor, each with three waves that grow to its head; the far ones first"""
-    R = n/2-4; q = random.Random(seed); S = []
-    for i in range(c):
-        v = (i+.5)/c*2-1; half = R*math.sqrt(max(.2, 1-(v*.82)**2)); z = big*q.uniform(.86, 1.06); way = 1 if i % 2 else -1; l = half*(1.9 if i % 2 else 1.7)-z*.9; S.append((n/2+q.uniform(-.06, .06)*n*(c > 3), min(n-5-z*.2, max(z*2.2, n/2+R*.84*v+z*.7)), l, way, z, seed*7+i))
-    return [(s, (lambda wob, b=(x, y, l, w, z, s): train(*b, wob, ((.34, .5), (.6, .74), (.9, 1.))))) for x, y, l, w, z, s in S]
+def streams(n, seed, sizes, big):
+    """one body of steam: a dominant stream with three hooked crests, smaller ones that turn back under it and touch it, each thinner than the one above. sizes: from the top down, 1 = the dominant one"""
+    R = n/2-3; way = -1 if seed % 2 else 1; S = []; hs = [big*k*(2.05 if k == 1 else 1.55) for k in sizes]; sq = (2*R-big*.62)/sum(hs); y = n/2-R+big*.3
+    for i, (k, h_) in enumerate(zip(sizes, hs)):
+        z = big*k; y += h_*sq; wide = math.sqrt(max(.2, 1-((y-h_*sq*.5-n/2)/R)**2)); l = 2*R*max(.72, wide)-z*1.9; hd = ((.36, .55), (.66, .8), (.97, 1.)) if k > .8 else ((.5, .68), (.95, 1.)); S.append((n/2-way*z*.15, y, l, way, z, seed*7+i, hd, 1. if k == 1 else .62)); way = -way
+    return [(s, (lambda wob, b=(x, y, l, w, z, s, hd, up): train(*b[:6], wob, b[6], b[7]))) for x, y, l, w, z, s, hd, up in S]
 def jag(q, x0, y0, x1, y1, step, amp):
     l = math.hypot(x1-x0, y1-y0) or 1; n = max(2, int(l/step)); p = [(x0, y0)]; nx, ny = -(y1-y0)/l, (x1-x0)/l; s = q.choice((-1, 1))
     for i in range(1, n): k = (i+q.uniform(-.3, .3))/n; e = s*amp*q.uniform(.3, 1); s = -s if q.random() < .8 else s; p.append((x0+(x1-x0)*k+nx*e, y0+(y1-y0)*k+ny*e))
@@ -284,9 +285,9 @@ def licks(d, q, p, z, f, reach=1):
     for (x, y, e, b), (x2, y2, e2, b2) in zip(T, T[1:]): t = max(0, (e+e2)/2/z-.3); d.line((x, y+1, x2, y2+1), fill=ink(LAVA[5] if t > .2 else LAVA[4]), width=max(1, round(z*.34*t)))
 def lavazone(n, seed):
     """the floor is torn open: one broad crack with arms that end in threads, a row of shards behind it, flames at its edge, boulders in front"""
-    R = n/2-4; q = random.Random(seed); k = (n/96)**.75; cy = n/2+6*k; L = rift(q, n/2, cy, R, R*.74, 3 if n < 120 else 4 if n < 170 else 5); main = L[0][0]; o = []; S = []; B = []
-    for j, (s, z, t) in enumerate(((.26, 3.4, 9), (.36, 5.6, 17), (.45, 3.6, 10), (.53, 7.2, 34), (.63, 4.2, 15), (.73, 3.2, 9))): x, y = main[int(s*(len(main)-1))]; S.append((x, y-2*k, z*k, t*k, .42, j))
-    for j, s in enumerate((.2, .33, .47, .57, .69, .82)): x, y = main[int(s*(len(main)-1))]; z = (3, 4.4, 3.2, 5, 3.6, 2.6)[j]*k; B.append((x+q.uniform(-2, 2), y+(4.5+z*.5)*1., z, z*1.15, 0, 20+j))
+    R = n/2-3-n*.035; q = random.Random(seed); k = (n/96)**.75; cy = n/2+6*k; L = rift(q, n/2, cy, R, R*.74, 3 if n < 120 else 4 if n < 170 else 5); main = L[0][0]; o = []; S = []; B = []
+    for j, (s, z, t) in enumerate(((.26, 3.4, 9), (.35, 6, 18), (.44, 4.6, 15), (.52, 9, 35), (.585, 5.6, 21), (.66, 4.2, 12), (.75, 3.2, 9))): x, y = main[int(s*(len(main)-1))]; S.append((x, y-2*k, z*k, t*k, .42, j))
+    for j, s in enumerate((.2, .33, .47, .57, .69, .82)): x, y = main[int(s*(len(main)-1))]; z = (3.2, 6.4, 3.4, 7.4, 5.4, 2.8)[j]*k; B.append((x+q.uniform(-2, 2), y+(4.5+z*.5)*1., z, z*1.15, 0, 20+j))
     for j in range(5+n//24): a = math.tau*(j*.618 % 1); r = q.uniform(.45, .88); B.append((n/2+R*r*math.cos(a), cy+R*.72*r*math.sin(a), q.choice((1.8, 2.6, 3.4))*k*.9, 2.8*k, 0, 40+j))
     for f in range(4):
         im = Image.new('RGBA', (n, n)); d = ImageDraw.Draw(im); g = Image.new('L', (n, n)); dg = ImageDraw.Draw(g); [dg.line(p, fill=255, width=int(3+9*k*w_)) for p, w_ in L]; g = np.asarray(g.filter(ImageFilter.GaussianBlur(4*k))).astype(float)/255; heat = (1, .9, .8, .9)[f]
@@ -317,7 +318,7 @@ def fault(w, h, oy, rx, seed):
         im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im); up = (.25, .9, 1.06, 1, .94, .66, .36, .16)[f]; X, Y = grid(w, h); base = paint(w, h, [(disc(w, h, w/2, oy, rx*1.05, rx*.42) > .2, '140c20', (80, 130, 150, 150, 140, 120, 80, 40)[f])])
         for i, (a, z, t, l) in enumerate(S): slab(d, w/2+a*rx, oy-(1 if i < 2 else 0), z*rx*.8, max(2, t*rx*up), l, seed+i)
         for i in range(4): slab(d, w/2+(-.9, -.3, .35, .92)[i]*rx, oy+rx*(.2, .3, .28, .18)[i], rx*.11, rx*.12, .1, seed+9+i)
-        if f < 6: im = volts(im, [(jag(random.Random(seed+f), w/2-rx*1.05, oy+rx*.12, w/2+rx*1.05, oy+rx*.1, 6, 3), (2.6, 2.6, 2, 1.4, 1, .6)[f])], 1 if f < 4 else .5)
+        if f < 6: im = volts(im, fork(random.Random(seed+f//2), w/2-rx*.95, oy+rx*.02, w/2+rx*.95, oy+rx*.08, (2., 2., 1.6, 1.2, .9, .6)[f], rx*.12, rx*.09, 6, .5), 1 if f < 4 else .5)
         base.alpha_composite(im); o.append(base)
     return o
 # --- lightning -------------------------------------------------------------------------------------------------------------
@@ -347,23 +348,27 @@ def spikes(d, q, x, y, r, n, pals, up=1., flat=.5):
         for a, l in A:
             s, co = math.sin(a), math.cos(a); ll = r*l*k*(up if s < 0 else 1)*(1 if s < 0 else flat*1.2); tip = (x+ll*co, y+ll*s*(1 if s < 0 else .8)); b = wd*r*.16; d.polygon([(x-b*s, y+b*co*.8), tip, (x+b*s, y-b*co*.8)], fill=ink(c))
         z = r*.22*k; d.ellipse((x-z*1.5, y-z, x+z*1.5, y+z*.9), fill=ink(c))
+def needles(d, q, x, y, r, n):
+    """thin rays of uneven length out of one white point"""
+    for i in range(n):
+        a = -math.pi*q.uniform(.03, .97) if i < n*.7 else math.pi*q.uniform(.05, .95); l = r*q.choice((.4, .55, .75, 1, 1.35))*(1 if a < 0 else .55); c, s = math.cos(a), math.sin(a)*(1 if a < 0 else .6); b = q.choice((0, 0, .5)); d.line((x+l*b*c, y+l*b*s, x+l*c, y+l*s), fill=ink(VOLT[3])); d.line((x+l*b*c, y+l*b*s, x+l*(.3+.45*(b > 0)+.25)*c, y+l*(.55+.3*(b > 0))*s), fill=ink(VOLT[5]))
+    for c, k in ((VOLT[3], .3), (VOLT[4], .24), (VOLT[5], .18)): d.polygon([(x-r*k*1.5, y), (x-r*k*.4, y-r*k*.5), (x, y-r*k*1.5), (x+r*k*.4, y-r*k*.5), (x+r*k*1.5, y), (x, y+r*k*.5)], fill=ink(c))
 def strike(w, h, oy, rx, seed, arms, sky=True, under=None):
     """thin bolts that meet in one point: it comes down, others leap up from it, torn rings of light on the floor and the reflection below"""
     o = []; top = min(oy-3, rx*1.5)
     for f in range(8):
         q = random.Random(seed*17+f); z = (1.5, 2., 1.7, 1.3, 1, .8, .6, 0)[f]*(rx/50)**.4; ry = rx*FLAT; im = under[f].copy() if under else Image.new('RGBA', (w, h)); k = (.8, 1.1, 1, .85, .7, .5, .3, .15)[f]; im = cells(im, disc(w, h, w/2, oy+2, rx*(.6, 1, 1, .95, .9, .8, .7, .5)[f], ry*(.6, 1, 1, .95, .9, .8, .7, .5)[f])*k*.85, (VOLT[0], VOLT[1], VOLT[2]), seed+1); im = shine(im, w/2, oy, rx, BOLTLIGHT, k); L = []
-        if f < 6: rings(im, w/2, oy, rx, ((.25,), (.3, .62), (.38, .74), (.46, .84), (.6, .92), ())[f], f, max(.55, rx/50)*(1, 1, 1, .85, .7, .5)[f], (.36, .38, .42, .48, .56, 1)[f])
+        if f < 6 and not under: rings(im, w/2, oy, rx, ((.25,), (.3, .62), (.38, .74), (.46, .84), (.6, .92), ())[f], f, max(.55, rx/50)*(1, 1, 1, .85, .7, .5)[f], (.36, .38, .42, .48, .56, 1)[f])
         if f < 3 and sky: x = w/2+q.uniform(-.3, .3)*rx; m = (w/2+q.uniform(-.25, .25)*rx, oy-top*.5); L += fork(q, w/2, oy, *m, z*1.15, rx*.13, rx*.07, 0)+[(jag(q, *m, x, oy-top, rx*.13, rx*.08), z*.75)]
         if f in (1, 2, 3) and sky:
             for s in ((-1, 1) if f < 3 else (q.choice((-1, 1)),)): L += fork(q, w/2, oy, w/2+s*rx*q.uniform(.5, .85), oy-top*q.uniform(.5, .85), z*.8, rx*.13, rx*.08, 2)
         if f < 7:
             m = arms-(f > 4)-(f > 5)
             for i in range(m):
-                a = math.tau*(i+q.uniform(-.22, .22))/m+f*.7; r = (.4, .9, 1, .98, .96, .92, .9)[f]*q.uniform(.8, 1); s = (0, 0, .05, .24, .42, .56, .68)[f]; L += fork(q, w/2+rx*s*math.cos(a), oy+ry*s*math.sin(a), w/2+rx*r*math.cos(a), oy+ry*r*math.sin(a), z*.8, rx*.1, rx*.055, 1 if f < 5 else 0, FLAT)
+                a = math.tau*(i+q.uniform(-.22, .22))/m+f*.7; r = (.4, .9, 1, .98, .96, .92, .9)[f]*(q.uniform(.8, 1) if not under else (1, .62, .9, .5, .78)[i % 5]); s = (0, 0, .05, .24, .42, .56, .68)[f]; L += fork(q, w/2+rx*s*math.cos(a), oy+ry*s*math.sin(a), w/2+rx*r*math.cos(a), oy+ry*r*math.sin(a), z*(.8 if not under or i % 2 else 1.15), rx*.1, rx*.055, 1 if f < 5 else 0, FLAT)
         if L: im = volts(im, L, (1, 1, 1, .9, .8, .6, .5)[f])
         d = ImageDraw.Draw(im); r = min(40, rx*(.42, .62, .5, .3)[f]) if f < 4 else 0
-        if f < 3: [flame(d, w/2+b*r, oy, r*.2, r*e, (VOLT[2], VOLT[3], VOLT[4]), b*.9) for b, e in ((-.28, .7), (.25, .85), (0, 1.15))]
-        if f < 4: spikes(d, q, w/2, oy, r, 15 if rx < 80 else 21, ((VOLT[2], 1, .6), (VOLT[3], .8, .5), (VOLT[4], .6, .45), (VOLT[5], .42, .5)), 1.1, .42)
+        if f < 4: needles(d, q, w/2, oy, r, 20 if rx < 80 else 30)
         o.append(im)
     return o
 def stormzone(n, seed, fog=False):
@@ -371,7 +376,7 @@ def stormzone(n, seed, fog=False):
     o = []; R = n/2-5
     for f in range(4):
         q = random.Random(seed*5+f); im = cells(Image.new('RGBA', (n, n)), disc(n, n, n/2, n/2, R*1.02, R*.9)*(1, .85, 1.1, .9)[f], (VOLT[0], '45158a', '6a1fc0'), seed, 6)
-        for s, t in streams(n, seed, 2 if n < 120 else 3 if n < 170 else 4 if n < 200 else 5, n*(.2 if n < 120 else .15 if n < 200 else .105)): im.alpha_composite(puffs(n, n, t(math.tau*f/4), CLOUD, 235, s))
+        for s, t in streams(n, seed, *(((.62, 1, .5), n*.215) if n < 120 else ((.6, 1, .72, .42), n*.18) if n < 170 else ((.55, .8, 1, .7, .42), n*.145))): im.alpha_composite(puffs(n, n, t(math.tau*f/4), CLOUD, 235, s))
         L = []; spots_ = []; m = (3 if n < 120 else 4 if n < 170 else 5)
         for i in range(m): a = math.tau*(i/m+f*.21)+q.uniform(-.25, .25); r = q.uniform(.2, .75); spots_.append((n/2+R*r*math.cos(a), n/2+R*.86*r*math.sin(a)))
         for i, (x, y) in enumerate(spots_):
@@ -391,8 +396,8 @@ def thunder():
     return o
 def bigstorm(w=240, h=168):
     """the storm of the whole party: bolts that fork from the middle to the rim, light on the slabs, curls of cloud that are pushed out"""
-    oy, rx = 84, 114; cl = steam(w, h, oy, rx, 71, 9, 15, CLOUD); o = []
-    return strike(w, h, oy, rx, 73, 9, False, cl)
+    oy, rx = 84, 114; cl = steam(w, h, oy, rx, 71, 8, 17, ('0c0719', '150e2b', '231843', '392a66', '5d4894', '9a80cc'))
+    return strike(w, h, oy, rx, 73, 6, False, cl)
 # --- fire ------------------------------------------------------------------------------------------------------------------
 def fan(d, q, x, y, r, n, pals, low=.5, way=0):
     """fire that shoots out of one point: thin uneven spikes, one of them far longer than the rest, bright streaks inside"""
@@ -401,7 +406,7 @@ def fan(d, q, x, y, r, n, pals, low=.5, way=0):
     for t, (c, k, wd) in enumerate(pals):
         for a, l, b, o in A:
             ll = r*l*k; co, si = math.cos(a), math.sin(a)*(1 if a < 0 else FLAT); bx, by = x+r*o*.8, y-r*.03; z = r*.1*b*wd; d.polygon([(bx-z*si, by+z*co), (bx+ll*co*.4-z*si*1.05, by+ll*si*.4+z*co*1.05), (bx+ll*co, by+ll*si), (bx+ll*co*.5+z*si*.6, by+ll*si*.5-z*co*.6), (bx+z*si, by-z*co)], fill=ink(c))
-        z = r*.3*k; d.ellipse((x-z*1.35, y-z*.9, x+z*1.35, y+z*.5), fill=ink(c))
+        z = r*.27*k; d.ellipse((x-z*1.35, y-z*.9, x+z*1.35, y+z*.5), fill=ink(c))
     for i, (a, l, b, o) in enumerate(A):
         if i % 2 == 0 and l > .5: co, si = math.cos(a), math.sin(a)*(1 if a < 0 else FLAT); d.line((x+r*o*.8+r*max(.34, l*.5)*co, y+r*max(.34, l*.5)*si, x+r*o*.8+r*l*.86*co, y+r*l*.86*si), fill=ink(LAVA[4]))
         if i % 3 == 0: co, si = math.cos(a+.12), math.sin(a+.12); e = r*l*1.12; d.line((x+e*co, y+min(0, e*si), x+(e+r*.08)*co, y+min(0, (e+r*.08)*si)), fill=ink(LAVA[3]))
@@ -416,8 +421,8 @@ def tuft(d, q, x, y, z, hh, hot, lean):
 def blaze(w=128, h=112, oy=78, rx=55, seed=5, count=8, stones=15, bolts=0, size=1., plates=False):
     """fire that bursts: a fan of spikes with a white heart inside a torn rim of stone. It closes to smoke in curls, low flames of different size burn down. stones: thrown up. bolts: lightning that leaps out of it. plates: the rim is baked clay"""
     global ROCK
-    keep = ROCK; q0 = random.Random(seed); z_ = rx/55; P = [(math.tau*(i*.618 % 1), q0.uniform(.5, 1), q0.uniform(.4, 1), q0.choice((2, 3, 4, 6))*z_, i) for i in range(stones)]; o = []
-    R = [(math.tau*(i+q0.uniform(-.4, .4))/count, q0.uniform(.3, .9), q0.choice((.5, .7, 1, 1.5)), i) for i in range(count)]; C = [(math.tau*(i+.3)/5, q0.uniform(.34, .5), q0.uniform(.8, 1.15), 1 if math.cos(math.tau*(i+.3)/5) > 0 else -1, i) for i in range(5)]
+    keep = ROCK; q0 = random.Random(seed); z_ = rx/55; P = [(math.tau*(i*.618 % 1), q0.uniform(.5, 1), q0.uniform(.4, 1), q0.choice((2, 3, 5, 8))*z_, i) for i in range(stones)]; o = []
+    R = [(math.tau*(i+q0.uniform(-.4, .4))/count, q0.uniform(.3, .78), q0.choice((.5, .7, 1, 1.5)), i) for i in range(count)]; C = [(math.tau*(i+.3)/5, q0.uniform(.34, .5), q0.uniform(.8, 1.15), 1 if math.cos(math.tau*(i+.3)/5) > 0 else -1, i) for i in range(5)]
     if plates: ROCK = ('1a0a0c', '3c1c18', '6a3324', '985036', 'c67c50', 'ecb888')
     for f in range(8):
         im = Image.new('RGBA', (w, h)); r = rx*size*(.6, .98, 1., .78, .46, 0, 0, 0)[f]; q = random.Random(seed*3+f//2+(f == 3)); g = (.3, .6, .8, .92, 1, 1, 1, 1)[f]; B = []
@@ -435,8 +440,8 @@ def blaze(w=128, h=112, oy=78, rx=55, seed=5, count=8, stones=15, bolts=0, size=
                 life = (0, 0, .8, 1, .95, .75, .5, .28)[f]*(1 if i % 3 or f < 5 else .4)
                 if f == 7 and i % 2: continue
                 tuft(d, q, w/2+rx*c*math.cos(a), oy+rx*FLAT*c*math.sin(a), max(1.6, rx*.12*e*(.5+.5*life)), rx*.3*e*life*(1+.14*math.sin(f*2.1+i*2)), (0, 0, 5, 5, 5, 4, 3, 2)[f], .28*math.sin(f*1.6+i*1.9))
-        if r: fan(d, q, w/2, oy-1, r, int(18+20*z_), [(LAVA[2], 1, 1.3), (LAVA[3], .86, 1.1), (LAVA[4], .64, .95), (LAVA[5], .42, .9)][:4 if f < 4 else 3], .5, 1 if seed % 2 else -1)
-        if bolts and 0 < f < 5: im = volts(im, sum((fork(q_, w/2+s*rx*.1, oy-rx*.1, w/2+s*rx*e, oy-rx*u, (0, 2, 1.7, 1.3, .9)[f], rx*.11, rx*.08, 2) for s, e, u in ((-1, q_.uniform(.25, .5), 1.25), (1, q_.uniform(.6, .9), q_.uniform(.8, 1.1)), (1, q_.uniform(.1, .4), 1.3))[:3 if f < 3 else 1]), []), .9); d = ImageDraw.Draw(im)
+        if r: fan(d, q, w/2, oy-1, r, int(18+20*z_), [(LAVA[2], 1, 1.3), (LAVA[3], .86, 1.1), (LAVA[4], .6, .9), (LAVA[5], .36, .6)][:4 if f < 4 else 3], .5, 1 if seed % 2 else -1)
+        if bolts and 0 < f < 5: im = volts(im, sum((fork(q_, w/2+s*rx*.1, oy-rx*.1, w/2+s*rx*e, oy-rx*u, (0, 2, 1.7, 1.3, .9)[f], rx*.11, rx*.08, 2) for s, e, u in ((-1, q_.uniform(.25, .5), 1.25), (1, q_.uniform(.6, .9), q_.uniform(.8, 1.1)), (1, q_.uniform(.1, .4), 1.3))[:3 if f < 3 else 1]), []), .3); d = ImageDraw.Draw(im)
         rubble(d, w, oy, rx, seed, True, f, 2 if f < 4 else 1)
         if f < 7: im = cells(im, disc(w, h, w/2, oy+2, rx, rx*FLAT)*(.8, 1.1, 1, .8, .6, .4, .2)[f], ('4a1a20', '8a2c16', 'd8500e'), 9); im = shine(im, w/2, oy+rx*.12, rx, FIRELIGHT, (.7, 1.1, 1, .9, .7, .4, .2)[f])
         base = elements.scorch(Image.new('RGBA', (w, h)), w, oy, rx, seed+5, '140a14', (0, 60, 100, 120, 125, 110, 80, 40)[f]); base.alpha_composite(im); im = base; d = ImageDraw.Draw(im)
@@ -447,28 +452,20 @@ def blaze(w=128, h=112, oy=78, rx=55, seed=5, count=8, stones=15, bolts=0, size=
         o.append(im)
     ROCK = keep; return o
 def firewhirl(w=128, h=136, oy=108, rx=34, top=80):
-    """a column of fire that turns: tongues on a winding path, wider toward the top, torn open above; its foot stands in a ring of fire"""
-    o = []; u = rx/34; N = 46
+    """a column of fire that turns: broad bands that wind up around a white core, torn tongues at its edge and its mouth; its foot stands in a ring of fire"""
+    o = []; u_ = rx/34; n = field(305); X, Y = grid(w, h)
     for f in range(4):
-        q = random.Random(7); im = Image.new('RGBA', (w, h)); n = field(305); X, Y = grid(w, h); a = np.arctan2((Y-oy)/FLAT, X-w/2); p = np.hypot(X-w/2, (Y-oy)/FLAT)/rx; turn = math.tau*f/16; ring = np.abs(p-1+.16*(n(np.cos(a-turn)*3+20, np.sin(a-turn)*3+20)-.5)); base = paint(w, h, [(p < 1.05, '140a14', 130), (ring < .26, LAVA[1], 255), (ring < .18, LAVA[2], 255), (ring < .1, LAVA[3], 255)]); base = shine(base, w/2, oy+rx*.35, rx*1.3, FIRELIGHT, 1)
-        T = []
-        for k in range(16): b = math.tau*k/16+turn; T.append((math.sin(b), w/2+rx*math.cos(b), oy+rx*FLAT*math.sin(b), rx*.15, rx*(.22, .42, .28, .56)[k % 4]*(1+.16*math.sin(f*1.57+b*3)), .3, True))
-        d = ImageDraw.Draw(im)
-        for s_, x, y, z, e, l, _ in sorted(T):
-            if s_ <= 0: tuft(d, None, x, y, z, e, 5, l)
-        C = []
-        for j in range(N*3):  # three strands that wind up
-            s = (j//3+q.random()*.6)/N; b = math.tau*((j % 3)/3+s*1.7+f/12); r = rx*(.24+.52*s**1.2)*(1+.1*math.sin(s*9+f*1.57)); cx = w/2+2.5*u*math.sin(s*6+f*1.57); C.append((math.sin(b), cx+r*math.cos(b), oy-4*u-top*s+r*.34*math.sin(b), r, s, b, q.uniform(.75, 1.25)))
-        for s in np.linspace(0, .86, 30): r = rx*(.2+.46*s**1.2); cx = w/2+2.5*u*math.sin(s*6+f*1.57); y = oy-4*u-top*s; d.ellipse((cx-r, y-r*.5, cx+r, y+r*.5), fill=ink(LAVA[1]))
-        for s in np.linspace(0, .7, 26): r = rx*(.12+.24*s**1.2); cx = w/2+2.5*u*math.sin(s*6+f*1.57); y = oy-4*u-top*s; d.ellipse((cx-r*1.1, y-r*.5, cx+r*.7, y+r*.5), fill=ink(LAVA[2]))
-        for pal, side in (((LAVA[1], LAVA[2]), -1), ((LAVA[2], LAVA[3], LAVA[4], LAVA[5]), 1)):
-            for si, x, y, r, s, b, e in sorted(C, key=lambda c: (c[0] > 0, -c[4])):
-                if (si > -.15) != (side > 0) or side < 0 and s > .8: continue
-                l = r*e*(.62+.25*s); t = -math.sin(b)*side; dx, dy = (-1 if side > 0 else 1)*l*(.5+.6*abs(si)), -l*(.5+.3*s); z = r*.2+1
-                for i, c in enumerate(pal if s < .35 or len(pal) < 3 else pal[:3] if s < .9 else pal[:2]): k = 1-i*.26; d.polygon([(x-dx*.3*k, y+z*k*.6), (x+dx*.4*k, y+dy*.15*k-z*k), (x+dx*k, y+dy*k), (x+dx*.35*k, y+dy*.5*k+z*k*.9)], fill=ink(c))
-        for i in range(10): b = i*2.4+f*.7; s = (i*.37+f/4) % 1; r = rx*(.6+.5*s); x, y = int(w/2+r*math.cos(b)), int(oy-top*s*1.1-4); d.rectangle((x, y, x+(i % 2), y+1), fill=ink(LAVA[3+(i % 3 == 0)]))
-        for s_, x, y, z, e, l, _ in sorted(T):
-            if s_ > 0: tuft(d, None, x, y, z, e, 5, l)
+        q = random.Random(7); a = np.arctan2((Y-oy)/FLAT, X-w/2); p = np.hypot(X-w/2, (Y-oy)/FLAT)/rx; turn = math.tau*f/16; ring = np.abs(p-1+.16*(n(np.cos(a-turn)*3+20, np.sin(a-turn)*3+20)-.5)); base = paint(w, h, [(p < 1.05, '140a14', 130), (ring < .26, LAVA[1], 255), (ring < .18, LAVA[2], 255), (ring < .1, LAVA[3], 255)]); base = shine(base, w/2, oy+rx*.35, rx*1.3, FIRELIGHT, 1); im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im); T = []
+        for k in range(16): b = math.tau*k/16+turn; T.append((math.sin(b), w/2+rx*math.cos(b), oy+rx*FLAT*math.sin(b), rx*.15, rx*(.22, .42, .28, .56)[k % 4]*(1+.16*math.sin(f*1.57+b*3)), .3))
+        for s_, *t in sorted(T):
+            if s_ <= 0: tuft(d, None, *t[:4], 5, t[4])
+        s = (oy+2-Y)/top; wave = lambda s: w/2+4*u_*np.sin(s*5+f*1.57)*np.clip(s*2, 0, 1); R = rx*(.3+.52*np.clip(s, 0, 1.2)**1.15)
+        for i in range(7): t = .9+.02*(i % 2); x = float(wave(t))+rx*(i-3)*.24; e = rx*(.5, .8, .55, 1.05, .7, .9, .5)[(i+f) % 7]; flame(d, x, oy+2-top*t+4, rx*.17, e, LAVA[1:4], (i-3)*.22+.25)  # the torn mouth
+        v = (X-wave(s))/R; c = np.sqrt(np.clip(1-v*v, 0, 1)); pitch = .36; ph = (s/pitch-.3*c*rx/top/pitch+v*.42+f/4+.1*(n(X/6+20, Y/5+20)-.5)) % 1; tooth = .2*np.clip((ph-.35)*2.4, -.4, 1)*(ph < .78); edge = np.abs(v) < 1.02+tooth-.1*(ph > .8); on = edge & (s > -.02+.04*c) & (s < .97+.05*(n(X/5+70, Y/9+70)-.5)); hot = np.clip(1.15-np.abs(v+.12)*1.1-.55*s, 0, 1)
+        tone = np.select([ph < .16, ph < .36, ph < .56, ph < .7, ph < .8], [1, 2, 3, 4, 5], 0); tone = np.where((tone == 5) & (hot < .3), 4, tone); tone = np.where((tone >= 4) & (np.abs(v) > .86), 3, tone); gap = tone == 0; core = np.select([hot > .78, hot > .55, hot > .3], [5, 4, 2], 1); tone = np.where(gap, np.where(np.abs(v) < .62, core, 1), tone); im.alpha_composite(paint(w, h, [(on & (tone == k), c_, 255) for k, c_ in enumerate(LAVA)])); d = ImageDraw.Draw(im)
+        for i in range(12): b = i*2.4+f*.7; s_ = (i*.37+f/4) % 1; e = rx*(.7+.5*s_); x, y = int(w/2+e*math.cos(b)), int(oy-top*s_*1.1-4); d.rectangle((x, y, x+(i % 2), y+1), fill=ink(LAVA[3+(i % 3 == 0)]))
+        for s_, *t in sorted(T):
+            if s_ > 0: tuft(d, None, *t[:4], 5, t[4])
         base.alpha_composite(im); o.append(base)
     return o
 def hail(w=48, h=92):
@@ -489,15 +486,15 @@ def magnet(w=128, h=112, oy=84, rx=56):
         im = Image.new('RGBA', (w, h)); g = (.3, .75, 1, 1, .9, .7, .4, .15)[f]; pull = (1, 1, .92, .74, .3, .46, .56, .6)[f]; lift = (.2, .7, 1, .95, .35, .1, 0, 0)[f]; k = (.8, 1, 1.1, 1.1, 1.2, .8, .5, .2)[f]; im = shine(cells(im, disc(w, h, w/2, oy+2, rx*g+6, (rx*g+6)*.5)*k*.8, (VOLT[0], VOLT[1], VOLT[2]), 3), w/2, oy, rx*.9, BOLTLIGHT, k); back = []; front = []
         if f < 6:
             rings(im, w/2, oy, rx*g, (.24, .48, .76), f, 1. if f < 4 else .7)
-            for m, (turns, r1, hi, a0, s0) in enumerate(((2.15, .8, 1.12, 0, .06), (.8, .95, .62, 2.6, .35))):
+            for m, (turns, r1, hi, a0, s0) in enumerate(((2.3, .84, 1.14, 0, .1),)):
                 n = 110; Q = []
-                for i in range(n+1): s = s0+(1-s0)*i/n; a = a0+s*turns*math.tau+f*.75; r = rx*g*(.12+(r1-.12)*s**.75); Q.append((w/2+r*math.cos(a), oy-3-rx*hi*s*g+r*.34*math.sin(a), math.sin(a), s, (i/n*(5 if m == 0 else 2.4)+f*.22) % 1))
+                for i in range(n+1): s = s0+(1-s0)*i/n; a = a0+s*turns*math.tau+f*.75; r = rx*g*(.12+(r1-.12)*s**.75); Q.append((w/2+r*math.cos(a), oy-3-rx*hi*s*g+r*.34*math.sin(a), math.sin(a), s, (i/n*3.2+f*.22) % 1, min(1, i/9, (n-i)/9)))
                 for a, b in zip(Q, Q[1:]):
                     if a[4] < .8 and not (f > 3 and a[3] > 1.5-f*.22): (front if a[2] > 0 else back).append((a, b))
         def band(L, d):
             for c, e in ((VOLT[1], 1.6), (VOLT[3], 0), (VOLT[4], -1.3)):
                 for a, b in L:
-                    wd = .6+3.1*math.sin(math.pi*a[4]/.8)*(1-.3*a[3])*(.75+.35*a[2])+e
+                    wd = .6+3.1*math.sin(math.pi*a[4]/.8)*(1-.3*a[3])*(.75+.35*a[2])*a[5]+e*(.4+.6*a[5])
                     if wd > .5: d.line((a[0], a[1], b[0], b[1]), fill=ink(c), width=max(1, round(wd)))
         d = ImageDraw.Draw(im); band(back, d); R = [(oy+rx*FLAT*(.15*(i-1))*pull, w/2+rx*a*pull, oy-rx*.05*(i-1)+rx*b*lift*(.55+.45*pull)+6, z, i) for a, b, z, i in S]
         if f < 6: r = rx*(.26, .34, .4, .46, .7, .36)[f]; [flame(d, w/2+b*r, oy, r*.24, r*e, (VOLT[2], VOLT[3], VOLT[4], VOLT[5]), b+.25) for b, e in ((-.3, .7), (.28, .85), (0, 1.4))]; spikes(d, random.Random(f+40), w/2, oy, r, 11, ((VOLT[3], .9, .4), (VOLT[4], .7, .4), (VOLT[5], .45, .5)), .9, .4)
@@ -521,6 +518,86 @@ def quake(w=240, h=168):
         for y_, *b in sorted(B): slab(d, *b)
         o.append(im)
     return o
+# --- water -----------------------------------------------------------------------------------------------------------------
+WATER = ('0e1c52', '173f9a', '2470dc', '40aaf6', '94e0ff', 'f2fcff'); WATERLIGHT = ('1b3a8c', '2c66d4', '7ccaff')
+def ripples(w, h, cx, oy, rx, R, f, k=1., spin=0., eye=0.):
+    """torn rings of water, flat on the floor: solid and bright in the middle, loose strokes at the rim. R: how many, k: how much is left, spin: arms of a whirlpool instead of rings"""
+    X, Y = grid(w, h); n = field(int(rx)+21); row = Y.astype(int); u, v = (X-cx)/rx, (Y-oy)/(rx*.52); p = np.hypot(u, v); a = np.arctan2(v, u); r = p+.07*(n(X/7+20, row*.9+20)-.5)+.05*(n(np.cos(a)*2+50, np.sin(a)*2+50)-.5); r = np.maximum(r, 0); t = (r**.85*R-f*.3-spin*a/math.tau) % 1; cut_ = n(X/9+row*2.3+70, row*.8+70); on = (r < 1) & (r > eye) & (cut_ > (r-.55)*.9+(1-k)*.8-.1)
+    i = np.where(t < .5, 2, 1); i = np.where((t > .1) & (t < .32) & (cut_ > .3+.3*r), 3, i); i = np.where((t > .14) & (t < .28) & (cut_ > .42+.4*r), 4, i); i = np.where((t > .16) & (t < .26) & (r < .62) & (cut_ > .5), 5, i); gap = (t > .62) & (r > .34)
+    return paint(w, h, [(on & gap & (r < .9), WATER[0], int(150*k))]+[(on & ~gap & (i == j), c, 255 if j > 1 else 225) for j, c in enumerate(WATER)])
+def drop(d, x, y, z, dx=0.):
+    """a drop with its tail behind it"""
+    d.line((x-dx*z*2.2, y-z*2, x, y), fill=ink(WATER[3]), width=max(1, round(z*.7))); d.ellipse((x-z, y-z, x+z, y+z), fill=ink(WATER[3] if z > 1 else WATER[4]), outline=ink(WATER[1]) if z > 1.6 else None)
+    if z > 1: d.point((int(x-z*.3), int(y-z*.3)), fill=ink(WATER[5]))
+def spray(d, seed, w, oy, rx, f, n, high, last=5):
+    """drops that fly up and fall back to the floor"""
+    q = random.Random(seed)
+    for i in range(n):
+        a = math.tau*(i*.618 % 1); r = q.uniform(.35, 1); hi = high*q.uniform(.45, 1); t = (f+.5)/last*q.uniform(.85, 1.1); z = q.choice((1, 1, 1.6, 2.2))
+        if t < 1: drop(d, w/2+rx*r*(.25+.75*t)*math.cos(a), oy+rx*FLAT*r*(.25+.75*t)*math.sin(a)-hi*4*t*(1-t), z, math.cos(a)*(1 if t < .5 else .5))
+def jets(d, q, cx, oy, r, hh, n, f):
+    """a crown of water: uneven tongues around the blow that lean outward, the far ones first"""
+    A = sorted(((math.tau*(i+q.uniform(-.3, .3))/n, q.choice((.5, .7, .9, 1.1))) for i in range(n)), key=lambda a: math.sin(a[0]))
+    for a, l in A: x, y = cx+r*math.cos(a), oy+r*FLAT*math.sin(a); flame(d, x, y, max(1.5, r*.17), hh*l*(1 if math.sin(a) < .2 else .6), WATER[1:5] if l < .8 else WATER[1:], .75*math.cos(a))
+def water(w, h, oy, rx, seed, big=False):
+    """a blow of water: a crown that leaps up, one thin jet in the middle, drops, and torn rings that run out over the floor"""
+    o = []; n = 9 if rx < 30 else 12 if rx < 60 else 20
+    for f in range(8):
+        g = (.42, .74, .92, 1, 1, 1, 1, 1)[f]; k = (1, 1, 1, .95, .82, .62, .42, .22)[f]; im = ripples(w, h, w/2, oy, rx*g, 2+rx/32, f, k); im = shine(im, w/2, oy+rx*.1, rx, WATERLIGHT, (.7, 1, 1, .8, .6, .4, .2, 0)[f]); d = ImageDraw.Draw(im); q = random.Random(seed)
+        up = (.55, 1, .9, .5, .2, 0, 0, 0)[f]
+        if up:
+            if rx > 60: jets(d, q, w/2, oy, rx*(.35, .6, .76, .84, .88)[f], rx*.3*up, n+8, f)
+            jets(d, q, w/2, oy, rx*(.2, .36, .48, .56, .6)[f]*(.7 if rx > 60 else 1), rx*(.62 if rx < 60 else .42)*up, n, f)
+        if f < 6: e = (.5, .9, 1, .9, .6, .25)[f]; flame(d, w/2, oy+1, max(1.5, rx*.09), rx*(.95 if rx < 60 else .6)*e, WATER[2:])
+        spray(d, seed+3, w, oy, rx, f, int(8+rx/5), rx*(.95 if rx < 60 else .55)); o.append(im)
+    return o
+def column(im, x, y, z, hh, f, seed, steamy):
+    """one jet of hot water: bright strands, a head that breaks into drops and falls back, a curl of steam above it"""
+    w, h = im.size; q = random.Random(seed*9+f); rip = ripples(w, h, x, y, z*3.1, 2.4, f+seed, 1 if hh > 4 else .6); im.alpha_composite(rip); d = ImageDraw.Draw(im)
+    if hh < 4: return
+    for c, k in ((WATER[1], 1), (WATER[2], .8), (WATER[3], .55), (WATER[4], .32), (WATER[5], .15)):
+        b = [(x-z*k*1.25, y+1), (x-z*k*.62, y-hh*.3), (x-z*k*.7, y-hh*.8), (x-z*k*1.3, y-hh*.95), (x, y-hh*(1.02+.06*k)), (x+z*k*1.2, y-hh*.97), (x+z*k*.7, y-hh*.78), (x+z*k*.62, y-hh*.3), (x+z*k*1.25, y+1)]; d.polygon(b, fill=ink(c))
+    for s in (-1, 1):
+        for j in range(3):
+            r = z*(1.3+.75*j)*q.uniform(.9, 1.1); P = [(x+s*r*t, y-hh*(.96+.1*math.sin(t*2.4))+hh*(.16+.15*j)*t*t) for t in np.linspace(0, 1, 7)]; d.line(P, fill=ink(WATER[3 if j else 4]), width=2 if z > 4 and j < 2 else 1); drop(d, P[-1][0], P[-1][1]+2, 1.6 if j < 2 else 1, s*.3)
+    d.line((x-z*.35, y-2, x-z*.3, y-hh*.7), fill=ink(WATER[5])); d.line((x+z*.5, y-3, x+z*.4, y-hh*.55), fill=ink(WATER[2]))
+    if steamy > 4: im.alpha_composite(puffs(w, h, [(x+b*steamy, y-hh-steamy*.25-e, steamy*r, 0) for b, e, r in ((-.9, 0, .45), (-.2, 2, .62), (.5, 1, .5), (1, 0, .34))]+curl(x-steamy*.1, y-hh-steamy*.75, steamy*.72, 1 if seed % 2 else -1, seed, .2*f), STEAM, 225, seed))
+def geyser(w=128, h=144, oy=101, rx=54, tops=((0, 0, 6, 74, 1), (-.64, -.3, 3.6, 40, 2), (.62, -.34, 3.8, 46, 3), (-.42, .52, 3.4, 30, 4), (.48, .5, 3.6, 34, 5)), pool=.95):
+    """jets of boiling water out of a pool, the middle one first and highest"""
+    o = []
+    for f in range(8):
+        k = (.8, 1, 1, 1, .9, .7, .5, .28)[f]; im = ripples(w, h, w/2, oy+2, rx*pool*(.6, .9, 1, 1, 1, 1, 1, 1)[f], 3, f, k); im = shine(im, w/2, oy+rx*.12, rx, WATERLIGHT, k*.9)
+        for x, y, z, hh, s in sorted(tops, key=lambda t: t[1]): e = (.4, 1, 1.05, .98, .7, .35, .1, 0)[f] if s == 1 else float(np.interp(f-.25*s, (-1, 0, 1, 2, 3, 4, 5), (0, .2, 1, 1, .7, .25, 0))); column(im, w/2+x*rx, oy+y*rx*FLAT, z*min(1, .5+e), hh*min(1.04, e), f, s, 0 if f > 5 else z*1.9*min(1, f*.5))
+        spray(ImageDraw.Draw(im), 12, w, oy, rx, f, 14, rx*.9, 6)
+        if f > 4: a = np.array(im); a[..., 3] = (a[..., 3]*(.9, .72, .45)[f-5]).astype('uint8'); im = Image.fromarray(a)
+        o.append(im)
+    return o
+def tide(w=240, h=168, oy=84, rx=114):
+    """the wave of the whole party: breakers with hooked crests that roll out to all sides, torn rings of water behind them"""
+    roll = steam(w, h, oy+6, rx, 91, 9, 22, ('0e1c52', '12307e', '1f5cc0', '3590ea', '78ccfc', 'e0f8ff')); o = []
+    for f in range(8): k = (.9, 1, 1, .95, .85, .65, .45, .25)[f]; im = ripples(w, h, w/2, oy, rx*(.4, .62, .8, .9, .96, 1, 1, 1)[f], 5, f, k); im = shine(im, w/2, oy, rx*.9, WATERLIGHT, k); im.alpha_composite(roll[f]); spray(ImageDraw.Draw(im), 5, w, oy, rx, f, 26, 44, 6); o.append(im)
+    return o
+def maelstrom(w, h, oy, rx, seed):
+    """a whirlpool: bright arms that wind into a black eye, lightning that runs along them"""
+    o = []
+    for f in range(8):
+        g = (.5, .85, 1, 1, .98, .9, .72, .45)[f]; k = (1, 1, 1, 1, .95, .8, .6, .4)[f]; X, Y = grid(w, h); p = np.hypot((X-w/2)/(rx*g), (Y-oy)/(rx*g*.52)); im = paint(w, h, [(p < .97*k, WATER[0], int(210*k)), (p < .2, '070a22', 255)]); im.alpha_composite(ripples(w, h, w/2, oy, rx*g, 1.9, f*1.1, k, 3, .13)); im = shine(im, w/2, oy+rx*.05, rx*.9, WATERLIGHT, k*.9); q = random.Random(seed+f); L = []
+        for i in range(4 if f < 5 else 2 if f < 7 else 0):
+            b = math.tau*i/4+f*.9+q.uniform(-.3, .3); P = []
+            for t in np.linspace(.14, q.uniform(.7, .95), 9): c = b+t*2.6; P.append((w/2+rx*g*t*math.cos(c)+q.uniform(-2, 2), oy+rx*g*.52*t*math.sin(c)+q.uniform(-1.5, 1.5)))
+            L.append((P, 1.5 if rx > 90 else 1.1)); m = P[5]; L.append((jag(q, *m, m[0]+rx*.16*math.cos(c), m[1]-rx*.12, 5, 3), .6))
+        im = volts(im, L, .8) if L else im; d = ImageDraw.Draw(im); spikes(d, q, w/2, oy, rx*.13, 11, ((VOLT[2], 1, .6), (VOLT[3], .75, .5), (VOLT[5], .45, .5)), 1, .5) if f < 6 else None; spray(d, seed, w, oy, rx*.95, f, 14, rx*.32, 6); o.append(im)
+    return o
+def boil(n, seed):
+    """a pool of boiling water: domes that swell and burst, torn rings around them, low steam that rolls over it"""
+    global MUD, TEAL
+    keep = MUD, TEAL; MUD, TEAL = ('0a1440', '12317e', '1c55b8', '2a7ade', '52b4f6', 'b4ecff'), ('2c82e4', '52b8fa', 'a4e8ff', 'f4fdff'); R = n/2-5; k = (n/96)**.7; q = random.Random(seed); B = [(R_*math.cos(a), R_*math.sin(a), z*k, i) for i, (a, R_, z) in enumerate((2.4*i, .68*math.sqrt((i+.4)/(5+n//32)), (6, 4.4, 5, 3.6)[i % 4]) for i in range(5+n//32))]; o = []
+    for f in range(4):
+        im = puddle(n, n, n/2, n/2, R, R*.74, seed, 7 if n < 120 else 9 if n < 170 else 11, f, [(-.3, -.2, .4, 1), (.36, .36, .36, -1)]+[(.4, -.4, .28, 1)]*(n > 100), B, 1, .6, False); al = np.array(im); al[..., 3] = np.minimum(al[..., 3], 235); im = Image.fromarray(al); d = ImageDraw.Draw(im)
+        for i in range(n//9): a = math.tau*(i*.618 % 1); r = R*.8*math.sqrt(q.random()); t = (i*.37+f/4) % 1; drop(d, n/2+r*math.cos(a), n/2+r*.74*math.sin(a)-10*k*t, 1)
+        for i, (x, y, w_) in enumerate(((-.5, -.34, 1), (.46, .02, -1), (-.2, .62, 1))): z = 9*k; im.alpha_composite(puffs(n, n, train(n/2+x*R*.8, n/2+y*R, z*2.8, w_, z, seed+i, math.tau*f/4, ((.45, .6), (.9, 1.))), STEAM, 190, seed+i))
+        o.append(im)
+    MUD, TEAL = keep; return o
 def recolour(name, old, new, folder='../effects'):
     a = np.array(Image.open(f'{folder}/{name}.png').convert('RGBA')); b = a.copy()
     for c, e in zip(old, new): b[(a[..., :3] == np.array(ink(c)[:3])).all(-1), :3] = ink(e)[:3]
@@ -535,13 +612,14 @@ def lavafall(w=40, h=72):
         slab(d, cx, cy+6, 8, 15, .1*math.sin(f*1.57), 4, 2); d.line((cx-5, cy+1, cx-1, cy+4, cx+4, cy), fill=ink(LAVA[4])); o.append(im)
     return o
 HID = '../../../../Assets/Games/FourMages/Art/Secrets'
-JOBS = {'ImpactSteam': lambda: steam(80, 72, 42, 38, 31, 5, 11), 'ImpactSteamBig': lambda: steam(240, 168, 88, 114, 33, 10, 19), **{f'ZoneSteam{i}': (lambda n=n, i=i: steamzone(n, 50+i)) for i, n in enumerate((96, 144, 192), 1)},
+JOBS = {'ImpactSteam': lambda: steam(80, 72, 42, 35, 31, 5, 11), 'ImpactSteamBig': lambda: steam(240, 168, 88, 114, 33, 10, 19), **{f'ZoneSteam{i}': (lambda n=n, i=i: steamzone(n, 50+i)) for i, n in enumerate((96, 144, 192), 1)},
     **{f'ZoneMud{i}': (lambda n=n, i=i: mud(n, 80+i)) for i, n in enumerate((96, 144, 192), 1)}, 'ImpactMud': mudhit, 'ZoneMudslide': mudslide, **{f'ZoneMagma{i}': (lambda n=n, i=i: lavazone(n, 20+i)) for i, n in enumerate((96, 144, 192), 1)}, 'ImpactMagma': magma,
-    'ImpactFaultline1': lambda: fault(48, 56, 39, 21, 61), 'ImpactFaultline2': lambda: fault(80, 88, 62, 36, 62), **{f'ImpactStorm{i}': (lambda a=a, i=i: strike(*a[:4], 30+i, a[4])) for i, a in enumerate(((48, 48, 34, 20, 4), (80, 72, 50, 35, 5), (128, 112, 78, 56, 7)), 1)},
+    'ImpactFaultline1': lambda: fault(48, 56, 39, 19.5, 61), 'ImpactFaultline2': lambda: fault(80, 88, 62, 34, 62), **{f'ImpactStorm{i}': (lambda a=a, i=i: strike(*a[:4], 30+i, a[4])) for i, a in enumerate(((48, 48, 34, 20, 4), (80, 72, 50, 35, 5), (128, 112, 78, 56, 7)), 1)},
     'ImpactThunder': thunder, 'ImpactThunderstormBig': bigstorm, **{f'ZoneStorm{i}': (lambda n=n, i=i: stormzone(n, 40+i)) for i, n in enumerate((96, 144, 192), 1)}, 'ZoneFireWhirl2': firewhirl, 'ZoneFireWhirl1': lambda: firewhirl(88, 96, 76, 24, 56), 'FallStone': hail, 'ImpactLodestone': magnet, 'ImpactVolcano': volcano, 'FallLava': lavafall, **{n: (lambda n=n: recolour(n, elements.EARTH+elements.FIRE, ROCK[:5]+LAVA, HID)) for n in ('ZoneSinkhole', 'ZoneBuriedEmber', 'ImpactRailstone', 'TargetLava')},
     'ImpactEarthquakeBig': quake, **{n: (lambda n=n: recolour(n, elements.FIRE, LAVA)) for n in ('ImpactFirestormBig', 'ImpactMeteorBig', 'ImpactMeteor')},
-    **{f'ImpactEarth{i}{k}': (lambda a=a, i=i, j=j: spires(*a, 10*i+j)) for i, a in enumerate(((48, 48, 29, 21), (80, 72, 43, 35), (128, 112, 67, 56)), 1) for j, k in enumerate(('', 'b', 'c'))}, 'ImpactBuriedEmber': lambda: blaze(136, 128, 92, 58, 31, 9, 24), 'ImpactBakedClay': lambda: blaze(size=.84, plates=True), **{f'ImpactFire{i}': (lambda a=a, i=i: blaze(*a[:4], 10+i, a[4], 0)) for i, a in enumerate(((48, 48, 34, 20, 5), (80, 72, 50, 34, 7), (128, 112, 78, 55, 10)), 1)}, 'ImpactBlast': lambda: blaze(seed=21, stones=0, bolts=6),
-    'ZoneWhiteFog1': lambda: steamzone(144, 64), 'ZoneWhiteFog2': lambda: steamzone(192, 65, count=6), **{f'ZoneStormFog{i}': (lambda n=n, i=i: stormzone(n, 44+i, True)) for i, n in enumerate((144, 192, 240), 1)}}
+    **{f'ImpactEarth{i}{k}': (lambda a=a, i=i, j=j: spires(*a, 10*i+j)) for i, a in enumerate(((48, 48, 30, 18.5), (80, 72, 45, 32), (128, 112, 69, 54)), 1) for j, k in enumerate(('', 'b', 'c'))}, 'ImpactBuriedEmber': lambda: blaze(136, 128, 92, 58, 31, 9, 24), 'ImpactBakedClay': lambda: blaze(size=.75, plates=True), **{f'ImpactFire{i}': (lambda a=a, i=i: blaze(*a[:4], 10+i, a[4], 0)) for i, a in enumerate(((48, 48, 34, 20, 5), (80, 72, 50, 34, 7), (128, 112, 78, 55, 10)), 1)}, 'ImpactBlast': lambda: blaze(seed=21, stones=0, bolts=6),
+    **{f'ImpactWater{i}': (lambda a=a, i=i: water(*a, 30+i)) for i, a in enumerate(((48, 48, 34, 20), (80, 72, 50, 36), (128, 112, 78, 57)), 1)}, 'ImpactGeyser': geyser, 'ImpactMaelstrom': lambda: maelstrom(160, 112, 78, 63, 3), 'ImpactMaelstromBig': lambda: maelstrom(240, 168, 84, 112, 5), 'ImpactTidalWaveBig': tide, 'ImpactGeyserBig': lambda: geyser(240, 168, 96, 108, ((0, 0, 8, 70, 1), (-.4, -.5, 5, 40, 2), (.44, -.46, 5.4, 44, 3), (-.78, .05, 4.4, 40, 4), (.8, .1, 4.6, 44, 5), (-.44, .6, 4.6, 40, 2), (.4, .66, 5, 44, 4)), 1.), **{f'ZoneBoil{i}': (lambda n=n, i=i: boil(n, 70+i)) for i, n in enumerate((96, 144, 192), 1)},
+    'ZoneWhiteFog1': lambda: steamzone(144, 64), 'ZoneWhiteFog2': lambda: steamzone(192, 65), **{f'ZoneStormFog{i}': (lambda n=n, i=i: stormzone(n, 44+i, True)) for i, n in enumerate((144, 192, 240), 1)}}
 if __name__ == '__main__':
     for name, fn in JOBS.items():
         if len(sys.argv) < 3 or any(name.startswith(k) for k in sys.argv[2:]): strip(fn()).save(f'{sys.argv[1]}/{name}.png')
