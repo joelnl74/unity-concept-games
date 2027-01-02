@@ -13,7 +13,7 @@ Every computer works out the whole fight by itself, from the same seed and the s
 
 A lost connection is only noticed after 30 seconds. So every guest shows a random number at the door (`ReturnKey`, kept on their computer, only the host sees it). When the same number comes in again, the host frees the old place at once. Two games on one computer therefore need different `-fmProfile` values, or the second takes the place of the first.
 
-Coming back can fail the first time: the service refuses a player who asks the same thing twice in a second (error 16429), or the host does not answer yet. The game then waits three seconds and tries again by itself, three times in all, and the lobby says so (`ConnectionTries`, numbers in `OnlineConfig`). A full party, a wrong code or another version is refused at once. Every failed try is in the log with its reason.
+Coming back can fail the first time: the service refuses a player who asks the same thing twice in a second (error 16429), or the host does not answer yet. The game then waits three seconds and tries again by itself, three times in all, and the lobby says so (`ConnectionTries`, numbers in `OnlineConfig`). A full party, a wrong code or another version is refused at once. Every failed try is in the log with its reason. The services also start the connection again by themselves after a failed start, in the middle of cleaning up. `SessionNetwork` gives each session one start, so that they cannot get in the way of the next try.
 
 | Part | Where |
 |---|---|

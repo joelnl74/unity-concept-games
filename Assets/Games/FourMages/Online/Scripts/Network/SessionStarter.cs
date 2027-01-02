@@ -9,11 +9,12 @@ using UnityEngine;
 namespace ConceptGames.FourMages.Online
 {
     /// <summary>Starts and stops the network manager for a session, and says why a host did not let somebody in.</summary>
-    internal sealed class SessionStarter : INetworkHandler
+    internal sealed class SessionStarter
     {
         private readonly NetworkManager manager;
         private readonly float connectSeconds;
         private int failures;
+        private SessionNetwork latest;
 
         /// <param name="failures">For a test: so many tries of a guest find no host.</param>
         public SessionStarter(NetworkManager manager, float connectSeconds, int failures)
@@ -23,9 +24,15 @@ namespace ConceptGames.FourMages.Online
             this.connectSeconds = connectSeconds;
         }
 
-        public Task StartAsync(NetworkConfiguration configuration) => StartAsync(configuration, CancellationToken.None);
+        /// <summary>For one session. The one before it lets go of the connection.</summary>
+        public SessionNetwork ForNewSession()
+        {
+            latest?.Replace();
+            latest = new SessionNetwork(StartAsync, StopAsync);
+            return latest;
+        }
 
-        public Task StartAsync(NetworkConfiguration configuration, CancellationToken cancel)
+        private Task StartAsync(NetworkConfiguration configuration, CancellationToken cancel)
         {
             if (manager == null)
             {

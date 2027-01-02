@@ -76,7 +76,7 @@ namespace ConceptGames.FourMages.Online
             SessionOptions options = new SessionOptions
             {
                 Type = NewSessionType(), MaxPlayers = Battle.PartySize + SpareSeats, IsPrivate = true
-            }.WithRelayNetwork().WithNetworkHandler(starter);
+            }.WithRelayNetwork().WithNetworkHandler(starter.ForNewSession());
             return await MultiplayerService.Instance.CreateSessionAsync(options, cancel);
         }
 
@@ -84,7 +84,7 @@ namespace ConceptGames.FourMages.Online
         {
             try
             {
-                JoinSessionOptions options = new JoinSessionOptions { Type = NewSessionType() }.WithNetworkHandler(starter);
+                JoinSessionOptions options = new JoinSessionOptions { Type = NewSessionType() }.WithNetworkHandler(starter.ForNewSession());
                 return await MultiplayerService.Instance.JoinSessionByCodeAsync(code, options, cancel);
             }
             catch (SessionException error) when (error.Error == SessionError.SessionConflict)
@@ -103,7 +103,7 @@ namespace ConceptGames.FourMages.Online
                 await Task.Delay(TimeSpan.FromSeconds(LookUpSeconds), cancel);
                 if (string.Equals(lobby.LobbyCode, code, StringComparison.OrdinalIgnoreCase))
                 {
-                    ReconnectSessionOptions options = new ReconnectSessionOptions { Type = NewSessionType() }.WithNetworkHandler(starter);
+                    ReconnectSessionOptions options = new ReconnectSessionOptions { Type = NewSessionType() }.WithNetworkHandler(starter.ForNewSession());
                     return await MultiplayerService.Instance.ReconnectToSessionAsync(id, options, cancel);
                 }
             }
