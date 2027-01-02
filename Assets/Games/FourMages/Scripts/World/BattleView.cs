@@ -56,7 +56,7 @@ namespace ConceptGames.FourMages
                 enemies[i].gameObject.SetActive(false);
                 generations[i] = -1;
             }
-            level.Init(battle, ownSlot, mages[ownSlot].transform);
+            level.Init(battle, ownSlot, mages[ownSlot].transform, look.BelowFloor);
             threats.Init(battle);
             spells.Init(battle, look, ownSlot);
             effects.Init(battle, look, ownSlot);
@@ -137,8 +137,9 @@ namespace ConceptGames.FourMages
             return !isOver ? 0f : (away.x < 0f ? -SignReach.x : SignReach.x) - away.x;
         }
 
+        /// <summary>A warning, an enemy or a hero is there.</summary>
         /// <param name="part">A part of the world.</param>
-        public bool HasWarningUnder(in Rect part) => threats.LiesUnder(part);
+        public bool IsNeeded(in Rect part) => Coverage.HidesSomebody(battle, part) || threats.LiesUnder(part);
 
         private bool IsSomebodyInFront(int index)
         {

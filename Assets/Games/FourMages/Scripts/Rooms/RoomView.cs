@@ -20,10 +20,25 @@ namespace ConceptGames.FourMages
         private WeightView weight;
         [SerializeField, Tooltip("Only on a dungeon floor that has one.")]
         private ChestView chest;
+        [SerializeField, Tooltip("What the picture moves up for.")]
+        private Sight[] sights;
 
         public IReadOnlyList<GateLight> Gates => gates;
         public IReadOnlyList<FlameView> Flames => flames;
         public IReadOnlyList<DriftSpot> Drifts => drifts;
+
+        /// <summary>The upper edge of what should be seen whole from this place. Null: nothing.</summary>
+        public float? TopSeenFrom(Vector2 place)
+        {
+            foreach (Sight sight in sights)
+            {
+                if (sight.zone.Contains(place))
+                {
+                    return sight.top;
+                }
+            }
+            return null;
+        }
 
         public void Show(bool canLeave, Mage[] mages, float deltaSeconds)
         {

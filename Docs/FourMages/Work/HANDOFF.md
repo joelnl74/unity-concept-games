@@ -4,7 +4,7 @@ State of 2 January 2027. This page holds only what is true now. Replace lines, d
 
 ## Goal
 
-One test version that the owner, the second tester and two computer friends play together, from the start of the dungeon to the first boss, with a lobby. An independent reviewer should rate the art at about 90 of 100. The whole way got 79 and then, from a stricter reviewer, 77. Scores of different reviewers do not compare; side by side, playtest 9 beat the round before it in 8 of 8 pictures. The seven points that are left are below.
+One test version that the owner, the second tester and two computer friends play together, from the start of the dungeon to the first boss, with a lobby. An independent reviewer should rate the art at about 90 of 100. The whole way got 79 and then, from a stricter reviewer, 77. Scores of different reviewers do not compare; side by side, playtest 9 beat the round before it in 8 of 8 pictures. The seven points it left are repaired, see below.
 
 ## The game now
 
@@ -12,22 +12,24 @@ One test version that the owner, the second tester and two computer friends play
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
 - Public: [playtest 11](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-11), commit ec63a41. Older versions cannot join it.
 - New in playtest 11: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991). Only looks changed. It was won online by two computer-played windows on one PC, over the real connection, never out of step.
+- Combined for playtest 12, not public yet: fights that are easier to read (READ, pull request 8) and all redrawn spells (EFFECTS, copied from 566399a8).
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
-- New in playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Next: fights that are easier to read, then the gold frame interface, a tutorial and a test room. The task list has the order.
+- New in playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Next: the gold frame interface, a tutorial and a test room. The task list has the order.
 - Playtest 10 was won online by two computer-played windows on one PC, over the real connection, without getting out of step. A guest who was closed by force came back in 3 of 3 cases, once only at the second try. With four windows and a direct connection it was won in all four full runs, never out of step: also with 80 ms delay, with guests who left or were cut off and came back, and with four warriors. Four warriors took 573 s, the other three runs 212 to 243 s.
 - Never tested: levels saved by an older build in playtest 10 or 11 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
 
-## Left from the last art review
+## How a crowded fight stays readable
 
-For the task READ, worst first. All seven are in the game, not in the drawings.
+The seven points of the last art review are in the game since READ. Where to change each:
 
-1. The game is darker than its own reference art, so enemies sink into the floor. Open floor measures 22 to 38 of 255 in the game and 57 to 64 in the reference; the drawings themselves are 39 in the middle, so the light darkens them. Raise the violet base light until open floor goes towards 55. Enemies and heroes stay clearly brighter than the floor, also in corridors. Lamps and windows stay accents. If that washes out the colours, the art thread draws the floors lighter. Details: `Art/WardStyleA/v2/HANDOVER.md` on the art branch.
-2. Spells pile up on the hero. A new reaction quickly fades older effects on the ground to about 30%.
-3. Braziers and skeletons show between the keys. One dark plate behind the whole bar.
-4. The name of a reaction covers the fight. Move it under the top edge.
-5. The party panel hides the left corner. Fade it while something important is behind it.
-6. The boss is burnt out in one place and dull in another. Limit the light on him both ways.
-7. Small rooms at the lower edge show half a picture of darkness. Keep the camera further inside the floor.
+| What | Where |
+|---|---|
+| Brightness of the floor, enemies, heroes and boss, and the limits of the light on the boss | [STYLE](../STYLE.md), under brightness; measure with `tools/Brightness.cs` |
+| A new spell fades older ones on the floor to 30%, and they stay faint | `UnderNewer` in `LookConfig`, rule in `GroundLayers` |
+| The keys and the party list fade while a warning, an enemy or a hero is behind them | `KeysArea`, `PartyArea` and `PanelHoldSeconds` in `LookConfig`, rule in `Coverage`. Move a panel, and its area has to move too |
+| One dark plate behind all keys, the name of a reaction under the top edge | `BattleHud.uss` |
+| The picture shows at most 5 m of darkness below the lowest floor | `BelowFloor` in `LookConfig`, rule in `FloorFrame` |
+| The picture moves up to show something tall on a wall whole, now only the gate in the Sluice hall | `Sights` of the room in `NorthWalk.unity` |
 
 ## Decided
 
@@ -111,5 +113,5 @@ Only the combining thread does this, since playtest 11. About half an hour, of w
 - Short effects are over before a picture at triple speed is taken. Play the effect alone.
 - To bring a hero to the front, move its SortingGroup, not its parts.
 - The scene has two `ParticleStage` objects. Use `BattleEffectsView.particles`.
-- Rooms, enemies and heroes all use `Art/LitFigure.shader`, each with its own material and limits (`SpriteLit`, `FigureLit`, `BossLit`, `HeroLit`). A light that seems to do nothing is held back by `_Most` of that material, not by the light.
+- Rooms, enemies and heroes all use `Art/LitFigure.shader`, each with its own material and limits (`SpriteLit`, `FigureLit`, `BossLit`, `HeroLit`). A light that seems to do nothing is held back by `_Most` of that material, not by the light. `game.sh compile` does not name shader errors: look for "Shader error" in the log of the Editor.
 - The source package of the floors is not in the repository, because the owner has not said that its pictures may be public. A fresh PC cannot rebuild the floors.

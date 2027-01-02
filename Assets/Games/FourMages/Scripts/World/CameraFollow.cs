@@ -6,6 +6,9 @@ namespace ConceptGames.FourMages
     [RequireComponent(typeof(Camera))]
     public sealed class CameraFollow : MonoBehaviour
     {
+        /// <summary>Floor farther to the side does not count, metres.</summary>
+        private const float SideReach = 12f;
+
         [SerializeField, Tooltip("Who it follows until the game says which hero is yours.")]
         private Transform target;
         [SerializeField, Min(0f), Tooltip("Time to catch up with the mage, seconds.")]
@@ -27,6 +30,11 @@ namespace ConceptGames.FourMages
         [SerializeField, Min(0.1f), Tooltip("Metres per second.")]
         private float bossShiftSpeed = 5f;
 
+        [SerializeField, Min(0f), Tooltip("The farthest it moves up to show something tall whole, metres.")]
+        private float largestSightShift = 3f;
+        [SerializeField, Min(0.1f), Tooltip("How fast it moves up for that, or when the floor below ends, metres per second.")]
+        private float floorShiftSpeed = 6f;
+
         [SerializeField, Min(0f), Tooltip("The strongest shake, metres.")]
         private float largestShake = 0.35f;
         [SerializeField, Min(0.01f), Tooltip("Seconds until a shake is over.")]
@@ -40,6 +48,11 @@ namespace ConceptGames.FourMages
         private Vector2 aimPoint;
         private Vector2? bossPlace;
         private Vector2 bossShift;
+        private WalkGrid floor;
+        private float belowFloor;
+        private float lowestFloor;
+        private float? sightTop;
+        private float sightShift;
 
         private void Awake()
         {
@@ -56,13 +69,19 @@ namespace ConceptGames.FourMages
         }
 
         /// <summary>The picture jumps there, because the screen is dark between two rooms.</summary>
-        public void Enter(Vector2 arenaHalfSize, Vector2 place)
+        /// <param name="grid">Null for a room without a map.</param>
+        /// <param name="darknessBelow">How much it shows below the lowest floor in sight, metres.</param>
+        public void Enter(Vector2 arenaHalfSize, Vector2 place, WalkGrid grid, float darknessBelow)
         {
+            floor = grid;
+            belowFloor = darknessBelow;
+            lowestFloor = FindLowestFloor(place);
             var visible = new Vector2(view.orthographicSize * view.aspect, view.orthographicSize);
             limit = Vector2.Max(Vector2.zero, arenaHalfSize + edge - visible);
-            centre = KeepInside(place);
+            centre = KeepInside(KeepAboveDarkness(place));
             velocity = Vector2.zero;
             bossShift = Vector2.zero;
+            sightShift = 0f;
         }
 
         /// <summary>Your own hero. In a party that is not always the first one.</summary>
@@ -77,6 +96,9 @@ namespace ConceptGames.FourMages
         /// <summary>Keeps a boss in the picture as well. Null: there is none.</summary>
         public void KeepInView(Vector2? boss) => bossPlace = boss;
 
+        /// <summary>The picture reaches at least this high, if that is not too far away. Null: no wish.</summary>
+        public void ShowUpTo(float? top) => sightTop = top;
+
         private void LateUpdate()
         {
             Vector2 wanted = target.position;
@@ -86,10 +108,28 @@ namespace ConceptGames.FourMages
                 : Vector2.zero;
             bossShift = Vector2.MoveTowards(bossShift, wantedShift, bossShiftSpeed * Time.deltaTime);
             wanted += bossShift + Vector2.down * lift;
-            centre = Vector2.SmoothDamp(centre, KeepInside(wanted), ref velocity, catchUpSeconds);
+            float missing = sightTop is float top ? Mathf.Clamp(top - view.orthographicSize - wanted.y, 0f, largestSightShift) : 0f;
+            sightShift = Mathf.MoveTowards(sightShift, missing, floorShiftSpeed * Time.deltaTime);
+            wanted.y += sightShift;
+            lowestFloor = Mathf.MoveTowards(lowestFloor, FindLowestFloor(target.position), floorShiftSpeed * Time.deltaTime);
+            centre = Vector2.SmoothDamp(centre, KeepInside(KeepAboveDarkness(wanted)), ref velocity, catchUpSeconds);
             shake = Mathf.MoveTowards(shake, 0f, largestShake / shakeSeconds * Time.deltaTime);
             Vector2 shown = Time.deltaTime > 0f ? centre + Random.insideUnitCircle * shake : centre;
             transform.position = new Vector3(shown.x, shown.y, transform.position.z);
+        }
+
+        private float FindLowestFloor(Vector2 place)
+        {
+            return floor == null ? 0f : FloorFrame.LowestFloor(floor, place, new Vector2(SideReach, view.orthographicSize + lift));
+        }
+
+        private Vector2 KeepAboveDarkness(Vector2 point)
+        {
+            if (floor != null)
+            {
+                point.y = Mathf.Max(point.y, lowestFloor - belowFloor + view.orthographicSize);
+            }
+            return point;
         }
 
         private Vector2 KeepInside(Vector2 point)

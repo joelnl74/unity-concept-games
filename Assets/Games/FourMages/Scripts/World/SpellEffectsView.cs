@@ -23,10 +23,6 @@ namespace ConceptGames.FourMages
         private const float DustSeconds = 0.8f;
         private const float UnderWarning = 0.5f;
 
-        /// <summary>What an older spell keeps when a newer one lands on it.</summary>
-        private const float UnderNewer = 0.3f;
-        private const float SunkUnderNewer = 0.5f;
-
         /// <summary>Smaller hits leave the others alone, metres.</summary>
         private const float SmallestReaction = 1.5f;
         /// <summary>A picture that is at least this wide, as a share of the radius, needs no copies around it.</summary>
@@ -100,6 +96,7 @@ namespace ConceptGames.FourMages
         private int ownSlot;
         private FlightView[] flights;
         private ZoneView[] zones;
+        private GroundLayers layers;
         private StripPlayer impacts;
         private StripPlayer grounds;
         private StripPlayer waters;
@@ -118,6 +115,7 @@ namespace ConceptGames.FourMages
             ownSlot = slot;
             flights = Fill(flightPrefab, battle.Flights.Length);
             zones = Fill(zonePrefab, battle.Zones.Length);
+            layers = new GroundLayers(battle.Zones.Length);
             rings = Fill(ringPrefab, RingCount);
             foreach (FadingRing ring in rings)
             {
@@ -157,9 +155,10 @@ namespace ConceptGames.FourMages
                     flights[i].Show(flight, look, StrengthOf(flight.OwnerSlot), blend);
                 }
             }
+            layers.Show(battle.Zones);
             for (int i = 0; i < zones.Length; i++)
             {
-                zones[i].Show(battle.Zones[i], look, effects, StrengthOf(battle.Zones[i]), LightShareOf(battle.Zones[i]), blend);
+                zones[i].Show(battle.Zones[i], look, effects, ZoneStrength(i), LightShareOf(battle.Zones[i]), blend);
             }
             impacts.Tick(deltaSeconds);
             grounds.Tick(deltaSeconds);
@@ -225,9 +224,10 @@ namespace ConceptGames.FourMages
             // What rains down around a volcano must not hide the volcano itself
             if (burst.Radius >= SmallestReaction && burst.Hit == 0)
             {
-                impacts.Weaken(burst.To, burst.Radius, SunkUnderNewer);
-                grounds.Weaken(burst.To, burst.Radius, UnderNewer);
-                waters.Weaken(burst.To, burst.Radius, UnderNewer);
+                impacts.Weaken(burst.To, burst.Radius, look.UnderNewer);
+                grounds.Weaken(burst.To, burst.Radius, look.UnderNewer);
+                waters.Weaken(burst.To, burst.Radius, look.UnderNewer);
+                layers.Land(burst.Spell, burst.To, burst.Radius);
             }
             Remember(burst.To, burst.Radius);
             StripPlayer player = PlayerOf(burst);
@@ -323,23 +323,10 @@ namespace ConceptGames.FourMages
             return spell == SpellKind.Maelstrom || spell == SpellKind.TidalWave || spell == SpellKind.Geyser;
         }
 
-        private float StrengthOf(in SpellZone zone)
+        private float ZoneStrength(int zone)
         {
-            float strength = IsWarnedOf(zone) ? UnderWarning : 1f;
-            return IsUnderBurst(zone) ? Mathf.Min(strength, UnderNewer) : strength;
-        }
-
-        private bool IsUnderBurst(in SpellZone zone)
-        {
-            foreach (Cover cover in covers)
-            {
-                if (cover.Until - DustSeconds > Time.time && cover.Radius >= SmallestReaction &&
-                    (cover.Place - zone.Position).magnitude < cover.Radius + zone.Radius)
-                {
-                    return true;
-                }
-            }
-            return false;
+            float strength = IsWarnedOf(battle.Zones[zone]) ? UnderWarning : 1f;
+            return layers.IsUnderNewer(zone) ? Mathf.Min(strength, look.UnderNewer) : strength;
         }
 
         /// <summary>The iron of the boss turns pink in the light of magma.</summary>

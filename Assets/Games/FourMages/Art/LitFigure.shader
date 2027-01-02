@@ -10,7 +10,12 @@ Shader "Concept Games/Four Mages/Lit figure"
         _NormalMap("Normal Map", 2D) = "bump" {}
         _Least("Darkest, as a share of its own colour", Range(0, 3)) = 0.5
         _Most("Brightest, as a share of its own colour", Range(0.5, 3)) = 1
-        _Calm("From here on brightness grows slower. 1 turns it off", Range(0.1, 1)) = 1
+        _BrightFrom("What is drawn this bright counts as bright. 1 turns it off", Range(0, 1)) = 1
+        _MostOfBright("Brightest for that, as a share of its own colour", Range(0.5, 3)) = 1
+        _PaleFrom("The same for what has hardly any colour, such as the cool stone of walls. 1 turns it off", Range(0, 1)) = 1
+        _MostOfPale("Brightest for that, as a share of its own colour", Range(0.5, 3)) = 1
+        _DarkBelow("What is drawn darker than this counts as dark", Range(0.01, 1)) = 0.12
+        _Depth("How much darker that gets. 0 turns it off", Range(0, 1)) = 0
         [MaterialToggle] _ZWrite("ZWrite", Float) = 0
 
         // Legacy properties. They're here so that materials using this shader can gracefully fallback to the legacy sprite shader.
@@ -65,7 +70,12 @@ Shader "Concept Games/Four Mages/Lit figure"
                 half4 _Color;
                 half _Least;
                 half _Most;
-                half _Calm;
+                half _BrightFrom;
+                half _MostOfBright;
+                half _PaleFrom;
+                half _MostOfPale;
+                half _DarkBelow;
+                half _Depth;
             CBUFFER_END
 
             Varyings LitVertex(Attributes input)
@@ -84,12 +94,19 @@ Shader "Concept Games/Four Mages/Lit figure"
             {
                 half4 lit = CommonLitFragment(input, input.color);
                 half3 own = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).rgb * input.color.rgb;
-                half3 shown = clamp(lit.rgb, own * _Least, own * _Most);
-                // Glass and water keep their colour instead of turning white
-                half peak = max(shown.r, max(shown.g, shown.b));
-                half room = max(1 - _Calm, 0.001);
-                half calmed = peak <= _Calm ? peak : _Calm + room * (1 - exp((_Calm - peak) / room));
-                return half4(shown * (calmed / max(peak, 0.001)), lit.a);
+                half light = dot(own, half3(0.2126, 0.7152, 0.0722));
+                // Bright stone and bones would compete with a skeleton. Stone is cool and has hardly any colour, a pool of firelight is warm
+                half strongest = max(own.r, max(own.g, own.b));
+                half colour = (strongest - min(own.r, min(own.g, own.b))) / max(strongest, 0.01);
+                half pale = smoothstep(_PaleFrom, _PaleFrom + 0.08, light) * (1 - smoothstep(0.35, 0.45, colour)) * smoothstep(0, 0.02, own.b - own.r);
+                half most = lerp(_Most, _MostOfBright, smoothstep(_BrightFrom, _BrightFrom + 0.16, light));
+                most = lerp(most, min(most, _MostOfPale), pale);
+                half3 shown = clamp(lit.rgb, own * _Least, own * most);
+                // Joints and corners stay dark when the moon lifts the floor
+                shown *= lerp(1, saturate(light / _DarkBelow), _Depth);
+                // One colour channel that runs full turns a violet robe pink. Less light, and it stays violet
+                shown /= max(1, max(shown.r, max(shown.g, shown.b)));
+                return half4(shown, lit.a);
             }
             ENDHLSL
         }
@@ -128,7 +145,12 @@ Shader "Concept Games/Four Mages/Lit figure"
                 half4 _Color;
                 half _Least;
                 half _Most;
-                half _Calm;
+                half _BrightFrom;
+                half _MostOfBright;
+                half _PaleFrom;
+                half _MostOfPale;
+                half _DarkBelow;
+                half _Depth;
             CBUFFER_END
 
             Varyings NormalsRenderingVertex(Attributes input)
@@ -184,7 +206,12 @@ Shader "Concept Games/Four Mages/Lit figure"
                 half4 _Color;
                 half _Least;
                 half _Most;
-                half _Calm;
+                half _BrightFrom;
+                half _MostOfBright;
+                half _PaleFrom;
+                half _MostOfPale;
+                half _DarkBelow;
+                half _Depth;
             CBUFFER_END
 
             Varyings UnlitVertex(Attributes input)

@@ -16,9 +16,10 @@ namespace ConceptGames.FourMages
         private const string DarkClass = "fade--dark";
         private const string SharedClass = "casting--shared";
         private const string SeeThroughClass = "casting--faded";
+        private const string PartyFadedClass = "party--faded";
+        private const string LowerComboClass = "combo--lower";
         private const string FilledClass = "slot--on";
         private const string PressedClass = "key--on";
-        private const string NamedClass = "casting__spell--on";
         private const string ReadyClass = "teamup--ready";
         private const int PointOutButton = 7;
         private const long ComboMilliseconds = 1100;
@@ -48,6 +49,7 @@ namespace ConceptGames.FourMages
         private readonly Label controls;
         private readonly VisualElement top;
         private readonly VisualElement casting;
+        private readonly VisualElement party;
         private readonly VisualElement teamUp;
         private readonly VisualElement teamUpFill;
         private readonly Label teamUpText;
@@ -97,6 +99,7 @@ namespace ConceptGames.FourMages
             controls = root.Q<Label>("controls");
             top = root.Q("top");
             casting = root.Q("casting");
+            party = root.Q("party");
             boons = root.Q("boons");
             teamUp = root.Q("teamup");
             teamUpFill = root.Q("teamupFill");
@@ -124,12 +127,7 @@ namespace ConceptGames.FourMages
             resultsText = root.Q<Label>("resultsText");
             restart = root.Q<Button>("restart");
             restart.clicked += OnRestartClicked;
-            comboFade = combo.schedule.Execute(() =>
-            {
-                combo.AddToClassList(FadedClass);
-                // It hangs at the same place, so only one of them shows
-                spellName.visible = true;
-            });
+            comboFade = combo.schedule.Execute(() => combo.AddToClassList(FadedClass));
             comboFade.Pause();
             PrepareParty(root);
             PrepareElements(root);
@@ -155,7 +153,6 @@ namespace ConceptGames.FourMages
             {
                 RenderCasting(viewModel.Runes);
             }
-            spellName.EnableInClassList(NamedClass, spellName.text.Length > 0);
             RenderBoons(viewModel.Boons);
             shownTeamUp = viewModel.TeamUp;
             RenderTeamUp();
@@ -211,7 +208,6 @@ namespace ConceptGames.FourMages
                 announced.Marks > 1 ? texts.ComboCreditsWithMarks : texts.ComboCredits,
                 ColouredName(announced.SetterSlot), ColouredName(announced.FinisherSlot), announced.Marks);
             combo.RemoveFromClassList(FadedClass);
-            spellName.visible = false;
             comboFade.ExecuteLater(ComboMilliseconds);
         }
 
@@ -221,11 +217,7 @@ namespace ConceptGames.FourMages
             comboCredits.text = texts.TeamUpCredits;
             // First you see the spell come down, then its name
             combo.AddToClassList(FadedClass);
-            combo.schedule.Execute(() =>
-            {
-                combo.RemoveFromClassList(FadedClass);
-                spellName.visible = false;
-            }).ExecuteLater(ComboMilliseconds / 2);
+            combo.schedule.Execute(() => combo.RemoveFromClassList(FadedClass)).ExecuteLater(ComboMilliseconds / 2);
             comboFade.ExecuteLater(ComboMilliseconds * 2);
         }
 
@@ -234,7 +226,6 @@ namespace ConceptGames.FourMages
             comboTitle.text = string.Format(texts.ComboTitle, spells.NameOf(secret));
             comboCredits.text = string.Format(HiddenRecipes.IsSecret(secret) ? texts.FoundSpell : texts.NewSpell, foundCount, FoundSpells.Total);
             combo.RemoveFromClassList(FadedClass);
-            spellName.visible = false;
             comboFade.ExecuteLater(ComboMilliseconds * 2);
         }
 
@@ -358,6 +349,8 @@ namespace ConceptGames.FourMages
 
         public void FadeKeys(bool isFaded) => casting.EnableInClassList(SeeThroughClass, isFaded);
 
+        public void FadeParty(bool isFaded) => party.EnableInClassList(PartyFadedClass, isFaded);
+
         private void RenderBoons(in BoonsViewModel viewModel)
         {
             boons.EnableInClassList(HiddenClass, !viewModel.IsOpen);
@@ -384,6 +377,8 @@ namespace ConceptGames.FourMages
             top.EnableInClassList(AsideClass, !isLearning && !isOnTheWay && !isGathering);
             top.EnableInClassList(LowClass, isOnTheWay);
             top.EnableInClassList(GatherClass, isGathering);
+            // The title hangs in the middle then
+            combo.EnableInClassList(LowerComboClass, isLearning || isGathering);
             casting.EnableInClassList(HiddenClass, isOnTheWay);
             fade.EnableInClassList(DarkClass, viewModel.Phase == BattlePhase.Travelling);
             bool hasBoss = viewModel.Level.BossPercent > 0;
