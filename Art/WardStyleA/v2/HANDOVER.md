@@ -4,7 +4,7 @@ State of branch `claude/project-thread-jmkop5`, which continues `claude/project-
 
 ## Where the art stands
 
-The goal is about 90 of 100 from an independent reviewer, for the way from the start of the dungeon to the first boss.
+The goal is 90 of 100 or higher from independent reviewers, measured against our own reference art in `Art/WardStyleA/references`, for the way from the start of the dungeon to the first boss. This was passed on from Discord on 2 January 2027 and counts from the next round on. It has not been measured yet: all numbers in this table answer the older question, how good the picture is. The two scales must not be compared.
 
 | Round | Newer against older version, blind | Whole way |
 |---|---|---|
@@ -115,4 +115,29 @@ Python with Pillow and numpy. After a change in `floor.py`, build and check all 
 1. The game thread makes new pictures and keeps the last ones in `shots/round<N>`.
 2. A new folder gets the style guide, the rubric, the four target pictures, `set_K` and `set_Q` (eight pictures with the same names from the old and the new version, in different order, sides swapped now and then) and `game_01` to `game_12` (other pictures of the new version).
 3. A fresh reviewer, who knows nothing of the work, gets only this folder and the same questions each time: score each picture of both sets, say which set is better and how sure; score the twelve pictures for environment, light and effects, figures, interface and whole; at most ten defects, worst first, each with place, smallest repair and owner; distance to the three steps in percent; the one next step with the largest gain. Read only, no helpers, at most 800 words.
-4. Repair the drawings, hand the rest to the game thread, repeat.
+4. New from the next round on, the question about the reference, see below. At least two fresh reviewers, one of them with the sides swapped. Nobody is told which version is new. The older questions are asked once, by one of them, so that their line stays readable.
+5. Repair the drawings, hand the rest to the game thread, repeat.
+
+### How close to the reference art
+
+The review folder also gets the reference pictures, and the reviewers answer for every picture: how close is it to our reference art, 0 to 100?
+
+| Points | Meaning |
+|---|---|
+| 50 | same idea, obviously a different look |
+| 70 | same style, several differences seen at once |
+| 80 | differences seen only side by side |
+| 90 | a close match, small differences found by careful comparing |
+| 100 | cannot be told apart |
+
+Judge shape, proportions, colour, light, surface and how clean it looks. Another camera or layout than in the reference is not a fault. Ask for the largest differences with their place, and give one number each for:
+
+| Part | Compare with |
+|---|---|
+| Heroes | `Heroes.png`, `Mage_*.png` |
+| Enemies | `Enemies.png` |
+| Boss | `04_Warden.png` |
+| Spells | `02_Chain.png`, `03_Magma.png`, `Elemental_Combos.png` |
+| Rooms and light | `01_Ward.png`, `Abbey_Kit.png`, `Bell_Tower.png`, `Flooded_Crypt.png` |
+
+A low number for heroes, enemies or the boss is no permission to redraw them: Joeru likes the characters, so ask first.
