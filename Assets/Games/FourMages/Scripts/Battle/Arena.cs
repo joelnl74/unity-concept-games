@@ -7,6 +7,9 @@ namespace ConceptGames.FourMages
     {
         private const float LookAheadMetres = 1.5f;
 
+        /// <summary>Shorter than the thinnest wall, so nobody is pushed past one.</summary>
+        private const float PushStep = 0.25f;
+
         private RoomObstacle[] obstacles;
 
         /// <param name="grid">Only on a dungeon floor: its walls. A room has straight sides and round things.</param>
@@ -47,6 +50,26 @@ namespace ConceptGames.FourMages
             return new Vector2(
                 Mathf.Clamp(position.x, radius - HalfSize.x, HalfSize.x - radius),
                 Mathf.Clamp(position.y, radius - HalfSize.y, HalfSize.y - radius));
+        }
+
+        /// <summary>
+        /// Moves a body to the goal in small steps, and no further than the first wall. The closest free place to a
+        /// goal inside a wall can be on the far side of it, so never use KeepInside for a push.
+        /// </summary>
+        public Vector2 Push(Vector2 from, Vector2 goal, float radius, bool isMage = false)
+        {
+            Vector2 way = goal - from;
+            int steps = Mathf.Max(1, Mathf.CeilToInt(way.magnitude / PushStep));
+            for (int i = 0; i < steps; i++)
+            {
+                Vector2 next = KeepInside(from + way / steps, radius, isMage);
+                if ((next - from).magnitude > PushStep + radius)
+                {
+                    return from;
+                }
+                from = next;
+            }
+            return from;
         }
 
         /// <summary>True outside the floor and inside something that stands on it.</summary>

@@ -20,6 +20,39 @@ namespace ConceptGames.FourMages.Tests
             Assert.AreEqual(-3f, kept.y, 0.01f);
         }
 
+        [TestCase(0.4f)]
+        [TestCase(1.2f)]
+        public void Push_ToAGoalBehindAWall_StopsAtTheWall(float radius)
+        {
+            var arena = new Arena(TestFight.Room(), new WalkGrid(TwoRooms, 0.5f));
+            Vector2 pushed = arena.Push(new Vector2(-2f, -3f), new Vector2(0.4f, -3f), radius);
+            Assert.AreEqual(-0.5f - radius, pushed.x, 0.01f);
+        }
+
+        [Test]
+        public void Boss_PressedIntoACornerByTwoHeroes_StaysInItsRoom()
+        {
+            Battle battle = CreateFloor(0, 1);
+            var corner = new Vector2(-0.5f, -5.5f);
+            battle.Crowd.TrySpawn(corner + new Vector2(-1.3f, 1.3f), EnemyKind.Boss);
+            battle.Mages[0].Place(corner + new Vector2(-3.5f, 0.6f));
+            battle.Mages[1].Place(corner + new Vector2(-0.6f, 3.5f));
+            var commands = new MageCommand[Battle.PartySize];
+            int boss = battle.Crowd.FindBoss();
+            for (float time = 0f; time < 20f; time += TestFight.Step)
+            {
+                // They walk through it and back again, each at its own pace
+                commands[0].Move = new Vector2(Mathf.Sin(time * 2f) > -0.5f ? 1f : -1f, -0.2f);
+                commands[1].Move = new Vector2(0.2f, Mathf.Sin(time * 3f) > -0.5f ? -1f : 1f);
+                battle.Tick(commands, TestFight.Step);
+                battle.Mages[0].Heal(1f);
+                battle.Mages[1].Heal(1f);
+                Vector2 place = battle.Crowd.Enemies[boss].Position;
+                Assert.Less(place.x, 0f, $"Through the wall after {time} seconds");
+                Assert.Greater(place.y, -6f);
+            }
+        }
+
         [Test]
         public void KeepInside_ForAMage_StaysOutOfADarkPassage()
         {

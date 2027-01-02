@@ -137,6 +137,9 @@ namespace ConceptGames.FourMages
             return !isOver ? 0f : (away.x < 0f ? -SignReach.x : SignReach.x) - away.x;
         }
 
+        /// <param name="part">A part of the world.</param>
+        public bool HasWarningUnder(in Rect part) => threats.LiesUnder(part);
+
         private bool IsSomebodyInFront(int index)
         {
             Enemy[] crowd = battle.Crowd.Enemies;

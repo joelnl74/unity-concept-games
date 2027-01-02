@@ -15,6 +15,7 @@ namespace ConceptGames.FourMages
         private const string FadedClass = "combo--faded";
         private const string DarkClass = "fade--dark";
         private const string SharedClass = "casting--shared";
+        private const string SeeThroughClass = "casting--faded";
         private const string FilledClass = "slot--on";
         private const string PressedClass = "key--on";
         private const string NamedClass = "casting__spell--on";
@@ -345,6 +346,8 @@ namespace ConceptGames.FourMages
             string plain = spells.NameOf(recipe.Spell);
             return recipe.IsCharged ? string.Format(texts.ChargedSpell, plain) : plain;
         }
+
+        public void FadeKeys(bool isFaded) => casting.EnableInClassList(SeeThroughClass, isFaded);
 
         private void RenderBoons(in BoonsViewModel viewModel)
         {

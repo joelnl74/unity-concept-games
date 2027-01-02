@@ -47,6 +47,14 @@ namespace ConceptGames.FourMages
             centre = transform.position;
         }
 
+        /// <param name="share">A part of the screen, 0 to 1 from the lower left.</param>
+        public Rect PlaceOf(in Rect share)
+        {
+            Vector2 half = new Vector2(view.orthographicSize * view.aspect, view.orthographicSize);
+            Vector2 corner = (Vector2)transform.position - half;
+            return new Rect(corner + Vector2.Scale(share.position, half * 2f), Vector2.Scale(share.size, half * 2f));
+        }
+
         /// <summary>The picture jumps there, because the screen is dark between two rooms.</summary>
         public void Enter(Vector2 arenaHalfSize, Vector2 place)
         {

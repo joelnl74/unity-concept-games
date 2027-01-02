@@ -286,7 +286,13 @@
     padding: 26px 32px;
 }
 
+.casting--faded {
+    opacity: 0.4;
+}
+
 .casting {
+    transition-property: opacity;
+    transition-duration: 0.15s;
     position: absolute;
     bottom: 2px;
     left: 0;
