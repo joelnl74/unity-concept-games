@@ -26,9 +26,10 @@ MonoBehaviour:
     seconds: 0.75
   repeatShare: 0.35
   shadowColour: {r: 0.03, g: 0.02, b: 0.08, a: 1}
-  shadowStrength: 0.8
+  shadowStrength: 0.55
   shortestShadow: 0.9
   longestShadow: 2.6
+  longestMetres: 2.4
   flightReach: 5
   gateReach: 5
   gateStrength: 2.4

@@ -1,0 +1,1 @@
+public static class OpenN { public static string Go(){ UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Games/FourMages/NorthWalk.unity"); UnityEditor.EditorUtility.audioMasterMute=true; return "open"; } }
