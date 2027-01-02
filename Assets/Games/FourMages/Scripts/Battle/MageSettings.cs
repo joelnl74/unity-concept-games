@@ -5,6 +5,8 @@ namespace ConceptGames.FourMages
     {
         public float Health;
         public float Radius;
+        /// <summary>The computer keeps its mages this far from everybody else, metres between the middles.</summary>
+        public float FriendRoom;
         public float Speed;
         public float CastSeconds;
         public float CastSpeedShare;

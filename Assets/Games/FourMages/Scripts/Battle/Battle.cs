@@ -166,6 +166,7 @@ namespace ConceptGames.FourMages
             {
                 TickMage(Mages[i], commands[i], deltaSeconds);
             }
+            SpreadFriends();
             MeasureCloseness();
             TickTeamUp(realSeconds);
             Paths?.Tick(Mages);
@@ -249,6 +250,20 @@ namespace ConceptGames.FourMages
                 }
             }
             return false;
+        }
+
+        private void SpreadFriends()
+        {
+            foreach (Mage mage in Mages)
+            {
+                foreach (Mage other in Mages)
+                {
+                    if (other != mage)
+                    {
+                        mage.GiveRoomTo(other, arena);
+                    }
+                }
+            }
         }
 
         private void TickMage(Mage mage, in MageCommand command, float deltaSeconds)

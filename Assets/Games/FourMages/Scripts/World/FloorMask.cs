@@ -32,7 +32,7 @@ namespace ConceptGames.FourMages
             var pixels = new Color32[picture.width * picture.height];
             for (int i = 0; i < pixels.Length; i++)
             {
-                bool isFloor = grid == null || !grid.StopsShots(grid.MiddleOf(i));
+                bool isFloor = grid == null || (!grid.StopsShots(grid.MiddleOf(i)) && !grid.IsKerb(i));
                 pixels[i] = isFloor ? new Color32(255, 255, 255, 255) : default;
             }
             picture.SetPixels32(pixels);

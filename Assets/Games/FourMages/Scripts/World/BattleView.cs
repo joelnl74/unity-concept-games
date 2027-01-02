@@ -80,8 +80,12 @@ namespace ConceptGames.FourMages
             lighting.Show(deltaSeconds);
             for (int i = 0; i < mages.Length; i++)
             {
-                mages[i].Show(battle.Mages[i], blend, IsBehindBoss(battle.Mages[i].Position), spells.Covers(battle.Mages[i].Position), i == ownSlot || !IsBoxOverSomebody(i),
-                    i == ownSlot && IsInCrowd(battle.Mages[i].Position));
+                bool isOwn = i == ownSlot;
+                Vector2 place = battle.Mages[i].Position;
+                // Beside the boss your own hero counts as covered, and so comes to the front at full strength
+                bool isCovered = spells.Covers(place) || (isOwn && IsBehindBoss(place, 0f));
+                mages[i].Show(battle.Mages[i], blend, IsBehindBoss(place, isOwn ? look.BesideBoss : 0f), isCovered, isOwn || !IsBoxOverSomebody(i),
+                    isOwn && IsInCrowd(place));
                 lighting.AddFigure(mages[i].Body);
             }
             PickMarks(aim.Show());
@@ -165,7 +169,7 @@ namespace ConceptGames.FourMages
             return false;
         }
 
-        private bool IsBehindBoss(Vector2 place)
+        private bool IsBehindBoss(Vector2 place, float from)
         {
             int boss = battle.Crowd.FindBoss();
             if (boss < 0)
@@ -173,7 +177,7 @@ namespace ConceptGames.FourMages
                 return false;
             }
             Vector2 away = place - battle.Crowd.Enemies[boss].Position;
-            return away.y > 0f && away.y < look.BossCover.y && Mathf.Abs(away.x) < look.BossCover.x;
+            return away.y > from && away.y < look.BossCover.y && Mathf.Abs(away.x) < look.BossCover.x;
         }
 
         /// <summary>A group with the same mark shows it once, so that the marks do not cover the fight.</summary>

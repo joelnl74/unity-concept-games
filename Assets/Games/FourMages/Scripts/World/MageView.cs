@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace ConceptGames.FourMages
 {
@@ -8,7 +9,7 @@ namespace ConceptGames.FourMages
         private const float HiddenStrength = 0.6f;
         private const float BeaconFramesPerSecond = 6f;
         private const float PlateBorder = 0.25f;
-        private const int ForwardOrders = 24;
+        private const int ForwardOrder = 24;
         private const float CrowdLineLight = 0.7f;
         private const float WeaponRuneScale = 0.67f;
 
@@ -46,7 +47,7 @@ namespace ConceptGames.FourMages
         private Material filled;
 
         [SerializeField, Tooltip("The figure and everything it holds. Comes forward when a large effect lies over it.")]
-        private SpriteRenderer[] upright;
+        private SortingGroup standing;
 
         private LookConfig look;
         private MageSheet sheet;
@@ -107,10 +108,8 @@ namespace ConceptGames.FourMages
                 return;
             }
             isForward = isWanted;
-            foreach (SpriteRenderer part in upright)
-            {
-                part.sortingOrder += isForward ? ForwardOrders : -ForwardOrders;
-            }
+            // The parts are sorted among themselves only, so the whole group has to move
+            standing.sortingOrder = isForward ? ForwardOrder : 0;
         }
 
         private Sprite PickPose(Mage mage, Vector2 toAim, bool isWalking)

@@ -10,6 +10,8 @@ namespace ConceptGames.FourMages
         private string title;
         [SerializeField, TextArea(4, 12), Tooltip("The top row first. 0 wall, 1 everybody, 2 enemies only, 3 low thing: shots go over it.")]
         private string[] rows;
+        [SerializeField, TextArea(4, 12), Tooltip("As above: 1 on the stone rim of a pool, where no puddle and no spell is drawn. Empty: nowhere.")]
+        private string[] kerbRows;
         [SerializeField, Min(0.1f), Tooltip("Metres.")]
         private float cellSize = 0.5f;
         [SerializeField, Tooltip("One per mage, metres from the middle of the floor.")]
@@ -38,7 +40,7 @@ namespace ConceptGames.FourMages
         {
             return new FloorSettings
             {
-                Grid = new WalkGrid(rows, cellSize),
+                Grid = new WalkGrid(rows, cellSize, kerbRows),
                 StartPlaces = (Vector2[])startPlaces.Clone(),
                 Stair = stair,
                 StairReach = stairReach,

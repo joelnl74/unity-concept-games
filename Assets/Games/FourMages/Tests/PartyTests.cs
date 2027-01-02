@@ -22,5 +22,18 @@ namespace ConceptGames.FourMages.Tests
             battle.Tick(commands, TestFight.Step);
             Assert.Greater((battle.Mages[0].Position - mageStart).magnitude, (battle.Mages[1].Position - warriorStart).magnitude);
         }
+
+        [Test]
+        public void GiveRoomTo_InTheSameSpot_MovesOnlyTheOnesOfTheComputer()
+        {
+            var hero = new HeroSettings(HeroClass.Mage, new MageSettings { Health = 100f, Radius = 0.4f, FriendRoom = 1.1f });
+            var arena = new Arena(TestFight.Room(), null);
+            var player = new Mage(0, true, hero, Vector2.zero);
+            var friend = new Mage(1, false, hero, new Vector2(0.2f, 0f));
+            player.GiveRoomTo(friend, arena);
+            friend.GiveRoomTo(player, arena);
+            Assert.AreEqual(Vector2.zero, player.Position);
+            Assert.AreEqual(1.1f, friend.Position.x, 0.01f);
+        }
     }
 }

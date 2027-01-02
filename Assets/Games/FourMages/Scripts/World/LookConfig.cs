@@ -79,6 +79,8 @@ namespace ConceptGames.FourMages
         private Color meteorTint = new Color(0.52f, 0.51f, 0.58f);
         [SerializeField, Tooltip("How far the boss covers what stands behind it: to each side and up, metres.")]
         private Vector2 bossCover = new Vector2(2.2f, 5f);
+        [SerializeField, Min(0f), Tooltip("Your own hero still stands in front of the boss this far behind its feet, metres.")]
+        private float besideBoss = 1f;
         [SerializeField, Min(0.05f), Tooltip("How long a burst stays on screen, seconds.")]
         private float burstSeconds = 0.3f;
         [SerializeField, Min(0.05f), Tooltip("How long a spell that lands is animated, seconds.")]
@@ -117,6 +119,7 @@ namespace ConceptGames.FourMages
         public float OverBossStrength => overBossStrength;
         public Color MeteorTint => meteorTint;
         public Vector2 BossCover => bossCover;
+        public float BesideBoss => besideBoss;
         public float BurstSeconds => burstSeconds;
         public float ComboSeconds => comboSeconds;
         public float SealSeconds => sealSeconds;

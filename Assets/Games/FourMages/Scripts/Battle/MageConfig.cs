@@ -10,6 +10,8 @@ namespace ConceptGames.FourMages
         private float health = 100f;
         [SerializeField, Min(0.1f), Tooltip("Body size, metres from the middle.")]
         private float radius = 0.4f;
+        [SerializeField, Min(0f), Tooltip("The computer never lets its mages stand closer to a friend than this, metres between the middles.")]
+        private float friendRoom = 1.1f;
         [SerializeField, Min(0.1f), Tooltip("Walking speed, metres per second.")]
         private float speed = 5.5f;
 
@@ -48,6 +50,7 @@ namespace ConceptGames.FourMages
             {
                 Health = health,
                 Radius = radius,
+                FriendRoom = friendRoom,
                 Speed = speed,
                 CastSeconds = castSeconds,
                 CastSpeedShare = castSpeedShare,

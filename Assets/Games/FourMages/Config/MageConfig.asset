@@ -14,12 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.MageConfig
   health: 100
   radius: 0.4
+  friendRoom: 1.1
   speed: 5.5
   castSeconds: 0.18
   castSpeedShare: 0.5
   dodgeSpeed: 15
   dodgeSeconds: 0.2
   dodgeWaitSeconds: 0.8
+  hurtSafeSeconds: 0.4
   reviveSeconds: 3
   reviveRange: 1.6
   revivedHealthShare: 0.5

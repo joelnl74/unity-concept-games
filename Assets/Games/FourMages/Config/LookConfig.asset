@@ -1448,7 +1448,7 @@ MonoBehaviour:
   dummy: {r: 0.84705883, g: 0.83137256, b: 0.9098039, a: 1}
   hurt: {r: 1, g: 1, b: 1, a: 1}
   markTint: 0.3
-  markSpacing: 1.6
+  markSpacing: 2.4
   zones:
   - {r: 1, g: 1, b: 1, a: 0.62}
   - {r: 1, g: 1, b: 1, a: 0.72}
@@ -1459,6 +1459,7 @@ MonoBehaviour:
   overBossStrength: 0.45
   meteorTint: {r: 0.52, g: 0.51, b: 0.58, a: 1}
   bossCover: {x: 2.2, y: 5}
+  besideBoss: 1
   burstSeconds: 0.3
   impactSeconds: 0.42
   hugeImpactSeconds: 0.8

@@ -110,7 +110,7 @@ namespace ConceptGames.FourMages
             {
                 return cost + settings.PlaceWeight * place.magnitude;
             }
-            cost += settings.AimLineWeight * InAimLine(leader, place);
+            cost += leader.IsDown ? 0f : settings.AimLineWeight * InAimLine(leader, place);
             return cost + settings.PlaceWeight * Mathf.Max(0f, (PlaceBeside(leader) - place).magnitude - CloseEnough);
         }
 
@@ -258,16 +258,26 @@ namespace ConceptGames.FourMages
             return true;
         }
 
+        /// <summary>
+        /// The player to stay with. In the dungeon that is also a fallen one, when no other player stands: somebody has to
+        /// keep the skeletons away while a friend helps.
+        /// </summary>
         private Mage FindLeader(Battle battle)
         {
+            Mage fallen = null;
             foreach (Mage mage in battle.Mages)
             {
-                if (mage.IsHuman && !mage.IsDown && mage != self)
+                if (!mage.IsHuman || mage == self)
+                {
+                    continue;
+                }
+                if (!mage.IsDown)
                 {
                     return mage;
                 }
+                fallen ??= mage;
             }
-            return null;
+            return battle.Paths == null ? null : fallen;
         }
     }
 }

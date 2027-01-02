@@ -216,6 +216,19 @@ namespace ConceptGames.FourMages
             Position = arena.KeepInside(Position + velocity * deltaSeconds, settings.Radius, true);
         }
 
+        /// <summary>Two in one spot look like one. Only the computer steps aside, a player is never pushed.</summary>
+        public void GiveRoomTo(Mage other, Arena arena)
+        {
+            Vector2 away = Position - other.Position;
+            float missing = settings.FriendRoom - away.magnitude;
+            if (IsHuman || IsDown || other.IsDown || missing <= 0f)
+            {
+                return;
+            }
+            Vector2 direction = away.sqrMagnitude > 0.0001f ? away.normalized : (Slot < other.Slot ? Vector2.left : Vector2.right);
+            Position = arena.KeepInside(Position + direction * (missing * (other.IsHuman ? 1f : 0.5f)), settings.Radius, true);
+        }
+
         public void StandStill() => PreviousPosition = Position;
 
         /// <summary>True when the hit landed. A dodging mage is never hit, and right after a hit there is a moment to get away.</summary>

@@ -26,21 +26,25 @@ namespace ConceptGames.FourMages
         private const int SearchRings = 10;
 
         private readonly char[] cells;
+        private readonly bool[] kerbs;
         private readonly float[] roomForEnemies;
         private readonly float[] roomForMages;
 
         /// <param name="rows">The top row first, one sign per cell.</param>
-        public WalkGrid(string[] rows, float cellSize)
+        /// <param name="kerbRows">The same for raised stone: 1 where nothing lies on the floor. Null: nowhere.</param>
+        public WalkGrid(string[] rows, float cellSize, string[] kerbRows = null)
         {
             CellSize = cellSize;
             Width = rows[0].Length;
             Height = rows.Length;
             cells = new char[Width * Height];
+            kerbs = new bool[cells.Length];
             for (int y = 0; y < Height; y++)
             {
                 for (int x = 0; x < Width; x++)
                 {
                     cells[y * Width + x] = rows[Height - 1 - y][x];
+                    kerbs[y * Width + x] = kerbRows != null && kerbRows.Length == Height && kerbRows[Height - 1 - y][x] == Everybody;
                 }
             }
             // For mages first: what they cannot leave is closed for everybody
@@ -79,6 +83,9 @@ namespace ConceptGames.FourMages
             int cell = CellAt(point);
             return cell < 0 || cells[cell] == Wall;
         }
+
+        /// <summary>The raised stone around a pool. You can walk on it, but puddles stay beside it.</summary>
+        public bool IsKerb(int cell) => kerbs[cell];
 
         /// <summary>The closest place where a body of this size fits.</summary>
         public Vector2 KeepInside(Vector2 position, float radius, bool isMage)

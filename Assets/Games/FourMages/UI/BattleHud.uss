@@ -36,9 +36,11 @@
     -unity-font-definition: url("Fonts/Jacquard24-Regular.ttf");
     color: rgb(255, 226, 150);
     font-size: 44px;
-    height: 48px;
+    height: 45px;
     padding: 0 12px;
+    margin-right: 6px;
     -unity-text-align: middle-center;
+    background-color: rgba(12, 11, 20, 0.8);
 }
 
 .boss__bar {

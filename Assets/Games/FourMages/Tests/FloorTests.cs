@@ -30,6 +30,16 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
+        public void IsKerb_OnTheRimOfAPool_IsStillAPlaceToWalk()
+        {
+            var grid = new WalkGrid(new[] { "1111", "1111", "1111", "1111" }, 1f, new[] { "0000", "0100", "0000", "0000" });
+            int rim = grid.CellAt(new Vector2(-0.5f, 0.5f));
+            Assert.IsTrue(grid.IsKerb(rim));
+            Assert.Greater(grid.RoomAt(rim, true), 0f);
+            Assert.IsFalse(grid.IsKerb(grid.CellAt(new Vector2(0.5f, 0.5f))));
+        }
+
+        [Test]
         public void Arena_WithAWallBetween_StopsSightAndSpells()
         {
             var arena = new Arena(TestFight.Room(), new WalkGrid(TwoRooms, 0.5f));
@@ -134,6 +144,25 @@ namespace ConceptGames.FourMages.Tests
             Assert.IsFalse(battle.Weight.IsUp);
             TestFight.Wait(battle, 1f);
             Assert.AreEqual(0, battle.Crowd.SkeletonCount);
+        }
+
+        [Test]
+        public void Friend_WhenThePlayerFalls_StaysCloseInsteadOfWalkingToTheMiddle()
+        {
+            FloorSettings floor = MakeFloor();
+            floor.Grid = new WalkGrid(System.Array.ConvertAll(new int[120], row => new string(WalkGrid.Everybody, 120)), 0.5f);
+            floor.StartPlaces = new[] { new Vector2(-25f, -25f), new Vector2(-24f, -25f), new Vector2(-22f, -25f), new Vector2(-20f, -25f) };
+            Battle battle = TestFight.Create(floor, new[] { 0 });
+            battle.Mages[0].TryHurt(1000f);
+            Assert.IsTrue(battle.Mages[0].IsDown);
+            AiMageConfig config = ScriptableObject.CreateInstance<AiMageConfig>();
+            var steering = new AiMageSteering(config.ToSettings(), battle.Mages[3]);
+            Object.DestroyImmediate(config);
+            for (int i = 0; i < 500; i++)
+            {
+                battle.Mages[3].Move(new MageCommand { Move = steering.Steer(battle, TestFight.Step) }, battle.Arena, TestFight.Step);
+            }
+            Assert.Less((battle.Mages[3].Position - battle.Mages[0].Position).magnitude, 12f);
         }
 
         private static Battle CreateFloor(params int[] players)

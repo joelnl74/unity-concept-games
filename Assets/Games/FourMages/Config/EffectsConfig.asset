@@ -72,14 +72,14 @@ MonoBehaviour:
       seconds: 0.22
   - landing:
     - kind: 3
-      count: 7
+      count: 4
       speed: 5.5
     - kind: 5
       count: 1
       speed: 2.2
     casting:
       kind: 3
-      count: 5
+      count: 3
       speed: 2.5
     trail:
       kind: 5
