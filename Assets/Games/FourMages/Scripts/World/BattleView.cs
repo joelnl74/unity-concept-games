@@ -56,8 +56,8 @@ namespace ConceptGames.FourMages
                 enemies[i].gameObject.SetActive(false);
                 generations[i] = -1;
             }
-            level.Init(battle, ownSlot, mages[ownSlot].transform, look.BelowFloor);
             threats.Init(battle);
+            level.Init(battle, threats, ownSlot, mages[ownSlot].transform, look.BelowFloor);
             spells.Init(battle, look, ownSlot);
             effects.Init(battle, look, ownSlot);
             lighting.Init(battle, look, ownSlot, effects.Flashes, level);

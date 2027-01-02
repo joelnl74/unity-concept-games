@@ -55,3 +55,43 @@ Agreed by the owner on 2 January 2027. Why, the sources and every object: [ROOM_
 8. About 70% of a picture is calm.
 9. Every kind of room has its own things, and no group comes back in the same form.
 10. A broken thing shows what broke it.
+## Depth and readability, two scores of their own
+
+Since 2 January 2027. The owner wants reviewers to measure the 2.5D depth of the concept art. These two scores stand apart from every art score and are never added to it or compared with it. Nor are they compared with each other.
+
+**Depth, 0 to 100.** Full points on a line is what the concept picture shows (`Bell_Tower.png` for the boss room, `Flooded_Crypt.png` for a room with water); nothing is a flat floor plan.
+
+| Line | Points | Look for |
+|---|---|---|
+| Height of the back wall | 15 | Does it tower over the heroes, with more than one storey? |
+| Side and lower walls | 15 | Do they have a top, a thickness and a side you can see, or are they flat strips? |
+| Objects | 15 | Do tombs, fires and pillars show top, front and side? |
+| In front of and behind | 15 | Do things overlap, are some cut off by the edge of the picture, does something stand in front of the room? |
+| Shadows | 15 | Do they say how high a wall or a thing is? |
+| Stone and water | 10 | Have blocks a lit and a dark side? Does water lie lower than the floor, with an edge and a shadow on it? |
+| Near and far | 15 | Is the distance clearly lighter, softer or calmer than the room? |
+
+**Readability, 0 to 100**, only from pictures of a full fight at playing size (1920x1080).
+
+| Line | Points | Look for |
+|---|---|---|
+| Own hero | 30 | Found within a second |
+| Red warnings | 30 | The whole edge can be followed, nothing lies over it |
+| Enemies and boss | 25 | Each one can be counted, none melts into the room |
+| The room keeps out of it | 15 | Calm floor, nothing in front hides anybody, no decoration looks like a spell or a way out |
+
+How to use it: two fresh reviewers who are told neither who made a picture nor which is newer, each with the concept picture beside it. For a comparison the sides are swapped for the second one. A gap under 5 points means nothing. A change for more depth stays only when depth wins with both and readability does not get worse. The same moments come from `tools/rooms/depth/DepthLook.cs`.
+
+First measurements, 2 January 2027, each by two reviewers:
+
+| What | Depth | Readability |
+|---|---|---|
+| Bell court (boss room) in playtest 14 | 45 and 40 | 63 and 67 |
+| Six other rooms in playtest 14, average | 43 and 38 | not measured |
+| Bell court side by side, old and new, fourth round | 39 to 72, 36 to 70 | 77 to 75, 78 to 77 |
+| Water in the Sluice hall, old and the sample picture | 38 to 66, 42 to 68 | not measured |
+
+Compare only numbers of the same round. Three earlier rounds were not accepted: depth won every time, but a wall in front hid feet and red edges, and readability lost up to 8 points. In all four rounds the new room got slightly fewer points for readability, in the last one 2 and 1, which the card counts as equal.
+
+The boss room goes against one line of this page: behind its arches there is a pale sky, while the layer behind the rooms should have little contrast and sink into the dark. The exception holds for the Bell court only; another room gets it only if the reviewers want it.
+
