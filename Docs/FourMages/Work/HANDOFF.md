@@ -10,7 +10,7 @@ One test version that the owner, the second tester and two computer friends play
 
 - Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 plain and 18 secret spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
-- Public: [playtest 15](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-15), commit 80c3425. Older versions cannot join it.
+- Public: [playtest 16](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-16), commit 5dc8937. Older versions cannot join it.
 - New in playtest 11: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991).
 - New in playtest 12: fights that are easier to read (READ, pull request 8) and all spells redrawn (EFFECTS, copied from 566399a8). Only looks changed. It was won online by two computer-played windows on one PC, over the real connection, never out of step.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
@@ -22,12 +22,14 @@ One test version that the owner, the second tester and two computer friends play
 - Small fault, older than playtest 13: an archer turns away right after shooting, so the arrow leaves from its back.
 - New in playtest 14: everybody picks their own upgrade, one new upgrade per element, three ways of fighting in the same rooms, and a new mage gets the elements one by one (REWARDS, pull requests 11, 13, 14 and 15). The abbey rooms are redrawn with moving water and calmer walls behind them, and the boss has a dark crack instead of a flame (LOOK and MODELS, project-thread-look at 128c51bd). 314 tests pass; a full run as mage took 314 s, as warrior 254 s, both without a fall.
 - A test mage online without `-fmLevel 3` begins with fire only.
+- New in playtest 16: OBJECTS on floors 1 and 2, see `ROOM_OBJECTS.md`. Repaired: the zone that calls the guards of the Bell hall ended before its north wall, so the party could come to a closed stair without a fight; `Stair_WithoutMeetingItsGuards_CannotBeReached` checks every floor. 328 tests pass, full runs won as mage and as warrior, and one online.
+- Waits for playtest 17: the benches at the organ seen from behind (OBJECTS).
 - New in playtest 15: the lobby works with only a controller. A on a field opens a letter picker (`LetterPickerView`, `TypedText`; the rows of letters are in `LobbyTexts`, all equally long because a controller skips a shorter row). Something is always selected (`LobbyView.KeepFocus`), and the D-pad works there (`PadMenu.Prepare`). 325 tests pass. Tested with a simulated controller at 1920 x 1080 and 1280 x 800, and online. **Not tested with a real controller or a Steam Deck.**
 - Test option `-fmPad`: `-fmRelayHost` and `-fmRelayJoin` then go through the lobby with a controller that does not exist (`PadPilot`). The guest types a name, tries a wrong code and then the right one.
-- Trap: a test game saves its name and class on the PC, also with `-fmName` and `-fmWarrior`. Give both games a class, or the host plays the class of the last test. Two games on one PC: Unity switches off the controller of the window that is not in front, so `PadPilot` ignores the focus.
+- A game with any `-fm` option neither reads nor changes the saved name and class (since playtest 16). Two games on one PC: Unity switches off the controller of the window that is not in front, so `PadPilot` ignores the focus.
 - Also new in playtest 15: redrawn skeleton, runner, bomber and warrior (FIGURES, copied from d2ac6a8 of project-thread-figures-b2). Still weak: the flying cape of the warrior is stiff, the skeleton is stiff from the front, and the bomb lies there whole after the explosion.
 - Next: floor 1 of OBJECTS (every object gets a reason), then SIGNS. OBJECTS has `NorthWalk.unity`, the floor maps and the three `Ground.png` until it hands them back.
-- Never tested: levels saved by an older build in playtest 10 to 15 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
+- Never tested: levels saved by an older build in playtest 10 to 16 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
 
 ## How a crowded fight stays readable
 

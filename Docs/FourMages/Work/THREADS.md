@@ -21,7 +21,7 @@ The task list says what is open and how far it is. This page says who may change
 
 **Order for the scene `NorthWalk.unity`** (proposed by the main chat): the redrawn rooms (LOOK, merged), OBJECTS floors 1 and 2, SIGNS, then floor 3 of OBJECTS after the trial with the boss room (DEPTH). DEPTH stays on its own branch until the owner approves it. Only one thread at a time changes this scene, and it starts from the combined version that already has the one before it.
 
-Playtest 15 is public. Playtest 14 brought all four parts of REWARDS, the new rooms (LOOK) and the boss without the flame. REWARDS, LOOK, HUD and NET4 are done. OBJECTS ("give every object in the rooms a reason", `claude/mages-objects`) has the scene now, floor by floor. FIGURES is done: its skeleton, runner, bomber and warrior are in playtest 15. The letter picker of the lobby was made by the combining thread. HUB is only a plan.
+Playtest 16 is public. Playtest 14 brought all four parts of REWARDS, the new rooms (LOOK) and the boss without the flame. REWARDS, LOOK, HUD and NET4 are done. OBJECTS ("give every object in the rooms a reason", `claude/mages-objects`) has put floors 1 and 2 into playtest 16; floor 3 waits for DEPTH. The scene is free, SIGNS is next. FIGURES is done: its skeleton, runner, bomber and warrior are in playtest 15. The letter picker of the lobby was made by the combining thread. HUB is only a plan.
 
 READ is merged and its thread is done; where to tune it stands in [HANDOFF](HANDOFF.md), under "How a crowded fight stays readable". EFFECTS (all spells drawn closer to our reference art) belongs to the art review thread and is finished.
 
