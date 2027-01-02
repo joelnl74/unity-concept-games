@@ -20,6 +20,39 @@ namespace ConceptGames.FourMages.Tests
             Assert.AreEqual(-3f, kept.y, 0.01f);
         }
 
+        [TestCase(0.4f)]
+        [TestCase(1.2f)]
+        public void Push_ToAGoalBehindAWall_StopsAtTheWall(float radius)
+        {
+            var arena = new Arena(TestFight.Room(), new WalkGrid(TwoRooms, 0.5f));
+            Vector2 pushed = arena.Push(new Vector2(-2f, -3f), new Vector2(0.4f, -3f), radius);
+            Assert.AreEqual(-0.5f - radius, pushed.x, 0.01f);
+        }
+
+        [Test]
+        public void Boss_PressedIntoACornerByTwoHeroes_StaysInItsRoom()
+        {
+            Battle battle = CreateFloor(0, 1);
+            var corner = new Vector2(-0.5f, -5.5f);
+            battle.Crowd.TrySpawn(corner + new Vector2(-1.3f, 1.3f), EnemyKind.Boss);
+            battle.Mages[0].Place(corner + new Vector2(-3.5f, 0.6f));
+            battle.Mages[1].Place(corner + new Vector2(-0.6f, 3.5f));
+            var commands = new MageCommand[Battle.PartySize];
+            int boss = battle.Crowd.FindBoss();
+            for (float time = 0f; time < 20f; time += TestFight.Step)
+            {
+                // They walk through it and back again, each at its own pace
+                commands[0].Move = new Vector2(Mathf.Sin(time * 2f) > -0.5f ? 1f : -1f, -0.2f);
+                commands[1].Move = new Vector2(0.2f, Mathf.Sin(time * 3f) > -0.5f ? -1f : 1f);
+                battle.Tick(commands, TestFight.Step);
+                battle.Mages[0].Heal(1f);
+                battle.Mages[1].Heal(1f);
+                Vector2 place = battle.Crowd.Enemies[boss].Position;
+                Assert.Less(place.x, 0f, $"Through the wall after {time} seconds");
+                Assert.Greater(place.y, -6f);
+            }
+        }
+
         [Test]
         public void KeepInside_ForAMage_StaysOutOfADarkPassage()
         {
@@ -118,6 +151,66 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
+        public void Stair_WithTwoPlayers_WaitsUntilBothAreThere()
+        {
+            Battle battle = CreateClearedFloor(0, 2);
+            battle.Mages[0].Place(new Vector2(5f, -4f));
+            TestFight.Wait(battle, 1f);
+            Assert.AreEqual(BattlePhase.Exploring, battle.Phase);
+            Assert.IsTrue(battle.Stair.IsWaiting);
+            Assert.AreEqual(1, battle.Stair.Here);
+            Assert.AreEqual(2, battle.Stair.People);
+            Assert.IsTrue(battle.IsAwaitedAtStair(battle.Mages[2], out _));
+            Assert.IsFalse(battle.IsAwaitedAtStair(battle.Mages[0], out _));
+            battle.Mages[2].Place(new Vector2(5f, -4f));
+            TestFight.Wait(battle, 0.1f);
+            Assert.AreEqual(BattlePhase.Won, battle.Phase);
+        }
+
+        [Test]
+        public void Stair_WhenTheOtherPlayerNeverComes_GoesAfterTheWait()
+        {
+            Battle battle = CreateClearedFloor(0, 2);
+            battle.Mages[0].Place(new Vector2(5f, -4f));
+            TestFight.Wait(battle, TestFight.GatherSeconds - 0.5f);
+            Assert.AreEqual(BattlePhase.Exploring, battle.Phase);
+            TestFight.Wait(battle, 1f);
+            Assert.AreEqual(BattlePhase.Won, battle.Phase);
+        }
+
+        [Test]
+        public void Stair_WhenThePlayerStepsAway_StartsTheWaitAgain()
+        {
+            Battle battle = CreateClearedFloor(0, 2);
+            battle.Mages[0].Place(new Vector2(5f, -4f));
+            TestFight.Wait(battle, TestFight.GatherSeconds - 0.5f);
+            battle.Mages[0].Place(new Vector2(5f, 0f));
+            TestFight.Wait(battle, 0.1f);
+            Assert.IsFalse(battle.Stair.IsWaiting);
+            battle.Mages[0].Place(new Vector2(5f, -4f));
+            TestFight.Wait(battle, 1f);
+            Assert.AreEqual(BattlePhase.Exploring, battle.Phase);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Stair_WhenTheOtherPlayerFellOrLeft_DoesNotWait(bool isDown)
+        {
+            Battle battle = CreateClearedFloor(0, 2);
+            if (isDown)
+            {
+                battle.Mages[2].TryHurt(1000f);
+            }
+            else
+            {
+                battle.SetPeople(1);
+            }
+            battle.Mages[0].Place(new Vector2(5f, -4f));
+            TestFight.Wait(battle, 0.1f);
+            Assert.AreEqual(BattlePhase.Won, battle.Phase);
+        }
+
+        [Test]
         public void Boss_WhenItFalls_TakesEverybodyAlongAndNobodyElseComes()
         {
             var hall = new SpawnGroup { points = new[] { new Vector2(5f, 2f) }, bosses = 1 };
@@ -197,6 +290,18 @@ namespace ConceptGames.FourMages.Tests
             {
                 battle.Mages[3].Move(new MageCommand { Move = steering.Steer(battle, TestFight.Step) }, battle.Arena, TestFight.Step);
             }
+        }
+
+        /// <summary>The fight of the only floor is won, and its stair is open.</summary>
+        private static Battle CreateClearedFloor(params int[] players)
+        {
+            Battle battle = CreateFloor(players);
+            battle.Mages[0].Place(new Vector2(5f, 0f));
+            TestFight.Wait(battle, 1f);
+            battle.Crowd.BeatAll();
+            TestFight.Wait(battle, 0.1f);
+            Assert.IsTrue(battle.Floor.IsStairOpen);
+            return battle;
         }
 
         private static Battle CreateFloor(params int[] players)

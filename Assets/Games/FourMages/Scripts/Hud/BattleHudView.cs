@@ -10,10 +10,12 @@ namespace ConceptGames.FourMages
         private const string HiddenClass = "is-hidden";
         private const string AsideClass = "top--side";
         private const string LowClass = "top--low";
+        private const string GatherClass = "top--gather";
         private const string DownClass = "mage--down";
         private const string FadedClass = "combo--faded";
         private const string DarkClass = "fade--dark";
         private const string SharedClass = "casting--shared";
+        private const string SeeThroughClass = "casting--faded";
         private const string FilledClass = "slot--on";
         private const string PressedClass = "key--on";
         private const string NamedClass = "casting__spell--on";
@@ -345,6 +347,8 @@ namespace ConceptGames.FourMages
             return recipe.IsCharged ? string.Format(texts.ChargedSpell, plain) : plain;
         }
 
+        public void FadeKeys(bool isFaded) => casting.EnableInClassList(SeeThroughClass, isFaded);
+
         private void RenderBoons(in BoonsViewModel viewModel)
         {
             boons.EnableInClassList(HiddenClass, !viewModel.IsOpen);
@@ -368,8 +372,10 @@ namespace ConceptGames.FourMages
             controls.EnableInClassList(HiddenClass, !isLearning);
             recipes.EnableInClassList(HiddenClass, !isLearning || IsWarrior);
             bool isOnTheWay = viewModel.Phase == BattlePhase.Leaving || viewModel.Phase == BattlePhase.Travelling;
-            top.EnableInClassList(AsideClass, !isLearning && !isOnTheWay);
+            bool isGathering = viewModel.Phase == BattlePhase.Exploring && viewModel.Level.AtStair > 0;
+            top.EnableInClassList(AsideClass, !isLearning && !isOnTheWay && !isGathering);
             top.EnableInClassList(LowClass, isOnTheWay);
+            top.EnableInClassList(GatherClass, isGathering);
             casting.EnableInClassList(HiddenClass, isOnTheWay);
             fade.EnableInClassList(DarkClass, viewModel.Phase == BattlePhase.Travelling);
             bool hasBoss = viewModel.Level.BossPercent > 0;
@@ -380,6 +386,10 @@ namespace ConceptGames.FourMages
                 case BattlePhase.Practice:
                     title.text = texts.PracticeTitle;
                     subtitle.text = practiceHint;
+                    break;
+                case BattlePhase.Exploring when isGathering:
+                    title.text = texts.GatherTitle;
+                    subtitle.text = string.Format(texts.GatherHint, viewModel.Level.AtStair, viewModel.Level.People, viewModel.Level.SecondsToGather);
                     break;
                 case BattlePhase.Exploring:
                     title.text = viewModel.Level.Title;

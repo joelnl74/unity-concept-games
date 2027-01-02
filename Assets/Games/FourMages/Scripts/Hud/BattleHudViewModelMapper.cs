@@ -25,7 +25,7 @@ namespace ConceptGames.FourMages
                     : battle.Floor.AreaAt(battle.Mages[ownSlot].Position) ?? string.Empty;
                 int warden = battle.TryGetBossHealth(out float left) ? Mathf.CeilToInt(left * 100f) : 0;
                 bool isStart = battle.RoomNumber == 0 && battle.Floor.Begun == 0;
-                return new LevelViewModel(area, 0, 0, warden, isStart, battle.Floor.IsStairOpen, IsInDanger(battle, ownSlot));
+                return new LevelViewModel(area, 0, 0, warden, isStart, battle.Floor.IsStairOpen, IsInDanger(battle, ownSlot), battle.Stair);
             }
             RoomSettings room = battle.Room;
             int boss = battle.TryGetBossHealth(out float share) ? Mathf.CeilToInt(share * 100f) : 0;
