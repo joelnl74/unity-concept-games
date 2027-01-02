@@ -1,6 +1,6 @@
 # Every object in the rooms has a reason
 
-Review of 2 January 2027, on the redrawn rooms (commit c18fb2f6). **The owner agreed on 2 January, floor 1 first.** Floor 1 was tried in a copy; the scene itself has not changed yet. The owner asked for this, because objects sometimes feel placed without thought.
+Review of 2 January 2027, on the redrawn rooms (commit c18fb2f6). **The owner agreed on 2 January, floor 1 first.** Floor 1 is in the scene, on the version after playtest 14. Floors 2 and 3 have not changed yet; floor 3 waits for DEPTH. The owner asked for this, because objects sometimes feel placed without thought.
 
 ## What is wrong now
 
@@ -37,15 +37,19 @@ Two fresh reviewers compared pictures of all 20 rooms before and after, without 
 
 They also named faults that were left in the new version. Those named by both are repaired in the list below: the shrine that covered the rose window, the winch on a wall corner, the crowded cart and coffin, the stack over the tools, the urns near the side stairs, the bare south half of the Lower stair. The repaired rooms have not been judged again; that happens per floor, with pictures of the game.
 
-Floor 1 was then tried in the game (redrawn rooms and the new fights together). Two other fresh reviewers compared pictures from the running game, sides swapped: both chose the new version in all 8 rooms. Repaired after that: the altar hid a torch and now stands a step in front of the wall, the winch covered the light of a torch, the barrels hid a foot of the cask, and the candles stand in front of the angel instead of against it.
+Floor 1 was then tried in the game. Two other fresh reviewers compared pictures from the running game, sides swapped: both chose the new version in all 8 rooms. Repaired after that: the altar hid a torch and now stands a step in front of the wall, the winch covered the light of a torch, the barrels hid a foot of the cask, and the candles stand in front of the angel instead of against it.
 
 | Floor 1 | Before | After |
 |---|---|---|
 | Tests of Four Mages | | 314 pass |
 | 48 simulated dungeons, won | 47 | 46 |
-| The same, average time for four kinds of party | 341, 421, 318, 326 s | 338, 431, 321, 317 s |
+| The same, average time for four kinds of party | 341, 421, 318, 326 s | 366, 406, 344, 312 s |
+| One full run in the game, as mage and as warrior | 227 and 266 s | 282 and 290 s |
+| Online, two windows on one PC, without and with lag | | both won, 0 out of step |
 
-The simulated dungeons ran before the last small repairs. Not tested yet: online, and people.
+One run says little: three mage runs on the new floor took 240, 282 and 283 s. Not tested: people, two homes, a real controller.
+
+Found on the way, and older than this change: in about 1 of 48 simulated dungeons the party stands on the closed stair of floor 1 with no enemy left. It ran through the Bell hall while the fight of the Glass gallery was still going on, so the guards of the stair never came. Walking back into the Bell hall brings them. `FloorRun.NoticeFight` already solves this for the moment of choosing an upgrade, not for a fight.
 
 ## The list
 
