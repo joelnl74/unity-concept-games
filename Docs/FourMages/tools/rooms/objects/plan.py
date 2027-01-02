@@ -27,23 +27,23 @@ P={
  6:(K,0,'pair at the gate'),7:(K,0,'pair at the gate'),8:(G,(25.5,14.62),'between coffin and niche'),13:(G,(26.5,11.62),'lay loose; now under the niche with the coffins'),14:(G,(37.5,14.62),'ashes under the niche with bones')},[]),
 '2a_ossuary_landing':('Organ chapel: songs for the dead','Organ with the stairs',{
  8:(K,0,'pair at the organ'),9:(K,0,'pair at the organ'),16:(X,0,'the fire beside the song book gives light enough'),14:(X,0,'urns as filler in a chapel; the corner stays empty')},
- [('lectern',(-27.5,15.62),'song book in front of the organ'),('pew',(-36.5,6.62),'bench for the mourners'),('pew',(-26.5,6.62),'the same on the other side')]),
+ [('lectern',(-28.5,14.62),'song book in front of the organ'),('pew',(-36.5,6.62),'bench for the mourners'),('pew',(-26.5,6.62),'the same on the other side')]),
 '2b_bone_nave':('Nave where the bones were stacked into the wall','Skull wall',{
  18:(K,0,'broken pillar in a corner'),19:(K,0,'pair at the passage'),20:(K,0,'pair at the passage'),
- 15:(G,(-14.5,17.62),'the cart brings bones to the wall'),17:(G,(-9.5,17.62),'the coffin is being emptied into the wall'),7:(G,(-12.5,17.62),'light for that work')},[]),
+ 15:(G,(-15.5,17.62),'the cart brings bones to the wall'),17:(G,(-9.5,17.62),'the coffin is being emptied into the wall'),7:(X,0,'the torch in the wall already lights this work')},[]),
 '2c_vigil_of_the_angels':('Night watch beside a dead abbot','Great angel',{
  1:(K,0,'pair at the gate'),2:(K,0,'pair at the gate'),4:(K,0,'shrine under the bone niche'),
- 10:(G,(16.5,18.62),'the tomb lies at the feet of the angel'),3:(G,(14.5,18.62),'watch candles at the head'),13:(G,(18.5,18.62),'watch light at the foot'),
+ 10:(G,(16.5,18.62),'the tomb lies at the feet of the angel'),3:(G,(14,18.62),'watch candles at the head'),13:(G,(19,18.62),'watch light at the foot'),
  11:(G,(16.5,6.62),'second tomb against the wall, off the fighting floor'),12:(G,(19.5,6.62),'urns of the same family')},[]),
 '2d_flooded_graves':('Burial hall: the water came, the graves are being emptied','Lion fountain',{
- 29:(K,0,'fire at the way in'),37:(K,0,'broken pillar in a corner'),39:(K,0,'coffin taken out of the water'),38:(G,(-8.5,-23.38),'the cart fetches the coffin'),
- 31:(G,(-14.5,-13.38),'beside the grave slabs'),30:(M,(-.5,-17.38),'pump stands at the pool it has to empty')},[('brazier',(9.5,-10.38),'second fire, so the lion has a pair')]),
+ 29:(K,0,'fire at the way in'),37:(K,0,'broken pillar in a corner'),39:(M,(-12,-24.38),'coffin taken out of the water; clear of the broken pillar'),38:(G,(-8,-24.38),'the cart fetches the coffin'),
+ 31:(G,(-14.5,-13.38),'beside the grave slabs'),30:(M,(-1,-17.38),'pump stands at the pool it has to empty')},[('brazier',(9.5,-10.38),'second fire, so the lion has a pair')]),
 '2e_relic_room':('Treasury of the abbey','Sun sign with the chest',{
  21:(K,0,'shrine beside the door'),25:(K,0,'treasure above the sun'),33:(K,0,'light at the sun'),34:(X,0,'paper crate in a treasury')},
  [('candelabra',(-25.5,-13.38),'second light, so the sun has a pair')]),
 '2f_lower_stair':('Hall of the last hour','Great clock and the stairs',{
  23:(K,0,'frames the stairs'),24:(K,0,'frames the stairs'),27:(K,0,'pair at the stairs'),28:(K,0,'pair at the stairs'),
- 35:(G,(37.5,-9.38),'tomb under the clock'),26:(G,(35.5,-9.38),'candle at that tomb'),36:(K,0,'the only thing in the south half; without it the floor looks bare'),32:(G,(-12.5,-12.38),'gravestone goes to the slabs of the flooded graves')},[]),
+ 35:(G,(37.5,-9.38),'tomb under the clock'),26:(G,(35,-9.38),'candle at that tomb'),36:(K,0,'the only thing in the south half; without it the floor looks bare'),32:(G,(-12.5,-12.38),'gravestone goes to the slabs of the flooded graves')},[]),
 '3a_works_landing':('Boat landing of the water works','Anchor sign in the floor',{
  20:(K,0,'frames the stairs'),21:(K,0,'frames the stairs'),27:(K,0,'fire at the sign'),28:(M,(-46.5,-3.38),'stood one metre lower than the other fire'),30:(K,0,'sign post where ways split'),31:(K,0,'cargo'),32:(K,0,'cargo'),
  33:(X,0,'the lantern of the sign post already lights this')},[]),

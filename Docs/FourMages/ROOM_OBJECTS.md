@@ -1,6 +1,6 @@
 # Every object in the rooms has a reason
 
-Review of 2 January 2027, on the redrawn rooms (commit c18fb2f6). **The owner agreed on 2 January, floor 1 first.** Floor 1 is in the scene, on the version after playtest 14. Floors 2 and 3 have not changed yet; floor 3 waits for DEPTH. The owner asked for this, because objects sometimes feel placed without thought.
+Review of 2 January 2027, on the redrawn rooms (commit c18fb2f6). **The owner agreed on 2 January, floor 1 first.** Floors 1 and 2 are in the scene, on the version after playtest 14. Floor 3 waits for DEPTH. The owner asked for this, because objects sometimes feel placed without thought.
 
 ## What is wrong now
 
@@ -29,7 +29,7 @@ The numbers are our own starting points. Sources are below.
 
 ## What it changes
 
-Of the 124 objects, 59 stay, 45 join a group, 8 move, 11 go, 1 is replaced, and 6 are added. Objects with nothing within 3.2 metres go from 88 of 124 to 43 of 119; most of those left belong to something that is no loose object: fires and columns at doors, angels, chests, sign posts, a winch or gear at its machine. New places are in metres, in the scene.
+Of the 124 objects, 58 stay, 44 join a group, 9 move, 12 go, 1 is replaced, and 6 are added. Objects with nothing within 3.2 metres go from 88 of 124 to 47 of 118; most of those left belong to something that is no loose object: fires and columns at doors, angels, chests, sign posts, a winch or gear at its machine. New places are in metres, in the scene.
 
 ## What the reviewers said about the change
 
@@ -48,6 +48,18 @@ Floor 1 was then tried in the game. Two other fresh reviewers compared pictures 
 | Online, two windows on one PC, without and with lag | | both won, 0 out of step |
 
 One run says little: three mage runs on the new floor took 240, 282 and 283 s. Not tested: people, two homes, a real controller.
+
+Floor 2 went the same way. Both reviewers chose the new version in all 10 pictures. Repaired after that: the candles at the skull wall went, because the torch already lights that work; the pump stands against the rim of the pool, the cart stands out of the path, the song book is clear of the organ and the fire, and the lights no longer touch the tombs.
+
+| Floor 2 | Before (floor 1 changed) | After |
+|---|---|---|
+| Tests of Four Mages | 314 pass | 314 pass |
+| 48 simulated dungeons, won | 46 | 47 |
+| The same, average time for four kinds of party | 366, 406, 344, 312 s | 339, 396, 324, 310 s |
+| One full run in the game, as mage and as warrior | 282 and 290 s | 251 and 276 s |
+| Online, two windows on one PC, without and with lag | both won, 0 out of step | both won, 0 out of step |
+
+Still wanted, and not made yet: a bench seen from behind. The benches in front of the organ now look away from it. Also named by the reviewers, older than this change: the light under some fires starts at a straight tile line, and the wet floor round the pools has visible edges.
 
 Found on the way, and older than this change: in about 1 of 48 simulated dungeons the party stands on the closed stair of floor 1 with no enemy left. It ran through the Bell hall while the fight of the Glass gallery was still going on, so the guards of the stair never came. Walking back into the Bell hall brings them. `FloorRun.NoticeFight` already solves this for the moment of choosing an upgrade, not for a fight.
 
@@ -152,7 +164,7 @@ Found on the way, and older than this change: in about 1 of 48 simulated dungeon
 | brazier 9 | keep | pair at the organ |
 | candles 16 | remove | the fire beside the song book gives light enough |
 | urns 14 | remove | urns as filler in a chapel; the corner stays empty |
-| lectern | add at (-27.5, 15.62) | song book in front of the organ |
+| lectern | add at (-28.5, 14.62) | song book in front of the organ |
 | pew | add at (-36.5, 6.62) | bench for the mourners |
 | pew | add at (-26.5, 6.62) | the same on the other side |
 
@@ -163,9 +175,9 @@ Found on the way, and older than this change: in about 1 of 48 simulated dungeon
 | pillar 18 | keep | broken pillar in a corner |
 | brazier 19 | keep | pair at the passage |
 | brazier 20 | keep | pair at the passage |
-| cart 15 | group to (-14.5, 17.62) | the cart brings bones to the wall |
+| cart 15 | group to (-15.5, 17.62) | the cart brings bones to the wall |
 | coffin 17 | group to (-9.5, 17.62) | the coffin is being emptied into the wall |
-| candles 7 | group to (-12.5, 17.62) | light for that work |
+| candles 7 | remove | the torch in the wall already lights this work |
 
 **2c Vigil of the angels.** Night watch beside a dead abbot. Landmark: great angel.
 
@@ -175,8 +187,8 @@ Found on the way, and older than this change: in about 1 of 48 simulated dungeon
 | angel 2 | keep | pair at the gate |
 | reliquary 4 | keep | shrine under the bone niche |
 | sarcophagus 10 | group to (16.5, 18.62) | the tomb lies at the feet of the angel |
-| candles 3 | group to (14.5, 18.62) | watch candles at the head |
-| candelabra 13 | group to (18.5, 18.62) | watch light at the foot |
+| candles 3 | group to (14, 18.62) | watch candles at the head |
+| candelabra 13 | group to (19, 18.62) | watch light at the foot |
 | sarcophagus 11 | group to (16.5, 6.62) | second tomb against the wall, off the fighting floor |
 | urns 12 | group to (19.5, 6.62) | urns of the same family |
 
@@ -186,10 +198,10 @@ Found on the way, and older than this change: in about 1 of 48 simulated dungeon
 |---|---|---|
 | brazier 29 | keep | fire at the way in |
 | pillar 37 | keep | broken pillar in a corner |
-| coffin 39 | keep | coffin taken out of the water |
-| cart 38 | group to (-8.5, -23.38) | the cart fetches the coffin |
+| coffin 39 | move to (-12, -24.38) | coffin taken out of the water; clear of the broken pillar |
+| cart 38 | group to (-8, -24.38) | the cart fetches the coffin |
 | candles 31 | group to (-14.5, -13.38) | beside the grave slabs |
-| valve 30 | move to (-0.5, -17.38) | pump stands at the pool it has to empty |
+| valve 30 | move to (-1, -17.38) | pump stands at the pool it has to empty |
 | brazier | add at (9.5, -10.38) | second fire, so the lion has a pair |
 
 **2e Relic room.** Treasury of the abbey. Landmark: sun sign with the chest.
@@ -211,7 +223,7 @@ Found on the way, and older than this change: in about 1 of 48 simulated dungeon
 | brazier 27 | keep | pair at the stairs |
 | brazier 28 | keep | pair at the stairs |
 | sarcophagus 35 | group to (37.5, -9.38) | tomb under the clock |
-| candles 26 | group to (35.5, -9.38) | candle at that tomb |
+| candles 26 | group to (35, -9.38) | candle at that tomb |
 | urns 36 | keep | the only thing in the south half; without it the floor looks bare |
 | grave 32 | group to (-12.5, -12.38) | gravestone goes to the slabs of the flooded graves |
 
