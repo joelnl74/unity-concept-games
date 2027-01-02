@@ -1,5 +1,6 @@
-// The lit sprite of URP, but never darker or brighter than a share of its own colours: an enemy stays readable in the
-// dark, and lightning does not bleach it.
+// The lit sprite of URP, but never darker or brighter than a share of its own colours. Three materials use it: rooms get
+// all the light there is, enemies stay brighter than the floor in the dark and are not bleached by lightning, and
+// heroes always have the same brightness, above both.
 Shader "Concept Games/Four Mages/Lit figure"
 {
     Properties
@@ -7,8 +8,9 @@ Shader "Concept Games/Four Mages/Lit figure"
         _MainTex("Diffuse", 2D) = "white" {}
         _MaskTex("Mask", 2D) = "white" {}
         _NormalMap("Normal Map", 2D) = "bump" {}
-        _Least("Darkest, as a share of its own colour", Range(0, 1)) = 0.5
+        _Least("Darkest, as a share of its own colour", Range(0, 3)) = 0.5
         _Most("Brightest, as a share of its own colour", Range(0.5, 3)) = 1
+        _Calm("From here on brightness grows slower. 1 turns it off", Range(0.1, 1)) = 1
         [MaterialToggle] _ZWrite("ZWrite", Float) = 0
 
         // Legacy properties. They're here so that materials using this shader can gracefully fallback to the legacy sprite shader.
@@ -63,6 +65,7 @@ Shader "Concept Games/Four Mages/Lit figure"
                 half4 _Color;
                 half _Least;
                 half _Most;
+                half _Calm;
             CBUFFER_END
 
             Varyings LitVertex(Attributes input)
@@ -81,7 +84,12 @@ Shader "Concept Games/Four Mages/Lit figure"
             {
                 half4 lit = CommonLitFragment(input, input.color);
                 half3 own = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).rgb * input.color.rgb;
-                return half4(clamp(lit.rgb, own * _Least, own * _Most), lit.a);
+                half3 shown = clamp(lit.rgb, own * _Least, own * _Most);
+                // Glass and water keep their colour instead of turning white
+                half peak = max(shown.r, max(shown.g, shown.b));
+                half room = max(1 - _Calm, 0.001);
+                half calmed = peak <= _Calm ? peak : _Calm + room * (1 - exp((_Calm - peak) / room));
+                return half4(shown * (calmed / max(peak, 0.001)), lit.a);
             }
             ENDHLSL
         }
@@ -120,6 +128,7 @@ Shader "Concept Games/Four Mages/Lit figure"
                 half4 _Color;
                 half _Least;
                 half _Most;
+                half _Calm;
             CBUFFER_END
 
             Varyings NormalsRenderingVertex(Attributes input)
@@ -175,6 +184,7 @@ Shader "Concept Games/Four Mages/Lit figure"
                 half4 _Color;
                 half _Least;
                 half _Most;
+                half _Calm;
             CBUFFER_END
 
             Varyings UnlitVertex(Attributes input)

@@ -6,6 +6,12 @@ namespace ConceptGames.FourMages
     [CreateAssetMenu(menuName = "Concept Games/Four Mages/Lighting", fileName = "LightingConfig")]
     public sealed class LightingConfig : ScriptableObject
     {
+        [Header("The light over everything")]
+        [SerializeField, Tooltip("Keep it violet.")]
+        private Color moonColour = new Color(0.663f, 0.651f, 0.878f);
+        [SerializeField, Min(0f), Tooltip("It decides how bright the open floor is. In a dungeon about 55 of 255, measured with Brightness.cs.")]
+        private float moonStrength = 1.05f;
+
         [Header("Big spells dim the moon")]
         [SerializeField, Min(0f), Tooltip("Spells at least this large do it, metres.")]
         private float smallestRadius = 2.4f;
@@ -58,6 +64,8 @@ namespace ConceptGames.FourMages
         private LightFlash mageFlash;
         [SerializeField, Min(0.1f)] private float pillarSeconds = 0.9f;
 
+        public Color MoonColour => moonColour;
+        public float MoonStrength => moonStrength;
         public float SmallestRadius => smallestRadius;
         public float Darkness => darkness;
         public float FriendsShare => friendsShare;

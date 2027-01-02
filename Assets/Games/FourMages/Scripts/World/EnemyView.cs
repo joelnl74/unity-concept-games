@@ -29,6 +29,11 @@ namespace ConceptGames.FourMages
         [SerializeField, Tooltip("In the colour of the mage who placed the mark. It runs out with the mark.")]
         private SpriteRenderer markBar;
 
+        [SerializeField, Tooltip("How light falls on a skeleton.")]
+        private Material lit;
+        [SerializeField, Tooltip("The same for the boss. Its iron is easily burnt out in one place and dull in another, so it stays between closer limits.")]
+        private Material litBoss;
+
         private LookConfig look;
         private float markHeight;
         private EnemyKind kind;
@@ -50,6 +55,7 @@ namespace ConceptGames.FourMages
         {
             kind = newKind;
             shade = 1f;
+            body.sharedMaterial = kind == EnemyKind.Boss ? litBoss : lit;
             if (kind == EnemyKind.Dummy)
             {
                 PlaceSigns(look.DummyMarkHeight);

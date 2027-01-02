@@ -149,6 +149,8 @@ MonoBehaviour:
   warningLine: {fileID: 1458865100067420322}
   mark: {fileID: 6487094464652156003}
   markBar: {fileID: 3841540676527594567}
+  lit: {fileID: 2100000, guid: 44d8f1d3b857b5f4f882dbbf4ecfa899, type: 2}
+  litBoss: {fileID: 2100000, guid: b39e72fa0d0f78443aa3034a29fb0c63, type: 2}
 --- !u!1 &1149771199302158405
 GameObject:
   m_ObjectHideFlags: 0
@@ -667,7 +669,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: ed8b4fa96516f0942a3d4f9d4f2a6914, type: 2}
+  - {fileID: 2100000, guid: 44d8f1d3b857b5f4f882dbbf4ecfa899, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
