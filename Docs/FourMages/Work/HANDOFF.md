@@ -108,5 +108,5 @@ Only the multiplayer thread does this, when the combining thread asks. About hal
 - Short effects are over before a picture at triple speed is taken. Play the effect alone.
 - To bring a hero to the front, move its SortingGroup, not its parts.
 - The scene has two `ParticleStage` objects. Use `BattleEffectsView.particles`.
-- From art round 13 on, enemies use `Art/LitFigure.shader`, which limits how dark and bright they get. Heroes are not lit at all.
+- Rooms, enemies and heroes all use `Art/LitFigure.shader`, each with its own material and limits (`SpriteLit`, `FigureLit`, `BossLit`, `HeroLit`). A light that seems to do nothing is held back by `_Most` of that material, not by the light.
 - The source package of the floors is not in the repository, because the owner has not said that its pictures may be public. A fresh PC cannot rebuild the floors.
