@@ -43,9 +43,12 @@ namespace ConceptGames.FourMages
         private const float ComboWidth = 0.125f;
         private const float TrailPiece = 0.3f;
         private const float TrailStart = 0.8f;
-        private const float BoltStep = 0.9f;
-        private const float BoltBend = 0.35f;
-        private const int LongestBolt = 9;
+        private const float BoltStep = 0.55f;
+        private const float BoltBend = 0.3f;
+        private const int LongestBolt = 12;
+        /// <summary>Every so many pieces a twig leaves the bolt, metres long.</summary>
+        private const int TwigEvery = 4;
+        private const float TwigLength = 0.8f;
         private const float ShotSeconds = 0.35f;
         private const float ShotGlowWidth = 0.5f;
         private const float ShotCoreWidth = 0.1875f;
@@ -492,12 +495,13 @@ namespace ConceptGames.FourMages
 
         private static float WholePixels(float metres) => Mathf.Max(1f, Mathf.Round(metres * PixelsPerMetre)) / PixelsPerMetre;
 
-        /// <summary>A bolt is a row of short lines that bend left and right, with a white heart.</summary>
+        /// <summary>A bolt is a row of short lines that bend left and right, with a white heart and a few twigs.</summary>
         private void PlayBolt(Vector2 from, Vector2 to, float strength)
         {
-            Color storm = Faded(look.OfElement(Element.Storm), strength);
+            Color storm = Faded(look.BoltEdge, strength);
             Color heart = Faded(Color.white, strength);
-            Vector2 side = Vector2.Perpendicular(to - from).normalized;
+            Vector2 ahead = (to - from).normalized;
+            Vector2 side = Vector2.Perpendicular(ahead);
             int steps = Mathf.Clamp(Mathf.CeilToInt(Vector2.Distance(from, to) / BoltStep), 1, LongestBolt);
             Vector2 start = from;
             for (int i = 1; i <= steps; i++)
@@ -506,6 +510,11 @@ namespace ConceptGames.FourMages
                 Vector2 end = Vector2.Lerp(from, to, (float)i / steps) + side * bend;
                 lines.Take().ShowLine(start, end, ChainWidth, storm, look.BurstSeconds);
                 cores.Take().ShowLine(start, end, CoreWidth, heart, look.BurstSeconds);
+                if (i % TwigEvery == TwigEvery - 1 && i < steps)
+                {
+                    Vector2 tip = end + (ahead + side * Mathf.Sign(bend)).normalized * TwigLength;
+                    lines.Take().ShowLine(end, tip, CoreWidth, storm, look.BurstSeconds);
+                }
                 start = end;
             }
         }
