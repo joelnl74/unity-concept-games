@@ -35,6 +35,7 @@ namespace ConceptGames.FourMages.Online
         private PilotedSteps piloted;
         private bool awaitsDungeon;
         private bool isQuitting;
+        private bool hasStartedByFlag;
 
         /// <summary>The one that lives through the scenes. Null outside the lobby and its runs.</summary>
         [AutoStaticsCleanup]
@@ -132,8 +133,12 @@ namespace ConceptGames.FourMages.Online
         /// <summary>Host only.</summary>
         public void BeginRun() => Room.BeginRun(Environment.TickCount);
 
-        /// <summary>The same dungeon with three AI mages and no connection.</summary>
-        public void PlayAlone() => ConceptRuntime.LoadScene(config.DungeonScene);
+        /// <summary>The same dungeon and the same class with three friends of the computer, and no connection.</summary>
+        public void PlayAlone()
+        {
+            ClassChoice.Save(Hero);
+            ConceptRuntime.LoadScene(config.DungeonScene);
+        }
 
         /// <summary>Out of the party. The lobby stays open.</summary>
         public void Leave() => _ = LeaveAsync(OnlineFault.None);
@@ -269,8 +274,9 @@ namespace ConceptGames.FourMages.Online
             {
                 people += Room.SeatAt(i).Player.HasValue ? 1 : 0;
             }
-            if (Room.IsHost && !Room.IsRunning && flags.PeopleToStart > 0 && people >= flags.PeopleToStart)
+            if (Room.IsHost && !Room.IsRunning && !hasStartedByFlag && flags.PeopleToStart > 0 && people >= flags.PeopleToStart)
             {
+                hasStartedByFlag = true;
                 BeginRun();
             }
         }
@@ -284,9 +290,23 @@ namespace ConceptGames.FourMages.Online
                 run.IsTest = true;
             }
             run.Finished += Room.EndRun;
+            if (flags.BackSeconds > 0)
+            {
+                GoBackAfter(run, flags.BackSeconds);
+            }
             PartyRun.Next = run;
             awaitsDungeon = true;
             ConceptRuntime.LoadScene(config.DungeonScene);
+        }
+
+        private static async void GoBackAfter(PartyRun run, float seconds)
+        {
+            while (!run.IsOver)
+            {
+                await Awaitable.NextFrameAsync();
+            }
+            await Awaitable.WaitForSecondsAsync(seconds);
+            run.Finish();
         }
 
         private void OnRunEnded() => ConceptRuntime.LoadScene(config.LobbyScene);
