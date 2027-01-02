@@ -11,4 +11,8 @@ for y in range(H):
         for a, b, c in ((0, -1, (196, 128, 148)), (-1, 0, (150, 78, 104))):  # an outline pixel in between, then air
             u, v = x+a, y+b
             if u//n == x//n and v//n == y//n and u >= 0 and v >= 0 and (out(u, v) or dark(old[u, v]) and out(u+a, v+b)): p[x, y] = c+(255,); break
+WOOD = {(0x8b, 0x53, 0x35): (0xb9, 0x78, 0x48), (0xa6, 0x79, 0x54): (0xdc, 0xac, 0x74)}  # the bow catches the light too
+for y in range(H):
+    for x in range(W):
+        if p[x, y][:3] in WOOD and p[x, y][3]: p[x, y] = WOOD[p[x, y][:3]]+(255,)
 im.save(sys.argv[2])

@@ -314,7 +314,7 @@ def lancets():
     for (x, y) in sorted(body, key=lambda c: random.Random(c[0]*97+c[1]*389).random()):
         if all(body.get((x+a, y+b)) == 'stone' for a in range(0, 5) for b in range(0, 6)) and all(not (-1 < u-x < 5 and -1 < w-y < 6) for u, w in busy) and all(abs(u-x)+abs(w-y) > 14 for u, w in spots): spots.append((x, y))
     for n, (x, y) in enumerate(spots[:9]):
-        light_ = lambda i, j: lit(x*T+i+j//4, y*T+6+j, C_, .2 if j < 30 else .155 if j < 54 else .11)
+        light_ = lambda i, j: lit(x*T+i+j//4, y*T+6+j, C_, .3 if j < 30 else .23 if j < 54 else .16)
         if n % 3 == 1:  # a round window, pulled long by the low moon
             for j in range(70):
                 for i in range(-25, 26):
