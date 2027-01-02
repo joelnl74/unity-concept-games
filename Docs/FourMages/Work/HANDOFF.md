@@ -4,30 +4,32 @@ State of 2 January 2027. This page holds only what is true now. Replace lines, d
 
 ## Goal
 
-One test version that the owner, the second tester and two computer friends play together, from the start of the dungeon to the first boss, with a lobby. An independent reviewer should rate the art at about 90 of 100. The whole way got 79 and then, from a stricter reviewer, 77. Scores of different reviewers do not compare; side by side, playtest 9 beat the round before it in 8 of 8 pictures. The seven points that are left are below.
+One test version that the owner, the second tester and two computer friends play together, from the start of the dungeon to the first boss, with a lobby. An independent reviewer should rate the art at about 90 of 100. The whole way got 79 and then, from a stricter reviewer, 77. Scores of different reviewers do not compare; side by side, playtest 9 beat the round before it in 8 of 8 pictures. The seven points it left are repaired, see below.
 
 ## The game now
 
 - Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 plain and 18 secret spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
-- Public: [playtest 10](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-10), commit c7d9e20. Older versions cannot join it.
-- Combined for playtest 11, not public yet: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991; water, geyser, whirlpool and boiling pool follow). Tests and a full run as mage and as warrior passed on one PC; this version was not played online yet.
+- Public: [playtest 11](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-11), commit ec63a41. Older versions cannot join it.
+- New in playtest 11: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991). Only looks changed. It was won online by two computer-played windows on one PC, over the real connection, never out of step.
+- Combined for playtest 12, not public yet: fights that are easier to read (READ, pull request 8) and all redrawn spells (EFFECTS, copied from 566399a8).
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
-- New in playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Next: fights that are easier to read, then the gold frame interface, a tutorial and a test room. The task list has the order.
-- Playtest 10 was won online by two computer-played windows on one PC, over the real connection, without getting out of step. A guest who was closed by force came back in 3 of 3 cases, once only at the second try.
-- Never tested: playtest 10 with levels saved by playtest 9 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
+- New in playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Next: the gold frame interface, a tutorial and a test room. The task list has the order.
+- Playtest 10 was won online by two computer-played windows on one PC, over the real connection, without getting out of step. A guest who was closed by force came back in 3 of 3 cases, once only at the second try. With four windows and a direct connection it was won in all four full runs, never out of step: also with 80 ms delay, with guests who left or were cut off and came back, and with four warriors. Four warriors took 573 s, the other three runs 212 to 243 s.
+- Never tested: levels saved by an older build in playtest 10 or 11 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
 
-## Left from the last art review
+## How a crowded fight stays readable
 
-For the task READ, worst first. All seven are in the game, not in the drawings.
+The seven points of the last art review are in the game since READ. Where to change each:
 
-1. The game is darker than its own reference art, so enemies sink into the floor. Open floor measures 22 to 38 of 255 in the game and 57 to 64 in the reference; the drawings themselves are 39 in the middle, so the light darkens them. Raise the violet base light until open floor goes towards 55. Enemies and heroes stay clearly brighter than the floor, also in corridors. Lamps and windows stay accents. If that washes out the colours, the art thread draws the floors lighter. Details: `Art/WardStyleA/v2/HANDOVER.md` on the art branch.
-2. Spells pile up on the hero. A new reaction quickly fades older effects on the ground to about 30%.
-3. Braziers and skeletons show between the keys. One dark plate behind the whole bar.
-4. The name of a reaction covers the fight. Move it under the top edge.
-5. The party panel hides the left corner. Fade it while something important is behind it.
-6. The boss is burnt out in one place and dull in another. Limit the light on him both ways.
-7. Small rooms at the lower edge show half a picture of darkness. Keep the camera further inside the floor.
+| What | Where |
+|---|---|
+| Brightness of the floor, enemies, heroes and boss, and the limits of the light on the boss | [STYLE](../STYLE.md), under brightness; measure with `tools/Brightness.cs` |
+| A new spell fades older ones on the floor to 30%, and they stay faint | `UnderNewer` in `LookConfig`, rule in `GroundLayers` |
+| The keys and the party list fade while a warning, an enemy or a hero is behind them | `KeysArea`, `PartyArea` and `PanelHoldSeconds` in `LookConfig`, rule in `Coverage`. Move a panel, and its area has to move too |
+| One dark plate behind all keys, the name of a reaction under the top edge | `BattleHud.uss` |
+| The picture shows at most 5 m of darkness below the lowest floor | `BelowFloor` in `LookConfig`, rule in `FloorFrame` |
+| The picture moves up to show something tall on a wall whole, now only the gate in the Sluice hall | `Sights` of the room in `NorthWalk.unity` |
 
 ## Decided
 
@@ -75,7 +77,7 @@ Look at the pictures: passed tests do not show a hero behind a wall.
 
 ## Public build and release
 
-Only the multiplayer thread does this, when the combining thread asks. About half an hour, of which two minutes for the build.
+Only the combining thread does this, since playtest 11. About half an hour, of which two minutes for the build.
 
 1. Merge the exact commit and compile.
 2. Link the cloud project in the `ProjectSettings` of your clone. Leave organization and project name empty, they end up in the build. Never commit it.
@@ -88,12 +90,14 @@ Only the multiplayer thread does this, when the combining thread asks. About hal
 
 - `ProgressSave` starts a fresh save when the version number differs. The same happens when a class is added, because the lists get longer. Without a carry-over both wipe everybody's levels and talents. Talents are numbered three per class, so a fourth one shifts the numbers and saved talents are read wrongly. Whoever adds a class, a talent or a field first builds the carry-over, with a test that loads today's save text.
 - Look at the windows of all players, not only at "out of step 0". In every online version up to playtest 8 the camera of a guest followed the host, and it was in the pictures all along.
+- A game window of playtest 10 or older stands still in the lobby while another window is in front. In a test it then looks turned away although it never tried. Bring it to the front, and believe only the message on its screen: "You and the host have different versions of the game."
 - Two test games on one PC need different `-fmProfile` values, and two pairs at once also different code files. The host can need more than 11 seconds for its code.
 - Runs with `-fmPlay` save no experience.
 - A test build from a fresh clone stands still or opens the wrong screen: switch on `Run In Background`, and give the scenes by name with `Lobby` first, because the scene list of the profile was not used from a script. Two online tests at the same time need another `directPort` in `OnlineConfig`.
+- A full clone puts the other game into the download: 87 MB instead of 54. Leave its folder out of the clone that builds: `printf '/*\n!/Assets/Games/OrangutanSandbox/\n' | git sparse-checkout set --no-cone --stdin`. Compare the list of files with the pack before it.
 - `git checkout -- ProjectSettings` removes the cloud link. The build then works, but cannot go online, without any message.
 - Never commit what Unity changes by itself: `Packages`, `ProjectSettings`, `Assets/Shared/ConceptURP.asset`, `Assets/UniversalRenderPipelineGlobalSettings.asset`.
-- The Windows build sometimes fails in Netcode's source generator, with "Access denied" or "Could not find a part of the path". Build again; that helped every time.
+- The Windows build sometimes fails in Netcode's source generator, with "Access denied" or "Could not find a part of the path". Build again; that helped every time. Wait until the Editor has finished compiling first, or the next try fails at once.
 - A map can have pockets nobody can leave. `WalkGrid` closes them; still play a whole run.
 - Move somebody with `Arena.Push`, never with one large step through `KeepInside`: the closest free place can be on the far side of a wall. That is how the boss got out of its room in playtest 8.
 - Players can push the boss out of Bell court through its open doorways. He can still be hit and walks back when they step away. Keeping him in his court would be a new rule.
@@ -109,5 +113,5 @@ Only the multiplayer thread does this, when the combining thread asks. About hal
 - Short effects are over before a picture at triple speed is taken. Play the effect alone.
 - To bring a hero to the front, move its SortingGroup, not its parts.
 - The scene has two `ParticleStage` objects. Use `BattleEffectsView.particles`.
-- Rooms, enemies and heroes all use `Art/LitFigure.shader`, each with its own material and limits (`SpriteLit`, `FigureLit`, `BossLit`, `HeroLit`). A light that seems to do nothing is held back by `_Most` of that material, not by the light.
+- Rooms, enemies and heroes all use `Art/LitFigure.shader`, each with its own material and limits (`SpriteLit`, `FigureLit`, `BossLit`, `HeroLit`). A light that seems to do nothing is held back by `_Most` of that material, not by the light. `game.sh compile` does not name shader errors: look for "Shader error" in the log of the Editor.
 - The source package of the floors is not in the repository, because the owner has not said that its pictures may be public. A fresh PC cannot rebuild the floors.

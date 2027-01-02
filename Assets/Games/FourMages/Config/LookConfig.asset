@@ -1462,10 +1462,10 @@ MonoBehaviour:
   markSpacing: 2.4
   markReach: 9
   zones:
-  - {r: 1, g: 1, b: 1, a: 0.82}
+  - {r: 1, g: 1, b: 1, a: 0.96}
   - {r: 1, g: 1, b: 1, a: 0.95}
   - {r: 0.92, g: 0.92, b: 0.96, a: 0.92}
-  - {r: 1, g: 1, b: 1, a: 0.86}
+  - {r: 1, g: 1, b: 1, a: 0.96}
   - {r: 0.86, g: 0.94, b: 1, a: 0.66}
   friendsStrength: 0.55
   overBossStrength: 0.45

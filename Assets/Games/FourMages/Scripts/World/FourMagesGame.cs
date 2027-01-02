@@ -38,6 +38,8 @@ namespace ConceptGames.FourMages
         private int ownSlot;
         private float lastStepTime;
         private bool isRewarded;
+        private HeldSwitch keysFade;
+        private HeldSwitch partyFade;
         private float rewardTime;
 
         public Battle Battle => runner.Battle;
@@ -120,7 +122,9 @@ namespace ConceptGames.FourMages
             int boss = Battle.Crowd.FindBoss();
             follow.KeepInView(boss < 0 ? null : Battle.Crowd.Enemies[boss].Position + Vector2.up * BossHeight);
             view.Show(Mathf.Clamp01((Time.time - lastStepTime) / Time.fixedDeltaTime), Time.deltaTime);
-            hud.FadeKeys(view.HasWarningUnder(follow.PlaceOf(view.Look.KeysArea)));
+            LookConfig look = view.Look;
+            hud.FadeKeys(keysFade.Show(view.IsNeeded(follow.PlaceOf(look.KeysArea)), look.PanelHoldSeconds, Time.deltaTime));
+            hud.FadeParty(partyFade.Show(view.IsNeeded(follow.PlaceOf(look.PartyArea)), look.PanelHoldSeconds, Time.deltaTime));
         }
 
         private void OnDisable()
