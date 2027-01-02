@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ConceptGames.FourMages
 {
@@ -270,7 +271,11 @@ namespace ConceptGames.FourMages
 
         private void OnSpellsClosed() => ConceptServices.Pause.ClosePage();
 
-        private void OnDeviceChanged() => hud.ShowButtons(input.Pad == null ? null : PadButtons.NamesOf(input.Pad));
+        private void OnDeviceChanged()
+        {
+            Gamepad pad = PadButtons.ShownFor(input.Pad, Gamepad.current, PadButtons.IsSteamDeck);
+            hud.ShowButtons(pad == null ? null : PadButtons.NamesOf(pad));
+        }
 
         private void OnNamesChanged() => hud.ShowNames(online.Names);
 

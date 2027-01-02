@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
@@ -10,7 +11,22 @@ namespace ConceptGames.FourMages
         /// <summary>Steam sets this on a Steam Deck, for Windows games as well.</summary>
         private const string DeckVariable = "SteamDeck";
 
-        public static bool IsSteamDeck => Environment.GetEnvironmentVariable(DeckVariable) == "1";
+        /// <summary>The processors of the two Steam Decks. They tell it when the game was not started by Steam.</summary>
+        private static readonly string[] DeckProcessors = { "AMD Custom APU 0405", "AMD Custom APU 0932" };
+
+        public static bool IsSteamDeck => IsDeck(Environment.GetEnvironmentVariable(DeckVariable), SystemInfo.processorType);
+
+        public static bool IsDeck(string variable, string processor)
+        {
+            return variable == "1" || Array.Exists(DeckProcessors, each => processor.Contains(each, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// The controller whose buttons are shown, or null for the keys. The screen and the trackpads of a Steam Deck count
+        /// as a mouse, but it has no keys: there the buttons stay.
+        /// </summary>
+        /// <param name="used">The one somebody plays with now, or null with mouse and keyboard.</param>
+        public static Gamepad ShownFor(Gamepad used, Gamepad connected, bool isSteamDeck) => used ?? (isSteamDeck ? connected : null);
 
         /// <summary>In the order of HudTexts: the four elements, cast ahead, cast around, dodge, point out, start.</summary>
         public static string[] NamesOf(Gamepad pad)
