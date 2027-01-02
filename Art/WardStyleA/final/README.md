@@ -1,5 +1,7 @@
 # Four mages, Style A
 
+The mage sheets and the skeleton were redrawn on 2 January 2027: see `../v2/review/models/README.md`. The `.aseprite` files, the scores and the rebuild commands below belong to the older drawings.
+
 Per mage 12 strips of 64 x 64 cells, untrimmed: `idle` 4 frames at 140 ms, `walk` 6 at 90 ms, `cast` 60, 80 and 120 ms, each for S, E, N, W. Foot anchor (32, 56) from the top left, which is Unity pivot (0.5, 0.125). Point filter, no mipmaps, no compression.
 
 The `.aseprite` files hold the same frames with separate layers (boots, robe, arms, wand, hat, cleanup), tags and frame times.

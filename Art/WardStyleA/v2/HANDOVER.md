@@ -163,3 +163,7 @@ Judge shape, proportions, colour, light, surface and how clean it looks. Another
 | Rooms and light | `01_Ward.png`, `Abbey_Kit.png`, `Bell_Tower.png`, `Flooded_Crypt.png` |
 
 A low number for heroes, enemies or the boss is no permission to redraw them: Joeru likes the characters, so ask first.
+
+## Figures redrawn after our own references (2 January 2027)
+
+Boss, brute, archer, skeleton and the four mages are redrawn. Scores, blind results, pictures and what is still wrong: `review/models/README.md`. None reaches 90. Rebuild with `pipeline/models.py` and `pipeline/mages.py`, check with `figurecheck.py` and `magecheck.py`. Warrior, runner and bomber are unchanged.
