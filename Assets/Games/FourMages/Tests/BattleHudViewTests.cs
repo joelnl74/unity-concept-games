@@ -1,0 +1,58 @@
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine.UIElements;
+
+namespace ConceptGames.FourMages.Tests
+{
+    /// <summary>Which panels are on the screen together, with the real UXML.</summary>
+    public sealed class BattleHudViewTests
+    {
+        private const string Folder = "Assets/Games/FourMages/";
+
+        private VisualElement root;
+        private BattleHudView view;
+
+        [SetUp]
+        public void SetUp()
+        {
+            root = Load<VisualTreeAsset>("UI/BattleHud.uxml").CloneTree();
+            view = new BattleHudView(
+                root, Load<HudTexts>("Config/NorthWalkTexts.asset"), Load<WarriorTexts>("Config/WarriorTexts.asset"),
+                Load<SpellBook>("Config/SpellBook.asset"), Load<LookConfig>("Config/LookConfig.asset"), new HeroClass[Battle.PartySize], 0, true,
+                new FoundSpells(false));
+        }
+
+        [TearDown]
+        public void TearDown() => view.Dispose();
+
+        [Test]
+        public void ShowResults_AfterTheFight_TakesThePanelsOfTheFightAway()
+        {
+            Assert.IsFalse(Hud.ClassListContains("hud--over"));
+            view.ShowResults(true, new ResultsViewModel(TestFight.Create().Score, 60, 0));
+            Assert.IsTrue(Hud.ClassListContains("hud--over"));
+        }
+
+        [Test]
+        public void CoverWithPage_OpenedAndClosed_BringsThePanelsBack()
+        {
+            view.CoverWithPage(true);
+            Assert.IsTrue(Hud.ClassListContains("hud--page"));
+            view.CoverWithPage(false);
+            Assert.IsFalse(Hud.ClassListContains("hud--page"));
+        }
+
+        [Test]
+        public void Render_WhileLearningTheKeys_FramesTheTitleInTheMiddle()
+        {
+            view.Render(BattleHudViewModelMapper.Map(TestFight.Create(), 0));
+            VisualElement top = root.Q("top");
+            Assert.IsTrue(top.ClassListContains("top--middle"));
+            Assert.IsFalse(top.ClassListContains("top--side"));
+        }
+
+        private VisualElement Hud => root.Q("hud");
+
+        private static T Load<T>(string path) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(Folder + path);
+    }
+}

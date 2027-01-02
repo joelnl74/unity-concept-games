@@ -2,12 +2,13 @@ using System;
 using System.Text;
 using System.Text.RegularExpressions;
 using Unity.Services.Core;
+using Unity.Services.Lobbies;
 using Unity.Services.Multiplayer;
 
 namespace ConceptGames.FourMages.Online
 {
     /// <summary>Finds out what an error of the services means for a player.</summary>
-    internal static class OnlineFaults
+    public static class OnlineFaults
     {
         public static OnlineFault Of(Exception error, bool isOffline)
         {
@@ -53,6 +54,10 @@ namespace ConceptGames.FourMages.Online
                 {
                     name.Append(' ').Append(request.ErrorCode);
                 }
+                else if (at is OnlineException own)
+                {
+                    name.Append(' ').Append(own.Fault);
+                }
             }
             return name.ToString();
         }
@@ -83,6 +88,7 @@ namespace ConceptGames.FourMages.Online
                 case CommonErrorCodes.Timeout:
                     return OnlineFault.NoInternet;
                 case CommonErrorCodes.TooManyRequests:
+                case (int)LobbyExceptionReason.RateLimited:
                     return OnlineFault.TooManyTries;
                 default:
                     return OnlineFault.Unknown;

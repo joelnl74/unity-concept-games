@@ -33,6 +33,7 @@ namespace ConceptGames.FourMages.Online
         private readonly OnlineFlags flags = new OnlineFlags();
         private CancellationTokenSource leaving;
         private SessionStarter starter;
+        private ConnectionTries tries;
         private RelaySessions sessions;
         private PartyLink link;
         private SlowLink slowLink;
@@ -55,6 +56,10 @@ namespace ConceptGames.FourMages.Online
         public string Code { get; private set; } = string.Empty;
         public bool IsConnecting { get; private set; }
 
+        /// <summary>The number of the try that is going on, from 1.</summary>
+        public int Try { get; private set; }
+        public int MostTries => config.ConnectTries;
+
         /// <summary>Why the last attempt failed or the party ended.</summary>
         public OnlineFault Fault { get; private set; }
         public string PlayerName { get; private set; }
@@ -70,7 +75,8 @@ namespace ConceptGames.FourMages.Online
             Current = this;
             DontDestroyOnLoad(gameObject);
             leaving = new CancellationTokenSource();
-            starter = new SessionStarter(manager, config.ConnectSeconds);
+            starter = new SessionStarter(manager, config.ConnectSeconds, flags.Failures);
+            tries = new ConnectionTries(config.ConnectTries, FaultOf);
             sessions = new RelaySessions(config, starter, flags.Profile);
             PlayerName = flags.Name ?? PlayerPrefs.GetString(NameKey, string.Empty);
             Hero = flags.IsWarrior ? HeroClass.Warrior : (HeroClass)PlayerPrefs.GetInt(HeroKey, 0);
@@ -154,12 +160,13 @@ namespace ConceptGames.FourMages.Online
                 return;
             }
             IsConnecting = true;
+            Try = 1;
             Fault = OnlineFault.None;
+            CancellationToken cancel = leaving.Token;
             Changed?.Invoke();
             try
             {
-                manager.NetworkConfig.ConnectionData = new PartyTicket(ReturnKey.Load(flags.Profile), PlayerName, Hero, Progress).ToBytes();
-                await connect();
+                await tries.RunAsync(() => TryOnceAsync(connect, cancel), number => PrepareAgainAsync(number, cancel));
                 IsConnecting = false;
             }
             catch (Exception error)
@@ -169,24 +176,60 @@ namespace ConceptGames.FourMages.Online
                 {
                     return;
                 }
-                Debug.LogWarning($"No party: {OnlineFaults.NameOf(error)} {(error as OnlineException)?.Fault}");
-                await LeaveAsync(OnlineFaults.Of(error, Application.internetReachability == NetworkReachability.NotReachable));
+                Debug.LogWarning($"No party: {OnlineFaults.NameOf(error)}");
+                await LeaveAsync(FaultOf(error));
                 return;
             }
             Changed?.Invoke();
         }
 
+        private static OnlineFault FaultOf(Exception error)
+        {
+            return OnlineFaults.Of(error, Application.internetReachability == NetworkReachability.NotReachable);
+        }
+
+        private async Task TryOnceAsync(Func<Task> connect, CancellationToken cancel)
+        {
+            // Each time: the player can choose another class while waiting
+            manager.NetworkConfig.ConnectionData = new PartyTicket(ReturnKey.Load(flags.Profile), PlayerName, Hero, Progress).ToBytes();
+            await connect();
+            cancel.ThrowIfCancellationRequested();
+            if (!manager.IsListening)
+            {
+                // Let in, and lost again before the service had finished
+                throw new OnlineException(OnlineFault.NoAnswer);
+            }
+        }
+
+        private async Task PrepareAgainAsync(int number, CancellationToken cancel)
+        {
+            cancel.ThrowIfCancellationRequested();
+            Try = number;
+            Changed?.Invoke();
+            await CloseAsync();
+            await Task.Delay(TimeSpan.FromSeconds(config.AgainSeconds), cancel);
+        }
+
         private async Task LeaveAsync(OnlineFault fault)
         {
+            await CloseAsync();
+            if (this != null)
+            {
+                Fail(fault);
+            }
+        }
+
+        private async Task CloseAsync()
+        {
+            if (Room != null && SceneManager.GetActiveScene().name != config.LobbyScene)
+            {
+                ConceptRuntime.LoadScene(config.LobbyScene);
+            }
             CloseRoom();
             Code = string.Empty;
             Task closed = sessions.CloseAsync();
             await starter.StopAsync();
             await closed;
-            if (this != null)
-            {
-                Fail(fault);
-            }
         }
 
         private void Fail(OnlineFault fault)
@@ -305,12 +348,7 @@ namespace ConceptGames.FourMages.Online
                 return;
             }
             // Nobody here asked for it: the connection is gone
-            bool isInDungeon = SceneManager.GetActiveScene().name != config.LobbyScene;
             _ = LeaveAsync(wasHost ? OnlineFault.NoInternet : OnlineFault.HostLeft);
-            if (isInDungeon)
-            {
-                ConceptRuntime.LoadScene(config.LobbyScene);
-            }
         }
 
         private void OnRoomChanged()

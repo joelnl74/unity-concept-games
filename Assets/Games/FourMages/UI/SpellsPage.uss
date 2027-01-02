@@ -31,7 +31,8 @@
 
 .spells__count {
     font-size: 32px;
-    margin-bottom: 20px;
+    margin: 4px 0 20px 0;
+    padding: 0;
 }
 
 .spells__scroll {
@@ -72,13 +73,20 @@
 }
 
 .spell__empty {
+    margin-left: 0;
     width: 180px;
     height: 36px;
     font-size: 24px;
     color: rgb(110, 106, 134);
-    background-color: rgba(255, 255, 255, 0.05);
     -unity-text-align: middle-center;
     padding: 0;
+    background-image: url("../Art/HudKeyCap.png");
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 3px;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.45);
 }
 
 .spells__panel .spells__back {
