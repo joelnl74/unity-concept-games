@@ -20,7 +20,7 @@ One test version that the owner, the second tester and two computer friends play
 - A descent through connected rooms and floors, no arena waves. Easy on purpose: it is the first level.
 - An online party goes to the next floor together.
 - Gothic pixel art, Style A. Every figure reaches at least 90 of 100 against our own reference sheets in `Art/WardStyleA/references`, judged by two independent reviewers. Playtest 9 stands at: heroes 76 (mages about 82, knight about 61), boss 68, rooms and light 66, enemies 63, spells 59. Older scores answered another question and must not be compared. The task MODELS redraws them, and the owner sees reference, old and new side by side before a new one goes into the game. A figure stays the same character: a new version replaces the old one only when it wins the blind comparison. Ask before changing who or what a figure is. Keep casting movements simple.
-- This is about our own references. It says nothing about the licence of the package behind the boss, brute and archer, which is still unknown.
+- The package Ward_Catacombs_v2, behind the boss, brute, archer and floors, was made by the owner with ChatGPT, confirmed on 2 January 2027. It counts as our own reference art. The references of the runner and the bomber are its `crawler.png` and `bomber.png`.
 - Hidden spells have full strength when typed alone, and the version finished with a friend is stronger. A found spell stands in a spell book with empty places for the rest.
 - Everybody picks their own upgrade, to start with one new upgrade per element.
 - A level is three or more connected floors with one boss at the end. It is one run of 10 to 15 minutes, and dying means starting again on its first floor. Different fights and rewards come before a town. The second tester can still object to these three lines.
@@ -76,4 +76,4 @@ Only the multiplayer thread does this, when the combining thread asks. About hal
 - To bring a hero to the front, move its SortingGroup, not its parts.
 - The scene has two `ParticleStage` objects. Use `BattleEffectsView.particles`.
 - From art round 13 on, enemies use `Art/LitFigure.shader`, which limits how dark and bright they get. Heroes are not lit at all.
-- The source package of the floors is not in the repository, because its licence is unknown. A fresh PC cannot rebuild the floors.
+- The source package of the floors is not in the repository, because the owner has not said that its pictures may be public. A fresh PC cannot rebuild the floors.
