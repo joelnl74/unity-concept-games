@@ -53,7 +53,7 @@ namespace ConceptGames.FourMages
             }
             if (isNowOver)
             {
-                view.ShowResults(battle.Phase == BattlePhase.Won, BattleHudViewModelMapper.MapResults(battle.Score));
+                view.ShowResults(battle.Phase == BattlePhase.Won, BattleHudViewModelMapper.MapResults(battle.Score, ownSlot));
             }
         }
 

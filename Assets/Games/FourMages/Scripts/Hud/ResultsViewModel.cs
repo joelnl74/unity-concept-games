@@ -3,15 +3,16 @@ namespace ConceptGames.FourMages
     /// <summary>The numbers at the end of a fight.</summary>
     public readonly struct ResultsViewModel
     {
-        public ResultsViewModel(BattleScore score, int seconds)
+        /// <param name="slot">Whose numbers these are. Marks that nobody used and the largest combo belong to everybody.</param>
+        public ResultsViewModel(BattleScore score, int seconds, int slot)
         {
-            FinishedByPlayer = score.FinishedByPlayer;
-            SetUpByPlayer = score.SetUpByPlayer;
-            BetweenAiMages = score.BetweenAiMages;
-            Alone = score.Alone;
+            FinishedByPlayer = score.FinishedBy(slot);
+            SetUpByPlayer = score.SetUpBy(slot);
+            BetweenAiMages = score.PartyCombos - FinishedByPlayer - SetUpByPlayer;
+            Alone = score.AloneBy(slot);
             MissedMarks = score.MissedMarks;
-            Casts = score.PlayerCasts;
-            Miscasts = score.PlayerMiscasts;
+            Casts = score.CastsBy(slot);
+            Miscasts = score.MiscastsBy(slot);
             Seconds = seconds;
             MostMarks = score.MostMarks;
         }

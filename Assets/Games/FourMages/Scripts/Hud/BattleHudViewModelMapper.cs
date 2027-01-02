@@ -49,9 +49,9 @@ namespace ConceptGames.FourMages
             return new ComboViewModel(combo.Spell, combo.SetterSlot, combo.Slot, combo.Marks);
         }
 
-        public static ResultsViewModel MapResults(BattleScore score)
+        public static ResultsViewModel MapResults(BattleScore score, int ownSlot)
         {
-            return new ResultsViewModel(score, Mathf.RoundToInt(score.FightSeconds));
+            return new ResultsViewModel(score, Mathf.RoundToInt(score.FightSeconds), ownSlot);
         }
 
         // Rounded up: a mage that still stands never shows an empty bar

@@ -91,7 +91,7 @@ namespace ConceptGames.FourMages
         [SerializeField] private string lostTitle = "All four of you are down";
         [SerializeField, TextArea, Tooltip("{0} finished by you, {1} set up by you, {2} between AI mages, {3} alone, {4} missed marks, {5} casts, {6} casts with nothing typed, {7} seconds, {8} most marks in one combo.")]
         private string results =
-            "Friends' marks you finished: {0}\nYour marks that friends finished: {1}\nCombos between the other mages: {2}\n" +
+            "Friends' marks you finished: {0}\nYour marks that friends finished: {1}\nCombos between the others: {2}\n" +
             "Combos made alone: {3}\nMost marks in one combo: {8}\nMarks nobody used: {4}\nYour casts: {5}, with nothing typed: {6}\nTime: {7} seconds";
 
         public string TeamUpTitle => teamUpTitle;

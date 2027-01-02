@@ -6,6 +6,21 @@ namespace ConceptGames.FourMages
     /// </summary>
     public sealed class BattleScore
     {
+        private readonly int[] finished;
+        private readonly int[] setUp;
+        private readonly int[] alone;
+        private readonly int[] casts;
+        private readonly int[] miscasts;
+
+        public BattleScore(int partySize)
+        {
+            finished = new int[partySize];
+            setUp = new int[partySize];
+            alone = new int[partySize];
+            casts = new int[partySize];
+            miscasts = new int[partySize];
+        }
+
         /// <summary>The player finished a friend's mark.</summary>
         public int FinishedByPlayer { get; private set; }
 
@@ -34,14 +49,30 @@ namespace ConceptGames.FourMages
 
         public int PartyCombos => FinishedByPlayer + SetUpByPlayer + BetweenAiMages;
 
+        /// <summary>Marks of friends that this one finished.</summary>
+        public int FinishedBy(int slot) => finished[slot];
+
+        /// <summary>Marks of this one that friends finished.</summary>
+        public int SetUpBy(int slot) => setUp[slot];
+
+        public int AloneBy(int slot) => alone[slot];
+
+        public int CastsBy(int slot) => casts[slot];
+
+        public int MiscastsBy(int slot) => miscasts[slot];
+
         public void CountCombo(Mage setter, Mage finisher, int marks)
         {
             MostMarks = System.Math.Max(MostMarks, marks);
             if (setter == finisher)
             {
                 Alone++;
+                alone[finisher.Slot]++;
+                return;
             }
-            else if (finisher.IsHuman)
+            finished[finisher.Slot]++;
+            setUp[setter.Slot]++;
+            if (finisher.IsHuman)
             {
                 FinishedByPlayer++;
             }
@@ -55,14 +86,16 @@ namespace ConceptGames.FourMages
             }
         }
 
-        public void CountCast(bool isMiscast)
+        public void CountCast(int slot, bool isMiscast)
         {
             if (isMiscast)
             {
                 PlayerMiscasts++;
+                miscasts[slot]++;
                 return;
             }
             PlayerCasts++;
+            casts[slot]++;
         }
 
         public void CountMissedMark() => MissedMarks++;

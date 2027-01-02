@@ -34,7 +34,7 @@ namespace ConceptGames.FourMages
         {
             this.settings = settings;
             var random = new System.Random(seed);
-            Score = new BattleScore();
+            Score = new BattleScore(PartySize);
             bool hasFloors = settings.Floors.Length > 0;
             arena = new Arena(Room, hasFloors ? settings.Floors[0].Grid : null);
             Mages = new Mage[PartySize];
@@ -353,7 +353,7 @@ namespace ConceptGames.FourMages
             {
                 if (mage.IsHuman)
                 {
-                    Score.CountCast(mage.RuneCount == 0);
+                    Score.CountCast(mage.Slot, mage.RuneCount == 0);
                 }
                 warriors.Begin(mage, isAround);
                 return;
@@ -361,7 +361,7 @@ namespace ConceptGames.FourMages
             bool hasSpell = mage.TryGetSpell(out SpellRecipe recipe);
             if (mage.IsHuman)
             {
-                Score.CountCast(!hasSpell);
+                Score.CountCast(mage.Slot, !hasSpell);
             }
             AddMageEvent(hasSpell ? BattleEventKind.Cast : BattleEventKind.Miscast, mage, recipe.Spell);
             if (!hasSpell)

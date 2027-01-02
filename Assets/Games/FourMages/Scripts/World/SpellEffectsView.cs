@@ -16,6 +16,8 @@ namespace ConceptGames.FourMages
         private const int ImpactCount = 48;
         private const float ChainWidth = 0.1875f;
         private const float CoreWidth = 0.0625f;
+        /// <summary>A picture is a little larger than what it hits, and a figure stands up into it, metres.</summary>
+        private const float CoverMargin = 1f;
         private const float ComboWidth = 0.125f;
         private const float TrailPiece = 0.3f;
         private const float TrailStart = 0.8f;
@@ -181,7 +183,7 @@ namespace ConceptGames.FourMages
         {
             foreach (Cover cover in covers)
             {
-                if (cover.Until > Time.time && (cover.Place - place).magnitude < cover.Radius)
+                if (cover.Until > Time.time && (cover.Place - place).magnitude < cover.Radius + CoverMargin)
                 {
                     return true;
                 }
