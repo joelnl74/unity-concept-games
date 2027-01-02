@@ -2,9 +2,9 @@
 
 **A proposal of 2 January 2027. Build nothing before the owner and the second tester have both said yes.**
 
-The town is one square inside the abbey walls: the courtyard picture we already have. You walk around in it with your party, choose talents, practise, meet the paladin, and leave together through the gate. The first version is that one room with one person, and it needs no new picture.
+Between two runs the party walks around in a safe place: choose talents, practise, meet the paladin, and leave together through a gate. What kind of place that is, is a vote between four. The rest of this plan works for all of them. "Town" below means the place that wins.
 
-![Map of the town: the party arrives in the middle, the gate is 12 metres north, the lectern and the paladin stand on both sides of the way](status/town-map.svg)
+![Maps of four places at the same scale: a small town, a hideout inside the abbey, a forest camp and barges on a river. On each one the first screen holds the gate, the lectern and the paladin](status/town-maps.svg)
 
 ## What is decided
 
@@ -13,23 +13,44 @@ The town is one square inside the abbey walls: the courtyard picture we already 
 - A specialisation comes from somebody in the town: a condition, a short task, then one slot changes. The paladin is first. A talent improves a slot, a specialisation replaces one.
 - Won levels and unlocks are saved on every player's own PC. In a shared session the host's state counts.
 - It is built after the new fights and rewards.
+- The kind of place is open again, and it may be larger than one screen. Both vote on it.
 
 Everything below is advice, unless it says "checked". Checked means: read in the code, not run.
 
-## Why one square
+## Four places
 
-The other idea was a house with a room for every person, as in Hades. You discover more there, but the party spreads out, the way to the next run gets longer, and the hall and the rooms have to be drawn first. On a square you always see each other, and the gate is a little over two seconds away. The square can still grow towards rooms: the chapel and the graveyard behind the side doors exist.
+| Place | Good | Weak | New pictures for the first version |
+|---|---|---|---|
+| **A. Small town**, houses below the abbey gate | Starts in the courtyard that is in the game | A big square with one person looks empty, so start small | None |
+| **B. Hideout inside the abbey**, a hall with side rooms | Safe and warm; every door that opens is a surprise | Looks like the dungeon; every person needs a room | Floor and walls of a hall |
+| **C. Forest camp**, tents around a fire | The biggest change from the dungeon; a tent is cheap to add | Trees must not hide a hero | Forest floor, fire, tent |
+| **D. Barges on the river**, tied together | Different from other games; explains how you travel | Narrow decks for four, moving water, the most work | Decks, jetty, water |
+
+Advice: A, with the fire and the tents of C. The first people camp on the square and get a house when more levels are won.
+
+What other games teach:
+
+- In Deep Rock Galactic the mission starts quickly when the whole team is in the pod, and after a longer wait when only the host is.
+- In Monster Hunter World the first base was tiring to walk through, and the later one put nearly everybody near the gate.
+- In Enter the Gungeon people you rescue during a run move in. In Darkest Dungeon the buildings change from broken to welcoming.
+
+## Larger than one screen, with four players
+
+- Checked: the camera follows your own hero, and the floors of the North Walk are more than two screens wide already. Players can walk apart.
+- The gate, the lectern and the paladin are on the first screen. The gate is 9 metres from where you arrive, about 2 seconds. What is farther away is never needed for a run, and no walk takes longer than about 12 seconds.
+- New: an arrow with a name at the edge of the screen for every friend you cannot see.
+- Checked: a stair starts at once when everybody is there, and otherwise ten seconds after the first player. The gate does the same, and everybody goes along.
 
 ## A visit
 
 1. After a win the end screen has a button to the town. "Play again" stays, so a visit is never a duty.
-2. The party stands on the square. You talk to the paladin, choose talents at the lectern and try moves on the dummies.
+2. The party arrives together. You talk to the paladin, choose talents at the lectern and try moves on the dummies.
 3. You walk into the gate, and the next run begins.
 
 - It is the town of the host. The lobby stays for name, class and party code; after that you wait in the town instead of in a list, if the host has one.
 - Computer friends take the empty places and walk along.
 - Spells work and hurt nobody. Talking and choosing is for one player; the others can walk on.
-- The gate works like the stairs: it waits for every player, at most ten seconds after the first.
+- Somebody who joins late arrives at the same spot.
 - You come back because your task moves on after every run, also a lost one, because you can change talents and shield for free, and because somebody new comes with every won level. One level and one person are enough for a handful of visits. The rest has to come from the fights and rewards.
 
 ## The paladin
@@ -73,7 +94,7 @@ Every player's save remembers the won levels, level and experience per class, ta
 
 ## Pictures
 
-The first version needs none: the paladin borrows the warrior. Later: the paladin standing (after the new warrior is ready) and a face, a small talk sign, signs for the gate and the yard, an icon for the shield of light, the wall of light, the burst of light, and light on the shield.
+For the first version, see the table of the four places. The paladin borrows the warrior at first. Later, in every place: the paladin standing (after the new warrior is ready) and a face, a small talk sign, signs for the gate and the yard, an icon for the shield of light, the wall of light, the burst of light, and light on the shield.
 
 ## Building order
 
@@ -82,8 +103,8 @@ Every step can go into a test version by itself.
 | Step | Done when | Files | Ask the combining thread first |
 |---|---|---|---|
 | 1. Save: a won level is remembered | A save of today keeps every level and talent | `ProgressSave`, `HeroProgress`, `FourMagesGame`, `OnlineFlags`, `ProgressTests` | No, but tell it |
-| 2. Square: one person and the gate, alone | After a win you walk to the paladin, talk, and start a run through the gate | New: `Town.unity`, `Town.asset`, `TownTexts.asset`, `Scripts/Town`, `Town.uxml`. Changed: `FourMagesGame`, `PartyOnline`, `OnlineConfig`, `BattleHud` | Yes, `BattleHud` |
-| 3. Together: the party in the host's town | Four players on two networks walk in, talk and leave; somebody can join late | `PartyRoom`, `PartyRun`, `PartyOnline`, perhaps `Lobby.unity` | Yes, and the online thread |
+| 2. First place: one person and the gate, alone | After a win you walk to the paladin, talk, and start a run through the gate | New: `Town.unity`, `Town.asset`, `TownTexts.asset`, `Scripts/Town`, `Town.uxml`. Changed: `FourMagesGame`, `PartyOnline`, `OnlineConfig`, `BattleHud` | Yes, `BattleHud` |
+| 3. Together: the party in the host's town, with the arrows | Four players on two networks walk in, find each other, talk and leave; somebody can join late | `PartyRoom`, `PartyRun`, `PartyOnline`, `BattleHud` for the arrows, perhaps `Lobby.unity` | Yes, and the online thread |
 | 4. Lectern: change talents | A change counts in the next run, also for a guest | `ProgressView`, `ProgressPresenter`, `HeroProgress`, `Scripts/Town` | No |
 | 5. Yard: dummies | A changed talent works on the dummies at once | `Battle`, `StepRecord`, `HostSteps`, `GuestSteps` | Yes |
 | 6. Shield of the paladin, free to try | Both testers find it fun, and the normal shield is still worth taking | `WarriorField`, `WarriorStance`, `WarriorConfig`, `Mage`, `ThreatField`, `Battle`, `HeroProgress`, `PartyRoom`, `PartyTicket`, `WarriorTexts`, `WarriorLook`, `LookConfig` | Yes |
@@ -102,4 +123,4 @@ Notes for the builder, checked in the code:
 
 - Whether the town makes players want one more run. Only a test with players can tell.
 - The 20 blocks, the strength of the light and the distances are first guesses.
-- How the courtyard looks with the light of the dungeon and the new screen parts.
+- How the place looks with the light of the dungeon and the new screen parts, and whether the sizes on the maps are right.
