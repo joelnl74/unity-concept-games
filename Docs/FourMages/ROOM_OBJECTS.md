@@ -29,7 +29,7 @@ The numbers are our own starting points. Sources are below.
 
 ## What it changes
 
-Of the 124 objects, 58 stay, 44 join a group, 9 move, 12 go, 1 is replaced, and 6 are added. Objects with nothing within 3.2 metres go from 88 of 124 to 47 of 118; most of those left belong to something that is no loose object: fires and columns at doors, angels, chests, sign posts, a winch or gear at its machine. New places are in metres, in the scene.
+Of the 124 objects, 58 stay, 44 join a group, 9 move, 12 go, 1 is replaced, and 8 are added. Objects with nothing within 3.2 metres go from 88 of 124 to 47 of 120; most of those left belong to something that is no loose object: fires and columns at doors, angels, chests, sign posts, a winch or gear at its machine. New places are in metres, in the scene.
 
 ## What the reviewers said about the change
 
@@ -59,7 +59,7 @@ Floor 2 went the same way. Both reviewers chose the new version in all 10 pictur
 | One full run in the game, as mage and as warrior | 282 and 290 s | 251 and 276 s |
 | Online, two windows on one PC, without and with lag | both won, 0 out of step | both won, 0 out of step |
 
-Still wanted, and not made yet: a bench seen from behind. The benches in front of the organ now look away from it. Also named by the reviewers, older than this change: the light under some fires starts at a straight tile line, and the wet floor round the pools has visible edges.
+The benches in front of the organ now have a picture from behind (`pew_back.png`), so they face it. Not repaired, and also named by the reviewers, older than this change: the light under some fires starts at a straight tile line, and the wet floor round the pools has visible edges.
 
 Found on the way, older than this change, and repaired for playtest 16: in about 1 of 48 simulated dungeons the party stood on the closed stair of floor 1 with no enemy left. The zone that calls the guards of the Bell hall ended 2 m before its north wall, so who walked along that wall met no guards. The zone is now as high as the hall, and a test checks this for the stair of every floor.
 
@@ -303,6 +303,8 @@ Found on the way, older than this change, and repaired for playtest 16: in about
 | crate 41 | group to (-34.5, -21.38) | stands with the barrel |
 | scroll crate 44 | remove | paper in a wet workshop |
 | candelabra 45 | replace by a brazier at (-42.5, -29.38) | a smith needs a fire, not a church light |
+| gear | add at (-39.5, -29.38) | the gear that is being mended, at the fire |
+| winch | add at (-36.5, -29.38) | waits for its turn, off the floor of the fight |
 
 ## To remember when the scene changes
 
