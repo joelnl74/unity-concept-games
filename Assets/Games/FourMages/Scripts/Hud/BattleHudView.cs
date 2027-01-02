@@ -11,6 +11,7 @@ namespace ConceptGames.FourMages
         private const string AsideClass = "top--side";
         private const string LowClass = "top--low";
         private const string MiddleClass = "top--middle";
+        private const string UnderBossClass = "top--under-boss";
         private const string OverClass = "hud--over";
         private const string PageClass = "hud--page";
         private const string DownClass = "mage--down";
@@ -431,6 +432,7 @@ namespace ConceptGames.FourMages
             top.EnableInClassList(AsideClass, !isLearning && !isOnTheWay && !isGathering && !isAwaited);
             top.EnableInClassList(LowClass, isOnTheWay);
             top.EnableInClassList(MiddleClass, !isOnTheWay && (isLearning || isGathering || isAwaited));
+            top.EnableInClassList(UnderBossClass, isAwaited);
             // The title hangs in the middle then
             combo.EnableInClassList(LowerComboClass, isLearning || isGathering || isAwaited);
             casting.EnableInClassList(HiddenClass, isOnTheWay);

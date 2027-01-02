@@ -62,7 +62,9 @@ namespace ConceptGames.FourMages.Tests
             Assert.AreEqual("The gates are closing", root.Q<Label>("title").text);
             StringAssert.StartsWith("1 of 2 inside", root.Q<Label>("subtitle").text);
             Assert.IsTrue(root.Q("top").ClassListContains("top--middle"));
+            Assert.IsTrue(root.Q("top").ClassListContains("top--under-boss"), "The health of the boss is in that place");
             view.Render(BattleHudViewModelMapper.Map(battle, 1));
+            Assert.IsFalse(root.Q("top").ClassListContains("top--under-boss"));
             Assert.IsFalse(root.Q("top").ClassListContains("top--middle"), "Who is inside keeps the boss in view");
         }
 

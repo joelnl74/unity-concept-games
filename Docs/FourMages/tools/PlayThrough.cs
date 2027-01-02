@@ -29,6 +29,15 @@ public static class Floor {
   static async Task Cast(Key[] keys,Vector2 from,Vector2 to){ var b=G().Battle; b.Mages[0].Place(from); Vector2 Mouse0()=>(Vector2)Camera.main.WorldToScreenPoint(to);
     foreach(var k in keys){ var ks=new KeyboardState(); ks.Press(k); InputSystem.QueueStateEvent(Keyboard.current,ks); InputSystem.QueueStateEvent(Mouse.current,new MouseState{position=Mouse0()}); await Awaitable.WaitForSecondsAsync(.09f); InputSystem.QueueStateEvent(Keyboard.current,new KeyboardState()); await Awaitable.WaitForSecondsAsync(.09f); }
     InputSystem.QueueStateEvent(Mouse.current,new MouseState{position=Mouse0()}.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left)); await Awaitable.WaitForSecondsAsync(.1f); InputSystem.QueueStateEvent(Mouse.current,new MouseState{position=Mouse0()}); }
+  // the gates of the boss room: you outside while they wait, the moment they shut, both from inside, and open again
+  public static async Task<string> Gates(){ await (Task)typeof(Shot).GetMethod("Setup",F).Invoke(null,null); await Awaitable.WaitForSecondsAsync(1); var b=G().Battle; string o=""; var sf=typeof(FourMagesGame).GetFields(F|BindingFlags.Instance).First(x=>x.FieldType==typeof(IBattleSteps)); sf.SetValue(G(),new TwoPeople());
+    foreach(var (n,outside,inside) in new (string,Vector2,Vector2)[]{("south",new(31,-1.5f),new(31,8)),("west",new(17,21),new(25,21))}){
+      await ToFloor(2); float e=Time.time+30; foreach(var m in b.Mages) m.Place(new Vector2(30+m.Slot,-6)); while(b.Phase!=BattlePhase.Fighting&&Time.time<e) await Awaitable.NextFrameAsync(); while(b.Phase==BattlePhase.Fighting&&Time.time<e){ b.Crowd.BeatAll(); await Awaitable.NextFrameAsync(); }
+            foreach(var m in b.Mages) m.Place(m.Slot==0?outside:new Vector2(30+m.Slot,12)); e=Time.time+14; while(!b.Doors.IsWaiting&&Time.time<e) await Awaitable.NextFrameAsync(); await Awaitable.WaitForSecondsAsync(1.5f); Snap("G_"+n+"_wait");
+      float worst=0,usual=0; int frames=0; while(!b.Doors.AreShut&&Time.time<e){ await Awaitable.NextFrameAsync(); if(!b.Doors.AreShut){ usual+=Time.unscaledDeltaTime; frames++; } }
+      float shut=Time.time; for(int i=0;i<12;i++){ await Awaitable.NextFrameAsync(); worst=Mathf.Max(worst,Time.unscaledDeltaTime); } Snap("G_"+n+"_falling"); o+=$"\n {n} shut {b.Doors.AreShut} me {b.Mages[0].Position} inside {b.Doors.Room.IsInside(b.Mages[0].Position)} frame usual {usual/Mathf.Max(1,frames)*1000:0.0} ms worst at shutting {worst*1000:0.0} ms";
+      b.Mages[0].Place(inside); await Awaitable.WaitForSecondsAsync(1.2f); Snap("G_"+n+"_shut"); b.Crowd.BeatAll(); await Awaitable.WaitForSecondsAsync(.7f); Snap("G_"+n+"_opening"); await Awaitable.WaitForSecondsAsync(1.5f); Snap("G_"+n+"_open"); o+=" open again "+!b.Doors.AreShut; }
+    return o; }
   // every spell beside the hero, then the rooms with a landmark
   public static async Task<string> Marks(){ await (Task)typeof(Shot).GetMethod("Setup",F).Invoke(null,null); Driver.Start(); await Awaitable.WaitForSecondsAsync(1); var b=G().Battle; string o=""; await ToFloor(1); Vector2 at=new(-33.5f,-14f); Key Q=Key.Q,E=Key.E,R=Key.R,T=Key.F; float e;
     foreach(var m in b.Mages) m.Place(at+new Vector2(-2-m.Slot*.5f,-3)); await Awaitable.WaitForSecondsAsync(1);
@@ -39,6 +48,8 @@ public static class Floor {
       if(b.RoomNumber!=f) await ToFloor(f); foreach(var m in b.Mages) m.Place(p+new Vector2((m.Slot-1.5f)*1.6f,-1.5f)); await Awaitable.WaitForSecondsAsync(1.2f); Snap("L_"+n+"_calm"); b.Crowd.BeatAll(); for(int i=0;i<16;i++) b.Crowd.TrySpawn(p+new Vector2(Mathf.Cos(i*.39f)*(4+i%3),Mathf.Sin(i*.39f)*2.6f+.5f),i%5==0?EnemyKind.Archer:EnemyKind.Skeleton); e=Time.time+3.2f; var hold=p; while(Time.time<e){ Driver.Tick(Time.deltaTime); await Awaitable.NextFrameAsync(); } Snap("L_"+n+"_fight"); o+=" "+n+" "+b.Crowd.SkeletonCount; b.Crowd.BeatAll(); await Awaitable.WaitForSecondsAsync(.6f); }
     return o; }
 }
+// a second person who stands still
+sealed class TwoPeople : IBattleSteps { readonly MageCommand[] all=new MageCommand[Battle.PartySize]; bool has; public void Offer(in MageCommand own){ all[0]=own; has=true; } public bool TryStep(BattleRunner runner){ if(!has) return false; has=false; runner.Step(all,3); return true; } }
 public static class Shot {
   static FourMagesGame G()=>UnityEngine.Object.FindAnyObjectByType<FourMagesGame>();
   public static int W=1920,H=1080; static RenderTexture cam,ui;
