@@ -30,13 +30,18 @@ namespace ConceptGames.FourMages
             this.self = self;
         }
 
+        /// <summary>A red area lands on it at any moment, or too many enemies stand beside it.</summary>
         public bool WantsToDodge { get; private set; }
+
+        /// <summary>It is on its way to a fallen friend, or beside one.</summary>
+        public bool IsHelping { get; private set; }
 
         public Vector2 Steer(Battle battle, float deltaSeconds)
         {
             WantsToDodge = self.CanDodge && (CountBeside(battle) >= settings.DodgeCrowd || IsAboutToBeHit(battle));
             Mage fallen = FindFallenToHelp(battle);
-            if (fallen != null)
+            IsHelping = fallen != null;
+            if (IsHelping)
             {
                 return Help(battle, fallen, deltaSeconds);
             }
@@ -192,7 +197,8 @@ namespace ConceptGames.FourMages
             return worst;
         }
 
-        private bool IsAboutToBeHit(Battle battle)
+        /// <summary>A red area lands on it at any moment.</summary>
+        public bool IsAboutToBeHit(Battle battle)
         {
             foreach (Threat threat in battle.Threats)
             {
@@ -286,7 +292,7 @@ namespace ConceptGames.FourMages
         /// The player to stay with. In the dungeon that is also a fallen one, when no other player stands: somebody has to
         /// keep the skeletons away while a friend helps.
         /// </summary>
-        private Mage FindLeader(Battle battle)
+        public Mage FindLeader(Battle battle)
         {
             Mage fallen = null;
             foreach (Mage mage in battle.Mages)

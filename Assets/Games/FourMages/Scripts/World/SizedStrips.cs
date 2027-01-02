@@ -11,6 +11,8 @@ namespace ConceptGames.FourMages
         [SerializeField, Tooltip("From small to large.")]
         private SpriteStrip[] sizes;
 
+        public bool IsEmpty => sizes == null || sizes.Length == 0;
+
         /// <param name="width">How wide it should look, metres.</param>
         public SpriteStrip Pick(float width)
         {

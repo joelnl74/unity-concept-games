@@ -21,6 +21,12 @@ namespace ConceptGames.FourMages
         [SerializeField, Min(1f), Tooltip("How many times larger.")]
         private float chargedSizeShare = 1.2f;
 
+        [Header("Secret spells: one element around another, or a strong element onto what lies on the floor")]
+        [SerializeField, Min(0.1f), Tooltip("What a secret spell is worth when one mage makes all of it alone, as a share of its damage. 1: who knows it needs nobody.")]
+        private float secretPower = 1f;
+        [SerializeField, Min(1f), Tooltip("How many times stronger the floor makes it when a friend put down what lay there.")]
+        private float secretFriendPower = 1.5f;
+
         [Header("Many marks in one hit")]
         [SerializeField, Min(0f), Tooltip("Extra strength and size for every further mark of a friend that is used up, as a share.")]
         private float powerPerExtraMark = 0.1f;
@@ -60,6 +66,8 @@ namespace ConceptGames.FourMages
                 PartyPower = partyPower,
                 PartySizeShare = partySizeShare,
                 AlonePower = alonePower,
+                SecretPower = secretPower,
+                SecretFriendPower = secretFriendPower,
                 ChargedPower = chargedPower,
                 ChargedSizeShare = chargedSizeShare,
                 PowerPerExtraMark = powerPerExtraMark,

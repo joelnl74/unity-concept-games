@@ -200,6 +200,12 @@ namespace ConceptGames.FourMages
             return spells.TryForesee(mage, out enemyIndex, out made);
         }
 
+        /// <summary>A player has made this spell on the floor before in this run.</summary>
+        public bool HasShown(SpellKind reaction) => spells.HasShown(reaction);
+
+        /// <summary>The same for all of them, one bit each.</summary>
+        public int ShownReactions => spells.ShownReactions;
+
         /// <summary>Where this spell would land if the mage cast it now.</summary>
         public Vector2 FindLanding(Mage mage, in SpellRecipe recipe) => spells.FindLanding(mage, recipe);
 
@@ -220,11 +226,11 @@ namespace ConceptGames.FourMages
                 progress.Has(Talent.Paladin) ? settings.Talents.lightHits : 0);
         }
 
-        private bool HasWarrior()
+        private bool HasWarriorPlayer()
         {
             foreach (Mage mage in Mages)
             {
-                if (mage.Warrior != null)
+                if (mage.IsHuman && mage.Warrior != null)
                 {
                     return true;
                 }
@@ -495,7 +501,7 @@ namespace ConceptGames.FourMages
         private void BeginFloor()
         {
             Stair.Clear();
-            Floor = new FloorRun(FloorNumbers, Crowd, random, Floor?.Boons, HasWarrior());
+            Floor = new FloorRun(FloorNumbers, Crowd, random, Floor?.Boons);
             Weight = new HangingWeight(FloorNumbers.Weight, threats);
             Paths = new PartyPaths(FloorNumbers.Grid, Mages);
             Crowd.Use(Paths);
@@ -526,6 +532,7 @@ namespace ConceptGames.FourMages
                 return;
             }
             Floor.Boons.Tick(deltaSeconds);
+            Floor.Boons.HasWarrior = HasWarriorPlayer();
             if (Floor.Boons.IsOpen)
             {
                 // Nobody attacks and nobody leaves before the choice is made

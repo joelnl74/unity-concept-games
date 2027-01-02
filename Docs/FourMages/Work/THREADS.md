@@ -7,18 +7,17 @@ The task list says what is open and how far it is. This page says who may change
 | Thread | Branch | Owns |
 |---|---|---|
 | **Main chat**: Four Mages: main chat and tasks | none | Starts every new task, which then sits under it in the app. Keeps the overview |
-| **Combining**: Four Mages: combine and build, after playtest 9 | `claude/project-thread-n7cgl6` | The combined version, game code, config, scenes, all tests, video, release text. Merges the other branches. Took over from "Build co-op magic roguelike slice" after playtest 9 |
+| **Combining**: Four Mages: combine and build, after playtest 9 | `claude/project-thread-n7cgl6` | The combined version, game code, config, scenes, all tests, video, release text. Merges the other branches, one at a time. Only this thread pushes here |
 | Add multiplayer to Four Mages | `claude/project-thread-o5kuv3` | `Assets/Games/FourMages/Online`, the lobby, going to the next floor together, public builds |
 | Review all Four Mages art and effects | `claude/project-thread-jmkop5`, from `claude/project-thread-k7cb6h` | The review is done; stays the check for new pictures. `Art/WardStyleA`: floors, effects, figures, interface pictures, and their scripts |
-| Four Mages: three and four players online (NET4) | none | Only tests. Playtest 8 is done, the same runs on playtest 9 follow. Changes no code |
-| Let AI friends pick different classes (FRIENDS) | `claude/project-thread-dkbe41`, pull request 4 | `AiMage`, the new `AiFriend`, `PartyRoom`; one line each in `PartyOnline`, `OnlineConfig`, `AutoPilot` |
-| Add mage blink and hidden spell combos (SPELLS) | `claude/project-thread-db7vfr`, pull request 5 | Recipes, `SpellField`, `LookConfig`, `EffectsConfig`, spell views, HUD; a small part of `Battle`; one call in `AiMage.Plan`, agreed with FRIENDS |
+| Four Mages: three and four players online (NET4) | none | Only tests, now playtest 10. Changes no code |
+| Make fights easier to read (READ) | `claude/project-thread-read1`, pull request 7 | Light, brightness of floors and figures, older effects fading, the key bar, the party panel and the camera. The first part is the brighter dungeon; the rest follows in a second part |
 | Every figure at least 90 (MODELS) | its own, from the art branch | The figures in `Art/WardStyleA`: brute, archer, boss, mages, and the warrior last. Nothing goes into the game before the owner has seen it. Draws only, so it can run beside the code threads; the combining thread puts new sheets in |
 | Organize Four Mages like Orangutan | `claude/project-thread-5g3s10` | This folder, `.claude/agents/mages-*`, `.claude/skills/mages-*` |
 
-Merge order after playtest 9: FRIENDS, then SPELLS. Playtest 10 is planned with both, or with FRIENDS alone if SPELLS brings a serious fault. Then READ and HUD, each after the one before is merged, because they change the same look and HUD code.
+FRIENDS, SPELLS and the online repairs are in playtest 10, and their threads are done. Next is READ, then HUD, each after the one before is merged, because they change the same look and HUD code.
 
-READ ("Make fights easier to read") has its own thread, which waits for SPELLS. Its work is the table of seven points for the game and the "Open list for the game" in `Art/WardStyleA/v2/HANDOVER.md` (`de6a12d` on `claude/project-thread-jmkop5`), first more base light: the open floor goes from 22 to 38 of 255 towards 55, with enemies and heroes clearly brighter than it, plus the gate of the Sluice hall that is often cut off at the top. EFFECTS (steam, storm clouds, magma, lightning closer to the references) is for the art review thread. It draws from the SPELLS branch (`claude/project-thread-db7vfr`), before that is merged, and also takes seven points on the hidden spells and the violet ring at a hit. It only draws; the merge of SPELLS does not wait for it.
+READ ("Make fights easier to read") works now. Its work is the table of seven points for the game and the "Open list for the game" in `Art/WardStyleA/v2/HANDOVER.md` (`de6a12d` on `claude/project-thread-jmkop5`), first more base light: the open floor goes from 22 to 38 of 255 towards 55, with enemies and heroes clearly brighter than it, plus the gate of the Sluice hall that is often cut off at the top. EFFECTS (steam, storm clouds, magma, lightning closer to the references) is for the art review thread. It also takes seven points on the hidden spells and the violet ring at a hit. It only draws, and no merge waits for it.
 
 Who draws, changes pictures. Who codes, changes code, config and scenes, and never redraws.
 

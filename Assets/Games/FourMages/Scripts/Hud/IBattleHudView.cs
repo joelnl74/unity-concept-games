@@ -13,6 +13,9 @@ namespace ConceptGames.FourMages
 
         void AnnounceTeamUp(SpellKind spell);
 
+        /// <summary>The player of this computer made a secret spell for the first time.</summary>
+        void AnnounceFound(SpellKind secret, int foundCount);
+
         void ShowResults(bool isWon, in ResultsViewModel results);
     }
 }

@@ -24,6 +24,21 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
+        public void GiveRoomTo_InACorner_DoesNotPushThroughAThinWall()
+        {
+            // From the top: a strip behind the wall, the wall, and the room
+            var grid = new WalkGrid(new[] { "11111111", "00000000", "00000000", "11111111", "11111111", "11111111", "11111111" }, 0.5f);
+            var arena = new Arena(TestFight.Room(), grid);
+            var hero = new HeroSettings(HeroClass.Mage, new MageSettings { Health = 100f, Radius = 0.4f, FriendRoom = 1.1f });
+            var player = new Mage(0, true, hero, new Vector2(0f, -0.16f));
+            var friend = new Mage(1, false, hero, new Vector2(0f, -0.15f));
+
+            friend.GiveRoomTo(player, arena);
+
+            Assert.Less(friend.Position.y, 0f);
+        }
+
+        [Test]
         public void GiveRoomTo_InTheSameSpot_MovesOnlyTheOnesOfTheComputer()
         {
             var hero = new HeroSettings(HeroClass.Mage, new MageSettings { Health = 100f, Radius = 0.4f, FriendRoom = 1.1f });

@@ -1450,6 +1450,7 @@ MonoBehaviour:
       - {fileID: 598107161978681874, guid: d49b951262382fe4eb066259cc8a7d6b, type: 3}
       - {fileID: -2357160515576151474, guid: d49b951262382fe4eb066259cc8a7d6b, type: 3}
       - {fileID: -8385777308747755365, guid: d49b951262382fe4eb066259cc8a7d6b, type: 3}
+  secrets: {fileID: 11400000, guid: 0195135e7058581409769121c8489dda, type: 2}
   skeleton: {r: 0.9, g: 0.88, b: 0.9, a: 1}
   boss: {r: 0.86, g: 0.86, b: 0.89, a: 1}
   lightColour: {r: 1, g: 0.86, b: 0.45, a: 1}

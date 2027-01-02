@@ -111,6 +111,7 @@ namespace ConceptGames.FourMages
             Element[] elements = RecipeRules.ElementsOf(burst.Spell);
             float share = burst.Slot == ownSlot ? 1f : config.FriendsShare;
             share *= SpellEffectsView.CoversBoss(battle, burst) ? look.OverBossStrength : 1f;
+            share *= HiddenRecipes.IsSecret(burst.Spell) ? config.SecretShare : 1f;
             if (!moon.TryStepBack(share))
             {
                 share *= config.RepeatShare;

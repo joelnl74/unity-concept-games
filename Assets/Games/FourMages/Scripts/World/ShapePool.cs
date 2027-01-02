@@ -9,13 +9,18 @@ namespace ConceptGames.FourMages
         private readonly List<FadingShape> shapes;
         private int next;
 
-        public ShapePool(FadingShape prefab, Transform parent, int count)
+        /// <param name="sortingOrder">Empty: the one of the prefab.</param>
+        public ShapePool(FadingShape prefab, Transform parent, int count, int? sortingOrder = null)
         {
             shapes = new List<FadingShape>(count);
             for (int i = 0; i < count; i++)
             {
                 FadingShape shape = Object.Instantiate(prefab, parent);
                 shape.gameObject.SetActive(false);
+                if (sortingOrder.HasValue)
+                {
+                    shape.SetSortingOrder(sortingOrder.Value);
+                }
                 shapes.Add(shape);
             }
         }

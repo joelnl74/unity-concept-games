@@ -15,11 +15,31 @@ namespace ConceptGames.FourMages
             sum = Add(sum, battle.RoomNumber);
             sum = Add(sum, battle.Score.Kills);
             sum = Add(sum, battle.PartyComboCount);
+            sum = Add(sum, battle.ShownReactions);
             foreach (Mage mage in battle.Mages)
             {
                 sum = Add(sum, mage.Position);
                 sum = Add(sum, mage.Health);
                 sum = Add(sum, mage.RuneCount);
+                sum = Add(sum, mage.RestingSeconds);
+            }
+            foreach (SpellZone zone in battle.Zones)
+            {
+                if (zone.IsActive)
+                {
+                    sum = Add(sum, (int)zone.Kind);
+                    sum = Add(sum, zone.Position);
+                    sum = Add(sum, zone.RemainingSeconds);
+                }
+            }
+            foreach (SpellFlight flight in battle.Flights)
+            {
+                if (flight.IsActive)
+                {
+                    sum = Add(sum, (int)flight.Spell);
+                    sum = Add(sum, flight.Position);
+                    sum = Add(sum, flight.FuseSeconds);
+                }
             }
             Enemy[] enemies = battle.Crowd.Enemies;
             for (int i = 0; i < enemies.Length; i++)

@@ -51,6 +51,8 @@ namespace ConceptGames.FourMages
         private SizedStrips seals;
         [SerializeField, Tooltip("Steam, Magma, Mud, Storm, Boil.")]
         private SizedStrips[] zonePictures;
+        [SerializeField, Tooltip("The spells that players have to find themselves.")]
+        private SecretLooks secrets;
 
         [Header("Enemies")]
         [SerializeField] private Color skeleton = Color.gray;
@@ -97,6 +99,7 @@ namespace ConceptGames.FourMages
         private float sealSeconds = 0.3f;
 
         public WarriorLook Warrior => warrior;
+        public SecretLooks Secrets => secrets;
         public SpriteStrip MarkBar => markBar;
         public Sprite OwnRing => ownRing;
         public Sprite FriendRing => friendRing;
@@ -144,12 +147,28 @@ namespace ConceptGames.FourMages
         /// <param name="kind">Not for a dummy, which has one picture.</param>
         public EnemyLook OfEnemy(EnemyKind kind) => enemies[(int)kind];
 
-        public SpriteStrip ImpactOf(SpellKind spell, float radius) => impacts[(int)spell].Pick(radius * 2f);
+        /// <param name="hit">Which hit of a spell that hits more than once, from 0.</param>
+        public SpriteStrip ImpactOf(SpellKind spell, float radius, int hit = 0)
+        {
+            SizedStrips pictures = HiddenRecipes.IsSecret(spell) ? secrets.Of(spell).At(hit) : impacts[(int)spell];
+            return pictures.Pick(radius * 2f);
+        }
 
         public SpriteStrip SealOf(float radius) => seals.Pick(radius * 2f);
 
-        public SizedStrips PictureOf(ZoneKind zone) => zonePictures[(int)zone - 1];
+        public SizedStrips PictureOf(in SpellZone zone)
+        {
+            if (SecretLooks.Has(zone.Kind))
+            {
+                return secrets.Of(zone.Kind).Pictures;
+            }
+            bool hasOwn = HiddenRecipes.IsSecret(zone.Spell) && !secrets.Of(zone.Spell).Floor.IsEmpty;
+            return hasOwn ? secrets.Of(zone.Spell).Floor : zonePictures[(int)zone.Kind - 1];
+        }
 
-        public Color OfZone(ZoneKind zone) => zones[(int)zone - 1];
+        public Color OfZone(ZoneKind zone) => SecretLooks.Has(zone) ? secrets.Of(zone).Tint : zones[(int)zone - 1];
+
+        /// <summary>It stands up from the floor.</summary>
+        public bool IsUpright(ZoneKind zone) => SecretLooks.Has(zone) && secrets.Of(zone).IsUpright;
     }
 }

@@ -19,7 +19,7 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
-        public void EveryRecipe_Together_ReachesEverySpell()
+        public void EveryRecipe_Together_ReachesEverySpellThatIsNotHidden()
         {
             var found = new HashSet<SpellKind>();
             for (int i = 0; i < 4; i++)
@@ -34,7 +34,7 @@ namespace ConceptGames.FourMages.Tests
                     }
                 }
             }
-            Assert.AreEqual(RecipeRules.SpellCount, found.Count);
+            Assert.AreEqual((int)SpellKind.Pressure, found.Count);
         }
 
         [Test]

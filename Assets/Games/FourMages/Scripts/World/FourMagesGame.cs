@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ConceptGames.FourMages
 {
     /// <summary>Puts the game together: makes the fight, gives every mage a player or an AI, and steps it.</summary>
-    public sealed class FourMagesGame : MonoBehaviour, IConceptGame
+    public sealed class FourMagesGame : MonoBehaviour, IConceptGame, IPausePage
     {
         [Header("Numbers")]
         [SerializeField] private MageConfig mageConfig;
@@ -42,6 +42,7 @@ namespace ConceptGames.FourMages
 
         public Battle Battle => runner.Battle;
         public string Title => "Four Mages";
+        public string PausePageTitle => hud.SpellsTitle;
         public IReadOnlyList<DebugCommand> DebugCommands => debugCommands;
 
         private void Awake()
@@ -65,6 +66,7 @@ namespace ConceptGames.FourMages
             input.ClassRequested += OnClassRequested;
             input.RunePressed += OnRunePressed;
             hud.RestartRequested += OnRestartRequested;
+            hud.SpellsClosed += OnSpellsClosed;
             if (online != null)
             {
                 online.NamesChanged += OnNamesChanged;
@@ -75,7 +77,7 @@ namespace ConceptGames.FourMages
         {
             view.Init(Battle, ownSlot, comboConfig.ToSettings().MarkSeconds);
             sound.Init(Battle, ownSlot);
-            hud.Bind(Battle, spellBook, view.Look, ownSlot, online?.Names);
+            hud.Bind(Battle, spellBook, view.Look, ownSlot, online?.Names, online is { IsTest: true });
             OnDeviceChanged();
             PadMenu.Prepare();
         }
@@ -129,6 +131,7 @@ namespace ConceptGames.FourMages
             input.ClassRequested -= OnClassRequested;
             input.RunePressed -= OnRunePressed;
             hud.RestartRequested -= OnRestartRequested;
+            hud.SpellsClosed -= OnSpellsClosed;
             if (online != null)
             {
                 online.NamesChanged -= OnNamesChanged;
@@ -146,6 +149,10 @@ namespace ConceptGames.FourMages
         }
 
         public bool OnBack() => false;
+
+        public void ShowPausePage() => hud.ShowSpells();
+
+        public void HidePausePage() => hud.HideSpells();
 
         public string DebugStatus()
         {
@@ -188,6 +195,17 @@ namespace ConceptGames.FourMages
             return HeroProgress.FillParty(players, isPerson, classes);
         }
 
+        /// <summary>This player and three friends of the computer, who fill in what the player is not.</summary>
+        private HeroClass[] MakePartyAlone()
+        {
+            var classes = new HeroClass[Battle.PartySize];
+            var isPerson = new bool[Battle.PartySize];
+            classes[ownSlot] = ClassChoice.Load();
+            isPerson[ownSlot] = true;
+            FriendClasses.Fill(classes, isPerson, partyConfig.Wanted);
+            return classes;
+        }
+
         private void MakeBattle()
         {
             online = PartyRun.Next;
@@ -195,11 +213,7 @@ namespace ConceptGames.FourMages
             ownSlot = online?.OwnSlot ?? 0;
             steps = online?.Steps ?? new SoloSteps(ownSlot);
             ConceptRuntime.KeepsRunningInMenu = online != null;
-            HeroClass[] classes = online?.Heroes ?? partyConfig.Classes;
-            if (online == null)
-            {
-                classes[ownSlot] = ClassChoice.Load();
-            }
+            HeroClass[] classes = online?.Heroes ?? MakePartyAlone();
             var settings = new BattleSettings(
                 mageConfig.ToSettings(), enemyConfig.ToSettings(), comboConfig.ToSettings(),
                 swarmConfig.ToSettings(), spellBook.ToSettings(), System.Array.ConvertAll(floorConfigs, floor => floor.ToSettings()),
@@ -249,6 +263,8 @@ namespace ConceptGames.FourMages
         }
 
         private void OnPauseRequested() => ConceptServices.Pause.Toggle();
+
+        private void OnSpellsClosed() => ConceptServices.Pause.ClosePage();
 
         private void OnDeviceChanged() => hud.ShowButtons(input.Pad == null ? null : PadButtons.NamesOf(input.Pad));
 

@@ -22,6 +22,8 @@ namespace ConceptGames.FourMages
         private LightFlash wash;
         [SerializeField, Range(0f, 1f), Tooltip("How much of that light a big spell gives when the moon is still resting.")]
         private float repeatShare = 0.35f;
+        [SerializeField, Range(0f, 1f), Tooltip("The same for a secret spell. Their fire colours the whole room, and red warnings are hard to see in that.")]
+        private float secretShare = 0.5f;
 
         [Header("Shadows that spells throw")]
         [SerializeField] private Color shadowColour = new Color(0.03f, 0.02f, 0.08f);
@@ -65,6 +67,7 @@ namespace ConceptGames.FourMages
         public float RestSeconds => restSeconds;
         public LightFlash Wash => wash;
         public float RepeatShare => repeatShare;
+        public float SecretShare => secretShare;
         public Color ShadowColour => shadowColour;
         public float ShadowStrength => shadowStrength;
         public float ShortestShadow => shortestShadow;
