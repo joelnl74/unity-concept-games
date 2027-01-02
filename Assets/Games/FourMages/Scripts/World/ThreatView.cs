@@ -15,6 +15,7 @@ namespace ConceptGames.FourMages
 
         /// <summary>Not from the feet of an archer, but from the bow in front.</summary>
         private const float BowMetres = 0.7f;
+        private static readonly int ColourId = Shader.PropertyToID("_Color");
 
         [SerializeField, Tooltip("The whole area.")]
         private MeshFilter area;
@@ -31,6 +32,10 @@ namespace ConceptGames.FourMages
 
         private readonly Vector3[] points = new Vector3[CurvePoints + 1];
         private readonly int[] triangles = new int[CurvePoints * 3];
+        private MaterialPropertyBlock block;
+        private MeshRenderer areaPicture;
+        private MeshRenderer fullPicture;
+        private float shownStrength = 1f;
         private Mesh mesh;
         private Threat shown;
 
@@ -40,6 +45,9 @@ namespace ConceptGames.FourMages
             mesh.MarkDynamic();
             area.sharedMesh = mesh;
             full.sharedMesh = mesh;
+            block = new MaterialPropertyBlock();
+            areaPicture = area.GetComponent<MeshRenderer>();
+            fullPicture = full.GetComponent<MeshRenderer>();
             foreach (LineRenderer edge in edges)
             {
                 edge.useWorldSpace = false;
@@ -56,7 +64,8 @@ namespace ConceptGames.FourMages
 
         private void OnDestroy() => Destroy(mesh);
 
-        public void Show(in Threat threat)
+        /// <param name="strength">How strong the red inside is. The edge always stays the same.</param>
+        public void Show(in Threat threat, float strength)
         {
             bool isVisible = threat.IsActive && !threat.IsHarmless;
             if (gameObject.activeSelf != isVisible)
@@ -73,11 +82,25 @@ namespace ConceptGames.FourMages
                 falling.sprite = bones[Random.Range(0, bones.Length)];
             }
             shown = threat;
+            if (!Mathf.Approximately(strength, shownStrength))
+            {
+                shownStrength = strength;
+                Fill(areaPicture);
+                Fill(fullPicture);
+            }
             // A lane fills along its length, the others to all sides
             full.transform.localScale = threat.Shape == ThreatShape.Lane
                 ? new Vector3(threat.Share, 1f, 1f)
                 : Vector3.one * threat.Share;
             ShowFalling(threat);
+        }
+
+        private void Fill(MeshRenderer part)
+        {
+            Color colour = part.sharedMaterial.GetColor(ColourId);
+            colour.a *= shownStrength;
+            block.SetColor(ColourId, colour);
+            part.SetPropertyBlock(block);
         }
 
         private bool IsAnotherOne(in Threat threat)

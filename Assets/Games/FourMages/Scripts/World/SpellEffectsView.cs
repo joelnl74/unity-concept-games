@@ -25,6 +25,7 @@ namespace ConceptGames.FourMages
 
         /// <summary>What an older spell keeps when a newer one lands on it.</summary>
         private const float UnderNewer = 0.3f;
+        private const float SunkUnderNewer = 0.5f;
 
         /// <summary>Smaller hits leave the others alone, metres.</summary>
         private const float SmallestReaction = 1.5f;
@@ -49,6 +50,8 @@ namespace ConceptGames.FourMages
         [SerializeField] private ImpactView impactPrefab;
         [SerializeField, Tooltip("Mist, whirlpools and every spell of a whole party. They lie on the floor, under everybody.")]
         private ImpactView groundPrefab;
+        [SerializeField, Tooltip("The same for spells of water. They also cover the rim of a pool.")]
+        private ImpactView waterPrefab;
         [SerializeField, Tooltip("A skeleton that falls apart. Lies under everybody's feet.")]
         private ImpactView fallPrefab;
         [SerializeField] private FadingShape linePrefab;
@@ -61,6 +64,8 @@ namespace ConceptGames.FourMages
         [SerializeField] private ZoneView zonePrefab;
         [SerializeField] private EffectsConfig effects;
         [SerializeField] private FloorMask floorMask;
+        [SerializeField, Tooltip("For water: everything but the walls.")]
+        private FloorMask waterMask;
 
         private struct Cover
         {
@@ -78,6 +83,7 @@ namespace ConceptGames.FourMages
         private ZoneView[] zones;
         private StripPlayer impacts;
         private StripPlayer grounds;
+        private StripPlayer waters;
         private StripPlayer falls;
         private StripPlayer seals;
         private FadingRing[] rings;
@@ -99,6 +105,7 @@ namespace ConceptGames.FourMages
             }
             impacts = new StripPlayer(impactPrefab, transform, ImpactCount);
             grounds = new StripPlayer(groundPrefab, transform, GroundCount);
+            waters = new StripPlayer(waterPrefab, transform, GroundCount);
             falls = new StripPlayer(fallPrefab, transform, FallCount);
             seals = new StripPlayer(sealPrefab, transform, SealCount);
             lines = new ShapePool(linePrefab, transform, LineCount);
@@ -117,6 +124,7 @@ namespace ConceptGames.FourMages
         public void Show(float blend, float deltaSeconds)
         {
             floorMask.Show(battle.Arena.Grid);
+            waterMask.Show(battle.Arena.Grid);
             for (int i = 0; i < flights.Length; i++)
             {
                 SpellFlight flight = battle.Flights[i];
@@ -133,6 +141,7 @@ namespace ConceptGames.FourMages
             }
             impacts.Tick(deltaSeconds);
             grounds.Tick(deltaSeconds);
+            waters.Tick(deltaSeconds);
             falls.Tick(deltaSeconds);
             lines.Tick(deltaSeconds);
             cores.Tick(deltaSeconds);
@@ -183,21 +192,24 @@ namespace ConceptGames.FourMages
         private void PlayBurst(in BattleEvent burst)
         {
             float strength = Mathf.Max(StrengthOf(burst.Slot), SmallestFriendStrength);
-            strength *= CoversBoss(battle, burst) ? look.OverBossStrength : 1f;
+            // A large picture goes behind the boss, a small one stays in front of it and gets fainter
+            bool isSunk = CoversBoss(battle, burst) && burst.Radius >= SmallestReaction;
+            strength *= CoversBoss(battle, burst) && !isSunk ? look.OverBossStrength : 1f;
             SpriteStrip picture = look.ImpactOf(burst.Spell, burst.Radius);
             if (burst.Radius >= SmallestReaction)
             {
-                impacts.Weaken(burst.To, burst.Radius, UnderNewer);
+                impacts.Weaken(burst.To, burst.Radius, SunkUnderNewer);
                 grounds.Weaken(burst.To, burst.Radius, UnderNewer);
+                waters.Weaken(burst.To, burst.Radius, UnderNewer);
             }
             Remember(burst.To, burst.Radius);
-            StripPlayer player = burst.Radius > HugeRadius || IsGround(burst.Spell) ? grounds : impacts;
-            Color tint = TintOf(burst.Spell);
+            StripPlayer player = PlayerOf(burst);
+            Color shown = Faded(Color.white, strength);
             float seconds = burst.Radius > HugeRadius ? look.HugeImpactSeconds : look.ImpactSeconds;
-            player.Play(picture, burst.To, Faded(tint, strength), seconds);
+            player.Play(picture, burst.To, shown, seconds, isSunk);
             if (burst.Radius > HugeRadius && picture.Width < burst.Radius * FilledShare)
             {
-                PlayAround(player, burst, look.ImpactOf(burst.Spell, burst.Radius * 0.5f), Faded(tint, strength * CopyStrength));
+                PlayAround(player, burst, look.ImpactOf(burst.Spell, burst.Radius * 0.5f), Faded(shown, CopyStrength));
             }
         }
 
@@ -205,18 +217,28 @@ namespace ConceptGames.FourMages
         {
             SpellKind like = RecipeRules.Single(ElementLike(landed.Enemy));
             Remember(landed.To, landed.Radius);
-            impacts.Play(look.ImpactOf(like, landed.Radius), landed.To, TintOf(like), look.ImpactSeconds);
+            impacts.Play(look.ImpactOf(like, landed.Radius), landed.To, Color.white, look.ImpactSeconds);
         }
 
-        /// <summary>Rocks are drawn light. As they are they would be the brightest thing in the room.</summary>
-        private Color TintOf(SpellKind spell) => IsStone(spell) ? look.MeteorTint : Color.white;
-
-        private static bool IsStone(SpellKind spell)
+        private StripPlayer PlayerOf(in BattleEvent burst)
         {
-            return spell == SpellKind.Meteor;
+            if (burst.Radius <= HugeRadius && !IsGround(burst.Spell))
+            {
+                return impacts;
+            }
+            return IsWater(burst.Spell) ? waters : grounds;
         }
 
-        private static bool IsGround(SpellKind spell) => spell == SpellKind.Steam || spell == SpellKind.Maelstrom;
+        /// <summary>Pictures that are drawn flat on the floor.</summary>
+        private static bool IsGround(SpellKind spell)
+        {
+            return spell == SpellKind.Steam || spell == SpellKind.Maelstrom || spell == SpellKind.Meteor;
+        }
+
+        private static bool IsWater(SpellKind spell)
+        {
+            return spell == SpellKind.Maelstrom || spell == SpellKind.TidalWave || spell == SpellKind.Geyser;
+        }
 
         private float StrengthOf(in SpellZone zone)
         {
@@ -295,8 +317,9 @@ namespace ConceptGames.FourMages
             {
                 Remember(landed.To, landed.Radius);
                 SpellKind like = RecipeRules.Single(landed.Charge ?? Element.Earth);
-                float strength = StrengthOf(landed.Slot) * (CoversBoss(battle, landed) ? look.OverBossStrength : 1f);
-                impacts.Play(look.ImpactOf(like, landed.Radius), landed.To, Faded(TintOf(like), strength), look.ImpactSeconds);
+                impacts.Play(
+                    look.ImpactOf(like, landed.Radius), landed.To, Faded(Color.white, StrengthOf(landed.Slot)), look.ImpactSeconds,
+                    CoversBoss(battle, landed));
             }
             if (isHammer || (landed.IsAround && landed.Weapon != WeaponKind.Sword))
             {

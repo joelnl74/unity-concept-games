@@ -10,6 +10,8 @@ namespace ConceptGames.FourMages
         private const float WholeRoom = 200f;
 
         [SerializeField] private SpriteMask mask;
+        [SerializeField, Tooltip("Off: what it holds also stays off the stone rims of the pools.")]
+        private bool coversRims;
 
         private WalkGrid shown;
         private Texture2D picture;
@@ -32,7 +34,7 @@ namespace ConceptGames.FourMages
             var pixels = new Color32[picture.width * picture.height];
             for (int i = 0; i < pixels.Length; i++)
             {
-                bool isFloor = grid == null || (!grid.StopsShots(grid.MiddleOf(i)) && !grid.IsKerb(i));
+                bool isFloor = grid == null || (!grid.StopsShots(grid.MiddleOf(i)) && (coversRims || !grid.IsKerb(i)));
                 pixels[i] = isFloor ? new Color32(255, 255, 255, 255) : default;
             }
             picture.SetPixels32(pixels);

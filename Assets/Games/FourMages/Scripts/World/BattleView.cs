@@ -24,6 +24,7 @@ namespace ConceptGames.FourMages
         private static readonly Vector2 RearReach = new Vector2(0.9f, 1.3f);
         private static readonly Vector2 SignReach = new Vector2(1.1f, 2f);
         private const float BoxHeight = 2.3f;
+        private static readonly Vector2 OwnBoxReach = new Vector2(1.6f, 0.9f);
         private static readonly Vector2 BoxReach = new Vector2(1.1f, 1.7f);
 
         private Battle battle;
@@ -83,7 +84,7 @@ namespace ConceptGames.FourMages
                 bool isOwn = i == ownSlot;
                 Vector2 place = battle.Mages[i].Position;
                 // Beside the boss your own hero counts as covered, and so comes to the front at full strength
-                bool isCovered = spells.Covers(place) || (isOwn && IsBehindBoss(place, 0f));
+                bool isCovered = spells.Covers(place) || (isOwn && (IsBehindBoss(place, 0f) || threats.Touches(place)));
                 mages[i].Show(battle.Mages[i], blend, IsBehindBoss(place, isOwn ? look.BesideBoss : 0f), isCovered, isOwn || !IsBoxOverSomebody(i),
                     isOwn && IsInCrowd(place));
                 lighting.AddFigure(mages[i].Body);
@@ -169,6 +170,18 @@ namespace ConceptGames.FourMages
             return false;
         }
 
+        /// <summary>The mark of this enemy would hide what you are typing.</summary>
+        private bool IsMarkOverOwnBox(in Enemy enemy)
+        {
+            Mage own = battle.Mages[ownSlot];
+            if (own.RuneCount == 0 || enemy.IsDummy)
+            {
+                return false;
+            }
+            Vector2 away = enemy.Position + Vector2.up * look.OfEnemy(enemy.Kind).MarkHeight - own.Position - Vector2.up * BoxHeight;
+            return Mathf.Abs(away.x) < OwnBoxReach.x && Mathf.Abs(away.y) < OwnBoxReach.y;
+        }
+
         private bool IsBehindBoss(Vector2 place, float from)
         {
             int boss = battle.Crowd.FindBoss();
@@ -187,7 +200,7 @@ namespace ConceptGames.FourMages
             float spacing = look.MarkSpacing * look.MarkSpacing;
             for (int i = 0; i < crowd.Length; i++)
             {
-                showsMark[i] = crowd[i].IsAlive && crowd[i].Mark.IsActive;
+                showsMark[i] = crowd[i].IsAlive && crowd[i].Mark.IsActive && !IsMarkOverOwnBox(crowd[i]);
                 for (int j = 0; j < i && showsMark[i] && i != foreseenIndex; j++)
                 {
                     bool isSame = showsMark[j] && crowd[j].Mark.Element == crowd[i].Mark.Element &&

@@ -5,8 +5,15 @@ namespace ConceptGames.FourMages
     /// <summary>Every red area and every arrow of the fight.</summary>
     public sealed class ThreatsView : MonoBehaviour
     {
+        /// <summary>A hero this close to a red area touches its edge, metres.</summary>
+        private const float EdgeMargin = 1.5f;
+
         [SerializeField] private ThreatView threatPrefab;
         [SerializeField] private Transform arrowPrefab;
+        [SerializeField, Min(1), Tooltip("With this many circles at once the red inside gets calmer.")]
+        private int manyCircles = 4;
+        [SerializeField, Range(0f, 1f), Tooltip("How much of the red inside is left then.")]
+        private float calmStrength = 0.65f;
 
         private Battle battle;
         private ThreatView[] threats;
@@ -30,9 +37,10 @@ namespace ConceptGames.FourMages
         /// <param name="blend">How far between the last two steps of the fight, 0 to 1.</param>
         public void Show(float blend)
         {
+            float strength = CountCircles() >= manyCircles ? calmStrength : 1f;
             for (int i = 0; i < threats.Length; i++)
             {
-                threats[i].Show(battle.Threats[i]);
+                threats[i].Show(battle.Threats[i], strength);
             }
             for (int i = 0; i < arrows.Length; i++)
             {
@@ -44,6 +52,32 @@ namespace ConceptGames.FourMages
                     arrows[i].localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(arrow.Velocity.y, arrow.Velocity.x) * Mathf.Rad2Deg);
                 }
             }
+        }
+
+        /// <summary>The edge of a red area runs over somebody who stands here.</summary>
+        public bool Touches(Vector2 place)
+        {
+            foreach (Threat threat in battle.Threats)
+            {
+                bool isNear = threat.Shape == ThreatShape.Cone
+                    ? (place - threat.Place).magnitude < threat.Reach + EdgeMargin
+                    : threat.Covers(place, EdgeMargin);
+                if (isNear && threat.IsActive && !threat.IsHarmless)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private int CountCircles()
+        {
+            int count = 0;
+            foreach (Threat threat in battle.Threats)
+            {
+                count += threat.IsActive && !threat.IsHarmless && threat.Shape == ThreatShape.Circle ? 1 : 0;
+            }
+            return count;
         }
     }
 }

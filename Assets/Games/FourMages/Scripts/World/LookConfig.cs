@@ -75,8 +75,6 @@ namespace ConceptGames.FourMages
         private float friendsStrength = 0.55f;
         [SerializeField, Range(0f, 1f), Tooltip("How much of a spell that lands on the boss shows, so that you keep seeing what it does.")]
         private float overBossStrength = 0.45f;
-        [SerializeField, Tooltip("Takes the glare off a meteor and the spikes of the earth.")]
-        private Color meteorTint = new Color(0.52f, 0.51f, 0.58f);
         [SerializeField, Tooltip("How far the boss covers what stands behind it: to each side and up, metres.")]
         private Vector2 bossCover = new Vector2(2.2f, 5f);
         [SerializeField, Min(0f), Tooltip("Your own hero still stands in front of the boss this far behind its feet, metres.")]
@@ -117,7 +115,6 @@ namespace ConceptGames.FourMages
         public Color Hurt => hurt;
         public float FriendsStrength => friendsStrength;
         public float OverBossStrength => overBossStrength;
-        public Color MeteorTint => meteorTint;
         public Vector2 BossCover => bossCover;
         public float BesideBoss => besideBoss;
         public float BurstSeconds => burstSeconds;

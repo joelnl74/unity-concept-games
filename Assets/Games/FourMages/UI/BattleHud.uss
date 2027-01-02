@@ -310,12 +310,6 @@
 
 .casting__keys {
     padding: 4px 20px 4px 20px;
-    background-image: url("../Art/HudFrame.png");
-    -unity-slice-left: 8;
-    -unity-slice-right: 8;
-    -unity-slice-top: 8;
-    -unity-slice-bottom: 8;
-    -unity-slice-scale: 3px;
     flex-direction: row;
     align-items: flex-end;
 }
@@ -354,9 +348,10 @@
 
 .key__next {
     font-size: 26px;
-    padding: 0;
+    padding: 0 8px;
     margin-bottom: 4px;
-    color: rgb(214, 212, 226);
+    color: rgb(232, 230, 242);
+    background-color: rgba(14, 12, 24, 0.8);
 }
 
 .slot-link {

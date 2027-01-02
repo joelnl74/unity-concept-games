@@ -19,13 +19,14 @@ namespace ConceptGames.FourMages
         }
 
         /// <summary>When all are busy, the oldest one stops.</summary>
-        public void Play(SpriteStrip strip, Vector2 place, Color tint, float seconds)
+        /// <param name="isSunk">Under the figures, even when the picture usually stands over them.</param>
+        public void Play(SpriteStrip strip, Vector2 place, Color tint, float seconds, bool isSunk = false)
         {
-            views[next].Play(strip, place, tint, seconds);
+            views[next].Play(strip, place, tint, seconds, isSunk);
             next = (next + 1) % views.Length;
         }
 
-        /// <summary>Everything that already plays here becomes fainter.</summary>
+        /// <summary>Everything that already plays here becomes fainter and sinks under the figures.</summary>
         public void Weaken(Vector2 place, float radius, float share)
         {
             foreach (ImpactView view in views)

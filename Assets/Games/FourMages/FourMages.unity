@@ -4830,6 +4830,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.FloorMask
   mask: {fileID: 145819435}
+  coversRims: 0
 --- !u!331 &145819435
 SpriteMask:
   m_ObjectHideFlags: 0
@@ -42562,6 +42563,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.ThreatsView
   threatPrefab: {fileID: 25812196667199984, guid: f136d09ce6bcd2a4c82b5c82ef7ddfa6, type: 3}
   arrowPrefab: {fileID: 86012570989732559, guid: 4ebd714f692dd5f4b8a78ad781306599, type: 3}
+  manyCircles: 4
+  calmStrength: 0.65
 --- !u!4 &1311914381
 Transform:
   m_ObjectHideFlags: 0
@@ -61176,6 +61179,7 @@ MonoBehaviour:
   flightPrefab: {fileID: 2886827916980283467, guid: 5816a32c0bc0cb343ba992f33205879b, type: 3}
   impactPrefab: {fileID: 667217661061807125, guid: d9ef3894c0aafc341bb43633db7fe793, type: 3}
   groundPrefab: {fileID: 667217661061807125, guid: 02d12b3b9a67955469ee1e825b2bfc72, type: 3}
+  waterPrefab: {fileID: 667217661061807125, guid: 4ec708d7ce399af45a1faa0405dfd9e1, type: 3}
   fallPrefab: {fileID: 7142247926652173217, guid: f154a8e9ff79ed44eb0f0b3741bd3153, type: 3}
   linePrefab: {fileID: 8564571857944809914, guid: 4dfbe54d01407964da6ed46a555f3c26, type: 3}
   corePrefab: {fileID: 9197725888650790576, guid: 14e0d35a5a0d4f441955d1e846d26226, type: 3}
@@ -61184,6 +61188,7 @@ MonoBehaviour:
   zonePrefab: {fileID: 6367188130591735989, guid: 0e3a295fc5684a14288600ed2668f2ec, type: 3}
   effects: {fileID: 11400000, guid: c8883004475148a49aad1bd87b028844, type: 2}
   floorMask: {fileID: 145819434}
+  waterMask: {fileID: 2035177415}
 --- !u!4 &1619917723
 Transform:
   m_ObjectHideFlags: 0
@@ -61198,6 +61203,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 145819436}
+  - {fileID: 2035177417}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1627162512
@@ -80616,6 +80622,112 @@ MonoBehaviour:
         m_SelectedHashCode: 3
         m_SelectedSource:
           rid: -2
+--- !u!1 &2035177414
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2035177417}
+  - component: {fileID: 2035177416}
+  - component: {fileID: 2035177415}
+  m_Layer: 0
+  m_Name: Water mask
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2035177415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2035177414}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad50c3a34bff77241966033fc5e7976b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.FloorMask
+  mask: {fileID: 2035177416}
+  coversRims: 1
+--- !u!331 &2035177416
+SpriteMask:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2035177414}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 10758, guid: 0000000000000000f000000000000000, type: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 0}
+  m_MaskAlphaCutoff: 0.2
+  m_FrontSortingLayerID: 0
+  m_BackSortingLayerID: 0
+  m_FrontSortingLayer: 0
+  m_BackSortingLayer: 0
+  m_FrontSortingOrder: -6
+  m_BackSortingOrder: -8
+  m_IsCustomRangeActive: 1
+  m_SpriteSortPoint: 0
+  m_MaskSource: 0
+--- !u!4 &2035177417
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2035177414}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1619917723}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2040030865
 GameObject:
   m_ObjectHideFlags: 0
