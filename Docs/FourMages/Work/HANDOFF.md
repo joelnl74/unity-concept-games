@@ -4,7 +4,7 @@ State of 2 January 2027. This page holds only what is true now. Replace lines, d
 
 ## Goal
 
-One test version that the owner, the second tester and two computer friends play together, from the start of the dungeon to the first boss, with a lobby. An independent reviewer should rate the art at about 90 of 100. The whole way got 79 and then, from a stricter reviewer, 77. Scores of different reviewers do not compare; side by side, playtest 9 beat the round before it in 8 of 8 pictures. The seven points that are left are in the task list.
+One test version that the owner, the second tester and two computer friends play together, from the start of the dungeon to the first boss, with a lobby. An independent reviewer should rate the art at about 90 of 100. The whole way got 79 and then, from a stricter reviewer, 77. Scores of different reviewers do not compare; side by side, playtest 9 beat the round before it in 8 of 8 pictures. The seven points that are left are below.
 
 ## The game now
 
@@ -12,7 +12,7 @@ One test version that the owner, the second tester and two computer friends play
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
 - Public: [playtest 9](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-9), commit 52a84387. Older versions cannot join it.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
-- Ready on other branches, for the version after it: computer friends that choose a class, a blink for the mage and hidden spells. Then the gold frame interface, a tutorial and a test room. The task list has the order.
+- Merged for playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Next: fights that are easier to read, then the gold frame interface, a tutorial and a test room. The task list has the order.
 - Playtest 9 was won online by two computer-played windows on one PC, over the real connection, without getting out of step.
 - Never tested: two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
 
@@ -33,11 +33,20 @@ For the task READ, worst first. All seven are in the game, not in the drawings.
 - A party is always four. The computer plays the empty places, with the classes that the players did not bring ([FRIENDS](../FRIENDS.md)).
 - A descent through connected rooms and floors, no arena waves. Easy on purpose: it is the first level.
 - An online party goes to the next floor together.
-- Gothic pixel art, Style A. The characters look good: ask before redrawing one. Keep casting movements simple.
+- Gothic pixel art, Style A. Every figure reaches at least 90 of 100 against our own reference sheets in `Art/WardStyleA/references`, judged by two independent reviewers. Playtest 9 stands at: heroes 76 (mages about 82, knight about 61), boss 68, rooms and light 66, enemies 63, spells 59. Older scores answered another question and must not be compared. The task MODELS redraws them, and the owner sees reference, old and new side by side before a new one goes into the game. A figure stays the same character: a new version replaces the old one only when it wins the blind comparison. Ask before changing who or what a figure is. Keep casting movements simple.
+- The package Ward_Catacombs_v2, behind the boss, brute, archer and floors, was made by the owner with ChatGPT, confirmed on 2 January 2027. It counts as our own reference art. The references of the runner and the bomber are its `crawler.png` and `bomber.png`.
+- Hidden spells have full strength when typed alone, and the version finished with a friend is stronger. A found spell stands in a spell book with empty places for the rest.
+- Everybody picks their own upgrade, to start with one new upgrade per element.
+- A level is three or more connected floors with one boss at the end. It is one run of 10 to 15 minutes, and dying means starting again on its first floor. Different fights and rewards come before a town. The second tester can still object to these three lines.
 - The mage is for skill: secret spells are strong, and a player is never told about them. The screen names only what you have made. The warrior needs less and hits harder by default. Every press, for developers: [HIDDEN_SPELLS](../HIDDEN_SPELLS.md).
 - Red on the floor means one thing: an attack that is about to land.
-- Builds come regularly and do not wait for final art, mechanics or playtests. Merge one finished task at a time, as soon as its tests pass. What is not finished moves to the next build.
+- Builds come regularly and do not wait for final art, mechanics or playtests. Merge one finished task at a time, as soon as its tests pass. What is not finished moves to the next build. Playtest 10 carries both FRIENDS and SPELLS.
 - New test versions may be published and posted in Discord without asking each time.
+- Redrawing the warrior, brute, archer and boss is approved, as the same characters. The warrior follows the knight with the lion shield in `Heroes.png`, with a sword. It has the lowest priority of the figures: its design as a character is not finished.
+- The first talent of the paladin and of the priest stays a talent. Their bigger steps come from the town, as a specialisation.
+- The first level stays short. If the town comes, winning the first level opens it, and nobody has to repeat that level every session.
+- Won levels and unlocks are saved on every player's own PC, for now, not on a server. The host's state counts in a shared session. An older or shorter save is carried over, never replaced by an empty one. This is the task SAVE, after the plan for the town.
+- A town in the style of Diablo 2 and Hades gets a design and a plan as soon as the second tester agrees, before the warrior is redrawn. Nothing is built before that.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
 - Art from elsewhere needs an open licence, or the line "replace later" in [ART_SOURCES](../ART_SOURCES.md).
 - No pull request into `main` until the owner asks.
@@ -51,24 +60,39 @@ Use your own clone for the Unity Editor: two Editors cannot open one folder. The
 | Step | How | Time |
 |---|---|---|
 | Open | Unity 6000.7.1f1. Add `com.unity.pipeline` to your clone only, do not commit it | |
-| Compile and all tests | `game.sh compile`, then `game.sh test`. All must pass, 223 on 2 January | 2 minutes with the line below, over 10 without |
+| Compile and all tests | `game.sh compile`, then `game.sh test`. All must pass, 223 on 2 January | 2 to 4 minutes with the line below, over 10 without |
 | Start the Editor fast | `Unity.exe -batchmode -releaseCodeOptimization -projectPath ... -logFile ...` | |
 | Choose class and floor | `game.sh run ChooseClass.cs Cls.W` or `Cls.M`, then `game.sh run OpenDungeon.cs OpenN.Go` | seconds |
 | Play all floors, with pictures | `LIMIT=400 game.sh play Floor.AllL`, only the boss: `Floor.BossShots` | about 2 minutes |
 | Every new spell, and every landmark room calm and in a fight | `LIMIT=200 game.sh play Floor.Marks` | under 2 minutes |
 | Two heroes press the boss into every corner | `game.sh run PressBoss.cs BossWall.Go`. A jump inside the room is fine, a place outside it is not | seconds |
+| How strong a party is: 12 whole dungeons for each of four parties, without pictures | `game.sh run PartyRuns.cs Runs.Mixed` answers at once and writes `runs_mixed.txt` beside the clone | 2 to 3 minutes |
 | 20 fights with both players down | `game.sh run SimulatedFights.cs Sim.Go` | |
 | Online, two to four windows | `/mages-online-test`, flags in [ONLINE](../ONLINE.md) | |
 
 Look at the pictures: passed tests do not show a hero behind a wall.
 
-A public build uses the profile `Assets/Games/FourMages/BuildProfiles/FourMages-Windows`. Before it: check that your clone is linked to the cloud project, and that the scene `Lobby` is first. After it: remove the Windows user name from the files, unpack the zip in an empty folder and start that one.
+## Public build and release
+
+Only the multiplayer thread does this, when the combining thread asks. About half an hour, of which two minutes for the build.
+
+1. Merge the exact commit and compile.
+2. Link the cloud project in the `ProjectSettings` of your clone. Leave organization and project name empty, they end up in the build. Never commit it.
+3. Put the scene `Lobby` first, right before the build: `ConceptProjectSetup` sorts the scenes again after every reload. Build with `Assets/Games/FourMages/BuildProfiles/FourMages-Windows`.
+4. Remove the Windows user name from the files, add the licence texts, and pack.
+5. Start it: the lobby contacts nobody before a party is made. Play one full run over the real service. Let the previous version try to join: it must be turned away.
+6. Publish as a prerelease, download it again and compare the hash.
 
 ## Traps
 
+- `ProgressSave` starts a fresh save when the version number differs. The same happens when a class is added, because the lists get longer. Without a carry-over both wipe everybody's levels and talents. Talents are numbered three per class, so a fourth one shifts the numbers and saved talents are read wrongly. Whoever adds a class, a talent or a field first builds the carry-over, with a test that loads today's save text.
+- Look at the windows of all players, not only at "out of step 0". In every online version up to playtest 8 the camera of a guest followed the host, and it was in the pictures all along.
+- Two test games on one PC need different `-fmProfile` values, and two pairs at once also different code files. The host can need more than 11 seconds for its code.
+- Runs with `-fmPlay` save no experience.
 - A test build from a fresh clone stands still or opens the wrong screen: switch on `Run In Background`, and give the scenes by name with `Lobby` first, because the scene list of the profile was not used from a script. Two online tests at the same time need another `directPort` in `OnlineConfig`.
 - `git checkout -- ProjectSettings` removes the cloud link. The build then works, but cannot go online, without any message.
 - Never commit what Unity changes by itself: `Packages`, `ProjectSettings`, `Assets/Shared/ConceptURP.asset`, `Assets/UniversalRenderPipelineGlobalSettings.asset`.
+- The Windows build sometimes fails in Netcode's source generator, with "Access denied" or "Could not find a part of the path". Build again; that helped every time.
 - A map can have pockets nobody can leave. `WalkGrid` closes them; still play a whole run.
 - Move somebody with `Arena.Push`, never with one large step through `KeepInside`: the closest free place can be on the far side of a wall. That is how the boss got out of its room in playtest 8.
 - Players can push the boss out of Bell court through its open doorways. He can still be hit and walks back when they step away. Keeping him in his court would be a new rule.
@@ -76,6 +100,8 @@ A public build uses the profile `Assets/Games/FourMages/BuildProfiles/FourMages-
 - The maps still have strips too narrow for a hero. Nobody can be pushed into them now, but they are open.
 - A prop you remove from a floor leaves an empty place in the lists of its `RoomView`, and that gives an error every frame. Clear it.
 - C# files that arrive while the Editor starts are not compiled. Restart it. Keep it muted, it plays through the speakers.
+- With too little free memory the compiler stops without naming an error, and the tests then run the old code. `game.sh compile` says "NOT COMPILED" in that case. Start an Editor only when about 11 GB of commit memory is free; with less, one compile failed on 2 January.
+- The chosen class is saved outside the clone, so another Editor on the same PC may change it. Check in the pictures that the right class played.
 - In an Editor script, open the scene first. Assets held only by a local variable are unloaded.
 - Never change the shared PanelSettings while playing: it is saved.
 - A picture with the name of an existing one replaces it silently. A sheet wider than 2048 pixels gets blurred unless its `maxTextureSize` is larger.
@@ -83,4 +109,4 @@ A public build uses the profile `Assets/Games/FourMages/BuildProfiles/FourMages-
 - To bring a hero to the front, move its SortingGroup, not its parts.
 - The scene has two `ParticleStage` objects. Use `BattleEffectsView.particles`.
 - From art round 13 on, enemies use `Art/LitFigure.shader`, which limits how dark and bright they get. Heroes are not lit at all.
-- The source package of the floors is not in the repository, because its licence is unknown. A fresh PC cannot rebuild the floors.
+- The source package of the floors is not in the repository, because the owner has not said that its pictures may be public. A fresh PC cannot rebuild the floors.

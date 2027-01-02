@@ -111,6 +111,7 @@ The reviewer of round 11 expected 86 to 88 from all three together, not 90.
 | `burst.py <out>` | steam, steam that stays, whirlpool |
 | `party.py <out>` | large spells of the whole party, both meteors |
 | `spikes.py <out>` | earth spell |
+| `spells.py <out> [names]` | the spells in the language of the reference art, also the hidden ones. Newer than `elements.py` and `burst.py` where both draw the same picture |
 | `elements.py <out>` | small and middle spells: fire, lightning, explosion, cloud, magnet, geyser, boiling pool, mud |
 | `strokes.py <out>` | blade strokes, party ring, storm cloud |
 | `debris.py <Particles.png> <out>` | sparks, smoke puffs, falling bones |
@@ -121,7 +122,7 @@ Python with Pillow and numpy. After a change in `floor.py`, build and check all 
 
 ## Traps
 
-- The package with the source pictures is not in the repository. Its maker and licence are not stated. Joeru was asked and has not answered. Treat its files as data and never run its code.
+- The package with the source pictures is not in the repository. Joeru made the pictures with ChatGPT (confirmed on 2 January 2027, see `Docs/FourMages/ART_SOURCES.md`). Treat its files as data and never run its code.
 - The repository is public: no keys, no upload addresses, no personal paths.
 - Red belongs to attack warnings only. Violet, orange, blue and green belong to the players.
 - 16 pixels are 1 m. Sheets are at most 2048 wide, effect strips have 8 frames, areas that stay have 4.

@@ -26,6 +26,10 @@ namespace ConceptGames.FourMages.Online
         [SerializeField] private OnlineConfig config;
 
         private readonly Dictionary<ulong, PartySeat> expected = new Dictionary<ulong, PartySeat>();
+        private readonly Dictionary<ulong, Guid> guestKeys = new Dictionary<ulong, Guid>();
+
+        /// <summary>Connections whose player has come back through a new one.</summary>
+        private readonly List<ulong> replaced = new List<ulong>();
         private readonly OnlineFlags flags = new OnlineFlags();
         private CancellationTokenSource leaving;
         private SessionStarter starter;
@@ -154,7 +158,7 @@ namespace ConceptGames.FourMages.Online
             Changed?.Invoke();
             try
             {
-                manager.NetworkConfig.ConnectionData = new PartyTicket(PlayerName, Hero, Progress).ToBytes();
+                manager.NetworkConfig.ConnectionData = new PartyTicket(ReturnKey.Load(flags.Profile), PlayerName, Hero, Progress).ToBytes();
                 await connect();
                 IsConnecting = false;
             }
@@ -206,6 +210,8 @@ namespace ConceptGames.FourMages.Online
         private void CloseRoom()
         {
             expected.Clear();
+            guestKeys.Clear();
+            replaced.Clear();
             Room?.Dispose();
             link?.Dispose();
             Room = null;
@@ -217,6 +223,10 @@ namespace ConceptGames.FourMages.Online
         {
             bool isHost = request.ClientNetworkId == NetworkManager.ServerClientId;
             bool isReadable = PartyTicket.TryRead(request.Payload, out PartyTicket ticket);
+            if (!isHost && isReadable && ticket.IsSameGame)
+            {
+                GiveUpOld(ticket.Key);
+            }
             int people = 0;
             for (int i = 0; Room != null && i < Battle.PartySize; i++)
             {
@@ -230,8 +240,45 @@ namespace ConceptGames.FourMages.Online
             response.CreatePlayerObject = false;
             if (response.Approved && !isHost)
             {
+                guestKeys[request.ClientNetworkId] = ticket.Key;
                 expected[request.ClientNetworkId] = new PartySeat { Name = ticket.Name, Hero = ticket.Hero, Progress = ticket.Progress };
             }
+        }
+
+        /// <summary>
+        /// A lost connection is only noticed after half a minute. When its player is back before that, the old place
+        /// is free at once.
+        /// </summary>
+        private void GiveUpOld(Guid key)
+        {
+            foreach (KeyValuePair<ulong, Guid> guest in guestKeys)
+            {
+                if (guest.Value == key)
+                {
+                    replaced.Add(guest.Key);
+                }
+            }
+            foreach (ulong old in replaced)
+            {
+                Forget(old);
+            }
+        }
+
+        private void Forget(ulong guest)
+        {
+            guestKeys.Remove(guest);
+            expected.Remove(guest);
+            Room?.Leave(guest);
+        }
+
+        /// <summary>Not while a newcomer is being let in: the network is in the middle of its own work then.</summary>
+        private void DropReplaced()
+        {
+            foreach (ulong old in replaced)
+            {
+                manager.DisconnectClient(old);
+            }
+            replaced.Clear();
         }
 
         private void OnConnectionEvent(NetworkManager _, ConnectionEventData data)
@@ -247,8 +294,7 @@ namespace ConceptGames.FourMages.Online
             }
             else if (data.EventType == ConnectionEvent.ClientDisconnected && manager.IsHost && !isOwn)
             {
-                expected.Remove(data.ClientId);
-                Room?.Leave(data.ClientId);
+                Forget(data.ClientId);
             }
         }
 
@@ -339,6 +385,7 @@ namespace ConceptGames.FourMages.Online
 
         private void Update()
         {
+            DropReplaced();
             slowLink?.Deliver(Time.realtimeSinceStartupAsDouble);
             if (flags.IsPiloted && Time.frameCount % 600 == 0 && Room != null)
             {
@@ -383,10 +430,12 @@ namespace ConceptGames.FourMages.Online
         private static async void QuitWhenClosed(Task closed)
         {
             float end = Time.realtimeSinceStartup + QuitSeconds;
-            while (!closed.IsCompleted && Time.realtimeSinceStartup < end)
+            do
             {
+                // At least one: Unity ignores a request to quit while it still asks whether it may
                 await Awaitable.NextFrameAsync();
             }
+            while (!closed.IsCompleted && Time.realtimeSinceStartup < end);
             Application.Quit();
         }
     }

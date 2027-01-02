@@ -60,6 +60,22 @@ Made by `pipeline/elements.py <out> [folder with the old ImpactWater pictures]`.
 | `ZoneMud1` to `3` | wet mud: a film of water with cool light on it, slow bubbles, splashes around the rim |
 | `ImpactThunderstormBig` (`party.py`) | bolts thin out at their end instead of plus signs, a jagged star in the middle |
 
+# Spells in the language of the reference art (2 January 2027)
+
+Made by `python pipeline/spells.py <out> [beginning of a name ...]`. The colours are sampled from `references/Elemental_Combos.png`. Same names, sizes, pivots and order of frames as before. Where a picture is named here and further up as well, this script is the one that counts.
+
+| File | What it shows |
+|---|---|
+| `ImpactSteam`, `SteamBig`, `ZoneSteam1` to `3`, `ZoneWhiteFog1`, `2` | solid cream and grey curls with an open hook, drops and sparks |
+| `ZoneMud1` to `3`, `ImpactMud`, `ZoneMudslide` | a puddle with arms, teal whirls, domes |
+| `ZoneMagma1` to `3`, `ImpactMagma` | one branching crack with tall mauve rocks |
+| `ImpactStorm1` to `3`, `ImpactThunder`, `ThunderstormBig`, `ZoneStorm1` to `3`, `ZoneStormFog1` to `3` | branching violet bolts with a white core, violet curls |
+| `ImpactFire1` to `3`, `ImpactBlast`, `ImpactBakedClay` (new), `ZoneFireWhirl1`, `2` | a fan of spikes, single flames, smoke in curls, stones |
+| `ImpactLodestone`, `EarthquakeBig`, `ImpactFaultline1`, `2`, `FallStone`, `FallLava` | large slabs, violet bands, cracks |
+| `ImpactEarth...`, `FirestormBig`, `MeteorBig`, `ImpactMeteor`, `ZoneSinkhole`, `ImpactVolcano`, `BuriedEmber`, `ImpactRailstone`, `TargetLava` | the drawing is the old one, only the colours are new. Running it twice changes nothing |
+
+In the game, mud, magma and storm cloud are shown at 82 to 95 % instead of 62 to 72 %, so that they keep their own colours (`LookConfig`, `zones`). The volcano stays for 1.1 seconds (`SecretLooks`, `landingSeconds`), because its bombs rain for that long.
+
 # Frames and pivots
 
 The pivot is the point that the game puts on the floor, measured from below as a part of the height. "Drawn for" is where the picture has its middle; where the game differs, the picture lands beside its target.

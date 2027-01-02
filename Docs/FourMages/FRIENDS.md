@@ -41,13 +41,21 @@ The numbers are in `Config/AiMageConfig`; those of the warrior under "Playing a 
 
 ## How strong the warrior is
 
-It should be about as useful as a mage, and the player has to stay needed. Measured with a pilot in the place of the player, whole dungeons, 12 to 16 per party:
+It should be about as useful as a mage, and the player has to stay needed. Measured on 2 January 2027 with a pilot in the place of the player, who knows no hidden spells. Twelve whole dungeons per party:
 
 | Player and friends | Won | Time | Falls per run |
 |---|---|---|---|
-| Mage, three mages (before) | 12 of 12 | 428 s | 4.7 |
-| Mage, a warrior and two mages | 16 of 16 | 362 s | 1.3 |
-| Two mages, two mages (before) | 9 of 12 | 436 s | 5.1 |
-| Two mages, a warrior and a mage | 14 of 16 | 432 s | 4.4 |
+| Mage, three mages (playtest 8) | 12 of 12 | 428 s | 4.7 |
+| Mage, a warrior and two mages (playtest 10) | 12 of 12 | 331 s | 0.9 |
+| Two mages, two mages (playtest 8) | 9 of 12 | 436 s | 5.1 |
+| Two mages, a warrior and a mage (playtest 10) | 11 of 12, one ran out of time | 415 s | 4.0 |
+| Warrior, three mages (playtest 10) | 10 of 12, one lost and one pilot stood still | 328 s | 1.3 |
 
-The rest after a move (`Rest Seconds Min` and `Max`) changes this the most: with half of it the first party needs 328 s.
+The warrior of playtest 10 hits a quarter to a third harder than before. That changed little: without it the two parties with a warrior friend needed 317 and 446 s, with 1.8 and 3.0 falls. Measure again with `tools/PartyRuns.cs`.
+
+- A mage who uses hidden spells all the time needs half the time, 156 s, and nobody falls.
+- Beside a warrior, a single mage finishes about half as many spells as beside three mages: 6 in a run instead of 12. Ask real players whether they miss that.
+- In the run that ran out of time, the last two archers stood behind water until the end. The warrior only goes around what is right in front of it.
+- The pilot that stood still walked up and down between two places in the Glass gallery, around (31.5, 16). `PathField` sent it there, and enemies use that too. Not seen with a computer friend or an enemy.
+
+The rest after a move (`Rest Seconds Min` and `Max`) changes this the most: on playtest 8, half of it took the time of the first party from 362 to 328 s.
