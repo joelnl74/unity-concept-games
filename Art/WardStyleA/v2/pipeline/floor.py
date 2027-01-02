@@ -13,6 +13,7 @@ W += PX+PR; H += PY+PB
 L['surfaces'] = [(z, [sh4(r) for r in rs]) for z, rs in L['surfaces']]; L['props'] = [(k, x+PX, y+PY) for k, x, y in L['props']]
 for k in ('start', 'exit'): L[k] = sh2(L[k])
 for k in ('roses', 'graves'): L[k] = [sh2(p) for p in L.get(k, ())]
+L['seals'] = [(x+PX, y+PY, r) for x, y, r in L.get('seals', ())]
 for k in ('route_long', 'route_short'): L[k] = [sh2(p) for p in L[k]]
 for r in L['rooms']: r['rect'] = sh4(r['rect']); r['entry'] = sh2(r['entry'])
 for r in L['openings']: r['rect'] = sh4(r['rect'])
@@ -71,15 +72,41 @@ while y < ground.height:
     y += h_
 # blocked arches and niches deep in the masonry: the abbey goes on outside the rooms
 q = random.Random(815); arches = []
+def bell(cx, cy):
+    """a cracked bell that hangs in front of the masonry, its chain lost in the dark"""
+    B = [tuple(int(h[i:i+2], 16) for i in (0, 2, 4)) for h in ('1a0c22', '3a2430', '5c3c34', '7e5638', 'a87842', 'd8aa62')]; put = lambda x, y, c, k=0: g_.__setitem__((cx+x, cy+y), mix(c, k)+(255,))
+    for i in range(9):
+        k = .15+i*.09; y = -32-i*7
+        if cy+y-4 < 0: break
+        for a, b in ((-2, 0), (-2, 1), (-2, 2), (2, 0), (2, 1), (2, 2), (-1, -1), (0, -1), (1, -1), (-1, 3), (0, 3), (1, 3)) if i % 2 else ((0, b) for b in range(-2, 5)): put(a, y+b, B[3 if a < 1 else 2], k)
+    for v in range(-29, 22):
+        w = 3 if v < -25 else 9+(v+25)*1.5 if v < -20 else 16.5+(v+20)*.1 if v < 4 else 19+(v-4)**1.35*.17; w = min(w, 23.5)
+        for u in range(-int(w)-1, int(w)+2):
+            e = abs(u)-w; crack = abs(u-7-(v//4*3 % 5-2)) < (v+2)*.13 and v > 0
+            if v > 17 and (u*7 % 5+v) % 7 == 0 and abs(u) < 14: continue
+            z = (u+w*.38)/w; c = 5 if abs(z) < .13 else 4 if abs(z) < .34 else 3 if z < .62 and z > -.5 else 2 if z < 1 else 1
+            if v in (-17, -16, 6, 12): c = max(1, c-1) if v in (-17, 12) else min(5, c+1)
+            if -8 < v < 2 and abs(u+1) < 2 or v == -5 and abs(u+1) < 5: c = max(1, c-2)
+            put(u, v, B[0] if e > 0 or crack else B[c], .26)
+    for a in range(-20, 21): put(a, 21, B[2 if a < 4 else 1], .26); put(a, 22, B[0])
+for cx, cy in L.get('bells', ()): cx, cy = int((cx+PX)*T), int((cy+PY)*T); arches.append((cx, cy)); bell(cx, cy)
 for _ in range(9000):
     cx, cy = q.randrange(30, ground.width-30), q.randrange(40, ground.height-30)
     if not 9 <= deep[cx, cy] <= 15 or any(abs(cx-a) < 92 and abs(cy-b) < 74 for a, b in arches): continue
     if any(deep[cx+a, cy+b] < 3 or deep[cx+a, cy+b] >= DEEP or ((cx+a)//T, (cy+b)//T) not in top for a in (-19, 0, 19) for b in (-27, 0, 23)): continue
-    arches.append((cx, cy))
+    arches.append((cx, cy)); kind = (0, 2, 1, 3)[len(arches) % 4]; far_ = [(-9, 5, 3), (2, 9, 4)]
     for b in range(-27, 24):
         for a in range(-19, 20):
             w = 12 if b > -6 else 12*math.sqrt(max(0, 1-((-6-b)/17)**1.5)); k = max(0, 1-deep[cx+a, cy+b]/DEEP)*.62
-            if abs(a) <= w: g_[cx+a, cy+b] = mix(S.RGB[1], 1-k*.35)+(255,)
+            if kind == 3 and abs(a) > w-1 and a > 2 and b < 2+(a*5 % 7)-3: continue  # the right half has fallen out
+            if abs(a) <= w and kind == 1:  # a window with a little light behind it
+                bar = abs(a) == 4 or (b+2) % 9 == 0 or (a == 0 and b < -8); col = (38, 32, 62) if bar or abs(a) > w-1.5 else [(66, 62, 138), (84, 82, 172), (104, 108, 204)][(a//4+b//9*2) % 3]; g_[cx+a, cy+b] = mix(col, .25+.5*(b+27)/51)+(255,)
+            elif abs(a) <= w and kind in (2, 3):  # open: violet mist, and the arches of another wing far behind it
+                h = (b+27)/51+.09*math.sin(a*.5+b*.21)+(BAYER[(cy+b) % 4*4+(cx+a) % 4]/16-.5)*.16; col = ((30, 24, 50), (43, 34, 70), (60, 47, 96), (80, 64, 124))[max(0, min(3, int(h*4)))]
+                for x0, half, top_ in far_:
+                    if abs(a-x0) == half and b > -6 or half > abs(a-x0) and b == -6-int((half-abs(a-x0))*.8): col = (28, 22, 46)
+                g_[cx+a, cy+b] = mix(col, .12)+(255,)
+            elif abs(a) <= w: g_[cx+a, cy+b] = mix(S.RGB[1], 1-k*.35)+(255,)
             elif abs(a) <= w+5 and b > -25 and (b <= 20): c = 6 if a < 0 and abs(a) > w+3.4 else 2 if (b+30) % 9 == 0 or abs(a) <= w+1 else 4; g_[cx+a, cy+b] = mix(S.RGB[c], 1-k)+(255,)
             elif b > 20 and abs(a) <= 18: g_[cx+a, cy+b] = mix(S.RGB[6 if b == 21 else 3], 1-k)+(255,)
 # --- floors
@@ -132,6 +159,22 @@ for x0, y0, x1, y1 in dict(L['surfaces']).get('rug', []):
                 if col is None: col = '#33233b' if worn else '#2d1e36'
             d.point((u, v), fill=col)
     for u in range(a+1, c, 2): d.line((u, b+1, u, b+2), fill='#644c40'); d.line((u, e-2, u, e-1), fill='#644c40')
+# the seal of an arena: worn brass let into the slabs, dark enough to stay below every warning
+for cx, cy, rad in L.get('seals', ()):
+    cx, cy = cx*T+8, cy*T+8; rad *= T; q = random.Random(cx); wear = [[q.random() for _ in range(40)] for _ in range(40)]
+    for v in range(int(cy-rad)-9, int(cy+rad)+10):
+        for u in range(int(cx-rad)-9, int(cx+rad)+10):
+            x, y = u-cx, v-cy; e = math.hypot(x, y); a = math.atan2(y, x); n = wear[(v//5) % 40][(u//5) % 40]; spoke = min(abs(x), abs(y)); dg = abs(abs(x)-abs(y))*.707; on = 0
+            if abs(e-rad) < .7 or abs(e-rad+7) < .7 or abs(e-rad*.56) < .7 or abs(e-rad*.52) < .5: on = 1
+            elif rad-7 < e < rad and abs((a*24/math.tau) % 1-.5) < 1.4/rad*3.8: on = 1
+            elif spoke < .7 and rad*.14 < e < rad-7 or dg < .5 and rad*.56 < e < rad-7: on = 1
+            for bx, by in ((0, -1), (1, 0), (0, 1), (-1, 0)):
+                m_, n_ = abs(x-bx*rad*.78), abs(y-by*rad*.78)
+                if m_+n_ < 7: on = 1 if m_+n_ > 5 or m_ < .7 or n_ < .7 else 2
+            w = (0, 0, 3, 4, 5, 5.5, 6, 6.5, 7, 8, 10, 11)[int(y+6)] if -6 <= y < 6 else 0  # a small bell in the middle
+            if e < rad*.14+2: on = 1 if abs(e-rad*.14-1) < .8 or w and abs(x) <= w*.8 else 2
+            if on == 1 and n > .14: ground.putpixel((u, v), ((104, 80, 66) if n > .55 else (82, 64, 62))+(255,)); g_[u, v+1] = (24, 20, 36, 255) if g_[u, v+1][0] < 80 else g_[u, v+1]
+            elif on == 2: g_[u, v] = (34, 27, 48, 255)
 dress(ground, body, L)
 # --- wall fronts, drawn per run so that the courses go on without a seam
 left = set(front)
@@ -311,7 +354,7 @@ def sheen(cx, y0, half, length, col, k):
         v += q.choice((1, 1, 2, 3))
 def lancets():
     """moonlight through high windows that stand outside the picture: two pointed lights with bars, slanted over the floor of large empty places"""
-    busy = [(x, y) for k, x, y in L['props']]+[(x+a, y+b) for x, y in L.get('roses', ()) for a in (-2, 0, 2) for b in (-2, 0, 2)]+[(x+a, y+1) for x, y in L.get('graves', ()) for a in (0, 1)]; spots = []; C_ = (112, 142, 226)
+    busy = [(x, y) for k, x, y in L['props']]+[(x+a, y+b) for x, y in L.get('roses', ()) for a in (-2, 0, 2) for b in (-2, 0, 2)]+[(x+a, y+b) for x, y, r in L.get('seals', ()) for a in (-4, 0, 4) for b in (-4, 0, 4)]+[(x+a, y+1) for x, y in L.get('graves', ()) for a in (0, 1)]; spots = []; C_ = (112, 142, 226)
     for (x, y) in sorted(body, key=lambda c: random.Random(c[0]*97+c[1]*389).random()):
         if all(body.get((x+a, y+b)) == 'stone' for a in range(0, 5) for b in range(0, 6)) and all(not (-1 < u-x < 5 and -1 < w-y < 6) for u, w in busy) and all(abs(u-x)+abs(w-y) > 14 for u, w in spots): spots.append((x, y))
     for n, (x, y) in enumerate(spots[:9]):

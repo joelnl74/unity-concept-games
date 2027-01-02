@@ -1116,6 +1116,34 @@
    "blocks_shots": false
   },
   {
+   "name": "banner",
+   "layer": "ground",
+   "foot": [
+    86.5,
+    65.875
+   ],
+   "size": [
+    24,
+    40
+   ],
+   "blocks": [],
+   "blocks_shots": false
+  },
+  {
+   "name": "banner",
+   "layer": "ground",
+   "foot": [
+    98.5,
+    65.875
+   ],
+   "size": [
+    24,
+    40
+   ],
+   "blocks": [],
+   "blocks_shots": false
+  },
+  {
    "name": "stair_light",
    "layer": "ground",
    "foot": [
@@ -1423,8 +1451,8 @@
    "name": "leaves",
    "layer": "ground",
    "foot": [
-    90.5,
-    55.125
+    85.5,
+    57.125
    ],
    "size": [
     24,
@@ -2839,6 +2867,22 @@
    "layer": "ground",
    "foot": [
     77.5,
+    65.875
+   ]
+  },
+  {
+   "strip": "banner",
+   "layer": "ground",
+   "foot": [
+    86.5,
+    65.875
+   ]
+  },
+  {
+   "strip": "banner",
+   "layer": "ground",
+   "foot": [
+    98.5,
     65.875
    ]
   },
