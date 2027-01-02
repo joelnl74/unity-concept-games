@@ -14,7 +14,7 @@ The task list says what is open and how far it is. This page says who may change
 | Let AI friends pick different classes (FRIENDS) | `claude/project-thread-dkbe41`, not pushed yet on 2 January | `AiMage`, the new `AiFriend`, `PartyRoom`; one line each in `PartyOnline`, `OnlineConfig`, `AutoPilot` |
 | Add mage blink and hidden spell combos (SPELLS) | `claude/project-thread-db7vfr`, not pushed yet on 2 January | Recipes, `SpellField`, `LookConfig`, `EffectsConfig`, spell views, HUD; a small part of `Battle`; one call in `AiMage.Plan`, agreed with FRIENDS |
 | Give every room a landmark (ROOMS) | `claude/project-thread-9nk17b` | Done at `f0b7009`, waits for the merge |
-| Every figure at least 90 (MODELS) | its own, from the art branch | The figures in `Art/WardStyleA`: brute, archer, boss, mages; the warrior goes first once the owner has chosen its reference. Nothing goes into the game before the owner has seen it. Draws only, so it can run beside the code threads; the combining thread puts new sheets in |
+| Every figure at least 90 (MODELS) | its own, from the art branch | The figures in `Art/WardStyleA`: brute, archer, boss, mages, and the warrior last. Nothing goes into the game before the owner has seen it. Draws only, so it can run beside the code threads; the combining thread puts new sheets in |
 | Organize Four Mages like Orangutan | `claude/project-thread-5g3s10` | This folder, `.claude/agents/mages-*`, `.claude/skills/mages-*` |
 
 FRIENDS and SPELLS are for after playtest 9. Suggested merge order: pull request 3 (changes `Battle.cs` too), playtest 9, FRIENDS, SPELLS. The combining thread decides. Then READ and HUD, each after the one before is merged, because they change the same look and HUD code.

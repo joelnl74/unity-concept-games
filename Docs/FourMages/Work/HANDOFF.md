@@ -25,7 +25,9 @@ One test version that the owner, the second tester and two computer friends play
 - Everybody picks their own upgrade, to start with one new upgrade per element.
 - Every level is its own run of 10 to 15 minutes, restarted when the party dies. Different fights and rewards come before a town. The second tester can still object to these three lines.
 - Red on the floor means one thing: an attack that is about to land.
-- New test versions may be published and posted in Discord without asking each time.
+- New test versions may be published and posted in Discord without asking each time. A new version follows after every merged task, and never waits for final art. Playtest 10 comes with FRIENDS or SPELLS, whichever is merged first.
+- The warrior follows the knight in `Heroes.png`, with a sword. It has the lowest priority of the figures: its design as a character is not finished.
+- A town in the style of Diablo 2 and Hades gets a design and a plan as soon as the second tester agrees, before the warrior is redrawn. Nothing is built before that.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
 - Art from elsewhere needs an open licence, or the line "replace later" in [ART_SOURCES](../ART_SOURCES.md).
 - No pull request into `main` until the owner asks.
