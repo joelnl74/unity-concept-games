@@ -15,7 +15,13 @@ namespace ConceptGames.FourMages.Online
         event Action BackRequested;
         event Action<string> CopyRequested;
 
+        /// <summary>Somebody without a keyboard wants to fill in this field. The text is what it holds now.</summary>
+        event Action<LobbyField, string> LettersRequested;
+
         void ShowName(string name);
+
+        /// <summary>Puts a picked text in its field and goes on from there.</summary>
+        void ShowPicked(LobbyField field, string text);
         void Render(in LobbyViewModel viewModel);
     }
 }

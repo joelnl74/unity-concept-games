@@ -24,6 +24,18 @@ MonoBehaviour:
   back: Back to all games
   connecting: Connecting...
   tryingAgain: That did not work yet. Trying again ({0} of {1})...
+  letterRows:
+  - ABCDEFGHI
+  - JKLMNOPQR
+  - STUVWXYZ0
+  - 123456789
+  codeTitle: The code of your friend
+  space: Space
+  delete: Delete
+  paste: Paste
+  done: Done
+  closeLetters: Back
+  lettersHint: '{0} picks a letter, {1} deletes one'
   partyTitle: Your party
   codeHint: Friends join with this code
   copy: Copy
