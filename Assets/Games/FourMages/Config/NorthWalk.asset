@@ -600,7 +600,7 @@ MonoBehaviour:
       x: 14
       y: -18.5
       width: 21
-      height: 17
+      height: 19
     groups:
     - gate: bell_east
       points:

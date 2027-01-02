@@ -61,7 +61,7 @@ Floor 2 went the same way. Both reviewers chose the new version in all 10 pictur
 
 Still wanted, and not made yet: a bench seen from behind. The benches in front of the organ now look away from it. Also named by the reviewers, older than this change: the light under some fires starts at a straight tile line, and the wet floor round the pools has visible edges.
 
-Found on the way, and older than this change: in about 1 of 48 simulated dungeons the party stands on the closed stair of floor 1 with no enemy left. It ran through the Bell hall while the fight of the Glass gallery was still going on, so the guards of the stair never came. Walking back into the Bell hall brings them. `FloorRun.NoticeFight` already solves this for the moment of choosing an upgrade, not for a fight.
+Found on the way, older than this change, and repaired for playtest 16: in about 1 of 48 simulated dungeons the party stood on the closed stair of floor 1 with no enemy left. The zone that calls the guards of the Bell hall ended 2 m before its north wall, so who walked along that wall met no guards. The zone is now as high as the hall, and a test checks this for the stair of every floor.
 
 ## The list
 
