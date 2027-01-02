@@ -10,7 +10,7 @@ One test version that the owner, the second tester and two computer friends play
 
 - Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 plain and 18 secret spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
-- Public: [playtest 13](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-13), commit 5206315. Older versions cannot join it.
+- Public: [playtest 14](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-14), commit c98db3d. Older versions cannot join it.
 - New in playtest 11: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991).
 - New in playtest 12: fights that are easier to read (READ, pull request 8) and all spells redrawn (EFFECTS, copied from 566399a8). Only looks changed. It was won online by two computer-played windows on one PC, over the real connection, never out of step.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
@@ -20,8 +20,11 @@ One test version that the owner, the second tester and two computer friends play
 - The second try before that, over the real connection: one full run won, eight ordinary returns, and five returns with the first one or two tries made to fail (`-fmFail 1`), never out of step. A full party and a wrong code are refused at once. The full party was tested over a direct connection only.
 - New figures: put the strips of the mages in `Art/FourMages/mages` and run its `build.py`; the warrior has `Art/FourMages/warrior/build.py`. Three numbers belong to the pictures: `WandTip.cs`, `handHeight` in `WarriorLook`, `markHeight` in `LookConfig`.
 - Small fault, older than playtest 13: an archer turns away right after shooting, so the arrow leaves from its back.
-- Next: REWARDS part 1, everybody picks their own upgrade (pull request 11). It changes the rules.
-- Never tested: levels saved by an older build in playtest 10 to 13 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
+- New in playtest 14: everybody picks their own upgrade, one new upgrade per element, three ways of fighting in the same rooms, and a new mage gets the elements one by one (REWARDS, pull requests 11, 13, 14 and 15). The abbey rooms are redrawn with moving water and calmer walls behind them, and the boss has a dark crack instead of a flame (LOOK and MODELS, project-thread-look at 128c51bd). 314 tests pass; a full run as mage took 314 s, as warrior 254 s, both without a fall.
+- A test mage online without `-fmLevel 3` begins with fire only.
+- Added after playtest 14, for playtest 15: redrawn skeleton, runner, bomber and warrior (FIGURES, copied from d2ac6a8 of project-thread-figures-b2). Still weak: the flying cape of the warrior is stiff, the skeleton is stiff from the front, and the bomb lies there whole after the explosion.
+- Next: floor 1 of OBJECTS (every object gets a reason), then SIGNS. OBJECTS has `NorthWalk.unity`, the floor maps and the three `Ground.png` until it hands them back.
+- Never tested: levels saved by an older build in playtest 10 to 14 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
 
 ## How a crowded fight stays readable
 
@@ -43,14 +46,14 @@ The seven points of the last art review are in the game since READ. Where to cha
 - A party is always four. The computer plays the empty places, with the classes that the players did not bring ([FRIENDS](../FRIENDS.md)).
 - A descent through connected rooms and floors, no arena waves. Easy on purpose: it is the first level.
 - An online party goes to the next floor together.
-- Gothic pixel art, Style A. Every figure reaches at least 90 of 100 against our own reference sheets in `Art/WardStyleA/references`, judged by two independent reviewers. Playtest 13 has figures of 71 to 84, none at 90 yet. Playtest 9 stood at: heroes 76 (mages about 82, knight about 61), boss 68, rooms and light 66, enemies 63, spells 59. Older scores answered another question and must not be compared. The task MODELS redraws them, and the owner sees reference, old and new side by side before a new one goes into the game. A figure stays the same character: a new version replaces the old one only when it wins the blind comparison. Ask before changing who or what a figure is. Keep casting movements simple.
+- Gothic pixel art, Style A. Every figure reaches at least 90 of 100 against our own reference sheets in `Art/WardStyleA/references`, judged by two independent reviewers. None is at 90 yet. Playtest 13 has figures of 71 to 84. The next playtest has new drawings of four of them, scored by two reviewers: warrior 82 and 82, bomber 80 and 78, skeleton 78 and 76, runner 73 and 80. Playtest 9 stood at: heroes 76 (mages about 82, knight about 61), boss 68, rooms and light 66, enemies 63, spells 59. Older scores answered another question and must not be compared. The task MODELS redraws them, and the owner sees reference, old and new side by side before a new one goes into the game. A figure stays the same character: a new version replaces the old one only when it wins the blind comparison. Ask before changing who or what a figure is. Keep casting movements simple.
 - The package Ward_Catacombs_v2, behind the boss, brute, archer and floors, was made by the owner with ChatGPT, confirmed on 2 January 2027. It counts as our own reference art. The references of the runner and the bomber are its `crawler.png` and `bomber.png`.
 - Hidden spells have full strength when typed alone, and the version finished with a friend is stronger. A found spell stands in a spell book with empty places for the rest.
 - Everybody picks their own upgrade, one new upgrade per element, different fights per run, and elements that open one by one for a new mage: done in REWARDS, parts 1 to 4.
 - A level is three or more connected floors with one boss at the end. It is one run of 10 to 15 minutes, and dying means starting again on its first floor. Different fights and rewards come before a town. The second tester can still object to these three lines.
 - The mage is for skill: secret spells are strong, and a player is never told about them. The screen names only what you have made. The warrior needs less and hits harder by default. Every press, for developers: [HIDDEN_SPELLS](../HIDDEN_SPELLS.md).
 - Red on the floor means one thing: an attack that is about to land.
-- The signs on the floor (sun, moon, bell, anchor) will do something when you stand in them, a task of its own after REWARDS. Nothing for it exists in the rules yet. Where it belongs: a list with a kind and a place per sign in `FloorConfig`, copied into `FloorSettings` like `chest`, and the state of each sign in `FloorRun`, so that it travels to a guest who joins later. Add that state to `BattleChecksum`.
+- Where the signs on the floor (SIGNS, see below) belong in the code, where nothing for them exists yet: a list with a kind and a place per sign in `FloorConfig`, copied into `FloorSettings` like `chest`, and the state of each sign in `FloorRun`, so that it travels to a guest who joins later. Add that state to `BattleChecksum`.
 - Builds come regularly and do not wait for final art, mechanics or playtests. Merge one finished task at a time, as soon as its tests pass. What is not finished moves to the next build. Playtest 10 carries both FRIENDS and SPELLS.
 - New test versions may be published and posted in Discord without asking each time.
 - Redrawing the warrior, brute, archer and boss is approved, as the same characters. The warrior follows the knight with the lion shield in `Heroes.png`, with a sword. It has the lowest priority of the figures: its design as a character is not finished.
@@ -62,7 +65,9 @@ The seven points of the last art review are in the game since READ. Where to cha
 - The four elements open one by one on the first floor, and then stay open.
 - The signs on the floor do something when somebody stands in them for about 3 seconds: the Sun heals, the Moon makes the next three spells or hits stronger, the Bell stuns enemies nearby, the Anchor gives a shield for the next hit. Everybody in it gets it, friends make it faster, once per floor, never in red. The owner approved this on 2 January, the second tester can still object. This is SIGNS, after part 4 of REWARDS; the numbers are in the task list.
 - The shield of the paladin protects friends but no longer redirects spells. The owner says yes, to try it; the second tester has not answered.
-- The new look of the rooms (LOOK) may go into the game, says the owner. The walls in the background may be too busy with all their windows; the thread checks them.
+- The new look of the rooms (LOOK), with calmer walls in the background, is approved by the owner and in the combined version.
+- Every object in the rooms needs a reason (OBJECTS). The owner approved the plan on 2 January: floor by floor, 1, 2, 3.
+- The rooms should have more depth (DEPTH). The owner said yes on 2 January to a trial with only the boss room, and wants reviewers to measure the depth. The other rooms come after the owner has seen concept art, now and new.
 - The second tester also agrees with this advice, the owner has not chosen yet: an own team-up spell per pair of classes, a setting in which spells push friends without hurting them, and a serious abbey that is funny through what goes wrong. The game has no name yet.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
 - Art from elsewhere needs an open licence, or the line "replace later" in [ART_SOURCES](../ART_SOURCES.md).
