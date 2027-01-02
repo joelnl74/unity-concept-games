@@ -36,7 +36,7 @@ Use your own clone for the Unity Editor: two Editors cannot open one folder. The
 | Step | How | Time |
 |---|---|---|
 | Open | Unity 6000.7.1f1. Add `com.unity.pipeline` to your clone only, do not commit it | |
-| Compile and all tests | `game.sh compile`, then `game.sh test`. All must pass, 172 on 2 January | about 8 minutes |
+| Compile and all tests | `game.sh compile`, then `game.sh test`. All must pass, 223 on 2 January | about 8 minutes |
 | Choose class and floor | `game.sh run ChooseClass.cs Cls.W` or `Cls.M`, then `game.sh run OpenDungeon.cs OpenN.Go` | seconds |
 | Play all floors, with pictures | `LIMIT=400 game.sh play Floor.AllL`, only the boss: `Floor.BossShots` | about 2 minutes |
 | 20 fights with both players down | `game.sh run SimulatedFights.cs Sim.Go` | |
@@ -48,6 +48,7 @@ A public build uses the profile `Assets/Games/FourMages/BuildProfiles/FourMages-
 
 ## Traps
 
+- A test build from a fresh clone stands still or opens the wrong screen: switch on `Run In Background`, and give the scenes by name with `Lobby` first, because the scene list of the profile was not used from a script. Two online tests at the same time need another `directPort` in `OnlineConfig`.
 - `git checkout -- ProjectSettings` removes the cloud link. The build then works, but cannot go online, without any message.
 - Never commit what Unity changes by itself: `Packages`, `ProjectSettings`, `Assets/Shared/ConceptURP.asset`, `Assets/UniversalRenderPipelineGlobalSettings.asset`.
 - A map can have pockets nobody can leave. `WalkGrid` closes them; still play a whole run.
