@@ -84,9 +84,10 @@
     transition-duration: 0.15s;
 }
 
-/* Somebody or a warning is behind it */
+/* Somebody or a warning is behind it: only the frame goes, so that both stay readable */
 .party--faded {
-    opacity: 0.35;
+    opacity: 0.75;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0);
 }
 
 /* The meter for the big spell of the party, under the list */
@@ -392,8 +393,14 @@
     background-image: url("../Art/HudSlotReady.png");
 }
 
+/* "Spell with friend" is too long for the space between the keys: it stands on a small plate of its own */
 .casting--shared .casting__spell {
     color: rgb(255, 226, 150);
+    top: -40px;
+    height: 40px;
+    padding: 0 16px;
+    -unity-text-align: middle-center;
+    background-color: rgba(14, 12, 24, 0.86);
 }
 
 .key .shape {

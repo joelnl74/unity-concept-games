@@ -48,6 +48,8 @@ Material:
     - _Least: 0.5
     - _Most: 2.3
     - _MostOfBright: 1.2
+    - _MostOfPale: 0.9
+    - _PaleFrom: 0.17
     - _ZWrite: 0
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}

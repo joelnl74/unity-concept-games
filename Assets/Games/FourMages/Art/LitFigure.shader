@@ -12,6 +12,8 @@ Shader "Concept Games/Four Mages/Lit figure"
         _Most("Brightest, as a share of its own colour", Range(0.5, 3)) = 1
         _BrightFrom("What is drawn this bright counts as bright. 1 turns it off", Range(0, 1)) = 1
         _MostOfBright("Brightest for that, as a share of its own colour", Range(0.5, 3)) = 1
+        _PaleFrom("The same for what has hardly any colour, such as the cool stone of walls. 1 turns it off", Range(0, 1)) = 1
+        _MostOfPale("Brightest for that, as a share of its own colour", Range(0.5, 3)) = 1
         _DarkBelow("What is drawn darker than this counts as dark", Range(0.01, 1)) = 0.12
         _Depth("How much darker that gets. 0 turns it off", Range(0, 1)) = 0
         [MaterialToggle] _ZWrite("ZWrite", Float) = 0
@@ -70,6 +72,8 @@ Shader "Concept Games/Four Mages/Lit figure"
                 half _Most;
                 half _BrightFrom;
                 half _MostOfBright;
+                half _PaleFrom;
+                half _MostOfPale;
                 half _DarkBelow;
                 half _Depth;
             CBUFFER_END
@@ -91,11 +95,17 @@ Shader "Concept Games/Four Mages/Lit figure"
                 half4 lit = CommonLitFragment(input, input.color);
                 half3 own = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).rgb * input.color.rgb;
                 half light = dot(own, half3(0.2126, 0.7152, 0.0722));
-                // Bright stone and bones would compete with a skeleton
+                // Bright stone and bones would compete with a skeleton. Stone is cool and has hardly any colour, a pool of firelight is warm
+                half strongest = max(own.r, max(own.g, own.b));
+                half colour = (strongest - min(own.r, min(own.g, own.b))) / max(strongest, 0.01);
+                half pale = smoothstep(_PaleFrom, _PaleFrom + 0.08, light) * (1 - smoothstep(0.35, 0.45, colour)) * smoothstep(0, 0.02, own.b - own.r);
                 half most = lerp(_Most, _MostOfBright, smoothstep(_BrightFrom, _BrightFrom + 0.16, light));
+                most = lerp(most, min(most, _MostOfPale), pale);
                 half3 shown = clamp(lit.rgb, own * _Least, own * most);
                 // Joints and corners stay dark when the moon lifts the floor
                 shown *= lerp(1, saturate(light / _DarkBelow), _Depth);
+                // One colour channel that runs full turns a violet robe pink. Less light, and it stays violet
+                shown /= max(1, max(shown.r, max(shown.g, shown.b)));
                 return half4(shown, lit.a);
             }
             ENDHLSL
@@ -137,6 +147,8 @@ Shader "Concept Games/Four Mages/Lit figure"
                 half _Most;
                 half _BrightFrom;
                 half _MostOfBright;
+                half _PaleFrom;
+                half _MostOfPale;
                 half _DarkBelow;
                 half _Depth;
             CBUFFER_END
@@ -196,6 +208,8 @@ Shader "Concept Games/Four Mages/Lit figure"
                 half _Most;
                 half _BrightFrom;
                 half _MostOfBright;
+                half _PaleFrom;
+                half _MostOfPale;
                 half _DarkBelow;
                 half _Depth;
             CBUFFER_END
