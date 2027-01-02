@@ -7,8 +7,8 @@ The task list says what is open and how far it is. This page says who may change
 | Thread | Branch | Owns |
 |---|---|---|
 | **Main chat**: Four Mages: main chat and tasks | none | Starts every new task, which then sits under it in the app. Keeps the overview |
-| **Combining**: Four Mages: combine and build, after playtest 9 | `claude/project-thread-n7cgl6` | The combined version, game code, config, scenes, all tests, video, release text. Merges the other branches, one at a time. Only this thread pushes here |
-| Add multiplayer to Four Mages | `claude/project-thread-o5kuv3` | `Assets/Games/FourMages/Online`, the lobby, going to the next floor together, public builds |
+| **Combining**: Four Mages: combine and build, after playtest 9 | `claude/project-thread-n7cgl6` | The combined version, game code, config, scenes, all tests, video, release text, and since playtest 11 the public builds. Merges the other branches, one at a time. Only this thread pushes here |
+| Add multiplayer to Four Mages | `claude/project-thread-o5kuv3` | Finished and closed. It made `Assets/Games/FourMages/Online`, the lobby and going to the next floor together |
 | Review all Four Mages art and effects | `claude/project-thread-jmkop5`, from `claude/project-thread-k7cb6h` | The review is done; stays the check for new pictures. `Art/WardStyleA`: floors, effects, figures, interface pictures, and their scripts |
 | Four Mages: three and four players online (NET4) | none | Only tests, now playtest 10. Changes no code |
 | Make fights easier to read (READ) | `claude/project-thread-read1`, pull request 7 | Light, brightness of floors and figures, older effects fading, the key bar, the party panel and the camera. The first part is the brighter dungeon; the rest follows in a second part |
