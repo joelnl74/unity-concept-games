@@ -42,10 +42,22 @@ Use your own clone for the Unity Editor: two Editors cannot open one folder. The
 
 Look at the pictures: passed tests do not show a hero behind a wall.
 
-A public build uses the profile `Assets/Games/FourMages/BuildProfiles/FourMages-Windows`. Before it: check that your clone is linked to the cloud project, and that the scene `Lobby` is first. After it: remove the Windows user name from the files, unpack the zip in an empty folder and start that one.
+## Public build and release
+
+Only the multiplayer thread does this, when the combining thread asks. About half an hour, of which two minutes for the build.
+
+1. Merge the exact commit and compile.
+2. Link the cloud project in the `ProjectSettings` of your clone. Leave organization and project name empty, they end up in the build. Never commit it.
+3. Put the scene `Lobby` first, right before the build: `ConceptProjectSetup` sorts the scenes again after every reload. Build with `Assets/Games/FourMages/BuildProfiles/FourMages-Windows`.
+4. Remove the Windows user name from the files, add the licence texts, and pack.
+5. Start it: the lobby contacts nobody before a party is made. Play one full run over the real service. Let the previous version try to join: it must be turned away.
+6. Publish as a prerelease, download it again and compare the hash.
 
 ## Traps
 
+- Look at the windows of all players, not only at "out of step 0". In every online version up to playtest 8 the camera of a guest followed the host, and it was in the pictures all along.
+- Two test games on one PC need different `-fmProfile` values, and two pairs at once also different code files. The host can need more than 11 seconds for its code.
+- Runs with `-fmPlay` save no experience.
 - `git checkout -- ProjectSettings` removes the cloud link. The build then works, but cannot go online, without any message.
 - Never commit what Unity changes by itself: `Packages`, `ProjectSettings`, `Assets/Shared/ConceptURP.asset`, `Assets/UniversalRenderPipelineGlobalSettings.asset`.
 - A map can have pockets nobody can leave. `WalkGrid` closes them; still play a whole run.
