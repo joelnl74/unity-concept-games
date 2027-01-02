@@ -27,3 +27,15 @@ Each room has one mood: courtyard moonlit purple, graveyard cold green, chapel c
 Things on the floor stand still and dark, no higher than 72 pixels, and turn faint while a mage is behind them.
 Casting: the body leans, one short arm points where the mage aims, the other stays down. Arms never longer than half the body. The wand is part of the picture and always in the left hand; a small light sits at its tip (`WandTip.cs`). Each mage has its own hat shape: bent crown, high curl, swept brim, upturned tip.
 Everything is drawn at the size it is used. Nothing gets scaled in the game.
+
+## The abbey rooms (North Walk, Ossuary, Drowned Works)
+
+The bell boss, the shield brute and the archer are the example for everything, rooms and props too. That means: one lit side at the upper left, deep violet shadow on the whole right side, chunky hard clusters, worn edges.
+
+- Walls: mauve stone with a warm rose edge, olive ivy. Floor: cooler and bluer than the walls. Carpets: dark wine, so that they stay far from warning red. Metal: bronze and blackened iron, no yellow brass. Wood: violet brown.
+- Water: every pool, spout and fall uses the one material in `Art/Water.shader`, with a small map per place (falls or stands, foam, light). The water wheel and its water turn together. Never draw water into `Ground.png`.
+- Wet stone round the water: two darker, bluer steps and a few upright glints. No puddles (in the game a puddle is a spell) and no stripes along the joints (they look like a fault of the screen).
+- Inlays in the floor tell places apart: sun, moon, bell, anchor. They look like worn inlay, in one muted bronze, at the brightness of the floor. An inlay must make sense in an abbey; the open book did not.
+- Window light falls in slanted shapes from real windows only, and grows weaker towards its far end.
+- Under every loose thing lies a contact shadow, under every fire a short reflection that stops at the edge of the floor.
+- Scripts and how to run them: `tools/rooms/README.md`.

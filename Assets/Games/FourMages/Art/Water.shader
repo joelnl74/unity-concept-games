@@ -91,8 +91,8 @@ Shader "Concept Games/Four Mages/Water"
 
             float Standing(float2 pixel, float seconds, float lift)
             {
-                float a = Noise(float2(pixel.x / 21 + seconds * 0.30, pixel.y / 4.2 - seconds * 0.16));
-                float b = Noise(float2(pixel.x / 13 - seconds * 0.26 + 40, pixel.y / 3.1 + seconds * 0.20));
+                float a = Noise(float2(pixel.x / 32 + seconds * 0.30, pixel.y / 4.2 - seconds * 0.16));
+                float b = Noise(float2(pixel.x / 20 - seconds * 0.26 + 40, pixel.y / 3.1 + seconds * 0.20));
                 float wide = Noise(float2(pixel.x / 30 - seconds * 0.1, pixel.y / 16 + 5));
                 float swell = (a + b) * 0.5 + lift * 0.3;
                 float ridge = abs(a - b);
