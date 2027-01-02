@@ -82,6 +82,7 @@ namespace ConceptGames.FourMages
         private void Lay(SpriteRenderer shadow, Sprite shape, Vector2 feet, Vector2 away, float reach, float strength)
         {
             float length = Mathf.Lerp(config.ShortestShadow, config.LongestShadow, away.magnitude / reach);
+            length = Mathf.Min(length, config.LongestMetres / shape.bounds.size.y);
             shadow.enabled = true;
             shadow.sprite = shape;
             shadow.transform.SetPositionAndRotation(

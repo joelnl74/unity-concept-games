@@ -31,6 +31,8 @@ namespace ConceptGames.FourMages
         private float shortestShadow = 0.9f;
         [SerializeField, Min(0.1f), Tooltip("Length where the light ends.")]
         private float longestShadow = 2.6f;
+        [SerializeField, Min(0.1f), Tooltip("No shadow is longer than this, metres. That of the boss would look like a hole in the floor.")]
+        private float longestMetres = 2.4f;
         [SerializeField, Min(0f), Tooltip("How far a spell in the air throws them, metres.")]
         private float flightReach = 5f;
 
@@ -67,6 +69,7 @@ namespace ConceptGames.FourMages
         public float ShadowStrength => shadowStrength;
         public float ShortestShadow => shortestShadow;
         public float LongestShadow => longestShadow;
+        public float LongestMetres => longestMetres;
         public float FlightReach => flightReach;
         public float GateReach => gateReach;
         public float GateStrength => gateStrength;

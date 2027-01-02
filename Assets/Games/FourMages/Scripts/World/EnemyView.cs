@@ -10,6 +10,10 @@ namespace ConceptGames.FourMages
         private const float SignBelowMark = -0.3f;
         private const float RearShade = 0.7f;
 
+        /// <summary>The iron of the boss and that of a warrior in front of it are the same grey.</summary>
+        private const float BossShade = 0.72f;
+        private const float ShadePerSecond = 3f;
+
         /// <summary>A full flash turns the iron of the boss pinkish white.</summary>
         private const float BossHurtShare = 0.3f;
 
@@ -31,6 +35,7 @@ namespace ConceptGames.FourMages
         private Vector2 facing = Vector2.down;
         private float walkOffset;
         private float warnedFor;
+        private float shade = 1f;
 
         public void Init(LookConfig lookConfig, float clockOffset)
         {
@@ -44,6 +49,7 @@ namespace ConceptGames.FourMages
         public void Begin(EnemyKind newKind)
         {
             kind = newKind;
+            shade = 1f;
             if (kind == EnemyKind.Dummy)
             {
                 PlaceSigns(look.DummyMarkHeight);
@@ -59,7 +65,7 @@ namespace ConceptGames.FourMages
         /// <param name="showsMark">Off for an enemy whose neighbour already shows the same mark.</param>
         /// <param name="showsSign">Off when a neighbour that is about to hit already shows the red sign.</param>
         /// <param name="signAside">How far the signs above it move to the side, metres.</param>
-        /// <param name="isBehindOther">Another skeleton stands in front: one step darker, so that a group is not one shape.</param>
+        /// <param name="isBehindOther">Another skeleton, or your own hero for the boss, stands in front: one step darker, so that they are not one shape.</param>
         public void Show(in Enemy enemy, float blend, float markShare, bool showsMark, bool showsSign, bool isBehindOther, float signAside)
         {
             transform.localPosition = Vector2.Lerp(enemy.PreviousPosition, enemy.Position, blend);
@@ -67,7 +73,8 @@ namespace ConceptGames.FourMages
             warnedFor = isWarning ? warnedFor + Time.deltaTime : 0f;
             ShowBody(enemy, isWarning);
             Color shown = ColourOf(enemy);
-            float shade = isBehindOther && enemy.Kind != EnemyKind.Boss ? RearShade : 1f;
+            float wanted = !isBehindOther ? 1f : enemy.Kind == EnemyKind.Boss ? BossShade : RearShade;
+            shade = Mathf.MoveTowards(shade, wanted, ShadePerSecond * Time.deltaTime);
             body.color = new Color(shown.r * shade, shown.g * shade, shown.b * shade, shown.a);
             // The others have their own red area on the floor
             warning.enabled = isWarning && enemy.IsWalker;

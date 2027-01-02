@@ -25,6 +25,7 @@ namespace ConceptGames.FourMages
         private static readonly Vector2 RearReach = new Vector2(0.9f, 1.3f);
         private static readonly Vector2 SignReach = new Vector2(1.1f, 2f);
         private const float BoxHeight = 2.3f;
+        private const float BossFeetReach = 1.2f;
         private static readonly Vector2 OwnBoxReach = new Vector2(1.6f, 0.9f);
         private static readonly Vector2 BoxReach = new Vector2(1.1f, 1.7f);
 
@@ -115,7 +116,7 @@ namespace ConceptGames.FourMages
                         }
                     }
                     enemies[i].Show(enemy, blend, enemy.Mark.RemainingSeconds / markSeconds, showsMark[i], showsSign[i],
-                        IsBehindOther(i), SignAsideOf(enemy));
+                        IsSomebodyInFront(i), SignAsideOf(enemy));
                     lighting.AddFigure(enemies[i].Body);
                 }
             }
@@ -136,9 +137,13 @@ namespace ConceptGames.FourMages
             return !isOver ? 0f : (away.x < 0f ? -SignReach.x : SignReach.x) - away.x;
         }
 
-        private bool IsBehindOther(int index)
+        private bool IsSomebodyInFront(int index)
         {
             Enemy[] crowd = battle.Crowd.Enemies;
+            if (crowd[index].Kind == EnemyKind.Boss)
+            {
+                return IsBehindBoss(battle.Mages[ownSlot].Position, -BossFeetReach);
+            }
             for (int i = 0; i < crowd.Length; i++)
             {
                 Vector2 away = crowd[i].Position - crowd[index].Position;
