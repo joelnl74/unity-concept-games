@@ -145,7 +145,7 @@ namespace ConceptGames.FourMages
                     PlayBolt(happened.From, happened.To, StrengthOf(happened.Slot));
                     break;
                 case BattleEventKind.ThreatLanded:
-                    impacts.Play(look.ImpactOf((SpellKind)ElementLike(happened.Enemy), happened.Radius), happened.To, Color.white, look.ImpactSeconds);
+                    PlayThreat(happened);
                     break;
                 case BattleEventKind.EnemyDied when happened.Enemy != EnemyKind.Dummy:
                     falls.Play(look.OfEnemy(happened.Enemy).Fall, happened.To, look.Skeleton, look.FallSeconds);
@@ -171,13 +171,23 @@ namespace ConceptGames.FourMages
             strength *= CoversBoss(battle, burst) ? look.OverBossStrength : 1f;
             SpriteStrip picture = look.ImpactOf(burst.Spell, burst.Radius);
             Remember(burst.To, burst.Radius);
-            Color tint = IsStone(burst.Spell) ? look.MeteorTint : Color.white;
+            Color tint = TintOf(burst.Spell);
             impacts.Play(picture, burst.To, Faded(tint, strength), look.ImpactSeconds);
             if (burst.Radius > HugeRadius)
             {
                 PlayAround(burst, look.ImpactOf(burst.Spell, burst.Radius * 0.5f), Faded(tint, strength));
             }
         }
+
+        private void PlayThreat(in BattleEvent landed)
+        {
+            SpellKind like = RecipeRules.Single(ElementLike(landed.Enemy));
+            Remember(landed.To, landed.Radius);
+            impacts.Play(look.ImpactOf(like, landed.Radius), landed.To, TintOf(like), look.ImpactSeconds);
+        }
+
+        /// <summary>Rocks are drawn light. As they are they would be the brightest thing in the room.</summary>
+        private Color TintOf(SpellKind spell) => IsStone(spell) ? look.MeteorTint : Color.white;
 
         private static bool IsStone(SpellKind spell)
         {
@@ -235,7 +245,7 @@ namespace ConceptGames.FourMages
                 Remember(landed.To, landed.Radius);
                 SpellKind like = RecipeRules.Single(landed.Charge ?? Element.Earth);
                 float strength = StrengthOf(landed.Slot) * (CoversBoss(battle, landed) ? look.OverBossStrength : 1f);
-                impacts.Play(look.ImpactOf(like, landed.Radius), landed.To, Faded(Color.white, strength), look.ImpactSeconds);
+                impacts.Play(look.ImpactOf(like, landed.Radius), landed.To, Faded(TintOf(like), strength), look.ImpactSeconds);
             }
             if (isHammer || (landed.IsAround && landed.Weapon != WeaponKind.Sword))
             {

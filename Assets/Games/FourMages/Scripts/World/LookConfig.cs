@@ -76,7 +76,7 @@ namespace ConceptGames.FourMages
         [SerializeField, Range(0f, 1f), Tooltip("How much of a spell that lands on the boss shows, so that you keep seeing what it does.")]
         private float overBossStrength = 0.45f;
         [SerializeField, Tooltip("Takes the glare off a meteor and the spikes of the earth.")]
-        private Color meteorTint = new Color(0.34f, 0.34f, 0.4f);
+        private Color meteorTint = new Color(0.52f, 0.51f, 0.58f);
         [SerializeField, Tooltip("How far the boss covers what stands behind it: to each side and up, metres.")]
         private Vector2 bossCover = new Vector2(2.2f, 5f);
         [SerializeField, Min(0.05f), Tooltip("How long a burst stays on screen, seconds.")]
