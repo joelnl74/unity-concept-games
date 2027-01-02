@@ -1,6 +1,6 @@
 # Version C: one more round on skeleton, runner, bomber and warrior
 
-2 January 2027. **Not in use: waiting for a yes.** Started from version B in `../candidates`. Names, sizes, frame order and pivots are unchanged. Two rounds of drawing, both judged blind by two fresh reviewers each, so no more rounds.
+2 January 2027. **Chosen for the game on 2 January 2027 (all four), to be combined for the next playtest.** Started from version B in `../candidates`. Names, sizes, frame order and pivots are unchanged. Two rounds of drawing, both judged blind by two fresh reviewers each, so no more rounds.
 
 Version C / version B / playtest 13:
 
