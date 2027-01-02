@@ -23,10 +23,11 @@ One test version that the owner, the second tester and two computer friends play
 - This is about our own references. It says nothing about the licence of the package behind the boss, brute and archer, which is still unknown.
 - Hidden spells have full strength when typed alone, and the version finished with a friend is stronger. A found spell stands in a spell book with empty places for the rest.
 - Everybody picks their own upgrade, to start with one new upgrade per element.
-- Every level is its own run of 10 to 15 minutes, restarted when the party dies. Different fights and rewards come before a town. The second tester can still object to these three lines.
+- A level is three or more connected floors with one boss at the end. It is one run of 10 to 15 minutes, and dying means starting again on its first floor. Different fights and rewards come before a town. The second tester can still object to these three lines.
 - Red on the floor means one thing: an attack that is about to land.
 - New test versions may be published and posted in Discord without asking each time. A new version follows after every merged task, and never waits for final art. Playtest 10 comes with FRIENDS or SPELLS, whichever is merged first.
-- The warrior follows the knight in `Heroes.png`, with a sword. It has the lowest priority of the figures: its design as a character is not finished.
+- Redrawing the warrior, brute, archer and boss is approved, as the same characters. The warrior follows the knight with the lion shield in `Heroes.png`, with a sword. It has the lowest priority of the figures: its design as a character is not finished.
+- The first talent of the paladin and of the priest stays a talent. Their bigger steps come from the town, as a specialisation.
 - A town in the style of Diablo 2 and Hades gets a design and a plan as soon as the second tester agrees, before the warrior is redrawn. Nothing is built before that.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
 - Art from elsewhere needs an open licence, or the line "replace later" in [ART_SOURCES](../ART_SOURCES.md).
