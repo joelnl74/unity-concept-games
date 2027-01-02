@@ -9,14 +9,16 @@ The task list says what is open and how far it is. This page says who may change
 | **Main chat**: Four Mages: main chat and tasks | none | Starts every new task, which then sits under it in the app. Keeps the overview |
 | **Combining**: Build co-op magic roguelike slice | `claude/project-thread-n7cgl6` | The combined version, game code, config, scenes, all tests, video, release text. Merges the other branches. Until playtest 9 is out; then a fresh thread takes over |
 | Add multiplayer to Four Mages | `claude/project-thread-o5kuv3` | `Assets/Games/FourMages/Online`, the lobby, going to the next floor together, public builds |
-| Review all Four Mages art and effects | `claude/project-thread-jmkop5`, from `claude/project-thread-k7cb6h` | `Art/WardStyleA`: floors, effects, figures, interface pictures, and their scripts |
+| Review all Four Mages art and effects | `claude/project-thread-jmkop5`, from `claude/project-thread-k7cb6h` | The review is done; stays the check for new pictures. `Art/WardStyleA`: floors, effects, figures, interface pictures, and their scripts |
 | Four Mages: three and four players online (NET4) | none | Only tests, first with playtest 8 and again with playtest 9. Changes no code |
 | Let AI friends pick different classes (FRIENDS) | `claude/project-thread-dkbe41`, not pushed yet on 2 January | `AiMage`, the new `AiFriend`, `PartyRoom`; one line each in `PartyOnline`, `OnlineConfig`, `AutoPilot` |
 | Add mage blink and hidden spell combos (SPELLS) | `claude/project-thread-db7vfr`, not pushed yet on 2 January | Recipes, `SpellField`, `LookConfig`, `EffectsConfig`, spell views, HUD; a small part of `Battle`; one call in `AiMage.Plan`, agreed with FRIENDS |
 | Give every room a landmark (ROOMS) | `claude/project-thread-9nk17b` | Done at `f0b7009`, waits for the merge |
 | Organize Four Mages like Orangutan | `claude/project-thread-5g3s10` | This folder, `.claude/agents/mages-*`, `.claude/skills/mages-*` |
 
-FRIENDS and SPELLS are for after playtest 9. Suggested merge order: pull request 3 (changes `Battle.cs` too), playtest 9, FRIENDS, SPELLS. The combining thread decides. HUD starts only after SPELLS is merged, because both change the HUD.
+FRIENDS and SPELLS are for after playtest 9. Suggested merge order: pull request 3 (changes `Battle.cs` too), playtest 9, FRIENDS, SPELLS. The combining thread decides. Then READ and HUD, each after the one before is merged, because they change the same look and HUD code.
+
+READ ("Make fights easier to read") is not started. Its work is the table of seven points for the game and the "Open list for the game" in `Art/WardStyleA/v2/HANDOVER.md` (`15cca6b` on `claude/project-thread-jmkop5`), first the fixed brightness bands, plus the gate of the Sluice hall that is often cut off at the top. It starts from the main chat as a fresh thread.
 
 Who draws, changes pictures. Who codes, changes code, config and scenes, and never redraws.
 
