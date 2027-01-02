@@ -177,6 +177,20 @@ namespace ConceptGames.FourMages
 
         public bool IsResting(SpellKind hidden) => restingSeconds[HiddenRecipes.IndexOf(hidden)] > 0f;
 
+        /// <summary>How long all hidden spells together still rest, seconds. Only to compare two computers.</summary>
+        public float RestingSeconds
+        {
+            get
+            {
+                float sum = 0f;
+                foreach (float seconds in restingSeconds)
+                {
+                    sum += seconds;
+                }
+                return sum;
+            }
+        }
+
         public void Rest(SpellKind hidden, float seconds) => restingSeconds[HiddenRecipes.IndexOf(hidden)] = seconds;
 
         /// <param name="extraSeconds">On top of the usual time.</param>
@@ -243,11 +257,7 @@ namespace ConceptGames.FourMages
                 return;
             }
             Vector2 direction = away.sqrMagnitude > 0.0001f ? away.normalized : (Slot < other.Slot ? Vector2.left : Vector2.right);
-            // In short steps: one long one can end behind a thin wall
-            for (float left = missing * (other.IsHuman ? 1f : 0.5f); left > 0f; left -= settings.Radius)
-            {
-                Position = arena.KeepInside(Position + direction * Mathf.Min(left, settings.Radius), settings.Radius, true);
-            }
+            Position = arena.Push(Position, Position + direction * (missing * (other.IsHuman ? 1f : 0.5f)), settings.Radius, true);
         }
 
         public void StandStill() => PreviousPosition = Position;

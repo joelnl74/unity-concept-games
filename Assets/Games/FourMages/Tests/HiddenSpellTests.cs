@@ -143,6 +143,42 @@ namespace ConceptGames.FourMages.Tests
             Assert.AreEqual(1.5f, LostToFiredamp(1) / LostToFiredamp(0), 0.01f);
         }
 
+        [Test]
+        public void React_ToTheSteamOfTheSameHit_DoesNotHappen()
+        {
+            SpellSettings[] spells = TestFight.Spells();
+            spells[(int)SpellKind.Steam].Zone = ZoneKind.Steam;
+            spells[(int)SpellKind.Steam].ZoneSeconds = 9f;
+            Battle battle = TestFight.Create(spells, new SwarmWave[0], Target);
+            TestFight.Cast(battle, 1, Target, Element.Water);
+            TestFight.Cast(battle, 0, Target, Element.Fire, Element.Fire);
+            Assert.IsTrue(HasZone(battle, ZoneKind.Steam), "The combo leaves its steam");
+            Assert.IsFalse(battle.HasShown(SpellKind.Firedamp));
+        }
+
+        [Test]
+        public void CastAround_SeveralLines_HitWhoeverStandsCloseOnce()
+        {
+            SpellSettings[] spells = TestFight.Spells();
+            ref SpellSettings rail = ref spells[(int)SpellKind.RailShard];
+            rail.IsLine = true;
+            rail.Damage = 1f;
+            rail.Range = 10f;
+            rail.Radius = 2f;
+            rail.AroundArms = 6;
+            rail.ArmShare = 1f;
+            var close = new Vector2(0.3f, 1f);
+            Battle battle = TestFight.Create(spells, new SwarmWave[0], close);
+            float before = battle.Crowd.Enemies[0].Health;
+            foreach (Element element in new[] { Element.Storm, Element.Earth, Element.Storm })
+            {
+                TestFight.Tick(battle, 0, new MageCommand { AimPoint = Target, Rune = element });
+            }
+            TestFight.Tick(battle, 0, new MageCommand { AimPoint = Target, CastAround = true });
+            TestFight.Wait(battle, 0.5f);
+            Assert.AreEqual(1f, before - battle.Crowd.Enemies[0].Health, 0.01f);
+        }
+
         private static float LostToFiredamp(int steamSlot)
         {
             SpellSettings[] spells = TestFight.Spells();

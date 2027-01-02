@@ -313,7 +313,7 @@ namespace ConceptGames.FourMages
                 Vector2 direction = FindWay(enemy, wanted, mages);
                 velocity += arena.WalkAround(enemy.Position, direction, enemy.Radius) * (enemy.Speed * enemy.SpeedShare);
             }
-            enemy.Position = arena.KeepInside(enemy.Position + velocity * deltaSeconds, enemy.Radius);
+            enemy.Position = arena.Push(enemy.Position, enemy.Position + velocity * deltaSeconds, enemy.Radius);
         }
 
         /// <summary>Whoever wants to walk to its mage takes the way around the walls.</summary>
@@ -443,11 +443,11 @@ namespace ConceptGames.FourMages
             Vector2 correction = direction * (apart - distance);
             if (!first.IsDummy)
             {
-                first.Position = arena.KeepInside(first.Position - correction * share, first.Radius);
+                first.Position = arena.Push(first.Position, first.Position - correction * share, first.Radius);
             }
             if (!second.IsDummy)
             {
-                second.Position = arena.KeepInside(second.Position + correction * (1f - share), second.Radius);
+                second.Position = arena.Push(second.Position, second.Position + correction * (1f - share), second.Radius);
             }
         }
 
@@ -460,7 +460,7 @@ namespace ConceptGames.FourMages
                 return;
             }
             Vector2 direction = away.sqrMagnitude > 0.0001f ? away.normalized : Vector2.up;
-            enemy.Position = arena.KeepInside(mage.Position + direction * apart, enemy.Radius);
+            enemy.Position = arena.Push(enemy.Position, mage.Position + direction * apart, enemy.Radius);
         }
     }
 }

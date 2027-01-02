@@ -329,6 +329,9 @@ namespace ConceptGames.FourMages
             rapid = boon.kind == BoonKind.RapidFire ? boon : rapid;
         }
 
+        /// <summary>One bit for every floor reaction that a player has shown in this run.</summary>
+        public int ShownReactions => shownReactions;
+
         private bool IsRapid(in SpellRecipe recipe) => rapid.share > 0f && recipe.Spell < SpellKind.FireBig;
 
         private float SizeOf(in SpellRecipe recipe) => recipe.IsCharged ? combo.ChargedSizeShare : 1f;
@@ -519,7 +522,7 @@ namespace ConceptGames.FourMages
             }
         }
 
-        private void End(in SpellZone zone, in RoamSettings roam)
+        private void End(SpellZone zone, in RoamSettings roam)
         {
             Mage caster = mages[zone.OwnerSlot];
             if (roam.endRadius > 0f)
@@ -601,12 +604,13 @@ namespace ConceptGames.FourMages
             {
                 HitAgain(settings, caster, centre, radius, power);
             }
+            // Before the combo: what that leaves on the floor is not something this spell landed on
+            React(spell, caster, centre);
             if (finished >= 0)
             {
                 RecipeRules.TryFinish(spell, mark.Element, out SpellRecipe made);
                 Finish(made, mark.OwnerSlot, marks, caster, comboCentre);
             }
-            React(spell, caster, centre);
         }
 
         /// <summary>The later hits of a spell come down one after the other.</summary>

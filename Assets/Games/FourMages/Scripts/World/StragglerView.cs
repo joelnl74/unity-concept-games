@@ -2,7 +2,10 @@ using UnityEngine;
 
 namespace ConceptGames.FourMages
 {
-    /// <summary>When only a few skeletons are left and none is on screen, an arrow beside your own hero points to the nearest.</summary>
+    /// <summary>
+    /// An arrow beside your own hero. It points to the nearest skeleton when only a few are left and none is on screen,
+    /// and to the stairs when a friend waits there.
+    /// </summary>
     public sealed class StragglerView : MonoBehaviour
     {
         [SerializeField, Tooltip("A picture that points down.")]
@@ -41,6 +44,11 @@ namespace ConceptGames.FourMages
 
         private bool TryFind(out Vector2 away)
         {
+            if (battle.IsAwaitedAtStair(own, out Vector2 stair))
+            {
+                away = stair - own.Position;
+                return true;
+            }
             away = Vector2.zero;
             if (battle.EnemiesLeft == 0 || battle.EnemiesLeft > fewEnemies)
             {

@@ -83,6 +83,8 @@ namespace ConceptGames.FourMages
         private Vector2 bossCover = new Vector2(2.2f, 5f);
         [SerializeField, Min(0f), Tooltip("Your own hero still stands in front of the boss this far behind its feet, metres.")]
         private float besideBoss = 1f;
+        [SerializeField, Tooltip("Where the keys are, as shares of the screen from the lower left. They fade while a warning lies under them.")]
+        private Rect keysArea = new Rect(0.25f, 0f, 0.5f, 0.13f);
         [SerializeField, Min(0.05f), Tooltip("How long a burst stays on screen, seconds.")]
         private float burstSeconds = 0.3f;
         [SerializeField, Min(0.05f), Tooltip("How long a spell that lands is animated, seconds.")]
@@ -123,6 +125,7 @@ namespace ConceptGames.FourMages
         public float OverBossStrength => overBossStrength;
         public Vector2 BossCover => bossCover;
         public float BesideBoss => besideBoss;
+        public Rect KeysArea => keysArea;
         public float BurstSeconds => burstSeconds;
         public float ComboSeconds => comboSeconds;
         public float SealSeconds => sealSeconds;

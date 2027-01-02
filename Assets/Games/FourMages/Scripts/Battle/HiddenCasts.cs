@@ -42,16 +42,16 @@ namespace ConceptGames.FourMages
             float share = isAround ? power * spell.ArmShare : power;
             for (int i = 0; i < arms; i++)
             {
-                Send(caster, spell, Turned(caster.Facing, 2f * Mathf.PI * i / arms), share);
+                Send(caster, spell, Turned(caster.Facing, 2f * Mathf.PI * i / arms), share, arms);
             }
             return true;
         }
 
-        private void Send(Mage caster, in SpellSettings spell, Vector2 direction, float power)
+        private void Send(Mage caster, in SpellSettings spell, Vector2 direction, float power, int arms)
         {
             if (spell.IsLine)
             {
-                ShootLine(caster, spell, direction, power);
+                ShootLine(caster, spell, direction, power, arms);
             }
             else if (spell.Repeat.step > 0f)
             {
@@ -74,8 +74,10 @@ namespace ConceptGames.FourMages
             field.Leave(zone);
         }
 
-        private void ShootLine(Mage caster, in SpellSettings spell, Vector2 direction, float power)
+        /// <summary>Of several lines only the nearest one hits an enemy, or whoever stands close would get all of them.</summary>
+        private void ShootLine(Mage caster, in SpellSettings spell, Vector2 direction, float power, int arms)
         {
+            float narrowest = arms > 1 ? Mathf.Cos(Mathf.PI / arms) : -1f;
             float length = arena.SpellReachOf(caster.Position, direction, spell.Range);
             for (int i = 0; i < EnemyCrowd.Capacity; i++)
             {
@@ -83,7 +85,7 @@ namespace ConceptGames.FourMages
                 Vector2 toEnemy = enemy.Position - caster.Position;
                 float along = Mathf.Clamp(Vector2.Dot(toEnemy, direction), 0f, length);
                 float reach = spell.Radius + enemy.Radius;
-                if (enemy.IsAlive && (toEnemy - direction * along).sqrMagnitude <= reach * reach)
+                if (enemy.IsAlive && Vector2.Dot(toEnemy, direction) >= narrowest * toEnemy.magnitude && (toEnemy - direction * along).sqrMagnitude <= reach * reach)
                 {
                     crowd.Carry(i, direction * spell.Push);
                     crowd.Hurt(i, spell.Damage * power * caster.DamageShare);

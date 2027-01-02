@@ -33,7 +33,17 @@ namespace ConceptGames.FourMages
 
         private void OnBattleChanged()
         {
-            LookForNewSpells();
+            bool isNewSpell = TryFindNewSpell(out SpellKind made);
+            Refresh(!isNewSpell);
+            if (isNewSpell)
+            {
+                view.AnnounceFound(made, found.Count);
+            }
+        }
+
+        /// <param name="announces">False: something rarer than a combo takes that place on the screen.</param>
+        private void Refresh(bool announces)
+        {
             BattleHudViewModel next = BattleHudViewModelMapper.Map(battle, ownSlot);
             if (next.Equals(shown))
             {
@@ -46,11 +56,11 @@ namespace ConceptGames.FourMages
             view.Render(next);
             // What the other mages do between them is not for you to read in the middle of a fight
             BattleEvent combo = battle.LatestPartyCombo;
-            if (hasNewTeamUp)
+            if (announces && hasNewTeamUp)
             {
                 view.AnnounceTeamUp(battle.LatestTeamUp);
             }
-            else if (hasNewCombo && (combo.Slot == ownSlot || combo.SetterSlot == ownSlot))
+            else if (announces && hasNewCombo && (combo.Slot == ownSlot || combo.SetterSlot == ownSlot))
             {
                 view.Announce(BattleHudViewModelMapper.MapCombo(combo));
             }
@@ -61,8 +71,10 @@ namespace ConceptGames.FourMages
         }
 
         /// <summary>What you cast, what the floor made of it, and what came out of a mark that you finished.</summary>
-        private void LookForNewSpells()
+        private bool TryFindNewSpell(out SpellKind made)
         {
+            bool isNew = false;
+            made = default;
             for (int i = 0; i < battle.Events.Count; i++)
             {
                 BattleEvent happened = battle.Events[i];
@@ -70,9 +82,11 @@ namespace ConceptGames.FourMages
                     happened.Kind == BattleEventKind.Combo;
                 if (isMade && happened.Slot == ownSlot && found.TryAdd(happened.Spell))
                 {
-                    view.AnnounceFound(happened.Spell, found.Count);
+                    isNew = true;
+                    made = happened.Spell;
                 }
             }
+            return isNew;
         }
 
         private void OnRestartRequested() => RestartRequested?.Invoke();

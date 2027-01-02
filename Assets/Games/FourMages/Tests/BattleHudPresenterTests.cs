@@ -26,7 +26,11 @@ namespace ConceptGames.FourMages.Tests
             using var presenter = new BattleHudPresenter(battle, view, 0);
             TestFight.Cast(battle, 2, Target, Element.Water);
             TestFight.Cast(battle, 0, Target, Element.Storm);
+            Assert.AreEqual(SpellKind.ChainLightning, view.LastFound);
+            Assert.AreEqual(0, view.Announcements, "The first time it says that the spell is new, in the same place");
 
+            TestFight.Cast(battle, 2, Target, Element.Water);
+            TestFight.Cast(battle, 0, Target, Element.Storm);
             Assert.AreEqual(1, view.Announcements);
             Assert.AreEqual(SpellKind.ChainLightning, view.LastCombo.Spell);
             Assert.AreEqual(2, view.LastCombo.SetterSlot);

@@ -120,6 +120,7 @@ namespace ConceptGames.FourMages
             int boss = Battle.Crowd.FindBoss();
             follow.KeepInView(boss < 0 ? null : Battle.Crowd.Enemies[boss].Position + Vector2.up * BossHeight);
             view.Show(Mathf.Clamp01((Time.time - lastStepTime) / Time.fixedDeltaTime), Time.deltaTime);
+            hud.FadeKeys(view.HasWarningUnder(follow.PlaceOf(view.Look.KeysArea)));
         }
 
         private void OnDisable()
