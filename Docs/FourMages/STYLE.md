@@ -93,5 +93,5 @@ First measurements, 2 January 2027, each by two reviewers:
 
 Compare only numbers of the same round. Three earlier rounds were not accepted: depth won every time, but a wall in front hid feet and red edges, and readability lost up to 8 points. In all four rounds the new room got slightly fewer points for readability, in the last one 2 and 1, which the card counts as equal.
 
-The boss room goes against one line of this page: behind its arches there is a pale sky, while the layer behind the rooms should have little contrast and sink into the dark. The exception holds for the Bell court only, until the owner has judged it.
+The boss room goes against one line of this page: behind its arches there is a pale sky, while the layer behind the rooms should have little contrast and sink into the dark. The exception holds for the Bell court only; another room gets it only if the reviewers want it.
 
