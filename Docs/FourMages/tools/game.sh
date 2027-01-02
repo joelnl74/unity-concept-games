@@ -13,7 +13,9 @@ case $1 in
   compile)
     unity command script recompile --project-path "$P" > /dev/null 2>&1
     for i in $(seq 60); do sleep 2; o=$(unity command script recompile_status --project-path "$P" 2>&1); echo "$o" | grep -qE 'completed|up_to_date' && break; done
-    echo "$o" | grep -v '^ *$' | head -40;;
+    echo "$o" | grep -v '^ *$' | head -40
+    # Without memory the compiler stops without naming an error, and the tests would then run the old code
+    if echo "$o" | grep -q 'compilationFailed: true'; then echo "NOT COMPILED: see the log of the Editor"; exit 1; fi;;
   test)
     unity command test run --project-path "$P" --mode editor --filter ConceptGames.FourMages > ../test.txt 2>&1
     echo "passed $(grep -cE 'Passed  ' ../test.txt) failed $(grep -cE 'Failed  ' ../test.txt)"
