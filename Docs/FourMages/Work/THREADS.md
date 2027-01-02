@@ -19,7 +19,7 @@ The task list says what is open and how far it is. This page says who may change
 
 FRIENDS and SPELLS are for after playtest 9. Suggested merge order: pull request 3 (changes `Battle.cs` too), playtest 9, FRIENDS, SPELLS. The combining thread decides. Then READ and HUD, each after the one before is merged, because they change the same look and HUD code.
 
-READ ("Make fights easier to read") has its own thread, which waits for playtest 9 and SPELLS. Its work is the table of seven points for the game and the "Open list for the game" in `Art/WardStyleA/v2/HANDOVER.md` (`de6a12d` on `claude/project-thread-jmkop5`), first more base light: the open floor goes from 22 to 38 of 255 towards 55, with enemies and heroes clearly brighter than it, plus the gate of the Sluice hall that is often cut off at the top. EFFECTS (steam, storm clouds, magma, lightning closer to the references) has no thread yet; it only draws and starts after SPELLS.
+READ ("Make fights easier to read") has its own thread, which waits for playtest 9 and SPELLS. Its work is the table of seven points for the game and the "Open list for the game" in `Art/WardStyleA/v2/HANDOVER.md` (`de6a12d` on `claude/project-thread-jmkop5`), first more base light: the open floor goes from 22 to 38 of 255 towards 55, with enemies and heroes clearly brighter than it, plus the gate of the Sluice hall that is often cut off at the top. EFFECTS (steam, storm clouds, magma, lightning closer to the references) is for the art review thread, after SPELLS is merged. It looks at the final pictures of SPELLS first, because SPELLS already improves ten effects, and only draws what is still below 90.
 
 Who draws, changes pictures. Who codes, changes code, config and scenes, and never redraws.
 
