@@ -7,6 +7,8 @@ namespace ConceptGames.FourMages
     public sealed class ZoneView : MonoBehaviour
     {
         private const float FadeSeconds = 0.5f;
+        /// <summary>It gets smaller in this many steps at its end. A pool that turns to glass looks like a fault.</summary>
+        private const int ShrinkSteps = 4;
         private const float FramesPerSecond = 6f;
         private const float CircleLight = 0.5f;
         private const float StrengthPerSecond = 4f;
@@ -29,7 +31,9 @@ namespace ConceptGames.FourMages
             }
             shownStrength = Mathf.MoveTowards(shownStrength, strength, StrengthPerSecond * Time.deltaTime);
             transform.localPosition = zone.Position;
-            float left = Mathf.Clamp01(zone.RemainingSeconds / FadeSeconds) * shownStrength;
+            float share = Mathf.Clamp01(zone.RemainingSeconds / FadeSeconds);
+            float left = share * shownStrength;
+            picture.transform.localScale = Vector3.one;
             if (zone.Kind >= ZoneKind.StoneRing)
             {
                 ShowCircle(zone, look, left);
@@ -37,8 +41,9 @@ namespace ConceptGames.FourMages
             }
             picture.sprite = look.PictureOf(zone.Kind).Pick(zone.Radius * 2f).Loop(Time.time, FramesPerSecond);
             Color shown = look.OfZone(zone.Kind);
-            shown.a *= left;
+            shown.a *= shownStrength;
             picture.color = shown;
+            picture.transform.localScale = Vector3.one * (Mathf.Ceil(share * ShrinkSteps) / ShrinkSteps);
             ZoneEffects zoneEffects = effects.Of(zone.Kind);
             glow.enabled = zoneEffects.LightStrength > 0f;
             glow.color = zoneEffects.LightColour;

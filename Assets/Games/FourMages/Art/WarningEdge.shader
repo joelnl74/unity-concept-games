@@ -38,13 +38,29 @@ Shader "Concept Games/Four Mages/Warning edge"
                 int _Blocked;
             CBUFFER_END
 
-            float4 Vertex(float3 position : POSITION) : SV_POSITION
+            // Where the floor is, for the whole map around the middle of the world. Nothing is drawn on walls.
+            TEXTURE2D(_FourMagesFloor);
+            SAMPLER(sampler_FourMagesFloor);
+            float4 _FourMagesFloorSize;
+
+            struct Varyings
             {
-                return TransformObjectToHClip(position);
+                float4 position : SV_POSITION;
+                float2 place : TEXCOORD0;
+            };
+
+            Varyings Vertex(float3 position : POSITION)
+            {
+                Varyings output;
+                output.position = TransformObjectToHClip(position);
+                output.place = TransformObjectToWorld(position).xy;
+                return output;
             }
 
-            half4 Fragment() : SV_Target
+            half4 Fragment(Varyings input) : SV_Target
             {
+                float2 uv = input.place / max(_FourMagesFloorSize.xy, 1) + 0.5;
+                clip(SAMPLE_TEXTURE2D(_FourMagesFloor, sampler_FourMagesFloor, uv).a - 0.5);
                 return _Color;
             }
             ENDHLSL

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.EnemyConfig
   skeletonHealth: 60
   dummyHealth: 200
-  spacing: 1.5
+  spacing: 1.8
   roomAroundHero: 0.4
   radius: 0.38
   speed: 4.4

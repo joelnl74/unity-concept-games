@@ -11,9 +11,9 @@ namespace ConceptGames.FourMages
         [SerializeField, Tooltip("Your own row, whichever slot you have.")]
         private string ownName = "You";
         [SerializeField, Tooltip("Beside a fallen friend.")]
-        private string friendDownText = "down: stand beside them";
+        private string friendDownText = "down: help!";
         [SerializeField, Tooltip("Beside your own name when you have fallen.")]
-        private string ownDownText = "down: a friend is coming";
+        private string ownDownText = "down: wait";
 
         [Header("Top of the screen")]
         [SerializeField] private string practiceTitle = "Practice yard";

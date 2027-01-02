@@ -217,7 +217,7 @@ namespace ConceptGames.FourMages
         {
             SpellKind like = RecipeRules.Single(ElementLike(landed.Enemy));
             Remember(landed.To, landed.Radius);
-            impacts.Play(look.ImpactOf(like, landed.Radius), landed.To, Color.white, look.ImpactSeconds);
+            impacts.Play(look.ImpactOf(like, landed.Radius), landed.To, Color.white, look.ImpactSeconds, CoversBoss(battle, landed));
         }
 
         private StripPlayer PlayerOf(in BattleEvent burst)

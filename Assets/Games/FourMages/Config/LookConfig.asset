@@ -1311,6 +1311,15 @@ MonoBehaviour:
       - {fileID: -7104541903402364960, guid: edefc274ea4679040a219330fa1fa840, type: 3}
   - sizes:
     - frames:
+      - {fileID: -5816210416436035767, guid: d9e83356a59ed24479dee5a15df768de, type: 3}
+      - {fileID: 8487681772874320119, guid: d9e83356a59ed24479dee5a15df768de, type: 3}
+      - {fileID: 5234990915089069934, guid: d9e83356a59ed24479dee5a15df768de, type: 3}
+      - {fileID: 1964389051170859774, guid: d9e83356a59ed24479dee5a15df768de, type: 3}
+      - {fileID: 4948996948952728019, guid: d9e83356a59ed24479dee5a15df768de, type: 3}
+      - {fileID: -4959843956316588635, guid: d9e83356a59ed24479dee5a15df768de, type: 3}
+      - {fileID: -4980382646455669282, guid: d9e83356a59ed24479dee5a15df768de, type: 3}
+      - {fileID: 5731953237292986671, guid: d9e83356a59ed24479dee5a15df768de, type: 3}
+    - frames:
       - {fileID: 4412335659886852891, guid: 1e695d271aa6a6740b9f48775111d45f, type: 3}
       - {fileID: -3447685769615062715, guid: 1e695d271aa6a6740b9f48775111d45f, type: 3}
       - {fileID: 817286276002635665, guid: 1e695d271aa6a6740b9f48775111d45f, type: 3}

@@ -9,8 +9,11 @@ namespace ConceptGames.FourMages
         /// <summary>For a room without a map, metres.</summary>
         private const float WholeRoom = 200f;
 
+        private static readonly int FloorId = Shader.PropertyToID("_FourMagesFloor");
+        private static readonly int FloorSizeId = Shader.PropertyToID("_FourMagesFloorSize");
+
         [SerializeField] private SpriteMask mask;
-        [SerializeField, Tooltip("Off: what it holds also stays off the stone rims of the pools.")]
+        [SerializeField, Tooltip("Off: what it holds also stays off the stone rims of the pools. On: the red warnings use this floor too.")]
         private bool coversRims;
 
         private WalkGrid shown;
@@ -39,6 +42,12 @@ namespace ConceptGames.FourMages
             }
             picture.SetPixels32(pixels);
             picture.Apply();
+            if (coversRims)
+            {
+                float cell = grid?.CellSize ?? WholeRoom;
+                Shader.SetGlobalTexture(FloorId, picture);
+                Shader.SetGlobalVector(FloorSizeId, new Vector2(picture.width, picture.height) * cell);
+            }
             mask.sprite = Sprite.Create(
                 picture, new Rect(0f, 0f, picture.width, picture.height), Vector2.one * 0.5f, 1f / (grid?.CellSize ?? WholeRoom), 0,
                 SpriteMeshType.FullRect);

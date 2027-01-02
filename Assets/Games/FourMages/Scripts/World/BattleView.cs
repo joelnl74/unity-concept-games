@@ -18,6 +18,7 @@ namespace ConceptGames.FourMages
         [SerializeField] private ThreatsView threats;
         [SerializeField] private LevelView level;
         [SerializeField] private TeamUpView teamUp;
+        [SerializeField] private StragglerView stragglers;
 
         private const int SmallestCrowd = 1;
         private static readonly Vector2 CrowdReach = new Vector2(0.9f, 1.3f);
@@ -33,6 +34,7 @@ namespace ConceptGames.FourMages
         private EnemyView[] enemies;
         private readonly int[] generations = new int[EnemyCrowd.Capacity];
         private readonly bool[] showsMark = new bool[EnemyCrowd.Capacity];
+        private readonly bool[] showsSign = new bool[EnemyCrowd.Capacity];
 
         public LookConfig Look => look;
 
@@ -61,6 +63,7 @@ namespace ConceptGames.FourMages
             roomLife.Init(level);
             aim.Init(battle, look, ownSlot);
             teamUp.Init(battle, look);
+            stragglers.Init(battle, ownSlot);
         }
 
         public void PlayEvents()
@@ -77,6 +80,7 @@ namespace ConceptGames.FourMages
             level.Show(deltaSeconds);
             threats.Show(blend);
             teamUp.Show();
+            stragglers.Show();
             roomLife.Show(deltaSeconds);
             lighting.Show(deltaSeconds);
             for (int i = 0; i < mages.Length; i++)
@@ -86,10 +90,12 @@ namespace ConceptGames.FourMages
                 // Beside the boss your own hero counts as covered, and so comes to the front at full strength
                 bool isCovered = spells.Covers(place) || (isOwn && (IsBehindBoss(place, 0f) || threats.Touches(place)));
                 mages[i].Show(battle.Mages[i], blend, IsBehindBoss(place, isOwn ? look.BesideBoss : 0f), isCovered, isOwn || !IsBoxOverSomebody(i),
+                    isOwn ? OwnBoxAside() : 0f,
                     isOwn && IsInCrowd(place));
                 lighting.AddFigure(mages[i].Body);
             }
             PickMarks(aim.Show());
+            PickSigns();
             for (int i = 0; i < enemies.Length; i++)
             {
                 ref readonly Enemy enemy = ref battle.Crowd.Enemies[i];
@@ -108,7 +114,8 @@ namespace ConceptGames.FourMages
                             lighting.ShowEntrance(enemy.Position);
                         }
                     }
-                    enemies[i].Show(enemy, blend, enemy.Mark.RemainingSeconds / markSeconds, showsMark[i], IsBehindOther(i), SignAsideOf(enemy));
+                    enemies[i].Show(enemy, blend, enemy.Mark.RemainingSeconds / markSeconds, showsMark[i], showsSign[i],
+                        IsBehindOther(i), SignAsideOf(enemy));
                     lighting.AddFigure(enemies[i].Body);
                 }
             }
@@ -168,6 +175,38 @@ namespace ConceptGames.FourMages
                 }
             }
             return false;
+        }
+
+        /// <summary>A group of small skeletons that is about to hit shows one red sign. Each keeps its red ring on the floor.</summary>
+        private void PickSigns()
+        {
+            Enemy[] crowd = battle.Crowd.Enemies;
+            float spacing = look.MarkSpacing * look.MarkSpacing;
+            for (int i = 0; i < crowd.Length; i++)
+            {
+                showsSign[i] = crowd[i].IsAlive && crowd[i].WarningSeconds > 0f;
+                for (int j = 0; j < i && showsSign[i] && crowd[i].IsWalker; j++)
+                {
+                    bool isSame = showsSign[j] && crowd[j].IsWalker;
+                    showsSign[i] = !isSame || (crowd[j].Position - crowd[i].Position).sqrMagnitude > spacing;
+                }
+            }
+        }
+
+        /// <summary>How far the box of your own hero moves, so that it does not lie on a friend, metres.</summary>
+        private float OwnBoxAside()
+        {
+            Mage own = battle.Mages[ownSlot];
+            Vector2 box = own.Position + Vector2.up * BoxHeight;
+            foreach (Mage other in battle.Mages)
+            {
+                Vector2 away = other.Position + Vector2.up - box;
+                if (own.RuneCount > 0 && other.Slot != ownSlot && Mathf.Abs(away.x) < OwnBoxReach.x && Mathf.Abs(away.y) < OwnBoxReach.y)
+                {
+                    return away.x + (away.x > 0f ? -OwnBoxReach.x : OwnBoxReach.x);
+                }
+            }
+            return 0f;
         }
 
         /// <summary>The mark of this enemy would hide what you are typing.</summary>

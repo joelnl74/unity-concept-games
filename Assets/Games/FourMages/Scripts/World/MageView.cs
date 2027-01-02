@@ -79,8 +79,9 @@ namespace ConceptGames.FourMages
         /// <param name="isInCrowd">Skeletons stand in front of it: it gets a light line.</param>
         /// <param name="isBehindBoss">Only its shape shows.</param>
         /// <param name="showsRunes">Off while the box would lie over somebody else.</param>
+        /// <param name="boxAside">How far the box with what it typed moves to the side, metres.</param>
         /// <param name="isInEffect">A large effect lies over it: then it stands in front of that.</param>
-        public void Show(Mage mage, float blend, bool isBehindBoss, bool isInEffect, bool showsRunes, bool isInCrowd)
+        public void Show(Mage mage, float blend, bool isBehindBoss, bool isInEffect, bool showsRunes, float boxAside, bool isInCrowd)
         {
             BringForward((isInEffect || isInCrowd) && !isBehindBoss);
             transform.localPosition = Vector2.Lerp(mage.PreviousPosition, mage.Position, blend);
@@ -97,7 +98,7 @@ namespace ConceptGames.FourMages
             wandLight.localPosition = WandTip.PlaceOf(mage);
             wandLight.gameObject.SetActive(!mage.IsDown && (mage.Warrior == null || mage.Warrior.IsCharged));
             ring.enabled = !mage.IsDown;
-            ShowRunes(mage, showsRunes ? mage.RuneCount : 0);
+            ShowRunes(mage, showsRunes ? mage.RuneCount : 0, boxAside);
             ShowFallen(mage);
         }
 
@@ -128,10 +129,12 @@ namespace ConceptGames.FourMages
                 : sheet.Pick(toAim, isWalking, Time.time + walkOffset);
         }
 
-        private void ShowRunes(Mage mage, int count)
+        private void ShowRunes(Mage mage, int count, float aside)
         {
             float spacing = isOwn ? runeSpacing : friendRuneSpacing;
             runePlate.enabled = count > 0;
+            Vector3 plate = runePlate.transform.localPosition;
+            runePlate.transform.localPosition = new Vector3(aside, plate.y, plate.z);
             runePlate.size = new Vector2(mage.RuneCount * spacing + PlateBorder, spacing + PlateBorder);
             for (int i = 0; i < runes.Length; i++)
             {
@@ -143,7 +146,7 @@ namespace ConceptGames.FourMages
                         : look.MarkOf(mage.RuneAt(i));
                     runes[i].transform.localScale = Vector3.one * (mage.Warrior != null ? WeaponRuneScale : 1f);
                     Vector3 place = runes[i].transform.localPosition;
-                    place.x = (i - (mage.RuneCount - 1) * 0.5f) * spacing;
+                    place.x = aside + (i - (mage.RuneCount - 1) * 0.5f) * spacing;
                     runes[i].transform.localPosition = place;
                 }
             }

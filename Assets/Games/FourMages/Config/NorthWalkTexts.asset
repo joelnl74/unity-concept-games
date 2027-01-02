@@ -18,8 +18,8 @@ MonoBehaviour:
   - Brook
   - Flint
   ownName: You
-  friendDownText: 'down: stand beside them'
-  ownDownText: 'down: a friend is coming'
+  friendDownText: 'down: help!'
+  ownDownText: 'down: wait'
   practiceTitle: Practice yard
   practiceHint: 'Your friends mark the dummies. Hit a mark with a different element to finish it together.
 
@@ -61,10 +61,17 @@ MonoBehaviour:
   boonsTitle: Choose one for the whole party
   boonsSwap: '{0}: show three others, once'
   chargedSpell: Strong {0}
+  chargedKey: '{0} +'
   foreseen: '{0} with {1}'
   comboTitle: '{0}!'
   comboCredits: '{0} + {1}'
   comboCreditsWithMarks: '{0} + {1}, {2} marks'
+  teamUpTitle: Team-up
+  teamUpReady: 'Team-up: hold {0}'
+  teamUpJoin: Cast into the circle
+  teamUpJoined: You are in
+  teamUpCredits: all together
+  teamUpKey: C
   wonTitle: The Bone Warden is beaten. You are out!
   restart: Play again ({0})
   toLobby: Back to the lobby ({0})
