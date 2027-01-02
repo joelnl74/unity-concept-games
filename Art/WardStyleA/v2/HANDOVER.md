@@ -4,7 +4,7 @@ State of branch `claude/project-thread-jmkop5`, which continues `claude/project-
 
 ## Where the art stands
 
-The goal is 90 of 100 or higher from independent reviewers, measured against our own reference art in `Art/WardStyleA/references`, for the way from the start of the dungeon to the first boss. This was passed on from Discord on 2 January 2027 and counts from the next round on. It has not been measured yet: all numbers in this table answer the older question, how good the picture is. The two scales must not be compared.
+The goal is 90 of 100 or higher from independent reviewers, measured against our own reference art in `Art/WardStyleA/references`, for the way from the start of the dungeon to the first boss. This was passed on from Discord on 2 January 2027 and counts from the next round on. The starting numbers are under "Against the reference art" below. All numbers in this table answer the older question, how good the picture is. The two scales must not be compared.
 
 | Round | Newer against older version, blind | Whole way |
 |---|---|---|
@@ -31,6 +31,26 @@ In round 13b every patch of light that made no sense was in the older version. T
 | 8 | Floor pictures (sun, book, bell, anchor) too bright | drawing, done after the review |
 | 9 | Storm cloud looks like violet cloth | drawing, done after the review |
 | 10 | Light from the stairs fell straight while all other light slants | drawing, done after the review |
+
+### Against the reference art, starting numbers (playtest 9)
+
+Two fresh reviewers, sides swapped for one, 19 fixed pictures, 2 January 2027. Neither was told which set is the reference. They agree within 4 points on every part and name nearly the same differences, in another order.
+
+| Part | First | Second | Mean | Largest difference | Second largest |
+|---|---|---|---|---|---|
+| Heroes | 76 | 76 | **76** (mages about 82, knight about 61) | Knight: round helmet, tiny legs, small cross shield; the reference has a slit visor, visible legs, a large lion shield (drawing) | Mages: narrower body and sleeves, thinner outline (drawing), which sinks into the dark floor (game) |
+| Enemies | 62 | 65 | **63.5** | Brute: horned helmet, loose round plates, hardly a cape; the reference has a closed helmet, broad shoulders, a large torn cape (drawing) | Archer: round hood, skull face, short tunic; the reference has a pointed hood, black face with eyes, long cloak (drawing) |
+| Boss | 70 | 66 | **68** | Armour: round shiny balls; the reference has angular matte plates with thin warm edges (drawing, the light makes it stronger) | Weapon: short grey chain from the hand; the reference has a bronze chain from the top of the bell to a bronze ball (drawing) |
+| Spells | 61 | 57 | **59** | Steam and storm cloud: soft and see-through; the reference has solid curls in clear tones (drawing) | Magma and lightning: round patch, short zigzags; the reference has one branching crack with rocks, branching bolts with a glow on the floor (drawing) |
+| Rooms and light | 67 | 66 | **66.5** | Floor far too dark, see below (game) | No shining reflections on small wet tiles, flat window shapes on large tiles instead (drawing and game) |
+
+Single pictures lie between 56 (steam) and 72 (first room).
+
+**The change with the largest gain, named by both:** more base light. Measured: the open floor of the reference is 57 to 64 of 255, in the game 22 to 38. Whole pictures: 56 to 64 against 23 to 42. The floor pictures themselves have 39, so the game darkens them. This replaces point 1 of the list above: not a floor of 20 to 30, but one that goes towards 55, violet, with enemies and heroes clearly brighter than it. Both estimate rooms at about 74 and most pictures 3 to 6 points higher.
+
+Light alone does not reach 90. Knight, brute, archer, boss and the clouds would have to be drawn anew, and the figures need Joeru's yes. The reflections need care: Joeru found reflections without a source senseless, so each needs its window or fire.
+
+To measure again: `python pipeline/reference_review.py <folder with the game pictures> <out>` builds the two folders with the same pictures and the same question.
 
 The reviewer's three large steps, and how far they are after round 12:
 1. Rooms as stages, with a landmark, a quiet floor and a rich frame: 74% in round 12, before the landmarks.
@@ -120,7 +140,9 @@ Python with Pillow and numpy. After a change in `floor.py`, build and check all 
 
 ### How close to the reference art
 
-The review folder also gets the reference pictures, and the reviewers answer for every picture: how close is it to our reference art, 0 to 100?
+`pipeline/reference_review.py` makes the folders and holds the whole question. The pictures are always the same 19, so that versions can be compared. In short:
+
+How close is it to our reference art, 0 to 100?
 
 | Points | Meaning |
 |---|---|
