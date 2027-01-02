@@ -34,7 +34,7 @@ The bell boss, the shield brute and the archer are the example for everything, r
 
 - Walls: mauve stone with a warm rose edge, olive ivy. Floor: cooler and bluer than the walls. Carpets: dark wine, so that they stay far from warning red. Metal: bronze and blackened iron, no yellow brass. Wood: violet brown.
 - Water: every pool, spout and fall uses the one material in `Art/Water.shader`, with a small map per place (falls or stands, foam, light). The water wheel and its water turn together. Never draw water into `Ground.png`.
-- Wet stone round the water: two darker, bluer steps and a few upright glints. No puddles (in the game a puddle is a spell) and no stripes along the joints (they look like a fault of the screen).
+- Wet stone round the water: two darker, bluer steps. A reflection needs a source: the fall mirrors itself on the slabs in front of it, and nothing else glints. No puddles (in the game a puddle is a spell) and no stripes along the joints (they look like a fault of the screen).
 - Inlays in the floor tell places apart: sun, moon, bell, anchor. They look like worn inlay, in one muted bronze, at the brightness of the floor. An inlay must make sense in an abbey; the open book did not.
 - Window light falls in slanted shapes from real windows only, and grows weaker towards its far end.
 - Under every loose thing lies a contact shadow, under every fire a short reflection that stops at the edge of the floor.

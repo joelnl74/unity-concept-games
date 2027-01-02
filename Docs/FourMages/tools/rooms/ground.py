@@ -112,13 +112,19 @@ def damp(a,n,seed=5):
     # never a puddle: in the game those are a spell. The joints stay; a few broken upright glints, as on the wet slabs of the crypt
     f[deep]=f[deep]*.55+c[deep]*.33; slab=np.zeros((H,Wd),bool)
     if n=='DrownedWorks': slab[578:870,732:836]=True
-    for k in range(5200):
-        x,y=int(r.integers(8,Wd-8)),int(r.integers(8,H-30)); hgt=int(r.integers(5,15))
-        if not deep[y,x] or not deep[y+hgt,x] or slab[y,x] or N0[y,x]<.58: continue
-        for q in range(hgt):
-            e=abs(q-hgt/2)/(hgt/2); w=1 if e>.55 else 2
-            if r.random()<.30+.35*e or l[y+q,x]<26: continue
-            f[y+q,x:x+w]=(40,52,104) if e>.4 else (52,68,128)
+    # a reflection needs a source: only the fall mirrors itself, on the slabs in front of it, weaker with the distance
+    for x0,x1,y0,y1 in ([(744,824,599,664)] if n=='DrownedWorks' else []):
+        x=x0
+        while x<x1:
+            w=int(r.integers(2,6)); long=int((y1-y0)*(.45+.55*r.random())); gap=int(r.integers(1,5))
+            for q in range(long):
+                e=q/(y1-y0); o=int(r.integers(-1,2)) if (q//2)%3==0 else 0; ww=max(1,round(w*(1. if (q//2)%2 else .6)))
+                if (q//2)%4==3 and r.random()<.5: continue
+                for u in range(ww):
+                    X0=x+u+o; Y0=y0+q
+                    if not x0<=X0<x1 or l[Y0,X0]<27 or not fl[Y0,X0] or (e>.45 and (X0+Y0)%2) or (e>.75 and Y0%2): continue
+                    f[Y0,X0]=(50,70,132) if e<.22 and w>3 and 0<u<ww-1 else (40,54,108) if e<.55 else (35,45,94)
+            x+=w+gap
     a[...,:3]=f.round(); return a
 def fade(a):
     """the light of a window grows weaker towards its far end"""
@@ -146,9 +152,9 @@ def piece(a,n,x,y):
     if n=='pipes':
         r,g,b=p[...,0],p[...,1],p[...,2]; l=p@L; z=(g>b*1.12)&(l>18); B=np.array([(8,5,12),(44,26,34),(92,54,40),(148,96,52),(206,150,82),(246,208,140)],float); c=ramp(l,B,B@L); p[z]=p[z]*.38+c[z]*.62
     if n=='sluice':    # the warm edge of the blocks is rose, not yellow; less moss
-        r,g,b=p[...,0],p[...,1],p[...,2]; l=p@L; X=np.arange(p.shape[1])[None,:]; z=(r>b*1.12)&((X<33)|(X>95))&(np.arange(p.shape[0])[:,None]>23)&(np.arange(p.shape[0])[:,None]<124); p[z&(l>62)]=(150,118,138); p[z&(l<=62)&(l>40)]=(84,72,78)
+        r,g,b=p[...,0],p[...,1],p[...,2]; l=p@L; X=np.arange(p.shape[1])[None,:]; z=(r>b*1.12)&((X<33)|(X>95))&(np.arange(p.shape[0])[:,None]>23)&(np.arange(p.shape[0])[:,None]<124); p[z&(l>62)]=(112,88,112); p[z&(l<=62)&(l>40)]=(84,72,78)
     if n in('barrelwall','tools'): p=wood(p)
-    o=a[y:y+p.shape[0],x:x+p.shape[1],:3]; d=Image.fromarray(((np.abs(o.astype(int)-p).max(-1)>26)*255).astype('uint8')); d=d.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5)); m=np.array(d)>0; m[:3]=m[-3:]=0; m[:,:3]=m[:,-3:]=0; m[126 if n=='sluice' else 999:]=0; o[m]=p[m].round()
+    o=a[y:y+p.shape[0],x:x+p.shape[1],:3]; d=Image.fromarray(((np.abs(o.astype(int)-p).max(-1)>26)*255).astype('uint8')); d=d.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5)); m=np.array(d)>0; m[:3]=m[-3:]=0; m[:,:3]=m[:,-3:]=0; m[126 if n=='sluice' else 999:]=0; XX=np.arange(m.shape[1]); YY=np.arange(m.shape[0])[:,None]; m&=True if n!='sluice' else ((((XX>8)&(XX<29))|((XX>98)&(XX<121)))&(YY>37)&(YY<122))|((XX>31)&(XX<96)&(YY>18)); o[m]=p[m].round()
 if __name__=='__main__':
     out=sys.argv[1]; os.makedirs(out,exist_ok=True)
     for n in('NorthWalk','Ossuary','DrownedWorks'):
