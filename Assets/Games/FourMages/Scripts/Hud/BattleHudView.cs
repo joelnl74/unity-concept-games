@@ -356,18 +356,22 @@ namespace ConceptGames.FourMages
 
         private void RenderBoons(in BoonsViewModel viewModel)
         {
-            boons.EnableInClassList(HiddenClass, !viewModel.IsOpen && !viewModel.IsWaiting);
+            bool isShown = viewModel.IsOpen || viewModel.IsWaiting;
+            boons.EnableInClassList(HiddenClass, !isShown);
             boonsCards.EnableInClassList(HiddenClass, !viewModel.IsOpen);
             boonsSwap.EnableInClassList(HiddenClass, !viewModel.CanSwap);
             boonsTitle.text = !viewModel.IsWaiting
                 ? texts.BoonsTitle
                 : string.Format(viewModel.IsOpen ? texts.BoonsHurry : texts.BoonsWaiting, viewModel.SecondsLeft);
+            if (isShown)
+            {
+                // It lies in the same place. The same keys choose now, and no fight begins before everybody has chosen
+                casting.AddToClassList(HiddenClass);
+            }
             if (!viewModel.IsOpen)
             {
                 return;
             }
-            // The same keys choose now, so what they would cast is not true for the moment
-            casting.AddToClassList(HiddenClass);
             for (int i = 0; i < boonTitles.Length; i++)
             {
                 boonTitles[i].text = viewModel[i].title;

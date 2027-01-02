@@ -118,12 +118,14 @@ namespace ConceptGames.FourMages.Tests
         {
             Battle battle = CreateBattle(0, 1);
             TestFight.Wait(battle, WaitSeconds * 2f);
-            Assert.IsFalse(battle.Floor.Boons.IsWaiting, "Both still read, so nobody is in a hurry");
+            Assert.IsFalse(battle.Floor.Boons.IsWaiting(0, out _), "Both still read, so nobody is in a hurry");
             Assert.IsTrue(battle.Floor.Boons[0].IsOpen);
 
             Choose(battle, 0, Element.Fire);
             TestFight.Wait(battle, WaitSeconds * 0.5f);
-            Assert.IsTrue(battle.Floor.Boons.IsWaiting);
+            Assert.IsTrue(battle.Floor.Boons.IsWaiting(0, out float secondsLeft));
+            Assert.AreEqual(WaitSeconds * 0.5f, secondsLeft, 0.1f);
+            Assert.IsTrue(battle.Floor.Boons.IsWaiting(1, out _), "The late one sees it too");
             Assert.IsTrue(battle.Floor.Boons[1].IsOpen);
             Assert.IsFalse(battle.Floor.Boons[0].IsOpen);
 
@@ -137,17 +139,66 @@ namespace ConceptGames.FourMages.Tests
             Battle battle = CreateBattle(0);
             TestFight.Wait(battle, WaitSeconds * 5f);
             Assert.IsTrue(battle.Floor.Boons[0].IsOpen);
-            Assert.IsFalse(battle.Floor.Boons.IsWaiting);
+            Assert.IsFalse(battle.Floor.Boons.IsWaiting(0, out _));
         }
 
         [Test]
-        public void Choose_PlayerWhoLeft_IsNoLongerWaitedFor()
+        public void Choose_APlayerDropsOutAndReturns_StillChooses()
         {
             Battle battle = CreateBattle(0, 1);
-            Choose(battle, 0, Element.Fire);
             battle.SetPeople(1);
+            TestFight.Wait(battle, WaitSeconds * 0.8f);
+            Assert.IsTrue(battle.Floor.Boons[1].IsOpen);
+
+            battle.SetPeople(3);
+            TestFight.Wait(battle, WaitSeconds * 2f);
+            Assert.IsTrue(battle.Floor.Boons[1].IsOpen, "Back, and nobody waits");
+            TestFight.Tick(battle, 1, new MageCommand { Rune = Element.Fire });
+            Assert.IsFalse(battle.Floor.Boons[1].IsOpen);
+        }
+
+        [Test]
+        public void Choose_APlayerDropsOut_TheComputerChoosesAfterTheWait()
+        {
+            Battle battle = CreateBattle(0, 1);
+            battle.SetPeople(1);
+            TestFight.Wait(battle, WaitSeconds + 0.1f);
+            Assert.IsFalse(battle.Floor.Boons[1].IsOpen);
+            Assert.IsTrue(battle.Floor.Boons[0].IsOpen, "The other one still has all the time");
+        }
+
+        [Test]
+        public void Choose_WhoWaitedLeaves_TheNextOneWaitsTheFullTime()
+        {
+            Battle battle = CreateBattle(0, 1, 2);
+            Choose(battle, 0, Element.Fire);
+            TestFight.Wait(battle, WaitSeconds * 0.9f);
+            battle.SetPeople(6);
             TestFight.Wait(battle, 0.1f);
-            Assert.IsFalse(battle.Floor.Boons.IsOpen);
+            TestFight.Tick(battle, 1, new MageCommand { Rune = Element.Fire });
+            TestFight.Wait(battle, WaitSeconds * 0.5f);
+            Assert.IsTrue(battle.Floor.Boons[2].IsOpen);
+        }
+
+        [Test]
+        public void Choose_Friends_GetWhatTheComputerTookForThem()
+        {
+            FloorSettings floor = FloorTests.MakeFloor();
+            floor.Boons = new BoonSettings[BoonOffer.Choices];
+            for (int i = 0; i < floor.Boons.Length; i++)
+            {
+                floor.Boons[i] = new BoonSettings { kind = BoonKind.PartyPower, share = 0.2f };
+            }
+            floor.BoonWaitSeconds = WaitSeconds;
+            Battle battle = TestFight.Create(floor, new[] { 0 });
+            battle.Floor.Boons.Open(battle.Mages, false);
+            TestFight.Wait(battle, 0.1f);
+
+            Assert.AreEqual(1f, battle.Mages[0].Boons.PartyPower, 0.001f, "The player still reads");
+            for (int i = 1; i < Battle.PartySize; i++)
+            {
+                Assert.AreEqual(1.2f, battle.Mages[i].Boons.PartyPower, 0.001f);
+            }
         }
 
         [Test]

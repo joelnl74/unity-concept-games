@@ -15,8 +15,8 @@ namespace ConceptGames.FourMages
             BoonOffer offer = boons[ownSlot];
             IsOpen = offer.IsOpen;
             CanSwap = offer.IsOpen && offer.CanSwap;
-            IsWaiting = boons.IsWaiting;
-            SecondsLeft = boons.IsWaiting ? (int)Math.Ceiling(boons.SecondsLeft) : 0;
+            IsWaiting = boons.IsWaiting(ownSlot, out float secondsLeft);
+            SecondsLeft = (int)Math.Ceiling(secondsLeft);
             first = offer.IsOpen ? offer[0] : default;
             second = offer.IsOpen ? offer[1] : default;
             third = offer.IsOpen ? offer[2] : default;
