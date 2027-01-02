@@ -98,6 +98,8 @@ What changes in the rules that all PCs share (lockstep):
 | You give up | sending on a friend's spell, arrows that fly back, being covered while you strike |
 | Change back | free, in the town |
 
+The owner said yes to trying this shield on 2 January. The second tester has not answered yet.
+
 Healing stays small, so nobody needs a paladin. Computer friends keep the normal shield.
 
 ## The talents
