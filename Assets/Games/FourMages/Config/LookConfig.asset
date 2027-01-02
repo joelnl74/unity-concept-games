@@ -525,7 +525,7 @@ MonoBehaviour:
       - {fileID: 6201869457514176545, guid: e861f67432725ee43800d6ff85f637e7, type: 3}
     warning: {fileID: 21300000, guid: 589770a2f28c2f645beabade0f62da5f, type: 3}
     warningLine: {fileID: 21300000, guid: a7135fee169e23b43b1703adc278e2a2, type: 3}
-    markHeight: 2
+    markHeight: 2.5
   - sheet:
       poses:
       - {fileID: 7554522205900139417, guid: fb4c72ca71f14e94e9b7193485cc454c, type: 3}

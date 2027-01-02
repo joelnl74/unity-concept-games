@@ -12,8 +12,8 @@ namespace ConceptGames.FourMages
         private static readonly Vector2 Feet = new(0f, -0.4f);
 
         // Down, left, right, up
-        private static readonly Vector2[] CastingTips = { new(14f, 4f), new(-15f, 12f), new(14f, 12f), new(-15f, 20f) };
-        private static readonly Vector2[] RestingTips = { new(14f, 15f), new(-10f, 14f), new(11f, 15f), new(-15f, 15f) };
+        private static readonly Vector2[] CastingTips = { new(14f, 3f), new(-16f, 16f), new(15f, 16f), new(-15f, 20f) };
+        private static readonly Vector2[] RestingTips = { new(13f, 14f), new(-8f, 14f), new(10f, 14f), new(-14f, 13f) };
 
         /// <summary>Metres from the middle of the mage.</summary>
         public static Vector2 PlaceOf(Mage mage) => PlaceOf(mage, mage.IsCasting ? CastingTips : RestingTips);
