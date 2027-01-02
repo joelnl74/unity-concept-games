@@ -72,9 +72,10 @@ Made by `python pipeline/spells.py <out> [beginning of a name ...]`. The colours
 | `ImpactStorm1` to `3`, `ImpactThunder`, `ThunderstormBig`, `ZoneStorm1` to `3`, `ZoneStormFog1` to `3` | branching violet bolts with a white core, violet curls |
 | `ImpactFire1` to `3`, `ImpactBlast`, `ImpactBakedClay` (new), `ZoneFireWhirl1`, `2` | a fan of spikes, single flames, smoke in curls, stones |
 | `ImpactEarth1` to `3` with `b` and `c`, `ImpactVolcano`, `ImpactBuriedEmber`, `ImpactLodestone`, `EarthquakeBig`, `ImpactFaultline1`, `2`, `FallStone`, `FallLava` | large slabs, violet bands, cracks |
+| `ImpactWater1` to `3`, `ImpactMaelstrom`, `ImpactGeyser`, `GeyserBig`, boiling pool | crowns, columns and rings of water with pale edges and outlined drops |
 | `FirestormBig`, `MeteorBig`, `ImpactMeteor`, `ZoneSinkhole`, `ZoneBuriedEmber`, `ImpactRailstone`, `TargetLava` | the drawing is the old one, only the colours are new. Running it twice changes nothing |
 
-In the game, mud, magma and storm cloud are shown at 82 to 95 % instead of 62 to 72 %, so that they keep their own colours (`LookConfig`, `zones`). The volcano stays for 1.1 seconds (`SecretLooks`, `landingSeconds`), because its bombs rain for that long.
+In the game, steam, mud, magma and storm cloud are shown at 92 to 96 %, so that they keep their own colours (`LookConfig`, `zones`). See-through clouds let the floor show and lose their tones. The volcano stays for 1.1 seconds (`SecretLooks`, `landingSeconds`), because its bombs rain for that long.
 
 # Frames and pivots
 

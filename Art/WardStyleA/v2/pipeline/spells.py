@@ -63,7 +63,7 @@ def crumbs(d, q, w, h, x, y, rx, ry, n, pal, g=0):
     for _ in range(n):
         a = q.uniform(0, math.tau); r = math.sqrt(q.random()); px, py = int(x+rx*r*math.cos(a)), int(y+ry*r*math.sin(a)-g*q.uniform(.5, 1)); k = q.choice((1, 2, 2, 3))
         if 1 < px < w-4 and 1 < py < h-3: d.rectangle((px, py, px+k, py+(k > 1)), fill=ink(pal[q.choice((2, 3, 4))]))
-def steamzone(n, seed, pal=STEAM, al=232, count=None, big=None):
+def steamzone(n, seed, pal=STEAM, al=250, count=None, big=None):
     """steam that stays: streams with hooked waves, drops and sparks that rise between them"""
     o = []; S = streams(n, seed, *(((.62, 1, .5), big or n*.215) if n < 120 else ((.6, 1, .72, .42), big or n*.18) if n < 170 else ((.55, .8, 1, .7, .42), big or n*.145)))
     for f in range(4):
@@ -106,7 +106,7 @@ def puddle(w, h, cx, cy, rx, ry, seed, arms, f, swirls, bubbles, size=1., lively
         d.pieslice((x-k-1, y-k*1.05-1, x+k+1, y+k*1.05), 180, 360, fill=ink(OUT)); d.ellipse((x-k, y-k*.35, x+k, y+k*.55), fill=ink(MUD[2])); d.pieslice((x-k, y-k, x+k, y+k), 180, 360, fill=ink(MUD[3])); d.chord((x-k*.85, y-k*.9, x+k*.45, y+k*.35), 160, 330, fill=ink(MUD[4])); d.arc((x-k+1, y-k+1, x+k-1, y+k), 285, 350, fill=ink(TEAL[2])); d.rectangle((int(x-k*.45), int(y-k*.7), int(x-k*.45)+(2 if k > 6 else 1), int(y-k*.7)+(k > 5)), fill=ink('f4dcc0'))
     if drops:
         for j in range(arms+3):
-            b = math.tau*(j*.618 % 1); e = q.uniform(.97, 1.08)*size; z = q.choice((1, 2, 3)); x, y = int(min(w-z*1.7-3, max(z*1.7+3, cx+rx*e*math.cos(b)))), int(min(h-z-4, max(z+3, cy+ry*e*math.sin(b)))); tx, ty = x-math.cos(b)*z*4.2, y-math.sin(b)*z*2.4; nx, ny = math.sin(b)*z*.8, -math.cos(b)*z*.6; d.polygon([(x+nx*1.5, y+ny*1.5+1), (tx, ty+1), (x-nx*1.5, y-ny*1.5+1)], fill=ink(OUT)); d.ellipse((x-z*1.3-1, y-z*.8-1, x+z*1.3+1, y+z*.8+2), fill=ink(OUT)); d.polygon([(x+nx, y+ny), (tx, ty), (x-nx, y-ny)], fill=ink(MUD[2])); d.ellipse((x-z*1.3, y-z*.8, x+z*1.3, y+z*.8), fill=ink(MUD[3])); d.line((x-z, y-z*.5, x+z*.4, y-z*.8), fill=ink(MUD[4]))
+            b = math.tau*(j*.618 % 1); e = q.uniform(.97, 1.08)*size; z = q.choice((1, 2, 3)); x, y = int(min(w-z*1.7-3, max(z*1.7+3, cx+rx*e*math.cos(b)))), int(min(h-z-4, max(z+3, cy+ry*e*math.sin(b)))); tx, ty = x-math.cos(b)*z*2.9, y-math.sin(b)*z*1.8; nx, ny = math.sin(b)*z, -math.cos(b)*z*.75; d.polygon([(x+nx*1.5, y+ny*1.5+1), (tx, ty+1), (x-nx*1.5, y-ny*1.5+1)], fill=ink(OUT)); d.ellipse((x-z*1.3-1, y-z*.8-1, x+z*1.3+1, y+z*.8+2), fill=ink(OUT)); d.polygon([(x+nx, y+ny), (tx, ty), (x-nx, y-ny)], fill=ink(MUD[2])); d.ellipse((x-z*1.3, y-z*.8, x+z*1.3, y+z*.8), fill=ink(MUD[3])); d.line((x-z, y-z*.5, x+z*.4, y-z*.8), fill=ink(MUD[4]))
     return im
 def mud(n, seed):
     R = n/2-5; sw = [(-.36, -.16, .42, 1), (.32, .4, .34, -1)]+[(.42, -.36, .26, 1)]*(n > 100)+[(-.3, .5, .22, -1)]*(n > 150); k = (n/96)**.7; bu = [(.42, -.4, 6*k, 0), (.29, .36, 4.6*k, 2)]+[(-.55, .3, 4*k, 1)]*(n > 100)+[(-.1, -.56, 5*k, 3)]*(n > 150)
@@ -129,7 +129,7 @@ def mudslide(w=112, h=96, oy=54, rx=52):
         im = puddle(w, h, w/2, oy, rx, 36, 95, 9, f, [(-.34, -.1, .44, 1), (.36, .24, .4, -1)], [(.34, -.42, 6, 0)], 1, 1.); d = ImageDraw.Draw(im)
         for i, (a, b, z) in enumerate(sorted(S, key=lambda s: s[1])): slab(d, w/2+rx*a+1.5*math.sin(f*1.57+i), oy+36*b+math.cos(f*1.57+i), z, z*1.1, .2*(i % 3-1), i)
         for i in range(9):
-            b = math.tau*i/9; t = (i*.37+f/4) % 1; x, y = int(w/2+rx*(.8+.2*t)*math.cos(b)), int(oy+36*(.8+.2*t)*math.sin(b)-26*t*(1-t)-1); d.rectangle((x-1, y-1, x+2, y+2), fill=ink(OUT)); d.rectangle((x, y, x+1, y+1), fill=ink(MUD[4]))
+            b = math.tau*i/9; t = (i*.37+f/4) % 1; x, y = int(w/2+rx*(.8+.2*t)*math.cos(b)), int(oy+36*(.8+.2*t)*math.sin(b)-26*t*(1-t)-1); d.ellipse((x-2, y-2, x+3, y+2), fill=ink(OUT)); d.ellipse((x-1, y-1, x+2, y+1), fill=ink(MUD[3])); d.point((x, y-1), fill=ink(MUD[5]))
         o.append(im)
     return o
 # --- rock and lava ---------------------------------------------------------------------------------------------------------
@@ -380,16 +380,14 @@ def stormzone(n, seed, fog=False):
     for f in range(4):
         q = random.Random(seed*5+f); im = cells(Image.new('RGBA', (n, n)), disc(n, n, n/2, n/2, R*1.02, R*.9)*(1, .85, 1.1, .9)[f], (VOLT[0], '45158a', '6a1fc0'), seed, 6)
         seats = []
-        for s, t in streams(n, seed, *(((.7, 1, .5), n*.2) if n < 120 else ((.8, 1, .34, .7), n*.155) if n < 170 else ((.7, 1, .3, .28, .85, .55), n*.125))): D = t(math.tau*f/4); seats += [(c[0], c[1]+c[2]*.5) for c in D if c[0] != 'curl' and c[2] > n*.022][::3]; im.alpha_composite(puffs(n, n, D, CLOUD, 235, s))
+        for s, t in streams(n, seed, *(((.7, 1, .5), n*.2) if n < 120 else ((.8, 1, .34, .7), n*.155) if n < 170 else ((.7, 1, .3, .28, .85, .55), n*.125))): D = t(math.tau*f/4); seats += [(c[0], c[1]+c[2]*.5) for c in D if c[0] != 'curl' and c[2] > n*.022][::3]; im.alpha_composite(puffs(n, n, D, CLOUD, 255, s))
         L = []; spots_ = []; m = (3 if n < 120 else 4 if n < 170 else 5)
         for i in range(m): a = math.tau*(i/m+f*.21)+q.uniform(-.25, .25); r = q.uniform(.2, .75); spots_.append((n/2+R*r*math.cos(a), n/2+R*.86*r*math.sin(a)))
-        glow = np.zeros((n, n)); X, Y = grid(n, n); hits = spots_[:m-1]
+        roots = []; hits = spots_[:m-1]
         for i, (x, y) in enumerate(hits):
-            far = [c for c in seats if c[1] < y-n*.07] or seats; c = min(far, key=lambda c: abs(c[0]-x)*.8+abs(c[1]-y+n*.2)); L += fork(q, *c, x, y, 1.7, 9, 5, 3); glow = np.maximum(glow, np.clip(1.15-np.hypot(X-c[0], Y-c[1])/(7+n*.03), 0, 1))
+            far = [c for c in seats if c[1] < y-n*.07] or seats; c = min(far, key=lambda c: abs(c[0]-x)*.8+abs(c[1]-y+n*.2)); L += fork(q, *c, x, y, 1.7, 9, 5, 3); roots.append(c)
             if i % 2 == f % 2: a = q.uniform(-.5, .5)+(0 if x < n/2 else math.pi); L += fork(q, x, y, x+R*.36*math.cos(a), y+R*.3*math.sin(a)+4, 1, 8, 4, 1)
-        px = np.array(im); solid = px[..., 3] > 225
-        for lim_, c_ in ((.15, '8a6cc8'), (.5, 'cdb2f4')): z_ = solid & (glow > lim_) & (px[..., 2] < int(c_[4:], 16)); px[z_, :3] = (px[z_, :3].astype(int)+np.array(rgb(c_)))//2
-        im = volts(Image.fromarray(px), L); d = ImageDraw.Draw(im); [needles(d, q, x, y, 9+n/40, 9) for x, y in hits]
+        im = volts(im, L); d = ImageDraw.Draw(im); [d.polygon([(a-2, b), (a, b-1.5), (a+2, b), (a, b+2)], fill=ink(VOLT[5]), outline=ink(VOLT[3])) for a, b in roots]; [needles(d, q, x, y, 9+n/40, 9) for x, y in hits]
         o.append(im)
     return o
 def thunder():
@@ -466,8 +464,8 @@ def firewhirl(w=128, h=136, oy=108, rx=34, top=80):
         for s_, *t in sorted(T):
             if s_ <= 0: tuft(d, None, *t[:4], 5, t[4])
         s = (oy+2-Y)/top; wave = lambda s: w/2+4*u_*np.sin(s*5+f*1.57)*np.clip(s*2, 0, 1); R = rx*(.3+.52*np.clip(s, 0, 1.2)**1.15)
-        for i in range(7): t = .9+.02*(i % 2); x = float(wave(t))+rx*(i-3)*.24; e = rx*(.3, .75, .4, 1., .5, .62, .28)[(i+f) % 7]; flame(d, x, oy+2-top*t+7, rx*.21, e, LAVA[1:5], (i-3)*.2+.3)  # the torn mouth
-        v = (X-wave(s))/R; c = np.sqrt(np.clip(1-v*v, 0, 1)); pitch = .36; ph = (s/pitch-.3*c*rx/top/pitch+v*.42+f/4+.1*(n(X/6+20, Y/5+20)-.5)) % 1; saw = ((v*2.6+s*2.2+f*.25+.35*(n(X/4+90, Y/4+20)-.5)) % 1)**1.6; lim = .58+.42*saw; tooth = .16*saw; edge = np.abs(v) < .98+tooth-.12*(ph > lim); on = edge & (s > -.02+.04*c) & (s < .97+.05*(n(X/5+70, Y/9+70)-.5)); hot = np.clip(1.15-np.abs(v+.12)*1.1-.55*s, 0, 1)
+        for i in range(7): t = .9+.02*(i % 2); x = float(wave(t))+rx*(i-3)*.24; e = rx*(.3, .75, .4, 1., .5, .62, .28)[(i+f) % 7]; flame(d, x, oy+2-top*(t-.07*abs(i-3)/3)+9, rx*.24, e*1.1, LAVA[1:5], (i-3)*.14+.3)  # the torn mouth
+        v = (X-wave(s))/R; c = np.sqrt(np.clip(1-v*v, 0, 1)); pitch = .36; ph = (s/pitch-.3*c*rx/top/pitch+v*.42+f/4+.1*(n(X/6+20, Y/5+20)-.5)) % 1; saw = ((v*2.6+s*2.2+f*.25+.35*(n(X/4+90, Y/4+20)-.5)) % 1)**1.6; lim = .58+.42*saw; tooth = .16*saw; edge = np.abs(v) < .98+tooth-.12*(ph > lim); on = edge & (s > -.02+.04*c) & (s < .9+.34*(n(X/4+70, 71.)-.5)-.1*np.abs(v)+.07*saw); hot = np.clip(1.15-np.abs(v+.12)*1.1-.55*s, 0, 1)
         pq = ph/lim; tone = np.select([pq < .1, pq < .3, pq < .5, pq < .76, pq < 1], [3, 5, 4, 3, 2], 0); tone = np.where((tone == 5) & (hot < .22), 4, tone); tone = np.where((tone >= 4) & (np.abs(v) > .84), 3, tone); gap = tone == 0; core = np.select([hot > .78, hot > .55, hot > .3], [5, 4, 2], 1); tone = np.where(gap, np.where(np.abs(v) < .62, core, 1), tone); im.alpha_composite(paint(w, h, [(on & (tone == k), c_, 255) for k, c_ in enumerate(LAVA)])); d = ImageDraw.Draw(im)
         for c_, e in ((LAVA[2], 1), (LAVA[3], .8), (LAVA[4], .6), (LAVA[5], .42)):
             d.ellipse((w/2-rx*.68*e, oy+2-rx*.16*e, w/2+rx*.68*e, oy+2+rx*.2*e), fill=ink(c_))

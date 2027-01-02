@@ -52,6 +52,21 @@ Light alone does not reach 90. Knight, brute, archer, boss and the clouds would 
 
 To measure again: `python pipeline/reference_review.py <folder with the game pictures> <out>` builds the two folders with the same pictures and the same question.
 
+### The spells, four rounds on 2 January 2027
+
+Ten sheets with a few frames of each spell, old against new, sides swapped for the second reviewer, two fresh reviewers each time. The reference sheet counts as 100.
+
+| Round | Old drawings | New drawings | Pictures from the game |
+|---|---|---|---|
+| 1 against the first drawings | 47, 52 | 73, 75 | 68, 70 |
+| 2 against 1 | 65, 67 | 74, 75 | 71, 72 |
+| 3 against 2 | 73, 74 | 77, 78 | 75, 75 |
+| 4 against 3 | 76, 78 | 79, 77 | 74, 76 |
+
+The second reviewer of round 4 found rounds 3 and 4 about equal. 90 is not reached, and more rounds of the same kind hardly raise the number. After round 4 the defects that both saw in the game were repaired and looked at in the game, but not scored again: see-through clouds, lightning that starts with a cut-off end, the straight top of the fire whirl, square crumbs around the mudslide.
+
+What both still name: curls of steam and cloud repeat, the figures stand inside tall spells, and lightning lies over the fire instead of growing out of it. The mudslide has no direction on purpose, because the same picture is used for every direction.
+
 The reviewer's three large steps, and how far they are after round 12:
 1. Rooms as stages, with a landmark, a quiet floor and a rich frame: 74% in round 12, before the landmarks.
 2. Fixed brightness bands, floor darkest, enemies in the middle, heroes brightest: 66%. The boss's armour and bell are brighter than the heroes.

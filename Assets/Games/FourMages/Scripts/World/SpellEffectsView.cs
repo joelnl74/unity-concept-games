@@ -508,8 +508,13 @@ namespace ConceptGames.FourMages
             {
                 float bend = i < steps ? Random.Range(-BoltBend, BoltBend) : 0f;
                 Vector2 end = Vector2.Lerp(from, to, (float)i / steps) + side * bend;
-                lines.Take().ShowLine(start, end, ChainWidth, storm, look.BurstSeconds);
-                cores.Take().ShowLine(start, end, CoreWidth, heart, look.BurstSeconds);
+                // A long bolt comes out of the dark as a thread, so that its top never looks cut off
+                bool isThread = i == 1 && steps > TwigEvery;
+                lines.Take().ShowLine(start, end, isThread ? CoreWidth : ChainWidth, storm, look.BurstSeconds);
+                if (!isThread)
+                {
+                    cores.Take().ShowLine(start, end, CoreWidth, heart, look.BurstSeconds);
+                }
                 if (i % TwigEvery == TwigEvery - 1 && i < steps)
                 {
                     Vector2 tip = end + (ahead + side * Mathf.Sign(bend)).normalized * TwigLength;
