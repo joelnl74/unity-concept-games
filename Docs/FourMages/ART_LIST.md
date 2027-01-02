@@ -37,7 +37,7 @@ One picture per room with floor, walls and everything beyond them, in one piece.
 | `Chapel` | 896 x 736 | 32 x 26 | (-16, 0) (16, 0) | (0, 13) | `Pillar1` at x -8, 0, 8 and y 4.5, -4.5, radius 1 |
 | `BossHall` | 928 x 704 | 34 x 24 | (-17, 0) (17, 0) | none | `Pillar1` at x -10, 10 and y 6, -6, radius 1.1; the boss starts at (0, 3) on a seal in the floor |
 
-Floors, gates and things must stay at these places: the rules of the fight use them. The floor is the quietest and darkest part, brightness 30 to 45 of 255.
+Floors, gates and things must stay at these places: the rules of the fight use them. The floor is the quietest and darkest part, brightness 30 to 45 of 255 in the drawing. The light in the game brings it to about 55.
 
 | Loose thing | Pixels | Foot, from below |
 |---|---|---|

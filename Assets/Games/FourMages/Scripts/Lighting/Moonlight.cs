@@ -9,7 +9,6 @@ namespace ConceptGames.FourMages
     {
         private LightingConfig config;
         private Light2D moon;
-        private float calmStrength;
         private float depth;
         private float wantedDepth;
         private float holdSeconds;
@@ -20,7 +19,7 @@ namespace ConceptGames.FourMages
         {
             config = lightingConfig;
             moon = GetComponent<Light2D>();
-            calmStrength = moon.intensity;
+            moon.color = config.MoonColour;
         }
 
         /// <summary>False, and nothing happens, when the last time was too short ago.</summary>
@@ -45,7 +44,7 @@ namespace ConceptGames.FourMages
             float perSecond = config.Darkness / (isFalling ? config.FallSeconds : config.RiseSeconds);
             depth = Mathf.MoveTowards(depth, isFalling ? wantedDepth : 0f, perSecond * deltaSeconds);
             float risen = Mathf.SmoothStep(0f, 1f, openingSeconds / config.OpeningSeconds);
-            moon.intensity = calmStrength * (1f - depth) * risen;
+            moon.intensity = config.MoonStrength * (1f - depth) * risen;
         }
     }
 }
