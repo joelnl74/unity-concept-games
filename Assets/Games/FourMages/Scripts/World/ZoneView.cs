@@ -9,21 +9,27 @@ namespace ConceptGames.FourMages
         private const float FadeSeconds = 0.5f;
         private const float FramesPerSecond = 6f;
         private const float CircleLight = 0.5f;
+        private const float StrengthPerSecond = 4f;
 
         [SerializeField] private SpriteRenderer picture;
         [SerializeField] private Light2D glow;
 
+        private float shownStrength;
+
         /// <param name="strength">1 is plain, less is fainter.</param>
-        public void Show(in SpellZone zone, LookConfig look, EffectsConfig effects, float strength)
+        /// <param name="lightShare">Less where its light would fall on the boss.</param>
+        public void Show(in SpellZone zone, LookConfig look, EffectsConfig effects, float strength, float lightShare)
         {
             picture.enabled = zone.IsActive;
             if (!zone.IsActive)
             {
                 glow.enabled = false;
+                shownStrength = 0f;
                 return;
             }
+            shownStrength = Mathf.MoveTowards(shownStrength, strength, StrengthPerSecond * Time.deltaTime);
             transform.localPosition = zone.Position;
-            float left = Mathf.Clamp01(zone.RemainingSeconds / FadeSeconds) * strength;
+            float left = Mathf.Clamp01(zone.RemainingSeconds / FadeSeconds) * shownStrength;
             if (zone.Kind >= ZoneKind.StoneRing)
             {
                 ShowCircle(zone, look, left);
@@ -37,7 +43,7 @@ namespace ConceptGames.FourMages
             glow.enabled = zoneEffects.LightStrength > 0f;
             glow.color = zoneEffects.LightColour;
             glow.pointLightOuterRadius = zone.Radius * 1.8f;
-            glow.intensity = zoneEffects.LightStrength * left * (0.85f + 0.15f * Mathf.Sin(Time.time * 5f));
+            glow.intensity = zoneEffects.LightStrength * lightShare * left * (0.85f + 0.15f * Mathf.Sin(Time.time * 5f));
         }
 
         /// <summary>A circle of runes: what a talent leaves on the floor.</summary>

@@ -18,6 +18,16 @@ namespace ConceptGames.FourMages
 
         public bool IsShown => strip != null;
 
+        /// <summary>A newer spell landed on this one: it makes room for it.</summary>
+        public void Weaken(Vector2 place, float radius, float share)
+        {
+            if (((Vector2)transform.localPosition - place).magnitude < radius + strip.Width * 0.5f)
+            {
+                colour.a = Mathf.Min(colour.a, strength * share);
+                picture.color = colour;
+            }
+        }
+
         public void Play(SpriteStrip shown, Vector2 place, Color tint, float seconds)
         {
             strip = shown;

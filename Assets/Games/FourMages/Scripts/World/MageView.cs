@@ -9,6 +9,7 @@ namespace ConceptGames.FourMages
         private const float BeaconFramesPerSecond = 6f;
         private const float PlateBorder = 0.25f;
         private const int ForwardOrders = 24;
+        private const float CrowdLineLight = 0.7f;
         private const float WeaponRuneScale = 0.67f;
 
         [SerializeField, Tooltip("Turns on its side when the mage falls.")]
@@ -36,6 +37,11 @@ namespace ConceptGames.FourMages
         private WarriorView warrior;
         [SerializeField, Tooltip("The line around the figure, above everything, while something covers it.")]
         private SpriteRenderer outline;
+
+        [SerializeField, Tooltip("Only the line.")]
+        private Material lineOnly;
+        [SerializeField, Tooltip("The whole figure in one colour, for your own mage behind the boss.")]
+        private Material filled;
 
         [SerializeField, Tooltip("The figure and everything it holds. Comes forward when a large effect lies over it.")]
         private SpriteRenderer[] upright;
@@ -67,10 +73,11 @@ namespace ConceptGames.FourMages
         }
 
         /// <param name="blend">How far between the last two steps of the fight, 0 to 1.</param>
-        /// <param name="isBehindBoss">Only its line shows.</param>
+        /// <param name="isInCrowd">Skeletons stand in front of it: it gets a light line.</param>
+        /// <param name="isBehindBoss">Only its shape shows.</param>
         /// <param name="showsRunes">Off while the box would lie over somebody else.</param>
         /// <param name="isInEffect">A large effect lies over it: then it stands in front of that.</param>
-        public void Show(Mage mage, float blend, bool isBehindBoss, bool isInEffect, bool showsRunes)
+        public void Show(Mage mage, float blend, bool isBehindBoss, bool isInEffect, bool showsRunes, bool isInCrowd)
         {
             BringForward(isInEffect && !isBehindBoss);
             transform.localPosition = Vector2.Lerp(mage.PreviousPosition, mage.Position, blend);
@@ -80,7 +87,9 @@ namespace ConceptGames.FourMages
             Vector2 toAim = mage.AimPoint - mage.Position;
             bool isWalking = mage.Position != mage.PreviousPosition;
             body.sprite = mage.Warrior != null ? warrior.Show(mage, isWalking) : PickPose(mage, toAim, isWalking);
-            outline.enabled = isBehindBoss && !mage.IsDown;
+            outline.enabled = (isBehindBoss || isInCrowd) && !mage.IsDown;
+            outline.sharedMaterial = isBehindBoss && isOwn ? filled : lineOnly;
+            outline.color = isBehindBoss ? ring.color : Color.Lerp(ring.color, Color.white, CrowdLineLight);
             outline.sprite = body.sprite;
             wandLight.localPosition = WandTip.PlaceOf(mage);
             wandLight.gameObject.SetActive(!mage.IsDown && (mage.Warrior == null || mage.Warrior.IsCharged));

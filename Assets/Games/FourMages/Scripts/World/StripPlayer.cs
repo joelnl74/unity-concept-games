@@ -25,6 +25,18 @@ namespace ConceptGames.FourMages
             next = (next + 1) % views.Length;
         }
 
+        /// <summary>Everything that already plays here becomes fainter.</summary>
+        public void Weaken(Vector2 place, float radius, float share)
+        {
+            foreach (ImpactView view in views)
+            {
+                if (view.IsShown)
+                {
+                    view.Weaken(place, radius, share);
+                }
+            }
+        }
+
         public void Tick(float deltaSeconds)
         {
             foreach (ImpactView view in views)

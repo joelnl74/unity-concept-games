@@ -22,6 +22,14 @@ namespace ConceptGames.FourMages
         /// <summary>Dust and sparks stay longer than the picture.</summary>
         private const float DustSeconds = 0.8f;
         private const float UnderWarning = 0.5f;
+
+        /// <summary>What an older spell keeps when a newer one lands on it.</summary>
+        private const float UnderNewer = 0.4f;
+
+        /// <summary>Smaller hits leave the others alone, metres.</summary>
+        private const float SmallestReaction = 2f;
+        private const float CopyStrength = 0.5f;
+        private const int GroundCount = 24;
         private const float ComboWidth = 0.125f;
         private const float TrailPiece = 0.3f;
         private const float TrailStart = 0.8f;
@@ -37,6 +45,8 @@ namespace ConceptGames.FourMages
 
         [SerializeField] private FlightView flightPrefab;
         [SerializeField] private ImpactView impactPrefab;
+        [SerializeField, Tooltip("Mist, whirlpools and every spell of a whole party. They lie on the floor, under everybody.")]
+        private ImpactView groundPrefab;
         [SerializeField, Tooltip("A skeleton that falls apart. Lies under everybody's feet.")]
         private ImpactView fallPrefab;
         [SerializeField] private FadingShape linePrefab;
@@ -65,6 +75,7 @@ namespace ConceptGames.FourMages
         private FlightView[] flights;
         private ZoneView[] zones;
         private StripPlayer impacts;
+        private StripPlayer grounds;
         private StripPlayer falls;
         private StripPlayer seals;
         private FadingRing[] rings;
@@ -85,6 +96,7 @@ namespace ConceptGames.FourMages
                 ring.gameObject.SetActive(false);
             }
             impacts = new StripPlayer(impactPrefab, transform, ImpactCount);
+            grounds = new StripPlayer(groundPrefab, transform, GroundCount);
             falls = new StripPlayer(fallPrefab, transform, FallCount);
             seals = new StripPlayer(sealPrefab, transform, SealCount);
             lines = new ShapePool(linePrefab, transform, LineCount);
@@ -115,9 +127,10 @@ namespace ConceptGames.FourMages
             }
             for (int i = 0; i < zones.Length; i++)
             {
-                zones[i].Show(battle.Zones[i], look, effects, IsWarnedOf(battle.Zones[i]) ? UnderWarning : 1f);
+                zones[i].Show(battle.Zones[i], look, effects, StrengthOf(battle.Zones[i]), LightShareOf(battle.Zones[i]));
             }
             impacts.Tick(deltaSeconds);
+            grounds.Tick(deltaSeconds);
             falls.Tick(deltaSeconds);
             lines.Tick(deltaSeconds);
             cores.Tick(deltaSeconds);
@@ -170,12 +183,19 @@ namespace ConceptGames.FourMages
             float strength = Mathf.Max(StrengthOf(burst.Slot), SmallestFriendStrength);
             strength *= CoversBoss(battle, burst) ? look.OverBossStrength : 1f;
             SpriteStrip picture = look.ImpactOf(burst.Spell, burst.Radius);
-            Remember(burst.To, burst.Radius);
-            Color tint = TintOf(burst.Spell);
-            impacts.Play(picture, burst.To, Faded(tint, strength), look.ImpactSeconds);
-            if (burst.Radius > HugeRadius)
+            if (burst.Radius >= SmallestReaction)
             {
-                PlayAround(burst, look.ImpactOf(burst.Spell, burst.Radius * 0.5f), Faded(tint, strength));
+                impacts.Weaken(burst.To, burst.Radius, UnderNewer);
+                grounds.Weaken(burst.To, burst.Radius, UnderNewer);
+            }
+            Remember(burst.To, burst.Radius);
+            StripPlayer player = burst.Radius > HugeRadius || IsGround(burst.Spell) ? grounds : impacts;
+            Color tint = TintOf(burst.Spell);
+            float seconds = burst.Radius > HugeRadius ? look.HugeImpactSeconds : look.ImpactSeconds;
+            player.Play(picture, burst.To, Faded(tint, strength), seconds);
+            if (burst.Radius > HugeRadius && picture.Width < burst.Radius)
+            {
+                PlayAround(player, burst, look.ImpactOf(burst.Spell, burst.Radius * 0.5f), Faded(tint, strength * CopyStrength));
             }
         }
 
@@ -192,6 +212,35 @@ namespace ConceptGames.FourMages
         private static bool IsStone(SpellKind spell)
         {
             return spell == SpellKind.Meteor || spell == SpellKind.EarthSmall || spell == SpellKind.EarthBig || spell == SpellKind.Earthquake;
+        }
+
+        private static bool IsGround(SpellKind spell) => spell == SpellKind.Steam || spell == SpellKind.Maelstrom;
+
+        private float StrengthOf(in SpellZone zone)
+        {
+            float strength = IsWarnedOf(zone) ? UnderWarning : 1f;
+            return IsUnderBurst(zone) ? Mathf.Min(strength, UnderNewer) : strength;
+        }
+
+        private bool IsUnderBurst(in SpellZone zone)
+        {
+            foreach (Cover cover in covers)
+            {
+                if (cover.Until - DustSeconds > Time.time && cover.Radius >= SmallestReaction &&
+                    (cover.Place - zone.Position).magnitude < cover.Radius + zone.Radius)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>The iron of the boss turns pink in the light of magma.</summary>
+        private float LightShareOf(in SpellZone zone)
+        {
+            int boss = battle.Crowd.FindBoss();
+            bool isNear = boss >= 0 && Vector2.Distance(zone.Position, battle.Crowd.Enemies[boss].Position) < zone.Radius * 2f;
+            return isNear ? look.OverBossStrength : 1f;
         }
 
         /// <summary>A red area lies over it. The spell of a friend must not hide that.</summary>
@@ -280,12 +329,12 @@ namespace ConceptGames.FourMages
         }
 
         /// <summary>No picture is as large as the spell of a whole party, so smaller ones fill it up.</summary>
-        private void PlayAround(in BattleEvent burst, SpriteStrip picture, Color tint)
+        private void PlayAround(StripPlayer player, in BattleEvent burst, SpriteStrip picture, Color tint)
         {
             for (int i = 0; i < PartsOfHuge; i++)
             {
                 Vector2 away = Quaternion.Euler(0f, 0f, 360f * i / PartsOfHuge) * Vector2.right;
-                impacts.Play(picture, burst.To + away * (burst.Radius * 0.6f), tint, look.ImpactSeconds);
+                player.Play(picture, burst.To + away * (burst.Radius * 0.6f), tint, look.HugeImpactSeconds);
             }
         }
 

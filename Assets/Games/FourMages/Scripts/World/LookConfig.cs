@@ -83,6 +83,8 @@ namespace ConceptGames.FourMages
         private float burstSeconds = 0.3f;
         [SerializeField, Min(0.05f), Tooltip("How long a spell that lands is animated, seconds.")]
         private float impactSeconds = 0.42f;
+        [SerializeField, Min(0.05f), Tooltip("The same for a spell of the whole party, which has a much larger picture, seconds.")]
+        private float hugeImpactSeconds = 0.8f;
         [SerializeField, Min(0.05f), Tooltip("How long a skeleton takes to fall apart, seconds.")]
         private float fallSeconds = 0.6f;
         [SerializeField, Min(0.05f), Tooltip("How long the lines of a party combo stay on screen, seconds.")]
@@ -101,6 +103,7 @@ namespace ConceptGames.FourMages
         public float DummyMarkHeight => dummyMarkHeight;
         public float MarkTint => markTint;
         public float MarkSpacing => markSpacing;
+        public float HugeImpactSeconds => hugeImpactSeconds;
         public float ImpactSeconds => impactSeconds;
         public float FallSeconds => fallSeconds;
         public Sprite DummySprite => dummySprite;

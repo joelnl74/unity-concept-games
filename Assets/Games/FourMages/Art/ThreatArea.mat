@@ -35,6 +35,7 @@ Material:
     - _Bit: 64
     m_Floats:
     - PixelSnap: 0
+    - _Darken: 0.45
     - _EnableExternalAlpha: 0
     - _ZWrite: 0
     m_Colors:

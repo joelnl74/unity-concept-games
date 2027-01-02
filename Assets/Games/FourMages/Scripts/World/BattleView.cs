@@ -19,6 +19,8 @@ namespace ConceptGames.FourMages
         [SerializeField] private LevelView level;
         [SerializeField] private TeamUpView teamUp;
 
+        private const int SmallestCrowd = 2;
+        private static readonly Vector2 CrowdReach = new Vector2(0.9f, 1.4f);
         private const float BoxHeight = 2.3f;
         private static readonly Vector2 BoxReach = new Vector2(1f, 1.3f);
 
@@ -76,7 +78,8 @@ namespace ConceptGames.FourMages
             lighting.Show(deltaSeconds);
             for (int i = 0; i < mages.Length; i++)
             {
-                mages[i].Show(battle.Mages[i], blend, IsBehindBoss(battle.Mages[i].Position), spells.Covers(battle.Mages[i].Position), i == ownSlot || !IsBoxOverSomebody(i));
+                mages[i].Show(battle.Mages[i], blend, IsBehindBoss(battle.Mages[i].Position), spells.Covers(battle.Mages[i].Position), i == ownSlot || !IsBoxOverSomebody(i),
+                    i == ownSlot && IsInCrowd(battle.Mages[i].Position));
                 lighting.AddFigure(mages[i].Body);
             }
             PickMarks(aim.Show());
@@ -105,6 +108,18 @@ namespace ConceptGames.FourMages
             lighting.EndFigures();
             spells.Show(blend, deltaSeconds);
             effects.Show(deltaSeconds);
+        }
+
+        /// <summary>At least two skeletons stand in front of this place.</summary>
+        private bool IsInCrowd(Vector2 place)
+        {
+            int count = 0;
+            foreach (Enemy enemy in battle.Crowd.Enemies)
+            {
+                Vector2 away = enemy.Position - place;
+                count += enemy.IsAlive && away.y < 0f && away.y > -CrowdReach.y && Mathf.Abs(away.x) < CrowdReach.x ? 1 : 0;
+            }
+            return count >= SmallestCrowd;
         }
 
         /// <summary>The typed elements of this friend would hide another one who stands behind.</summary>
