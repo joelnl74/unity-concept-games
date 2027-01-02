@@ -533,6 +533,7 @@ namespace ConceptGames.FourMages
             if (Floor.Boons.IsOpen)
             {
                 // Nobody attacks and nobody leaves before everybody has chosen
+                Floor.NoticeFight(Mages);
                 return;
             }
             if (Phase == BattlePhase.Exploring && Floor.TryOpenChest(Mages))

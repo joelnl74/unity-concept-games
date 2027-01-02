@@ -14,6 +14,9 @@ namespace ConceptGames.FourMages
         private float seconds;
         private bool owesBoon;
 
+        /// <summary>The fight somebody ran into while others still chose an upgrade, or -1.</summary>
+        private int noticed = -1;
+
         /// <param name="boons">The upgrades of the whole run. Null: this floor has its own.</param>
         public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random, PartyBoons boons = null)
         {
@@ -95,9 +98,31 @@ namespace ConceptGames.FourMages
             return false;
         }
 
+        /// <summary>
+        /// No fight begins while somebody chooses an upgrade. Who runs through one meanwhile gets it right after: otherwise
+        /// the party could stand before a closed stair with its guards never met. Of several only the furthest counts.
+        /// </summary>
+        public void NoticeFight(Mage[] mages)
+        {
+            for (int i = noticed + 1; i < hasBegun.Length; i++)
+            {
+                if (!hasBegun[i] && IsPlayerIn(mages, settings.Encounters[i].zone))
+                {
+                    noticed = i;
+                }
+            }
+        }
+
         /// <summary>True when a player walked into a fight that had not begun.</summary>
         public bool TryBegin(Mage[] mages)
         {
+            if (noticed >= 0)
+            {
+                int early = noticed;
+                noticed = -1;
+                Begin(early);
+                return true;
+            }
             for (int i = 0; i < hasBegun.Length; i++)
             {
                 if (!hasBegun[i] && IsPlayerIn(mages, settings.Encounters[i].zone))

@@ -134,6 +134,25 @@ namespace ConceptGames.FourMages.Tests
         }
 
         [Test]
+        public void Choose_OneRunsThroughTheNextFightMeanwhile_ItBeginsAfterwards()
+        {
+            Battle battle = CreateBattle(0, 1);
+            Rect zone = FloorTests.MakeFloor().Encounters[0].zone;
+            Vector2 start = battle.Mages[0].Position;
+            Choose(battle, 0, Element.Fire);
+
+            battle.Mages[0].Place(zone.center);
+            TestFight.Wait(battle, 0.1f);
+            Assert.AreEqual(0, battle.Floor.Begun, "Not while a friend reads");
+            battle.Mages[0].Place(start);
+            TestFight.Wait(battle, 0.1f);
+
+            Choose(battle, 1, Element.Fire);
+            TestFight.Wait(battle, 0.1f);
+            Assert.AreEqual(1, battle.Floor.Begun, "Else the party stands before a closed stair");
+        }
+
+        [Test]
         public void Choose_Alone_HasAllTheTimeInTheWorld()
         {
             Battle battle = CreateBattle(0);
