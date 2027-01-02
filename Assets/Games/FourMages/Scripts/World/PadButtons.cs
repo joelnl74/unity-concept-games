@@ -8,6 +8,9 @@ namespace ConceptGames.FourMages
     /// <summary>What is printed on the buttons of the controller that somebody holds.</summary>
     public static class PadButtons
     {
+        /// <summary>The place in NamesOf of the button that goes back in a menu.</summary>
+        public const int Back = 1;
+
         /// <summary>Steam sets this on a Steam Deck, for Windows games as well.</summary>
         private const string DeckVariable = "SteamDeck";
 

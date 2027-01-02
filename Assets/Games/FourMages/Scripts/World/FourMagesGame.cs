@@ -42,6 +42,7 @@ namespace ConceptGames.FourMages
         private HeldSwitch keysFade;
         private HeldSwitch partyFade;
         private float rewardTime;
+        private PauseMenu pauseMenu;
 
         public Battle Battle => runner.Battle;
         public string Title => "Four Mages";
@@ -146,6 +147,12 @@ namespace ConceptGames.FourMages
         private void OnDestroy()
         {
             ConceptRuntime.KeepsRunningInMenu = false;
+            // The other games have the same menu. When the whole game closes it may be gone already
+            if (pauseMenu != null)
+            {
+                pauseMenu.NameResumeButton(null);
+            }
+            PadMenu.Release();
             ConceptRuntime.Unregister(this);
         }
 
@@ -274,7 +281,10 @@ namespace ConceptGames.FourMages
         private void OnDeviceChanged()
         {
             Gamepad pad = PadButtons.ShownFor(input.Pad, Gamepad.current, PadButtons.IsSteamDeck);
-            hud.ShowButtons(pad == null ? null : PadButtons.NamesOf(pad));
+            string[] names = pad == null ? null : PadButtons.NamesOf(pad);
+            hud.ShowButtons(names);
+            pauseMenu = ConceptServices.Pause;
+            pauseMenu.NameResumeButton(names?[PadButtons.Back]);
         }
 
         private void OnNamesChanged() => hud.ShowNames(online.Names);
