@@ -63,7 +63,7 @@ It is the first level, so it is meant to be won by somebody who joins in: in 30 
 | Q, E, R, F | A, B, X, Y, or the D-pad: down, right, left, up | Fire, Water, Storm, Earth |
 | Left click | Right trigger | Cast where you aim |
 | Right click | Right bumper | Cast around you |
-| Space | Left trigger, or press the left stick | Dodge. A mage blinks, a warrior rolls |
+| Space | Left trigger, or press the left stick | Dodge. For a mage it is a blink |
 | Middle click | Left bumper, or press the right stick | Point out an enemy, so the others aim at it |
 | Enter | Start | Start the swarm, or play again |
 | Esc | View, or Start during a fight | Menu. B goes back |
