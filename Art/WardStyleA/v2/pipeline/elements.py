@@ -157,19 +157,19 @@ def geyser():
 def cloudburst():
     """a low storm bank in flat tones that rolls outward, lightning inside it, one strike from above"""
     w, h, oy, rx = 128, 112, 78, 57; n, m = field(171), field(172); F = Frame(w, h, oy); u, v = (F.x-w/2+.5)/rx, (F.y-oy+.5)/(rx*FLAT); r = np.hypot(u, v); o = []
-    q = random.Random(8); puffs = [(.74*c*math.cos(a), .74*c*math.sin(a), q.uniform(.2, .34)) for c, a, k, b in spots(q, 11, .8)+spots(q, 5, .1)]
+    q = random.Random(8); puffs = [(.74*c*math.cos(a), .74*c*math.sin(a), q.uniform(.2, .44)) for c, a, k, b in spots(q, 8, .8)+spots(q, 3, .1)]
     for f in range(8):
         t = f/7; g = (.5, .8, .95, 1, 1.03, 1.05, 1.07, 1.08)[f]; im = np.zeros((h, w, 4)); z = np.full((h, w), -1.)
         for i, (px, py, pr) in enumerate(puffs):  # each puff is lit from above, its foot is flat and dark
-            pr = .92*pr*(.7, 1.1, 1.15, 1.08, .98, .84, .64, .4)[f]; du, dv = u-px*g, (v-py*g+pr*.5)/(1.35 if f < 6 else .9); dv = np.where(dv > 0, dv*1.9, dv); e = np.hypot(du, dv)/pr+.45*(n(u*6+20+i, v*6+20-f*.12)-.5); z = np.where(e < 1, np.maximum(z, .55-dv/pr*.38-e*.2+.1*m(u*4+20, v*5+20)), z)
+            pr = .92*pr*(.7, 1.1, 1.15, 1.08, .98, .84, .64, .4)[f]; du, dv = u-px*g, (v-py*g+pr*.5)/(1.35 if f < 6 else .9); dv = np.where(dv > 0, dv*1.9, dv); e = np.hypot(du, dv)/pr+.7*(n(u*5+20+i, v*6+20-f*.12)-.5); z = np.where(e < 1, np.maximum(z, .55-dv/pr*.38-e*.2+.1*m(u*4+20, v*5+20)), z)
         z[(n(u*8+50, v*10+50) < (t-.5)*1.2)] = -1; z[r > 1.02] = -1; s = r*0
-        for lim, c, al in ((-.5, '1a1136', 200), (.3, '2b1c56', 220), (.5, '432f80', 235), (.66, '6246ac', 245), (.9, '8466cc', 250)): im[(z > lim) & (s < 1) & (r < 1)] = (*rgb(c), al)
+        for lim, c, al in ((-.5, '13112a', 215), (.34, '241f42', 232), (.54, '3a3563', 242), (.72, '59528c', 248), (.92, '8982b4', 252)): im[(z > lim) & (s < 1) & (r < 1)] = (*rgb(c), al)
         o.append(Image.fromarray(im.astype('uint8'), 'RGBA'))
     o = lightning(w, h, oy, rx*.94, 41, 5, over=o)
     for f in range(5):  # the cloud above, in front of the root of the bolt
         im = np.zeros((h, w, 4)); z = np.full((h, w), -1.); k = (.85, 1, .9, .7, .4)[f]
         for i, (px, py, pr) in enumerate(((-15, 1, 11), (15, 2, 10), (-6, -3, 14), (7, -1, 13), (-26, 5, 7), (25, 5, 7))): du, dv = (F.x-w/2-px*(1+.06*f))/pr, (F.y-17-py)/pr; dv = np.where(dv > 0, dv*1.7, dv); e = np.hypot(du, dv)/k+.5*(n(F.x/7+20+i, F.y/7+20)-.5); z = np.where(e < 1, np.maximum(z, .5-dv*.45-e*.15), z)
-        for lim, c in ((-.9, '1a1136'), (.34, '2b1c56'), (.5, '432f80'), (.68, '6246ac'), (.9, '8466cc')): im[z > lim] = (*rgb(c), 245)
+        for lim, c in ((-.9, '13112a'), (.34, '241f42'), (.5, '3a3563'), (.68, '59528c'), (.9, '8982b4')): im[z > lim] = (*rgb(c), 245)
         o[f].alpha_composite(Image.fromarray(im.astype('uint8'), 'RGBA'))
     return o
 def pond(n, seed):

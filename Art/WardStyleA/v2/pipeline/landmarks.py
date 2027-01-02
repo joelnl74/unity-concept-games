@@ -263,7 +263,7 @@ def tools():
     for x in (9, 23): d.point(((x, 9), (x+1, 9)), fill=I[6])
     return im
 # --- laid into the floor: worn metal and stone, darker than every warning
-INLAY = ((84, 66, 62), (108, 84, 68), (128, 102, 78)); CUT = (26, 21, 38)
+INLAY = ((56, 46, 52), (70, 56, 57), (88, 71, 64)); CUT = (26, 21, 38)
 def inlay(ground, cx, cy, half, fn, seed, wear=.13):
     """fn(x, y) gives None, 0 to 2 for metal, or a colour for stone. Every metal line gets a dark cut below it"""
     q = R_(seed); gap = {(i, j) for i in range(-60, 60) for j in range(-60, 60) if q.random() < wear}; g = ground.load(); hit = {}

@@ -474,7 +474,7 @@ for k, x, y in sorted(L['props'], key=lambda p: p[2]):
         at = throw(cx, floor0+5, 12, 20, 66, SLANT, .42, True)
         if at: glow(*at, 50, (104, 134, 232), 50)  # also lights whoever stands in it
     if k == 'stair_light':  # the way out: daylight falls down the stairs straight into the hall
-        at = throw(cx, floor0+2, 15, 24, 74, 0, .4, False, (136, 160, 232))
+        at = throw(cx, floor0+2, 15, 24, 74, SLANT, .4, False, (136, 160, 232))
         if at: glow(*at, 64, (122, 150, 236), 54)
     if k == 'seal_shut': glow(cx, by-h//2+6, 30, (70, 170, 190), 40)  # only the stone in the seal glows
     fire = dict(brazier=(50, .3), candelabra=(34, .26), waypost=(32, .24), bell_frame=(30, .2), sconce=(36, .26), candles=(24, .24)).get(k)

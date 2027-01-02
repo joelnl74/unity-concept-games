@@ -13,8 +13,24 @@ The goal is about 90 of 100 from an independent reviewer, for the way from the s
 | 10 | 78.9 to 77.0 | 79 |
 | 11 | 75.5 to 73.0 | 76 (stricter reviewer) |
 | 12 | 78.3 to 76.6 | 79.4 (first room 84, boss fights 75 to 83) |
+| 13b (playtest 9) | **77.8 to 72.0**, newer one better in 8 of 8 | 77 (light and effects 75, rooms 82) |
 
 Differences under about 3 points are noise. The named defects are worth more than the points.
+
+In round 13b every patch of light that made no sense was in the older version. The reviewer's list for the next version:
+
+| No. | What | Who |
+|---|---|---|
+| 1 | Enemies sink into the floor (corridor: skeletons 15, floor 20 of 255). Fixed bands: floor 20 to 30, enemies 60 to 90 everywhere, heroes above that | game |
+| 2 | Spells pile up on the hero. A new reaction quickly fades older ground effects to about 30 % | game |
+| 3 | The key bar has no backing, braziers and skeletons show between the keys | game |
+| 4 | The name of a reaction covers the fight above the key bar. Move it under the top edge | game |
+| 5 | The party panel hides part of the fight at the left edge. Fade it while something important is behind it | game |
+| 6 | The boss swings between burnt out and dull. Limit the light on him in both directions | game |
+| 7 | Small rooms at the lower edge: almost half the picture is empty darkness. Keep the camera inside the floor | game |
+| 8 | Floor pictures (sun, book, bell, anchor) too bright | drawing, done after the review |
+| 9 | Storm cloud looks like violet cloth | drawing, done after the review |
+| 10 | Light from the stairs fell straight while all other light slants | drawing, done after the review |
 
 The reviewer's three large steps, and how far they are after round 12:
 1. Rooms as stages, with a landmark, a quiet floor and a rich frame: 74% in round 12, before the landmarks.
