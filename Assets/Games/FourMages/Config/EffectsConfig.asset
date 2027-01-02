@@ -15,14 +15,14 @@ MonoBehaviour:
   elements:
   - landing:
     - kind: 0
-      count: 8
+      count: 2
       speed: 7
     - kind: 5
-      count: 2
+      count: 1
       speed: 1.6
     casting:
       kind: 0
-      count: 6
+      count: 2
       speed: 3
     trail:
       kind: 0
@@ -75,7 +75,7 @@ MonoBehaviour:
       count: 7
       speed: 5.5
     - kind: 5
-      count: 3
+      count: 1
       speed: 2.2
     casting:
       kind: 3

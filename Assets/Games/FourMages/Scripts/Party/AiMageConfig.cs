@@ -75,6 +75,10 @@ namespace ConceptGames.FourMages
         private float decideSeconds = 0.12f;
         [SerializeField, Min(0f), Tooltip("How much they mind enemies close by, compared with the other weights.")]
         private float dangerWeight = 3f;
+        [SerializeField, Min(0f), Tooltip("How much they mind standing behind the boss, where nobody sees them.")]
+        private float behindBossWeight = 5f;
+        [SerializeField, Tooltip("How far the boss hides the floor: to each side, and up from its feet, metres.")]
+        private Vector2 behindBossRoom = new Vector2(2.6f, 5.5f);
         [SerializeField, Min(0f), Tooltip("They step this far out of a red area, metres.")]
         private float threatRoom = 0.7f;
         [SerializeField, Min(0f), Tooltip("How much they mind standing in a red area.")]
@@ -153,6 +157,8 @@ namespace ConceptGames.FourMages
                 LookAheadMetres = lookAheadMetres,
                 DecideSeconds = decideSeconds,
                 DangerWeight = dangerWeight,
+                BehindBossWeight = behindBossWeight,
+                BehindBossRoom = behindBossRoom,
                 ThreatRoom = threatRoom,
                 ThreatWeight = threatWeight,
                 ThreatNoticeSeconds = threatNoticeSeconds,

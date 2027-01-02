@@ -14,6 +14,8 @@ namespace ConceptGames.FourMages
         public BossSettings BossAttacks;
         /// <summary>How much room skeletons leave between each other. 1 is none.</summary>
         public float Spacing;
+        /// <summary>Free floor between a hero and the skeletons around it, metres. They stand around it, not inside.</summary>
+        public float RoomAroundHero;
         public float DummyHealth;
         public float SpeedSpread;
         public float Reach;

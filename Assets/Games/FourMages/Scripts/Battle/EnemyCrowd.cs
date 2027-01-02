@@ -450,7 +450,7 @@ namespace ConceptGames.FourMages
 
         private void StayOutOf(ref Enemy enemy, Mage mage)
         {
-            float apart = enemy.Radius + settings.Skeleton.radius;
+            float apart = enemy.Radius + settings.Skeleton.radius + (enemy.Kind == EnemyKind.Boss ? 0f : settings.RoomAroundHero);
             Vector2 away = enemy.Position - mage.Position;
             if (mage.IsDown || enemy.IsDummy || away.sqrMagnitude >= apart * apart)
             {

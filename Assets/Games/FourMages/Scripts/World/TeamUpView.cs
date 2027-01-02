@@ -15,6 +15,8 @@ namespace ConceptGames.FourMages
         private CircleLine clock;
         [SerializeField, Tooltip("One per slot: what this one put in.")]
         private SpriteRenderer[] parts;
+        [SerializeField, Range(0f, 1f), Tooltip("How clearly the circle of the time shows.")]
+        private float clockStrength = 0.7f;
         [SerializeField, Range(0f, 1f), Tooltip("Where the elements lie, as a share of the circle.")]
         private float partDistance = 0.55f;
 
@@ -39,7 +41,7 @@ namespace ConceptGames.FourMages
             gameObject.SetActive(true);
             transform.localPosition = teamUp.Place;
             ring.color = look.OfPlayer(teamUp.CallerSlot);
-            clock.Show(Vector2.zero, teamUp.Radius * teamUp.RemainingShare, Color.white);
+            clock.Show(Vector2.zero, teamUp.Radius * teamUp.RemainingShare, new Color(1f, 1f, 1f, clockStrength));
             bool isComplete = true;
             for (int i = 0; i < parts.Length; i++)
             {

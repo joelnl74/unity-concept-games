@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace ConceptGames.FourMages
 {
     /// <summary>The numbers of an AI mage, as its brain uses them.</summary>
@@ -26,6 +28,9 @@ namespace ConceptGames.FourMages
         public float LookAheadMetres;
         public float DecideSeconds;
         public float DangerWeight;
+        public float BehindBossWeight;
+        /// <summary>To each side, and up from its feet, metres.</summary>
+        public Vector2 BehindBossRoom;
         public float ThreatRoom;
         public float ThreatWeight;
         public float ThreatNoticeSeconds;

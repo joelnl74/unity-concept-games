@@ -15,6 +15,7 @@ MonoBehaviour:
   skeletonHealth: 60
   dummyHealth: 200
   spacing: 1.5
+  roomAroundHero: 0.4
   radius: 0.38
   speed: 4.4
   speedSpread: 0.25

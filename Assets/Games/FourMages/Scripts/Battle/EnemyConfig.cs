@@ -12,6 +12,8 @@ namespace ConceptGames.FourMages
         private float dummyHealth = 200f;
         [SerializeField, Range(1f, 2f), Tooltip("How much room skeletons leave between each other. 1 is none.")]
         private float spacing = 1.5f;
+        [SerializeField, Min(0f), Tooltip("Free floor between a hero and the skeletons around it, metres. Keep it below the reach of an attack.")]
+        private float roomAroundHero = 0.4f;
         [SerializeField, Min(0.1f), Tooltip("Body size, metres from the middle.")]
         private float radius = 0.38f;
         [SerializeField, Min(0f), Tooltip("Walking speed, metres per second.")]
@@ -104,6 +106,7 @@ namespace ConceptGames.FourMages
                 BossAttacks = bossAttacks,
                 DummyHealth = dummyHealth,
                 Spacing = spacing,
+                RoomAroundHero = Mathf.Min(roomAroundHero, reach),
                 SpeedSpread = speedSpread,
                 Reach = reach,
                 AttackWaitSeconds = attackWaitSeconds,

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace ConceptGames.FourMages
 {
@@ -18,6 +19,11 @@ namespace ConceptGames.FourMages
         private FlashView[] mageFlashes;
         [SerializeField, Tooltip("One per mage: the light from above at the same moment.")]
         private FadingShape[] pillars;
+
+        [SerializeField, Tooltip("Goes along with the boss, so that its armour never sinks into the floor.")]
+        private Light2D bossLight;
+        [SerializeField, Tooltip("From the feet of the boss to that light, metres.")]
+        private Vector2 bossLightOffset = new Vector2(-1.5f, 4f);
 
         private Battle battle;
         private LookConfig look;
@@ -77,6 +83,7 @@ namespace ConceptGames.FourMages
         public void Show(float deltaSeconds)
         {
             ShowOpening(deltaSeconds);
+            ShowBossLight();
             moon.Tick(deltaSeconds);
             TickAll(washes, deltaSeconds);
             TickAll(mageFlashes, deltaSeconds);
@@ -110,6 +117,16 @@ namespace ConceptGames.FourMages
             }
             washes[nextWash].Play(config.Wash, look.OfElement(elements[0]), burst.To, 1f, share);
             nextWash = (nextWash + 1) % washes.Length;
+        }
+
+        private void ShowBossLight()
+        {
+            int index = battle.Crowd.FindBoss();
+            bossLight.enabled = index >= 0;
+            if (index >= 0)
+            {
+                bossLight.transform.position = battle.Crowd.Enemies[index].Position + bossLightOffset;
+            }
         }
 
         private void ShowOpening(float deltaSeconds)

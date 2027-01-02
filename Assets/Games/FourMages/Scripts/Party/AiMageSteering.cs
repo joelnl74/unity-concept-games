@@ -96,7 +96,7 @@ namespace ConceptGames.FourMages
         private float CostOf(Battle battle, Mage leader, Vector2 place)
         {
             float cost = settings.DangerWeight * DangerAt(battle, place) + settings.WallWeight * WallAt(battle.Arena, place) +
-                settings.ThreatWeight * ThreatAt(battle, place);
+                settings.ThreatWeight * ThreatAt(battle, place) + settings.BehindBossWeight * BehindBossAt(battle, place);
             foreach (Mage other in battle.Mages)
             {
                 if (other == self || other.IsDown)
@@ -134,6 +134,19 @@ namespace ConceptGames.FourMages
                 }
             }
             return danger;
+        }
+
+        /// <summary>1 in the middle behind the boss, 0 where its picture no longer covers the floor.</summary>
+        private float BehindBossAt(Battle battle, Vector2 place)
+        {
+            int index = battle.Crowd.FindBoss();
+            if (index < 0)
+            {
+                return 0f;
+            }
+            Vector2 fromFeet = place - battle.Crowd.Enemies[index].Position;
+            bool isHidden = fromFeet.y > 0f && fromFeet.y < settings.BehindBossRoom.y;
+            return isHidden ? Mathf.Clamp01(1f - Mathf.Abs(fromFeet.x) / settings.BehindBossRoom.x) : 0f;
         }
 
         /// <summary>0 outside every red area, more the longer the way out of it is.</summary>

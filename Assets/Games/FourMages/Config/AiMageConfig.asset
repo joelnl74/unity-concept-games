@@ -25,6 +25,7 @@ MonoBehaviour:
   focusWeight: 5
   bigSpellCrowd: 6
   hugeSpellCrowd: 14
+  bossWorth: 7
   castRange: 10
   freshMarkSeconds: 2
   sameTargetMetres: 2.5
@@ -40,7 +41,20 @@ MonoBehaviour:
   lookAheadMetres: 1.6
   decideSeconds: 0.12
   dangerWeight: 3
+  behindBossWeight: 5
+  behindBossRoom: {x: 2.6, y: 5.5}
+  threatRoom: 0.7
+  threatWeight: 9
+  threatNoticeSeconds: 0.3
   wallWeight: 4
   roomWeight: 3
   aimLineWeight: 1.5
   placeWeight: 0.12
+  helpWaitSeconds: 6
+  helpDistance: 9
+  helpEnemyDistance: 3
+  helpBehind: 1.5
+  helpRunes: 2
+  warriorReach: 7
+  warriorGap: 0.9
+  warriorStrike: 1.9
