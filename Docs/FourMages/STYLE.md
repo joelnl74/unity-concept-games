@@ -81,7 +81,7 @@ Since 2 January 2027. The owner wants reviewers to measure the 2.5D depth of the
 | Enemies and boss | 25 | Each one can be counted, none melts into the room |
 | The room keeps out of it | 15 | Calm floor, nothing in front hides anybody, no decoration looks like a spell or a way out |
 
-How to use it: two fresh reviewers who are told neither who made a picture nor which is newer, each with the concept picture beside it. For a comparison the sides are swapped for the second one. A gap under 5 points means nothing. A change for more depth stays only when depth wins with both and readability does not get worse. The same moments come from `tools/rooms/depth/DepthLook.cs`.
+How to use it: when a floor or room is finished, one fresh reviewer who is told neither who made a picture nor which is newer, with the concept picture beside it. Mix the sides between the pairs. A gap under 5 points means nothing. A change for more depth stays only when depth wins and readability does not get worse. When reviewers run, and when to stop, is in [THREADS](Work/THREADS.md), "When reviewers run"; until 2 January there were two reviewers for every step. The same moments come from `tools/rooms/depth/DepthLook.cs`.
 
 First measurements, 2 January 2027, each by two reviewers:
 

@@ -51,10 +51,21 @@ A change in rules or maps also means that older public versions cannot join the 
 - One Unity at a time per thread. Never audible sound. Stop only programs you started.
 - While working, run the tests of what you touched. All tests once at the end.
 
+## When reviewers run
+
+Since 2 January 2027. The owner said: "normally only run the review agents once a new iteration and build is ready otherwise you are spending 90% of the time reviewing the game instead of building it. once a deliverable has been done you can start a iteration loop with 1 implementer and review agent until it reaches the 90 satifiaction level for art or correctness for mechanics that is needed."
+
+1. No reviewers while something is still being made. Look at it yourself and use the tests.
+2. When a deliverable is finished: one implementer and one reviewer, in a loop, until art scores 90 or a mechanic is correct.
+3. A review of the whole game only when a new build is ready. The review of playtest 18 may run its six reviewers at the same time; the owner allowed that once.
+4. Stuck below 90, which means two rounds without a real gain (a gap under 5 points is chance): stop, and send the main chat the score, a picture and the choices. The owner decides then. This fourth point is our own addition.
+
+This replaces the older rule of two blind reviewers for every step. It is for Four Mages only.
+
 ## Done means
 
 1. Committed and pushed on your branch, with the combined version merged in and all tests passing.
-2. For anything visible: pictures from the running game, old first and new last, and `/mages-art-review` for new art.
+2. For anything visible: pictures from the running game, old first and new last, and for new art `/mages-art-review`, once the whole deliverable is finished ("When reviewers run").
 3. For rules or online: `/mages-online-test`, and a look by `mages-code-reviewer`.
 4. A report of at most 200 words: what changed, what was tested with numbers, what was not tested, what the owner has to decide.
 5. Your row in the task list moved, and the lines in [HANDOFF.md](HANDOFF.md) that your task made untrue replaced.

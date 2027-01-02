@@ -31,4 +31,6 @@ Do not read old review files or whole chat histories. If something you needed wa
 | `/mages-art-review` | Runs the blind comparison |
 | `/mages-online-test` | Plays the game with two to four windows on one PC |
 
+Reviewers start only when a deliverable is finished, one at a time, and never while something is still being made: see "When reviewers run" in [THREADS.md](THREADS.md).
+
 A thread may use these helpers. A helper gets [WORKER_BRIEF.md](WORKER_BRIEF.md) and starts no helpers of its own.
