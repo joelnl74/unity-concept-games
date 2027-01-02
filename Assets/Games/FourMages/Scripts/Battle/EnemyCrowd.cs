@@ -104,6 +104,14 @@ namespace ConceptGames.FourMages
             SkeletonCount--;
         }
 
+        /// <summary>Puts it somewhere else at once.</summary>
+        public void Place(int index, Vector2 position)
+        {
+            enemies[index].Position = position;
+            enemies[index].PreviousPosition = position;
+            enemies[index].PushVelocity = Vector2.zero;
+        }
+
         /// <summary>How many of this kind are about to land an attack.</summary>
         public int CountWarning(EnemyKind kind)
         {
@@ -314,7 +322,7 @@ namespace ConceptGames.FourMages
                 Vector2 direction = FindWay(enemy, wanted, mages);
                 velocity += arena.WalkAround(enemy.Position, direction, enemy.Radius) * (enemy.Speed * enemy.SpeedShare);
             }
-            enemy.Position = arena.Push(enemy.Position, enemy.Position + velocity * deltaSeconds, enemy.Radius);
+            Push(ref enemy, enemy.Position + velocity * deltaSeconds);
         }
 
         /// <summary>Whoever wants to walk to its mage takes the way around the walls.</summary>
@@ -444,11 +452,11 @@ namespace ConceptGames.FourMages
             Vector2 correction = direction * (apart - distance);
             if (!first.IsDummy)
             {
-                first.Position = arena.Push(first.Position, first.Position - correction * share, first.Radius);
+                Push(ref first, first.Position - correction * share);
             }
             if (!second.IsDummy)
             {
-                second.Position = arena.Push(second.Position, second.Position + correction * (1f - share), second.Radius);
+                Push(ref second, second.Position + correction * (1f - share));
             }
         }
 
@@ -461,7 +469,12 @@ namespace ConceptGames.FourMages
                 return;
             }
             Vector2 direction = away.sqrMagnitude > 0.0001f ? away.normalized : Vector2.up;
-            enemy.Position = arena.Push(enemy.Position, mage.Position + direction * apart, enemy.Radius);
+            Push(ref enemy, mage.Position + direction * apart);
+        }
+
+        private void Push(ref Enemy enemy, Vector2 goal)
+        {
+            enemy.Position = arena.Push(enemy.Position, goal, enemy.Radius, false, enemy.Kind == EnemyKind.Boss);
         }
     }
 }

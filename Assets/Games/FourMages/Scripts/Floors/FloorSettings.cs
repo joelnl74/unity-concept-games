@@ -13,6 +13,12 @@ namespace ConceptGames.FourMages
         public FloorEncounter[] Encounters { get; set; }
         public WeightSettings Weight { get; set; }
 
+        /// <summary>At the index of the fight that shuts its doors. Null for a fight in an open room.</summary>
+        public ClosedRoom[] ClosedRooms { get; set; } = new ClosedRoom[0];
+
+        /// <summary>Null when the doors of this fight stay open.</summary>
+        public ClosedRoom ClosedRoomOf(int encounter) => encounter < ClosedRooms.Length ? ClosedRooms[encounter] : null;
+
         /// <summary>How many elements a new mage has here before the first fight is won. Every fight opens one more.</summary>
         public int OpenElements { get; set; } = FloorRun.ElementCount;
 

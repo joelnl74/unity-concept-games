@@ -7,13 +7,15 @@ public static class Runs
     const float Step = 0.02f;
     static readonly string[] Floors = { "NorthWalk", "Ossuary", "DrownedWorks" };
     static T L<T>(string n) where T : ScriptableObject => AssetDatabase.LoadAssetAtPath<T>(Folder + n + ".asset");
-    class Run { public string Name; public int Seed; public BattleRunner Runner; public PlainPilot[] Pilots; public int People; public HeroClass[] Party; public float Time, PlayerDown, Near, NearCount, Lead, LeadCount, Lowest; public int Mine, Theirs, Falls, PlayerFalls, Swings, Guards, WarriorFalls, Lost; public string End; public int[] FloorFalls = new int[3]; }
+    class Run { public string Name; public int Seed; public BattleRunner Runner; public PlainPilot[] Pilots; public int People; public HeroClass[] Party; public float Time, PlayerDown, Near, NearCount, Lead, LeadCount, Lowest; public int Mine, Theirs, Falls, PlayerFalls, Swings, Guards, WarriorFalls, Lost; public bool HasDoors = true; public float BossFrom = -1, BossTo, BossOutside, ShutAfter = -1, AllDown; public int BossFalls, BossPlayerFalls; public string End; public int[] FloorFalls = new int[3]; }
 
     /// Every fight goes this way, or -1: as dealt. Only changed before the runs begin.
     static int way = -1;
-    static FloorSettings Floor(string name)
+    static FloorSettings Floor(string name) => Floor(name, true);
+    static FloorSettings Floor(string name, bool hasDoors)
     {
         FloorSettings floor = L<FloorConfig>(name).ToSettings();
+        if (!hasDoors) floor.ClosedRooms = new ClosedRoom[0];
         for (int i = 0; i < floor.Encounters.Length && way >= 0; i++) { floor.Encounters[i].groups = floor.Encounters[i].GroupsOf(way); floor.Encounters[i].others = null; }
         return floor;
     }
@@ -21,13 +23,13 @@ public static class Runs
     /// The player never finished a run before. Only changed before the runs begin.
     static bool isNew;
 
-    static Run Make(string name, HeroClass[] party, int seed, int people)
+    static Run Make(string name, HeroClass[] party, int seed, int people, bool hasDoors = true)
     {
         ProgressConfig levels = L<ProgressConfig>("ProgressConfig");
         var s = new BattleSettings(L<MageConfig>("MageConfig").ToSettings(), L<EnemyConfig>("EnemyConfig").ToSettings(), L<ComboConfig>("ComboConfig").ToSettings(),
-            L<SwarmConfig>("NorthWalkSwarm").ToSettings(), L<SpellBook>("SpellBook").ToSettings(), Array.ConvertAll(Floors, Floor),
+            L<SwarmConfig>("NorthWalkSwarm").ToSettings(), L<SpellBook>("SpellBook").ToSettings(), Array.ConvertAll(Floors, f => Floor(f, hasDoors)),
             L<PartyConfig>("PartyConfig").ToSettings(party, levels, new[] { new HeroProgress(1, 0, isNew), default, default, default }), L<WarriorConfig>("WarriorConfig").ToSettings(), levels.Talents);
-        var r = new Run { Name = name, Seed = seed, Party = party, People = (1 << people) - 1, Runner = new BattleRunner(s, L<AiMageConfig>("AiMageConfig"), seed, Step) };
+        var r = new Run { HasDoors = hasDoors, Name = name, Seed = seed, Party = party, People = (1 << people) - 1, Runner = new BattleRunner(s, L<AiMageConfig>("AiMageConfig"), seed, Step) };
         r.Pilots = Enumerable.Range(0, people).Select(i => new PlainPilot(i, seed * 7 + i, L<AiMageConfig>("AiMageConfig").ToSettings(), Array.ConvertAll(Floors, f => L<FloorConfig>(f).ToSettings()))).ToArray();
         return r;
     }
@@ -46,6 +48,13 @@ public static class Runs
                 if (e.Kind == BattleEventKind.WeaponSwung && e.Slot >= r.Pilots.Length) { r.Swings++; if (e.Weapon == WeaponKind.Shield) r.Guards++; }
             }
             r.PlayerDown += b.Mages[0].IsDown ? Step : 0f;
+            int boss = b.Crowd.FindBoss();
+            if (boss >= 0)
+            {
+                if (r.BossFrom < 0) r.BossFrom = i * Step;
+                r.BossTo = i * Step; r.BossOutside += Court.Contains(b.Crowd.Enemies[boss].Position) ? 0f : Step;
+                foreach (BattleEvent e in b.Events) { if (e.Kind == BattleEventKind.MageFell) { r.BossFalls++; if (e.Slot < r.Pilots.Length) r.BossPlayerFalls++; } if (e.Kind == BattleEventKind.DoorsShut) r.ShutAfter = i * Step - r.BossFrom; }
+            }
             if (b.Phase == BattlePhase.Fighting && i % 10 == 0)
                 for (int m = 1; m < 4; m++) { if (b.Mages[m].IsDown) continue;
                     float near = 99f; for (int o = 0; o < 4; o++) if (o != m) near = Mathf.Min(near, (b.Mages[o].Position - b.Mages[m].Position).magnitude);
@@ -79,6 +88,28 @@ public static class Runs
             o.AppendLine($"{g.Key,-12} won {won.Length}/{g.Count()} time {(won.Length > 0 ? won.Average(r => r.Time) : 0):0} s, falls {g.Average(r => r.Falls):0.0} (player {g.Average(r => r.PlayerFalls):0.0}, warrior friend {g.Average(r => r.WarriorFalls):0.0}; floors {string.Join("/", Enumerable.Range(0, 3).Select(f => g.Average(r => r.FloorFalls[f]).ToString("0.0")))}), player down {g.Average(r => r.PlayerDown):0} s, friends' swings {g.Average(r => r.Swings):0} guards {g.Average(r => r.Guards):0}, combos player {g.Average(r => r.Mine):0} friends {g.Average(r => r.Theirs):0}, crowded {100f * g.Sum(r => r.Near) / g.Sum(r => r.NearCount):0}%, warrior to player {g.Sum(r => r.Lead) / Mathf.Max(1f, g.Sum(r => r.LeadCount)):0.0} m; {string.Join(", ", g.Where(r => !r.End.StartsWith("Won")).Select(r => r.End.Length > 900 ? r.End.Substring(0, 900) : r.End))}");
         }
         return o + $"{watch.ElapsedMilliseconds} ms";
+    }
+
+    static readonly Rect Court = new Rect(21.5f, 5f, 28f, 20f);
+    /// The boss with and without the doors of its room, for the parties that people play. The result is in runs_doors.txt.
+    public static string Doors()
+    {
+        const int Seeds = 60; var kinds = new[] { K("M+WMM", M, W, M, M, 1), K("W+MMM", W, M, M, M, 1), K("MM+WM", M, M, W, M, 2), K("MW+MM", M, W, M, M, 2) };
+        var runs = kinds.SelectMany(k => new[] { false, true }.SelectMany(d => Enumerable.Range(1, Seeds).Select(s => Make(k.Item1 + (d ? " doors" : " open"), k.Item2, s, k.Item3, d)))).ToArray();
+        string path = Application.dataPath + "/../../runs_doors.txt"; System.IO.File.Delete(path); var watch = System.Diagnostics.Stopwatch.StartNew();
+        Task.Run(() => { try { Parallel.ForEach(runs, new ParallelOptions { MaxDegreeOfParallelism = Mathf.Clamp(Environment.ProcessorCount / 2, 4, 12) }, r => { try { Play(r); } catch (Exception e) { r.End = e.ToString(); } }); System.IO.File.WriteAllText(path, DoorReport(runs) + watch.ElapsedMilliseconds + " ms\n\n" + Report(runs, watch)); } catch (Exception e) { System.IO.File.WriteAllText(path, e.ToString()); } });
+        return runs.Length + " runs started";
+    }
+    static string DoorReport(Run[] runs)
+    {
+        var o = new StringBuilder();
+        foreach (var g in runs.GroupBy(r => r.Name))
+        {
+            var met = g.Where(r => r.BossFrom >= 0).ToArray(); var won = met.Where(r => r.End.StartsWith("Won")).ToArray(); double mean = met.Average(r => r.BossFalls);
+            float[] t = won.Select(r => r.BossTo - r.BossFrom).OrderBy(x => x).ToArray();
+            o.AppendLine($"{g.Key,-12} met the boss {met.Length}/{g.Count()}, won {won.Length}, lost {met.Count(r => r.End.StartsWith("Lost"))}, stuck {met.Count(r => !r.End.StartsWith("Won") && !r.End.StartsWith("Lost"))}; boss fight {t.Average():0.0} s (middle {t[t.Length / 2]:0.0}, longest {t.Last():0.0}); falls {mean:0.00} +- {Math.Sqrt(met.Sum(r => (r.BossFalls - mean) * (r.BossFalls - mean)) / (met.Length - 1) / met.Length):0.00}, of players {met.Average(r => r.BossPlayerFalls):0.00}; runs without a fall {met.Count(r => r.BossFalls == 0)}; boss outside its room {met.Average(r => r.BossOutside):0.0} s, in {met.Count(r => r.BossOutside > 1f)} runs; doors shut after {(met.Any(r => r.ShutAfter >= 0) ? met.Where(r => r.ShutAfter >= 0).Average(r => r.ShutAfter) : -1):0.0} s in {met.Count(r => r.ShutAfter >= 0)}");
+        }
+        return o.ToString();
     }
 
     const HeroClass M = HeroClass.Mage, W = HeroClass.Warrior;

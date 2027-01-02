@@ -37,6 +37,12 @@ namespace ConceptGames.FourMages.Online.Tests
             return new BattleRunner(settings, Load<AiMageConfig>("AiMageConfig"), seed, Step);
         }
 
+        public static ClosedRoom BossRoom()
+        {
+            FloorSettings last = Load<FloorConfig>(Floors[Floors.Length - 1]).ToSettings();
+            return last.ClosedRoomOf(last.Encounters.Length - 1);
+        }
+
         private static T Load<T>(string name) where T : ScriptableObject
         {
             return AssetDatabase.LoadAssetAtPath<T>($"{Folder}{name}.asset");

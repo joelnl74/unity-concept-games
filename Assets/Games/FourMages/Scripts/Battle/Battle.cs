@@ -52,6 +52,7 @@ namespace ConceptGames.FourMages
             warriors = new WarriorField(settings.Warrior, arena, Crowd, spells, Mages, events, settings.Talents);
             threats.Use(spells);
             spells.Use(warriors);
+            Doors = new RoomDoors(arena, Crowd, Mages);
             TeamUp = new TeamUp(settings.Combo.TeamUp, Mages);
             waves = new WaveDirector(Room, settings.Swarm.DoorSpread, Crowd, random);
             Crowd.Use(new EnemyMinds(settings.Enemy, arena, Crowd, threats, CallSkeletons, random));
@@ -91,11 +92,22 @@ namespace ConceptGames.FourMages
         /// <summary>Who is at the stair of this floor while it is open.</summary>
         public StairGathering Stair { get; } = new StairGathering();
 
+        /// <summary>The doors of the room with the fight, when it has any.</summary>
+        public RoomDoors Doors { get; }
+
         /// <summary>Somebody waits at the stair, and this player is not there yet.</summary>
         public bool IsAwaitedAtStair(Mage mage, out Vector2 stair)
         {
             stair = Floor != null ? FloorNumbers.Stair : default;
             return Floor != null && Stair.IsWaiting && !mage.IsDown && !StairGathering.IsAt(mage, FloorNumbers);
+        }
+
+        /// <summary>The doors of this fight are about to shut, and this player is still outside.</summary>
+        public bool IsAwaitedInside(Mage mage, out Vector2 entrance)
+        {
+            bool isAwaited = Doors.IsWaiting && mage.IsHuman && !mage.IsDown && !Doors.Room.IsInside(mage.Position);
+            entrance = isAwaited ? Doors.Room.PlaceBehindDoor(mage.Position, mage.Slot, mage.Radius, true) : default;
+            return isAwaited;
         }
 
         /// <summary>The room or the dungeon floor the fight is in, counted from 0.</summary>
@@ -511,6 +523,7 @@ namespace ConceptGames.FourMages
         private void BeginFloor()
         {
             Stair.Clear();
+            Doors.Clear();
             Floor = new FloorRun(FloorNumbers, Crowd, random, Floor?.Boons);
             Weight = new HangingWeight(FloorNumbers.Weight, threats);
             Paths = new PartyPaths(FloorNumbers.Grid, Mages);
@@ -558,14 +571,29 @@ namespace ConceptGames.FourMages
                 WavesBegun++;
                 Phase = BattlePhase.Fighting;
                 events.Add(new BattleEvent { Kind = BattleEventKind.WaveStarted });
+                ClosedRoom room = FloorNumbers.ClosedRoomOf(Floor.Current);
+                if (room != null)
+                {
+                    Doors.Begin(room);
+                }
             }
-            Floor.Tick(deltaSeconds);
+            if (Doors.Tick(settings.Swarm.GatherSeconds, settings.Swarm.FriendGatherSeconds, settings.Swarm.SetDownSafeSeconds, deltaSeconds))
+            {
+                Paths.Use(arena.Grid);
+                events.Add(new BattleEvent { Kind = BattleEventKind.DoorsShut });
+            }
+            Floor.Tick(deltaSeconds, Doors);
             if (Phase == BattlePhase.Fighting && Floor.Remaining == 0)
             {
                 threats.Clear();
                 GetEveryoneUp(settings.Mage.WaveHealShare);
                 Phase = BattlePhase.Exploring;
                 Floor.Reward(Mages);
+                if (Doors.Open())
+                {
+                    Paths.Use(arena.Grid);
+                    events.Add(new BattleEvent { Kind = BattleEventKind.DoorsOpened });
+                }
                 events.Add(new BattleEvent { Kind = BattleEventKind.RoomCleared });
             }
             else if (Phase != BattlePhase.Exploring || !Floor.IsStairOpen)

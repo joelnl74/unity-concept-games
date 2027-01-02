@@ -20,6 +20,10 @@ namespace ConceptGames.FourMages
         private float travelSeconds = 0.4f;
         [SerializeField, Min(0f), Tooltip("How long the stairs of a dungeon floor wait for the other players after the first one is there, seconds.")]
         private float gatherSeconds = 10f;
+        [SerializeField, Min(0f), Tooltip("Doors that shut for a fight wait so long for the friends of the computer, seconds.")]
+        private float friendGatherSeconds = 3f;
+        [SerializeField, Min(0f), Tooltip("Who is set down behind such doors cannot be hurt for so long, seconds.")]
+        private float setDownSafeSeconds = 2f;
 
         public string TitleOf(int room) => rooms[room].title;
 
@@ -34,7 +38,9 @@ namespace ConceptGames.FourMages
                 RestSeconds = restSeconds,
                 ExitReach = exitReach,
                 TravelSeconds = travelSeconds,
-                GatherSeconds = gatherSeconds
+                GatherSeconds = gatherSeconds,
+                FriendGatherSeconds = friendGatherSeconds,
+                SetDownSafeSeconds = setDownSafeSeconds
             };
         }
     }

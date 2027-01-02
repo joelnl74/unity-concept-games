@@ -60,6 +60,12 @@ namespace ConceptGames.FourMages
         [SerializeField] private string gatherTitle = "Going on together";
         [SerializeField, Tooltip("{0} players at the stairs, {1} players in all, {2} seconds left.")]
         private string gatherHint = "{0} of {1} at the stairs, leaving in {2}";
+        [SerializeField, Tooltip("A player is not in the room of the boss yet.")]
+        private string doorsShuttingTitle = "The gates are closing";
+        [SerializeField, Tooltip("{0} players inside, {1} players in all, {2} seconds left.")]
+        private string doorsShuttingHint = "{0} of {1} inside, closed in {2}";
+        [SerializeField, Tooltip("Nobody gets out before the boss falls.")]
+        private string doorsShutTitle = "The gates are shut";
 
         [Header("Upgrades")]
         [SerializeField] private string boonsTitle = "Choose your upgrade";
@@ -180,6 +186,9 @@ namespace ConceptGames.FourMages
         public string StairOpenHint => stairOpenHint;
         public string GatherTitle => gatherTitle;
         public string GatherHint => gatherHint;
+        public string DoorsShuttingTitle => doorsShuttingTitle;
+        public string DoorsShuttingHint => doorsShuttingHint;
+        public string DoorsShutTitle => doorsShutTitle;
         public string WaveTitle => waveTitle;
         public string EnemiesLeft => enemiesLeft;
         public string ComboTitle => comboTitle;

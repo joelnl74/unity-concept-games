@@ -4,7 +4,7 @@ namespace ConceptGames.FourMages
 {
     /// <summary>
     /// An arrow beside your own hero. It points to the nearest skeleton when only a few are left and none is on screen,
-    /// and to the stairs when a friend waits there.
+    /// to the stairs when a friend waits there, and to the door that is about to shut.
     /// </summary>
     public sealed class StragglerView : MonoBehaviour
     {
@@ -47,6 +47,11 @@ namespace ConceptGames.FourMages
             if (battle.IsAwaitedAtStair(own, out Vector2 stair))
             {
                 away = stair - own.Position;
+                return true;
+            }
+            if (battle.IsAwaitedInside(own, out Vector2 entrance))
+            {
+                away = entrance - own.Position;
                 return true;
             }
             away = Vector2.zero;

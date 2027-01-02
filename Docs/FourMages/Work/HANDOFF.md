@@ -1,6 +1,6 @@
 # Four Mages: where it stands
 
-State of 2 January 2027. This page holds only what is true now. Replace lines, do not add a history: git has that. What a task still needs is in the task list, not here.
+State of 3 January 2027. This page holds only what is true now. Replace lines, do not add a history: git has that. What a task still needs is in the task list, not here.
 
 ## Goal
 
@@ -10,7 +10,7 @@ One test version that the owner, the second tester and two computer friends play
 
 - Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 plain and 18 secret spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
-- Public: [playtest 18](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-18), commit 17a449fc. Older versions cannot join it.
+- Public: [playtest 19](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-19), commit ce778ef7. Older versions cannot join it.
 - New in playtest 11: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991).
 - New in playtest 12: fights that are easier to read (READ, pull request 8) and all spells redrawn (EFFECTS, copied from 566399a8). Only looks changed. It was won online by two computer-played windows on one PC, over the real connection, never out of step.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
@@ -24,8 +24,9 @@ One test version that the owner, the second tester and two computer friends play
 - A test mage online without `-fmLevel 3` begins with fire only.
 - New in playtest 16: OBJECTS on floors 1 and 2, see `ROOM_OBJECTS.md`. Repaired: the zone that calls the guards of the Bell hall ended before its north wall, so the party could come to a closed stair without a fight; `Stair_WithoutMeetingItsGuards_CannotBeReached` checks every floor. 328 tests pass, full runs won as mage and as warrior, and one online.
 - New in playtest 17: the benches at the organ seen from behind (OBJECTS) and the boss room with depth (DEPTH), as a try-out. The owner leaves it to the reviewers, and both chose the new room. To take it out, revert the one commit "the boss room gets depth" (4a8ecdb).
-- For playtest 19, merged and not in a build yet: the tomb of the boss room at the front wall (DEPTH, pull request 19). It changes the floor map, so the rules online too; not tested online yet.
-- The boss can be pulled out of its room: in about half of the full runs as a mage the party leaves by the south door, the boss follows, and it falls in the Valve house. Seen since playtest 11. Nobody has decided yet whether the doors should close during that fight.
+- New in playtest 19: the gates of the boss room and the tomb at the front wall (DEPTH, pull request 19). Both change the rules online, so older versions cannot join. 366 tests pass. Won online over the real connection, never out of step: once with a guest who was closed during the fight with the boss and came back, once with a guest who never walked.
+- The gates shut when the fight with the boss begins (`RoomDoors`, `ClosedRoom`). The second tester said yes, the owner can still say no. The switch is `shutsDoors` on the last fight in `DrownedWorks.asset`; the whole change is the merge of `claude/mages-boss-doors`. Players outside get 10 seconds (`gatherSeconds`), friends of the computer 3; who is then set down inside cannot be hurt for 2 (`setDownSafeSeconds`, all in `SwarmConfig`). Measured with `Runs.Doors()` in `PartyRuns.cs`, 480 runs: the boss does not get harder. Without the gates it left its room in 145 of 239 fights, with them in none.
+- The picture of the gates is a simple one from `tools/rooms/gates.py`, in the prefab `BellCourtGates`; the scene does not know it. The real picture comes after SIGNS.
 - Film of the game: `PlayThrough.cs` records pictures and sound (`Video`), and `UnityEditor.Media.MediaEncoder` makes an mp4 of them. Do not film the pilot of a build (`-fmPlay`): its mage casts every secret spell.
 - New in playtest 18: floor 3 of OBJECTS (it changes the floor map, so the rules online too) and the pause menu with only a controller. On the page with spells only B goes back, A does nothing. The perspective floor of the boss room (PR 17) is rejected by the second tester: only the floors had it and the rest did not. Floors 1 and 2 with depth (PR 18) wait for a yes of the owner or the second tester.
 - `Assets/Shared/Scripts/ConceptMenus.cs` has one small change of ours (`NameResumeButton`). On the Orangutan branch that file is gone: the shared menus moved to UI Toolkit there (`PauseMenu.cs`, `Input/PromptDevice.cs`, `UI/KeyText.cs`). When both games come together git reports "changed here, deleted there": then take their menu and look again at how our game names the button. Do not copy their Shared folder before that.
@@ -37,7 +38,7 @@ One test version that the owner, the second tester and two computer friends play
 - Also new in playtest 15: redrawn skeleton, runner, bomber and warrior (FIGURES, copied from d2ac6a8 of project-thread-figures-b2). Still weak: the flying cape of the warrior is stiff, the skeleton is stiff from the front, and the bomb lies there whole after the explosion.
 - Next: SIGNS, when the owner starts that thread. `NorthWalk.unity` is free for it; the order is in [THREADS](THREADS.md).
 - The repairs for a controller and a Steam Deck (the lobby in playtest 15, the names of the buttons in 17, the pause menu in 18) were tried only on a PC with a simulated controller. Both faults came from real ones, and nobody has confirmed the repairs there yet.
-- Never tested: levels saved by an older build in playtest 10 to 18 (the code that saves them did not change), two homes, three or four people, a slow PC, the sound by ear, the difficulty with people.
+- Never tested: levels saved by an older build in playtest 10 to 19 (the code that saves them did not change), two homes, three or four people, a slow PC, the sound by ear, the difficulty with people.
 
 ## How a crowded fight stays readable
 
@@ -81,7 +82,6 @@ The seven points of the last art review are in the game since READ. Where to cha
 - The new look of the rooms (LOOK), with calmer walls in the background, is approved by the owner and in the combined version.
 - Every object in the rooms needs a reason (OBJECTS). The owner approved the plan on 2 January: floor by floor, 1, 2, 3.
 - The second tester proposed objects in the room that you use in a fight (ROOM): weights on chains, explosive barrels, chandeliers, traps, gates, boulders. The main chat finds it fun if it stays small, and too complicated as a whole. One exists already: `HangingWeight`, one on each floor, 400 damage to enemies and 25 to heroes, back after 12 seconds. Only a spell drops it, the main chat found no code that lets the warrior or the computer friends use it, and no text tells players about it. Advice, nothing built, waiting for a yes of the owner or the second tester: first the warrior can drop it and players can see that they can hit it, then one explosive barrel that looks clearly different from the normal ones, then play it. No new button, no spell changes, at most one such object per room, and never in a room with a sign of SIGNS. Not now: gates, boulders, the sword lit at a fire.
-- The doors of the boss room close during the fight. The second tester said yes on 2 January; the owner can still say no. The combining thread builds it, mostly in code, and measures first how much harder the boss becomes. Planned for playtest 19; the picture of the gate comes after SIGNS.
 - The rooms should have more depth (DEPTH). The owner said yes on 2 January to a trial with only the boss room, and wants reviewers to measure the depth. The boss room has it since playtest 17: two blind reviewers gave its depth 72 and 70 against 39 and 36 before, with equal readability ([STYLE](../STYLE.md), "Depth and readability"). On 2 January the owner answered that the reviewers and the second tester decide. So the other 19 rooms follow floor by floor, and a floor goes in only if a blind reviewer finds it better and no harder to read. The pale sky stays in the boss room. A boss room floor in perspective was tried and rejected by the second tester: only the floor leaned, the rest did not. The straight floor stays. Floors 1 and 2 are finished and on hold: that answer does not mention their walls, but their pictures were posted together with the leaning floor, so the second tester was asked again. The rest of floor 3 is not started and waits for the same answer. The floor map and the places of all objects are unchanged. After a change in that room, run `tools/rooms/depth/PlaceDepth.cs` again.
 - The second tester also agrees with this advice, the owner has not chosen yet: an own team-up spell per pair of classes, a setting in which spells push friends without hurting them, and a serious abbey that is funny through what goes wrong. The game has no name yet.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
@@ -137,7 +137,7 @@ Only the combining thread does this, since playtest 11. About half an hour, of w
 - The Windows build sometimes fails in Netcode's source generator, with "Access denied" or "Could not find a part of the path". Build again; that helped every time. Wait until the Editor has finished compiling first, or the next try fails at once.
 - A map can have pockets nobody can leave. `WalkGrid` closes them; still play a whole run.
 - Move somebody with `Arena.Push`, never with one large step through `KeepInside`: the closest free place can be on the far side of a wall. That is how the boss got out of its room in playtest 8.
-- Players can push the boss out of Bell court through its open doorways. He can still be hit and walks back when they step away. Keeping him in his court would be a new rule.
+- The boss never passes the openings of Bell court while `shutsDoors` is on, also before the gates shut. With the switch off, players can push and lure him out.
 - When several bodies press the boss at once, he can still move up to 3.6 metres in one step, inside his room. It was the same before and may look like a jump. Nobody has looked at it in the game yet.
 - The maps still have strips too narrow for a hero. Nobody can be pushed into them now, but they are open.
 - A prop you remove from a floor leaves an empty place in the lists of its `RoomView`, and that gives an error every frame. Clear it.

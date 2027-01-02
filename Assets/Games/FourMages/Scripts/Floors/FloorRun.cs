@@ -174,13 +174,14 @@ namespace ConceptGames.FourMages
         /// <summary>Nobody else comes in this fight.</summary>
         public void StopFight() => arrivals.Clear();
 
-        public void Tick(float deltaSeconds)
+        /// <param name="doors">While they are shut, who would come in outside gets in behind them.</param>
+        public void Tick(float deltaSeconds, RoomDoors doors)
         {
             seconds += deltaSeconds;
             for (int i = arrivals.Count - 1; i >= 0; i--)
             {
                 // A full crowd waits: the place in the list stays
-                if (arrivals[i].At <= seconds && crowd.TrySpawn(arrivals[i].Place, arrivals[i].Kind))
+                if (arrivals[i].At <= seconds && crowd.TrySpawn(doors.EntranceFor(arrivals[i].Place, i), arrivals[i].Kind))
                 {
                     arrivals.RemoveAt(i);
                 }
