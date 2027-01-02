@@ -12,7 +12,7 @@ One test version that the owner, the second tester and two computer friends play
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
 - Public: [playtest 9](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-9), commit 52a84387. Older versions cannot join it.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
-- Ready on other branches, for the version after it: computer friends that choose a class, a blink for the mage and hidden spells. Then the gold frame interface, a tutorial and a test room. The task list has the order.
+- Merged for playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Next: fights that are easier to read, then the gold frame interface, a tutorial and a test room. The task list has the order.
 - Playtest 9 was won online by two computer-played windows on one PC, over the real connection, without getting out of step.
 - Never tested: two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
 
@@ -40,7 +40,7 @@ For the task READ, worst first. All seven are in the game, not in the drawings.
 - A level is three or more connected floors with one boss at the end. It is one run of 10 to 15 minutes, and dying means starting again on its first floor. Different fights and rewards come before a town. The second tester can still object to these three lines.
 - The mage is for skill: secret spells are strong, and a player is never told about them. The screen names only what you have made. The warrior needs less and hits harder by default. Every press, for developers: [HIDDEN_SPELLS](../HIDDEN_SPELLS.md).
 - Red on the floor means one thing: an attack that is about to land.
-- Builds come regularly and do not wait for final art, mechanics or playtests. Merge one finished task at a time, as soon as its tests pass. What is not finished moves to the next build. Playtest 10 comes with the first of FRIENDS and SPELLS that is merged.
+- Builds come regularly and do not wait for final art, mechanics or playtests. Merge one finished task at a time, as soon as its tests pass. What is not finished moves to the next build. Playtest 10 carries both FRIENDS and SPELLS.
 - New test versions may be published and posted in Discord without asking each time.
 - Redrawing the warrior, brute, archer and boss is approved, as the same characters. The warrior follows the knight with the lion shield in `Heroes.png`, with a sword. It has the lowest priority of the figures: its design as a character is not finished.
 - The first talent of the paladin and of the priest stays a talent. Their bigger steps come from the town, as a specialisation.
@@ -60,7 +60,7 @@ Use your own clone for the Unity Editor: two Editors cannot open one folder. The
 | Step | How | Time |
 |---|---|---|
 | Open | Unity 6000.7.1f1. Add `com.unity.pipeline` to your clone only, do not commit it | |
-| Compile and all tests | `game.sh compile`, then `game.sh test`. All must pass, 223 on 2 January | 2 minutes with the line below, over 10 without |
+| Compile and all tests | `game.sh compile`, then `game.sh test`. All must pass, 223 on 2 January | 2 to 4 minutes with the line below, over 10 without |
 | Start the Editor fast | `Unity.exe -batchmode -releaseCodeOptimization -projectPath ... -logFile ...` | |
 | Choose class and floor | `game.sh run ChooseClass.cs Cls.W` or `Cls.M`, then `game.sh run OpenDungeon.cs OpenN.Go` | seconds |
 | Play all floors, with pictures | `LIMIT=400 game.sh play Floor.AllL`, only the boss: `Floor.BossShots` | about 2 minutes |
@@ -99,6 +99,8 @@ Only the multiplayer thread does this, when the combining thread asks. About hal
 - The maps still have strips too narrow for a hero. Nobody can be pushed into them now, but they are open.
 - A prop you remove from a floor leaves an empty place in the lists of its `RoomView`, and that gives an error every frame. Clear it.
 - C# files that arrive while the Editor starts are not compiled. Restart it. Keep it muted, it plays through the speakers.
+- With too little free memory the compiler stops without naming an error, and the tests then run the old code. `game.sh compile` says "NOT COMPILED" in that case. Start an Editor only when about 11 GB of commit memory is free; with less, one compile failed on 2 January.
+- The chosen class is saved outside the clone, so another Editor on the same PC may change it. Check in the pictures that the right class played.
 - In an Editor script, open the scene first. Assets held only by a local variable are unloaded.
 - Never change the shared PanelSettings while playing: it is saved.
 - A picture with the name of an existing one replaces it silently. A sheet wider than 2048 pixels gets blurred unless its `maxTextureSize` is larger.
