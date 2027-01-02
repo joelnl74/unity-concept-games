@@ -46,4 +46,4 @@ FourMages.exe -fmJoin -fmProfile b -fmPlay -fmSilent
 
 Look at both windows: each one follows its own hero and not that of the host.
 
-`-fmHost` and `-fmJoin` need no internet. `-fmPlay` lets a pilot play and saves no experience, `-fmLevel 3` sets the level, `-fmLag 80` makes each message 80 to 120 milliseconds late and loses one in twenty. `-fmFail 1` lets the first try of a guest fail, to see it try again. All options are in `OnlineFlags.cs`.
+`-fmHost` and `-fmJoin` need no internet. `-fmPlay` lets a pilot play and saves no experience, `-fmLevel 3` sets the level (without it a mage counts as new and begins the first floor with fire only), `-fmLag 80` makes each message 80 to 120 milliseconds late and loses one in twenty. `-fmFail 1` lets the first try of a guest fail, to see it try again. All options are in `OnlineFlags.cs`.
