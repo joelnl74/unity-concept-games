@@ -1,8 +1,9 @@
-"""Earth spikes: a low ring around an open middle, so the one who stands there stays visible. ImpactEarth1 to 3, 8 frames each.
+"""Earth spikes: a low ring around an open middle, so the one who stands there stays visible. ImpactEarth1 to 3, 8 frames each, in three variants ('', b, c).
+The stone is dark by itself: no tint in the game.
 python spikes.py <out folder>; then run crumble.py over each strip for frames 5 and 6."""
 import sys, math, random
 from PIL import Image, ImageDraw
-INK = '#1a0c22'; LIGHT, MID, DARK, DEEP = '#d8c8a4', '#9c8c78', '#6a5c5c', '#463c48'; MOSS, MOSS2, MOSS3 = '#6c8c38', '#48682c', '#2c4424'
+INK = '#1a0c22'; LIGHT, MID, DARK, DEEP = '#968a90', '#6e6672', '#4a4456', '#332c40'; MOSS, MOSS2, MOSS3 = '#5a7838', '#3e5a30', '#2c4424'
 def spike(d, x, y, w, h, lean, moss, q):
     if h < 3: d.ellipse((x-w*.5, y-2, x+w*.5, y+1), fill=DEEP, outline=INK); return
     tip = (x+lean, y-h); l, r = (x-w*.5, y-1), (x+w*.5, y-1); b = (x+w*.08, y+2); k = q.uniform(.45, .6); el = (x-w*.36+lean*(1-k)*.4, y-h*k*.8); er = (x+w*.34+lean*(1-k)*.5, y-h*k*.62); ridge = (x+w*.02+lean*.4, y-h*.45)
@@ -25,4 +26,4 @@ def strip(W, H, rings, top, seed):
         o.paste(im, (f*W, 0))
     return o
 if __name__ == '__main__':
-    for n, W, H, rings, top in ((1, 48, 48, ((.8, 7, 9),), 15), (2, 80, 72, ((.84, 10, 11), (.5, 4, 7)), 20), (3, 128, 112, ((.88, 14, 13), (.62, 8, 9)), 25)): strip(W, H, rings, top, 90+n).save(f'{sys.argv[1]}/ImpactEarth{n}.png')
+    for n, W, H, rings, top in ((1, 48, 48, ((.8, 7, 9),), 15), (2, 80, 72, ((.84, 10, 11), (.5, 4, 7)), 20), (3, 128, 112, ((.88, 14, 13), (.62, 8, 9)), 25)): [strip(W, H, rings, top, seed+n).save(f'{sys.argv[1]}/ImpactEarth{n}{mark}.png') for mark, seed in (('', 90), ('b', 190), ('c', 290))]
