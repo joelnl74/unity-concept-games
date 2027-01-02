@@ -11,7 +11,7 @@
 
 .spells__panel {
     width: 1500px;
-    max-height: 980px;
+    max-height: 1020px;
     padding: 36px 48px 40px 48px;
     align-items: center;
     background-image: url("../Art/HudFrame.png");
@@ -46,20 +46,20 @@
 
 .spell {
     width: 33.3%;
-    height: 52px;
+    height: 48px;
     flex-direction: row;
     align-items: center;
 }
 
 .spell__name {
-    width: 190px;
+    width: 180px;
     font-size: 28px;
     padding: 0;
 }
 
 .spell__shape {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     margin-right: 2px;
     -unity-background-scale-mode: scale-to-fit;
 }
@@ -68,7 +68,7 @@
     font-size: 24px;
     color: rgb(160, 156, 182);
     padding: 0;
-    margin: 0 6px;
+    margin: 0 4px;
 }
 
 .spells__panel .spells__back {

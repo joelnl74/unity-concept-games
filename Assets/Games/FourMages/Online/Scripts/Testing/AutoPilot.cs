@@ -1,7 +1,7 @@
 namespace ConceptGames.FourMages.Online
 {
     /// <summary>
-    /// A stand-in for a person in tests: fights like an AI mage, walks to the stair, and takes the first upgrade.
+    /// A stand-in for a person in tests: fights like a friend of the computer, walks to the stair, and takes the first upgrade.
     /// Everything goes through the same commands as those of a person.
     /// </summary>
     public sealed class AutoPilot
@@ -12,7 +12,7 @@ namespace ConceptGames.FourMages.Online
         private readonly int seed;
         private readonly AiMageSettings settings;
         private readonly FloorSettings[] floors;
-        private AiMage brain;
+        private AiFriend brain;
         private SecretPilot secrets;
         private PathField way;
         private int floor = -1;
@@ -28,7 +28,7 @@ namespace ConceptGames.FourMages.Online
         public MageCommand Think(Battle battle, float stepSeconds)
         {
             Mage self = battle.Mages[slot];
-            brain ??= new AiMage(settings, self, Element.Storm, new WarriorHelp(settings), seed);
+            brain ??= new AiFriend(settings, self, Element.Storm, new WarriorHelp(settings), seed);
             MageCommand command = brain.Think(battle, stepSeconds);
             if (self.Warrior == null)
             {

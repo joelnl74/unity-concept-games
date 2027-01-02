@@ -1,13 +1,13 @@
 namespace ConceptGames.FourMages
 {
     /// <summary>
-    /// The AI mages of a fight, and what each opens with in this wave. Every slot has a brain, which rests as long
+    /// The friends of the computer in a fight, and what each mage opens with in this wave. Every slot has a brain, which rests as long
     /// as a player has the slot: players can come and go during a run.
     /// </summary>
     public sealed class AiParty
     {
         private readonly AiMageConfig config;
-        private readonly AiMage[] brains = new AiMage[Battle.PartySize];
+        private readonly AiFriend[] brains = new AiFriend[Battle.PartySize];
         private readonly WarriorHelp help;
         private int preparedWave = -1;
         private int preparedPeople;
@@ -18,11 +18,11 @@ namespace ConceptGames.FourMages
             help = new WarriorHelp(config.ToSettings());
             foreach (Mage mage in battle.Mages)
             {
-                brains[mage.Slot] = new AiMage(config.ToSettings(), mage, default, help, seed + mage.Slot);
+                brains[mage.Slot] = new AiFriend(config.ToSettings(), mage, default, help, seed + mage.Slot);
             }
         }
 
-        /// <summary>Fills in the commands of the AI mages and leaves those of the players alone.</summary>
+        /// <summary>Fills in the commands of the computer and leaves those of the players alone.</summary>
         public void Think(Battle battle, MageCommand[] commands, float deltaSeconds)
         {
             help.Tick(deltaSeconds);
@@ -54,13 +54,13 @@ namespace ConceptGames.FourMages
         private void Prepare(Battle battle)
         {
             preparedWave = battle.WavesBegun;
-            int aiIndex = 0;
+            int mageIndex = 0;
             foreach (Mage mage in battle.Mages)
             {
-                if (!mage.IsHuman)
+                if (!mage.IsHuman && mage.Class == HeroClass.Mage)
                 {
-                    brains[mage.Slot].Favourite = config.FavouriteOf(aiIndex, preparedWave);
-                    aiIndex++;
+                    brains[mage.Slot].Favourite = config.FavouriteOf(mageIndex, preparedWave);
+                    mageIndex++;
                 }
             }
         }

@@ -8,7 +8,7 @@ One test version that the owner, the second tester and two computer friends play
 
 ## The game now
 
-- Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
+- Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 plain and 18 secret spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
 - Public: [playtest 8](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-8). Rules and a map have changed since, so 8 and 9 cannot join each other.
 - Next: playtest 9, with the new art, window light only near windows, and a party that goes down the stairs together.
@@ -16,15 +16,17 @@ One test version that the owner, the second tester and two computer friends play
 
 ## Decided
 
-- A party is always four. The computer plays the empty places.
+- A party is always four. The computer plays the empty places, with the classes that the players did not bring ([FRIENDS](../FRIENDS.md)).
 - A descent through connected rooms and floors, no arena waves. Easy on purpose: it is the first level.
 - An online party goes to the next floor together.
 - Gothic pixel art, Style A. The characters look good: ask before redrawing one. Keep casting movements simple.
+- The mage is for skill: secret spells are strong, and a player is never told about them. The screen names only what you have made. The warrior needs less and hits harder by default. Every press, for developers: [HIDDEN_SPELLS](../HIDDEN_SPELLS.md).
 - Red on the floor means one thing: an attack that is about to land.
 - New test versions may be published and posted in Discord without asking each time.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
 - Art from elsewhere needs an open licence, or the line "replace later" in [ART_SOURCES](../ART_SOURCES.md).
 - No pull request into `main` until the owner asks.
+- Later, chosen: a test room for developers with every spell (the list is `SpellGuide.All`), and a small tutorial. Holy, dark and summoner magic come with specialisations.
 - Later, not chosen yet: random rooms, permanent unlocks, tank, archer, more floors.
 
 ## Build and test

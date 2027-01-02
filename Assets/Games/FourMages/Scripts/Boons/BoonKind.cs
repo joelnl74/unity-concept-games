@@ -17,7 +17,7 @@ namespace ConceptGames.FourMages
         /// <summary>More damage beside a friend, less alone.</summary>
         CloseFriends,
 
-        /// <summary>Magic stays in a weapon longer. Only offered with a warrior.</summary>
+        /// <summary>Magic stays in a weapon longer. Only offered when a person plays a warrior.</summary>
         ThirstyBlade
     }
 }

@@ -194,6 +194,17 @@ namespace ConceptGames.FourMages
             return HeroProgress.FillParty(players, isPerson, classes);
         }
 
+        /// <summary>This player and three friends of the computer, who fill in what the player is not.</summary>
+        private HeroClass[] MakePartyAlone()
+        {
+            var classes = new HeroClass[Battle.PartySize];
+            var isPerson = new bool[Battle.PartySize];
+            classes[ownSlot] = ClassChoice.Load();
+            isPerson[ownSlot] = true;
+            FriendClasses.Fill(classes, isPerson, partyConfig.Wanted);
+            return classes;
+        }
+
         private void MakeBattle()
         {
             online = PartyRun.Next;
@@ -201,11 +212,7 @@ namespace ConceptGames.FourMages
             ownSlot = online?.OwnSlot ?? 0;
             steps = online?.Steps ?? new SoloSteps(ownSlot);
             ConceptRuntime.KeepsRunningInMenu = online != null;
-            HeroClass[] classes = online?.Heroes ?? partyConfig.Classes;
-            if (online == null)
-            {
-                classes[ownSlot] = ClassChoice.Load();
-            }
+            HeroClass[] classes = online?.Heroes ?? MakePartyAlone();
             var settings = new BattleSettings(
                 mageConfig.ToSettings(), enemyConfig.ToSettings(), comboConfig.ToSettings(),
                 swarmConfig.ToSettings(), spellBook.ToSettings(), System.Array.ConvertAll(floorConfigs, floor => floor.ToSettings()),

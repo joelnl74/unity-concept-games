@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ConceptGames.FourMages
 {
-    /// <summary>The numbers of an AI mage, as its brain uses them.</summary>
+    /// <summary>The numbers of a friend of the computer, as its brain uses them.</summary>
     public struct AiMageSettings
     {
         public float TypeSecondsMin;
@@ -58,9 +58,7 @@ namespace ConceptGames.FourMages
         public int ReactionCrowd;
         public float ReactionSeconds;
 
-        /// <summary>Playing a warrior.</summary>
-        public float WarriorReach;
-        public float WarriorGap;
-        public float WarriorStrike;
+        /// <summary>Only for a friend who is a warrior.</summary>
+        public AiWarriorSettings Warrior;
     }
 }

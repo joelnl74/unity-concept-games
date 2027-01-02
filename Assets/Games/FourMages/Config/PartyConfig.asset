@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5fb36b28ecf16ec409e437838ad7892d, type: 3}
   m_Name: PartyConfig
   m_EditorClassIdentifier: ConceptGames.FourMages::ConceptGames.FourMages.PartyConfig
-  classes: 00000000000000000000000000000000i
+  wanted: 01000000000000000000000000000000i
   numbers:
   - {fileID: 11400000, guid: d69fc96849219a44bacee1413edace02, type: 2}
   - {fileID: 11400000, guid: 810dc89f36eacd3418d375ab20d2ed5b, type: 2}

@@ -3,60 +3,45 @@ using UnityEngine;
 namespace ConceptGames.FourMages
 {
     /// <summary>
-    /// Plays one mage for the computer. It fills in the same command as a player and presses one key at a
-    /// time at human speed, so a real player can take its place later.
+    /// How the computer plays a mage: it presses one key at a time at human speed, sets up marks for the players and
+    /// finishes theirs.
     /// </summary>
-    public sealed class AiMage
+    public sealed class AiMage : IFriendMind
     {
         private readonly AiMageSettings settings;
         private readonly Mage self;
-        private readonly AiMageSteering steering;
         private readonly AiMageTargeting targeting;
         private readonly System.Random random;
+        private readonly WarriorHelp help;
+        private readonly AiReaction reaction;
         private EnemyId target;
+        private Element favourite;
         private Element nextRune;
         private Vector2 aimError;
         private int runesToType;
         private bool isPlanning = true;
         private bool isFinishing;
-        private readonly WarriorHelp help;
-        private readonly AiWarrior warrior;
-        private readonly AiReaction reaction;
         private Mage helped;
         private float waitSeconds;
 
-        public AiMage(in AiMageSettings settings, Mage self, Element favourite, WarriorHelp help, int seed)
+        public AiMage(in AiMageSettings settings, Mage self, WarriorHelp help, System.Random random)
         {
             this.help = help;
             this.settings = settings;
             this.self = self;
-            Favourite = favourite;
-            steering = new AiMageSteering(settings, self);
             targeting = new AiMageTargeting(settings, self);
             reaction = new AiReaction(settings, self);
-            random = new System.Random(seed);
+            this.random = random;
             waitSeconds = Between(0.3f, 1.5f);
-            warrior = self.Warrior != null ? new AiWarrior(settings, self, random) : null;
         }
 
-        /// <summary>The element it opens with. It can change from wave to wave.</summary>
-        public Element Favourite { get; set; }
+        public void Forget() => isPlanning = true;
 
-        public MageCommand Think(Battle battle, float deltaSeconds)
+        /// <param name="command">Also says with which element this mage opens.</param>
+        public MageCommand Think(Battle battle, MageCommand command, float deltaSeconds)
         {
-            var command = new MageCommand { AimPoint = self.AimPoint, Attuned = Favourite };
-            if (self.IsDown)
-            {
-                isPlanning = true;
-                return command;
-            }
-            command.Move = steering.Steer(battle, deltaSeconds);
-            command.Dodge = steering.WantsToDodge;
-            if (warrior != null)
-            {
-                return warrior.Think(battle, command, deltaSeconds);
-            }
-            if (battle.TeamUp.WantsHelp(self, Favourite, out Element missing))
+            favourite = command.Attuned.GetValueOrDefault();
+            if (battle.TeamUp.WantsHelp(self, favourite, out Element missing))
             {
                 JoinTeamUp(battle, missing, ref command, deltaSeconds);
                 return command;
@@ -123,16 +108,16 @@ namespace ConceptGames.FourMages
                 PlanHelp();
                 return;
             }
-            if (reaction.TryPlan(battle, Favourite))
+            if (reaction.TryPlan(battle, favourite))
             {
                 PlanHelp();
                 return;
             }
-            isFinishing = targeting.TryFindMarkToFinish(battle, Favourite, out target, out nextRune);
+            isFinishing = targeting.TryFindMarkToFinish(battle, favourite, out target, out nextRune);
             int crowd = 1;
             if (!isFinishing)
             {
-                nextRune = targeting.PickOpener(battle, Favourite);
+                nextRune = targeting.PickOpener(battle, favourite);
                 if (!targeting.TryFindCrowd(battle, nextRune, FewestRunes(nextRune), out target, out crowd))
                 {
                     waitSeconds = 0.25f;
@@ -157,7 +142,7 @@ namespace ConceptGames.FourMages
         /// <summary>A doubled spell of its own element, or three of them when something else is still typed.</summary>
         private void PlanHelp()
         {
-            nextRune = Favourite;
+            nextRune = favourite;
             isFinishing = false;
             runesToType = self.HasTypedOnly(nextRune) ? Mathf.Max(0, settings.HelpRunes - self.RuneCount) : RecipeRules.LongestRecipe;
             isPlanning = false;
