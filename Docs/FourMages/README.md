@@ -34,7 +34,7 @@ Three floors, each with connected rooms, a short and dangerous way, and a longer
 | The Drowned Works | Sluice hall, Pump gallery, Valve house, and the Bone Warden in the Bell court |
 
 - **Fights.** A fight begins when a player walks into the room: 22 to 51 enemies come through its gates, and then it is over. Afterwards everybody gets 40% of their health back and the fallen get up.
-- **Upgrades.** The first fight of each floor lets the party choose one of three upgrades for the rest of the run. The chest on each floor gives one more choice.
+- **Upgrades.** After the first fight of each floor, and at the chest on each floor, everybody chooses one of three upgrades for the rest of the run. It is yours alone, and everybody gets other cards. Friends played by the computer choose for themselves. When one player has chosen, the others have 15 seconds left; alone you have all the time you want.
 - **The hanging weight.** Hit it with a spell and it falls on whoever stands below, also on you.
 - **The stairs** open when the fight that guards them is won and nobody is left. They take the whole party to the next floor, healed. They wait for the other players who stand, ten seconds at most.
 - Only players begin fights, open chests and take the stairs. Friends played by the computer follow.

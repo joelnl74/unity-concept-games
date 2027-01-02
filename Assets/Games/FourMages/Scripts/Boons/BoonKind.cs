@@ -1,6 +1,6 @@
 namespace ConceptGames.FourMages
 {
-    /// <summary>What an upgrade for this run makes better.</summary>
+    /// <summary>What an upgrade for this run does for the hero who chose it.</summary>
     public enum BoonKind
     {
         WalkingSpeed,
@@ -17,7 +17,7 @@ namespace ConceptGames.FourMages
         /// <summary>More damage beside a friend, less alone.</summary>
         CloseFriends,
 
-        /// <summary>Magic stays in a weapon longer. Only offered when a person plays a warrior.</summary>
+        /// <summary>Magic stays in a weapon longer.</summary>
         ThirstyBlade
     }
 }

@@ -56,6 +56,8 @@ namespace ConceptGames.FourMages
         private string teamUpButton;
         private TeamUpViewModel shownTeamUp;
         private readonly VisualElement boons;
+        private readonly VisualElement boonsCards;
+        private readonly Label boonsTitle;
         private readonly Label boonsSwap;
         private readonly Label[] boonKeys = new Label[BoonOffer.Choices];
         private readonly Label[] talentKeys = new Label[BoonOffer.Choices];
@@ -104,7 +106,8 @@ namespace ConceptGames.FourMages
             teamUp = root.Q("teamup");
             teamUpFill = root.Q("teamupFill");
             teamUpText = root.Q<Label>("teamupText");
-            root.Q<Label>("boonsTitle").text = texts.BoonsTitle;
+            boonsCards = boons.Q(className: "boons__row");
+            boonsTitle = root.Q<Label>("boonsTitle");
             boonsSwap = root.Q<Label>("boonsSwap");
             for (int i = 0; i < boonKeys.Length; i++)
             {
@@ -353,14 +356,18 @@ namespace ConceptGames.FourMages
 
         private void RenderBoons(in BoonsViewModel viewModel)
         {
-            boons.EnableInClassList(HiddenClass, !viewModel.IsOpen);
+            boons.EnableInClassList(HiddenClass, !viewModel.IsOpen && !viewModel.IsWaiting);
+            boonsCards.EnableInClassList(HiddenClass, !viewModel.IsOpen);
+            boonsSwap.EnableInClassList(HiddenClass, !viewModel.CanSwap);
+            boonsTitle.text = !viewModel.IsWaiting
+                ? texts.BoonsTitle
+                : string.Format(viewModel.IsOpen ? texts.BoonsHurry : texts.BoonsWaiting, viewModel.SecondsLeft);
             if (!viewModel.IsOpen)
             {
                 return;
             }
             // The same keys choose now, so what they would cast is not true for the moment
             casting.AddToClassList(HiddenClass);
-            boonsSwap.EnableInClassList(HiddenClass, !viewModel.CanSwap);
             for (int i = 0; i < boonTitles.Length; i++)
             {
                 boonTitles[i].text = viewModel[i].title;

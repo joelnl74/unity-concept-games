@@ -54,7 +54,11 @@ namespace ConceptGames.FourMages
         private string gatherHint = "{0} of {1} at the stairs, leaving in {2}";
 
         [Header("Upgrades")]
-        [SerializeField] private string boonsTitle = "Choose one for the whole party";
+        [SerializeField] private string boonsTitle = "Choose your upgrade";
+        [SerializeField, Tooltip("When the others have chosen. {0}: seconds left.")]
+        private string boonsHurry = "Your friends wait: {0}";
+        [SerializeField, Tooltip("When you have chosen and another player has not. {0}: seconds left.")]
+        private string boonsWaiting = "A friend still chooses: {0}";
         [SerializeField, Tooltip("0: the key.")] private string boonsSwap = "{0}: show three others, once";
 
         [Header("Casting")]
@@ -153,6 +157,8 @@ namespace ConceptGames.FourMages
         public string BossName => bossName;
         public string BossHint => bossHint;
         public string BoonsTitle => boonsTitle;
+        public string BoonsHurry => boonsHurry;
+        public string BoonsWaiting => boonsWaiting;
         public string BoonsSwap => boonsSwap;
         public string ExploreHint => exploreHint;
         public string StairOpenHint => stairOpenHint;

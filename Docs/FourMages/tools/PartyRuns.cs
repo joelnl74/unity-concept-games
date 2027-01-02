@@ -55,7 +55,7 @@ public static class Runs
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var runs = kinds.SelectMany(k => Enumerable.Range(1, seeds).Select(s => Make(k.name, k.party, s, k.people))).ToArray();
         string path = Application.dataPath + "/../../" + file + ".txt"; System.IO.File.Delete(path);
-        Task.Run(() => { try { Parallel.ForEach(runs, new ParallelOptions { MaxDegreeOfParallelism = 8 }, r => { try { Play(r); } catch (Exception e) { r.End = e.ToString(); } }); System.IO.File.WriteAllText(path, Report(runs, watch)); } catch (Exception e) { System.IO.File.WriteAllText(path, e.ToString()); } });
+        Task.Run(() => { try { Parallel.ForEach(runs, new ParallelOptions { MaxDegreeOfParallelism = Mathf.Clamp(Environment.ProcessorCount / 2, 4, 16) }, r => { try { Play(r); } catch (Exception e) { r.End = e.ToString(); } }); System.IO.File.WriteAllText(path, Report(runs, watch)); } catch (Exception e) { System.IO.File.WriteAllText(path, e.ToString()); } });
         return runs.Length + " runs started";
     }
     static string Report(Run[] runs, System.Diagnostics.Stopwatch watch)
@@ -75,6 +75,8 @@ public static class Runs
     public static string OnlyMages() => Go("runs_only", 12, K("M+MMM", M, M, M, M, 1), K("MM+MM", M, M, M, M, 2));
     public static string Compare() => Go("runs_cmp", 12, K("M+MMM", M, M, M, M, 1), K("W+MMM", W, M, M, M, 1));
     public static string Mixed() => Go("runs_mixed", 12, K("M+WMM", M, W, M, M, 1), K("MM+WM", M, M, W, M, 2), K("W+MMM", W, M, M, M, 1), K("MW+MM", M, W, M, M, 2));
+    /// The two parties most people play: one mage or one warrior. 24 runs each in about a minute.
+    public static string Alone() => Go("runs_alone", 24, K("M+WMM", M, W, M, M, 1), K("W+MMM", W, M, M, M, 1));
     public static string One() => Go("runs_one", 16, K("M+WMM", M, W, M, M, 1), K("MM+WM", M, M, W, M, 2));
     public static string Trace() { return TraceRun(14, 180f); }
     static string TraceRun(int seed, float upTo)

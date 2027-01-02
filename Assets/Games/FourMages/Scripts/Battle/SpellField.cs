@@ -24,9 +24,8 @@ namespace ConceptGames.FourMages
         private const float DragPerSecond = 6f;
 
         private readonly SpellSettings[] spells;
-        private ComboSettings combo;
+        private readonly ComboSettings combo;
         private readonly TalentSettings talents;
-        private BoonSettings rapid;
         private readonly Arena arena;
         private readonly EnemyCrowd crowd;
         private readonly Mage[] mages;
@@ -86,7 +85,7 @@ namespace ConceptGames.FourMages
                 Drop(recipe.Spell, caster, caster.Position + direction * distance, radius, AlonePowerOf(recipe));
                 return;
             }
-            int shots = IsRapid(recipe) ? RapidShots : 1;
+            int shots = IsRapid(caster, recipe) ? RapidShots : 1;
             for (int i = 0; i < shots; i++)
             {
                 Launch(new SpellFlight
@@ -98,7 +97,7 @@ namespace ConceptGames.FourMages
                     Velocity = direction * settings.FlightSpeed,
                     RemainingMetres = distance,
                     Radius = radius,
-                    Power = AlonePowerOf(recipe) * (shots > 1 ? rapid.share : 1f),
+                    Power = AlonePowerOf(recipe) * (shots > 1 ? caster.Boons.Rapid.share : 1f),
                     DelaySeconds = i * RapidWaitSeconds
                 });
             }
@@ -136,7 +135,10 @@ namespace ConceptGames.FourMages
         }
 
         /// <summary>A large spell takes longer with the upgrade that makes small ones fast, seconds.</summary>
-        public float ExtraSecondsOf(in SpellRecipe recipe) => rapid.share > 0f && RecipeRules.TierOf(recipe.Spell) == 3 ? rapid.amount : 0f;
+        public float ExtraSecondsOf(Mage caster, in SpellRecipe recipe)
+        {
+            return caster.Boons.Rapid.share > 0f && RecipeRules.TierOf(recipe.Spell) == 3 ? caster.Boons.Rapid.amount : 0f;
+        }
 
         /// <summary>A ring of stone is around this place.</summary>
         public bool StopsArrow(Vector2 place)
@@ -174,8 +176,9 @@ namespace ConceptGames.FourMages
         /// <summary>The whole party casts one spell.</summary>
         public float CastTogether(Mage caller, in SpellRecipe recipe, Vector2 place, float sizeShare)
         {
-            float radius = RadiusOf(recipe) * combo.PartySizeShare * sizeShare;
-            Strike(recipe.Spell, caller, place, radius, PowerOf(recipe) * combo.PartyPower * combo.TeamUp.Power);
+            float radius = RadiusOf(recipe) * combo.PartySizeShare * caller.Boons.PartySize * sizeShare;
+            float power = PowerOf(recipe) * combo.PartyPower * caller.Boons.PartyPower * combo.TeamUp.Power;
+            Strike(recipe.Spell, caller, place, radius, power);
             return radius;
         }
 
@@ -322,17 +325,10 @@ namespace ConceptGames.FourMages
             return settings.FliesOver ? Mathf.Min(settings.Range, toAim.magnitude) : settings.Range;
         }
 
-        /// <summary>For the rest of the run.</summary>
-        public void Improve(in BoonSettings boon)
-        {
-            combo = BoonRules.Improve(combo, boon);
-            rapid = boon.kind == BoonKind.RapidFire ? boon : rapid;
-        }
-
         /// <summary>One bit for every floor reaction that a player has shown in this run.</summary>
         public int ShownReactions => shownReactions;
 
-        private bool IsRapid(in SpellRecipe recipe) => rapid.share > 0f && recipe.Spell < SpellKind.FireBig;
+        private static bool IsRapid(Mage caster, in SpellRecipe recipe) => caster.Boons.Rapid.share > 0f && recipe.Spell < SpellKind.FireBig;
 
         private float SizeOf(in SpellRecipe recipe) => recipe.IsCharged ? combo.ChargedSizeShare : 1f;
 
@@ -759,8 +755,8 @@ namespace ConceptGames.FourMages
         {
             bool isParty = setterSlot != finisher.Slot;
             float bonus = 1f + Mathf.Min(combo.LargestMarkBonus, combo.PowerPerExtraMark * Mathf.Max(0, marks - 1));
-            float radius = spells[(int)made.Spell].Radius * SizeOf(made) * (isParty ? combo.PartySizeShare * bonus : 1f);
-            float power = isParty ? PowerOf(made) * combo.PartyPower * bonus : AlonePowerOf(made);
+            float radius = spells[(int)made.Spell].Radius * SizeOf(made) * (isParty ? combo.PartySizeShare * finisher.Boons.PartySize * bonus : 1f);
+            float power = isParty ? PowerOf(made) * combo.PartyPower * finisher.Boons.PartyPower * bonus : AlonePowerOf(made);
             score.CountCombo(mages[setterSlot], finisher, marks);
             events.Add(new BattleEvent
             {

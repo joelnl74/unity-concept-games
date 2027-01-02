@@ -88,7 +88,7 @@ public static class HiddenSpells
     static async Task Clear()
     {
         if (b.Arena.Grid == null) return; Home = new(17, -9); Friends = b.Mages[1].Position; films = false; Time.timeScale = 4;
-        for (int i = 0; i < 150 || b.Floor.Remaining > 0 || b.Floor.Boons.IsOpen; i++) { b.Mages[0].Place(Home); b.Crowd.BeatAll(); b.Floor.StopFight(); if (b.Floor.Boons.IsOpen) b.Floor.Boons.TryTake(0, out _); await Frame(); }
+        for (int i = 0; i < 150 || b.Floor.Remaining > 0 || b.Floor.Boons.IsOpen; i++) { b.Mages[0].Place(Home); b.Crowd.BeatAll(); b.Floor.StopFight(); if (b.Floor.Boons[0].IsOpen) b.Floor.Boons[0].TryTake(0, out _); await Frame(); }
         Time.timeScale = 1;
     }
     static string Seen; static bool filming;

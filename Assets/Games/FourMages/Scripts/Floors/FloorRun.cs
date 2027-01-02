@@ -15,16 +15,16 @@ namespace ConceptGames.FourMages
         private bool owesBoon;
 
         /// <param name="boons">The upgrades of the whole run. Null: this floor has its own.</param>
-        public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random, BoonOffer boons = null)
+        public FloorRun(FloorSettings settings, EnemyCrowd crowd, System.Random random, PartyBoons boons = null)
         {
             this.settings = settings;
             this.crowd = crowd;
             this.random = random;
             hasBegun = new bool[settings.Encounters.Length];
-            Boons = boons ?? new BoonOffer(settings.Boons, settings.BoonLockSeconds, random);
+            Boons = boons ?? new PartyBoons(settings.Boons, settings.BoonLockSeconds, settings.BoonWaitSeconds, random);
         }
 
-        public BoonOffer Boons { get; }
+        public PartyBoons Boons { get; }
         public bool IsChestOpen { get; private set; }
 
         /// <summary>The fight that began last, or -1 before the first.</summary>
@@ -67,12 +67,12 @@ namespace ConceptGames.FourMages
         /// <summary>
         /// After a fight: some give an upgrade. Who runs on into the next fight gets it when everything is over.
         /// </summary>
-        public void Reward()
+        public void Reward(Mage[] mages)
         {
             if (owesBoon)
             {
                 owesBoon = false;
-                Boons.Open(false);
+                Boons.Open(mages, false);
             }
         }
 
@@ -88,7 +88,7 @@ namespace ConceptGames.FourMages
                 if (mage.IsHuman && !mage.IsDown && (mage.Position - settings.Chest).magnitude <= settings.ChestReach)
                 {
                     IsChestOpen = true;
-                    Boons.Open(true);
+                    Boons.Open(mages, true);
                     return true;
                 }
             }

@@ -24,7 +24,6 @@ namespace ConceptGames.FourMages
         private readonly WaveDirector waves;
         private readonly System.Random random;
         private bool wasTeamUpFull;
-        private BoonSettings close;
         private float restSeconds;
         private float travelSeconds;
         private int nextRoom;
@@ -226,27 +225,16 @@ namespace ConceptGames.FourMages
                 progress.Has(Talent.Paladin) ? settings.Talents.lightHits : 0);
         }
 
-        private bool HasWarriorPlayer()
-        {
-            foreach (Mage mage in Mages)
-            {
-                if (mage.IsHuman && mage.Warrior != null)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        /// <summary>An upgrade makes everybody stronger beside a friend and weaker alone.</summary>
+        /// <summary>An upgrade makes a hero stronger beside a friend and weaker alone.</summary>
         private void MeasureCloseness()
         {
-            if (close.share <= 0f)
-            {
-                return;
-            }
             foreach (Mage mage in Mages)
             {
+                BoonSettings close = mage.Boons.Close;
+                if (close.share <= 0f)
+                {
+                    continue;
+                }
                 bool isClose = false;
                 foreach (Mage other in Mages)
                 {
@@ -285,15 +273,17 @@ namespace ConceptGames.FourMages
         private void TickMage(Mage mage, in MageCommand command, float deltaSeconds)
         {
             mage.Move(command, arena, deltaSeconds);
+            // Also for who is down: the others would have to wait
+            bool isChoosing = mage.IsHuman && Floor != null && Floor.Boons[mage.Slot].IsOpen;
+            if (command.Rune.HasValue && isChoosing)
+            {
+                Choose(mage, (int)command.Rune.Value);
+            }
             if (mage.IsDown)
             {
                 return;
             }
-            if (command.Rune.HasValue && mage.IsHuman && Floor != null && Floor.Boons.IsOpen)
-            {
-                Choose(mage, (int)command.Rune.Value);
-            }
-            else if (command.Rune.HasValue)
+            if (command.Rune.HasValue && !isChoosing)
             {
                 mage.Type(command.Rune.Value);
             }
@@ -302,7 +292,7 @@ namespace ConceptGames.FourMages
                 int index = Crowd.FindNearest(command.AimPoint, PointOutReach);
                 PointedOut = index >= 0 ? Crowd.IdOf(index) : default;
             }
-            if (command.TeamUp && !IsChoosing && TeamUp.TryOpen(mage, PlaceFor(mage)))
+            if (command.TeamUp && !isChoosing && TeamUp.TryOpen(mage, PlaceFor(mage)))
             {
                 AddTeamUpEvent(BattleEventKind.TeamUpOpened, mage.Slot, TeamUp.Radius);
             }
@@ -315,29 +305,35 @@ namespace ConceptGames.FourMages
         /// <summary>While there are upgrades to choose from, the first three elements choose and the last one swaps them.</summary>
         private void Choose(Mage mage, int choice)
         {
+            BoonOffer offer = Floor.Boons[mage.Slot];
             if (choice >= BoonOffer.Choices)
             {
-                Floor.Boons.Swap();
+                offer.Swap();
                 return;
             }
-            if (!Floor.Boons.TryTake(choice, out BoonSettings boon))
+            if (offer.TryTake(choice, out BoonSettings boon))
             {
-                return;
+                Improve(mage, boon);
             }
-            foreach (Mage each in Mages)
-            {
-                each.Improve(boon);
-                if (boon.kind == BoonKind.ThirstyBlade)
-                {
-                    each.Warrior?.AddHits(Mathf.RoundToInt(boon.amount));
-                }
-            }
-            spells.Improve(boon);
-            close = boon.kind == BoonKind.CloseFriends ? boon : close;
+        }
+
+        private void Improve(Mage mage, in BoonSettings boon)
+        {
+            mage.Improve(boon);
             AddMageEvent(BattleEventKind.BoonTaken, mage, default);
         }
 
-        private bool IsChoosing => Floor != null && Floor.Boons.IsOpen;
+        private void TickBoons(float deltaSeconds)
+        {
+            Floor.Boons.Tick(Mages, deltaSeconds);
+            foreach (Mage mage in Mages)
+            {
+                if (Floor.Boons.TryTakeForAbsent(mage, out BoonSettings boon))
+                {
+                    Improve(mage, boon);
+                }
+            }
+        }
 
         private Vector2 PlaceFor(Mage caller)
         {
@@ -399,7 +395,7 @@ namespace ConceptGames.FourMages
             {
                 return;
             }
-            mage.BeginCast(spells.ExtraSecondsOf(recipe));
+            mage.BeginCast(spells.ExtraSecondsOf(mage, recipe));
             if (isAround)
             {
                 spells.CastAround(mage, recipe);
@@ -414,24 +410,26 @@ namespace ConceptGames.FourMages
         {
             foreach (Mage mage in Mages)
             {
-                if (mage.IsDown && mage.TickRevive(HasFriendNear(mage), deltaSeconds))
+                if (mage.IsDown && mage.TickRevive(HelpSpeedFor(mage), deltaSeconds))
                 {
                     AddMageEvent(BattleEventKind.MageRevived, mage, default);
                 }
             }
         }
 
-        private bool HasFriendNear(Mage fallen)
+        /// <summary>That of the best helper who is near. 0 when nobody is.</summary>
+        private float HelpSpeedFor(Mage fallen)
         {
             float reach = settings.Mage.ReviveRange * settings.Mage.ReviveRange;
+            float best = 0f;
             foreach (Mage mage in Mages)
             {
                 if (!mage.IsDown && (mage.Position - fallen.Position).sqrMagnitude <= reach)
                 {
-                    return true;
+                    best = Mathf.Max(best, mage.Boons.HelpSpeed);
                 }
             }
-            return false;
+            return best;
         }
 
         private void TickPhase(float deltaSeconds)
@@ -531,11 +529,10 @@ namespace ConceptGames.FourMages
                 End(BattlePhase.Lost, BattleEventKind.Lost);
                 return;
             }
-            Floor.Boons.Tick(deltaSeconds);
-            Floor.Boons.HasWarrior = HasWarriorPlayer();
+            TickBoons(deltaSeconds);
             if (Floor.Boons.IsOpen)
             {
-                // Nobody attacks and nobody leaves before the choice is made
+                // Nobody attacks and nobody leaves before everybody has chosen
                 return;
             }
             if (Phase == BattlePhase.Exploring && Floor.TryOpenChest(Mages))
@@ -555,7 +552,7 @@ namespace ConceptGames.FourMages
                 threats.Clear();
                 GetEveryoneUp(settings.Mage.WaveHealShare);
                 Phase = BattlePhase.Exploring;
-                Floor.Reward();
+                Floor.Reward(Mages);
                 events.Add(new BattleEvent { Kind = BattleEventKind.RoomCleared });
             }
             else if (Phase != BattlePhase.Exploring || !Floor.IsStairOpen)

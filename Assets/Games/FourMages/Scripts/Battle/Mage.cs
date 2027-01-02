@@ -43,7 +43,15 @@ namespace ConceptGames.FourMages
             float before = settings.Health;
             settings = BoonRules.Improve(settings, boon);
             Health += IsDown ? 0f : settings.Health - before;
+            Boons.Add(boon);
+            if (boon.kind == BoonKind.ThirstyBlade)
+            {
+                Warrior?.AddHits(Mathf.RoundToInt(boon.amount));
+            }
         }
+
+        /// <summary>What this hero chose in this run.</summary>
+        public HeroBoons Boons { get; } = new HeroBoons();
 
         public HeroClass Class { get; }
 
@@ -298,9 +306,10 @@ namespace ConceptGames.FourMages
         }
 
         /// <summary>Counts up while a friend is near and back down while nobody is. True when the mage gets up.</summary>
-        public bool TickRevive(bool hasFriendNear, float deltaSeconds)
+        /// <param name="helpSpeed">1 for an ordinary friend, more for one who is good at it, 0 when nobody is near.</param>
+        public bool TickRevive(float helpSpeed, float deltaSeconds)
         {
-            RevivedSeconds = Mathf.Max(0f, RevivedSeconds + (hasFriendNear ? deltaSeconds : -deltaSeconds));
+            RevivedSeconds = Mathf.Max(0f, RevivedSeconds + (helpSpeed > 0f ? deltaSeconds * helpSpeed : -deltaSeconds));
             if (RevivedSeconds < settings.ReviveSeconds)
             {
                 return false;

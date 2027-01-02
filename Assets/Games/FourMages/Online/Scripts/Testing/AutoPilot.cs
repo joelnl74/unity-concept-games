@@ -47,7 +47,7 @@ namespace ConceptGames.FourMages.Online
             {
                 command.Move = way.DirectionFrom(self.Position, true);
             }
-            if (battle.Floor.Boons.IsOpen)
+            if (battle.Floor.Boons[slot].IsOpen)
             {
                 command.Rune = Element.Fire;
             }
