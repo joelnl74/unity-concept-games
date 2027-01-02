@@ -68,10 +68,10 @@
             <ui:Label name="subtitle" class="top__subtitle" />
         </ui:VisualElement>
         <ui:VisualElement name="boss" class="boss is-hidden" picking-mode="Ignore">
-            <ui:Label name="bossName" class="boss__name" />
             <ui:VisualElement class="boss__bar">
                 <ui:VisualElement name="bossFill" class="boss__fill" />
             </ui:VisualElement>
+            <ui:Label name="bossName" class="boss__name" />
         </ui:VisualElement>
         <ui:VisualElement name="combo" class="combo combo--faded" picking-mode="Ignore">
             <ui:Label name="comboTitle" class="combo__title" />

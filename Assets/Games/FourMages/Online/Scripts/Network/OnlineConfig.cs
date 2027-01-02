@@ -13,6 +13,10 @@ namespace ConceptGames.FourMages.Online
         private string environmentName = "playtest";
         [SerializeField, Min(1f), Tooltip("So long a guest waits for the host to open the door, seconds.")]
         private float connectSeconds = 20f;
+        [SerializeField, Min(1), Tooltip("So often a player tries to connect, the first time included.")]
+        private int connectTries = 3;
+        [SerializeField, Min(1f), Tooltip("Wait before the next try, seconds. The service refuses whoever asks too often.")]
+        private float againSeconds = 3f;
         [SerializeField, Tooltip("For a test with two windows on one computer, without internet.")]
         private ushort directPort = 7799;
 
@@ -34,6 +38,8 @@ namespace ConceptGames.FourMages.Online
 
         public string EnvironmentName => environmentName;
         public float ConnectSeconds => connectSeconds;
+        public int ConnectTries => connectTries;
+        public float AgainSeconds => againSeconds;
         public bool HasWarrior => hasWarrior;
         public ProgressConfig Progress => progress;
         public PartyConfig Party => party;
