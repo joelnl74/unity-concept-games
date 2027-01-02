@@ -122,6 +122,7 @@ namespace ConceptGames.FourMages.Tests
             FloorSettings floor = FloorTests.MakeFloor(new SpawnGroup { points = new[] { new Vector2(5f, 4f) }, skeletons = 1 });
             floor.OpenElements = 1;
             floor.Encounters[0].offersBoon = true;
+            floor.BoonWaitSeconds = 15f;
             floor.Boons = Array.ConvertAll(
                 new[] { BoonKind.WalkingSpeed, BoonKind.CastingSpeed, BoonKind.DodgeWait }, kind => new BoonSettings { kind = kind, share = 0.1f });
             Battle battle = TestFight.Create(floor, new[] { 0 }, new HeroProgress(1, 0, true));
