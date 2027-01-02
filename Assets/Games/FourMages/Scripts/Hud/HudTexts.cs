@@ -49,6 +49,9 @@ namespace ConceptGames.FourMages
         [Header("Dungeon floor")]
         [SerializeField] private string exploreHint = "Find the stair down";
         [SerializeField] private string stairOpenHint = "The stair down is open";
+        [SerializeField] private string gatherTitle = "Going on together";
+        [SerializeField, Tooltip("{0} players at the stairs, {1} players in all, {2} seconds left.")]
+        private string gatherHint = "{0} of {1} at the stairs, leaving in {2}";
 
         [Header("Upgrades")]
         [SerializeField] private string boonsTitle = "Choose one for the whole party";
@@ -127,6 +130,8 @@ namespace ConceptGames.FourMages
         public string BoonsSwap => boonsSwap;
         public string ExploreHint => exploreHint;
         public string StairOpenHint => stairOpenHint;
+        public string GatherTitle => gatherTitle;
+        public string GatherHint => gatherHint;
         public string WaveTitle => waveTitle;
         public string EnemiesLeft => enemiesLeft;
         public string ComboTitle => comboTitle;

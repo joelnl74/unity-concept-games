@@ -89,6 +89,16 @@ namespace ConceptGames.FourMages
         public HangingWeight Weight { get; private set; }
         public PartyPaths Paths { get; private set; }
 
+        /// <summary>Who is at the stair of this floor while it is open.</summary>
+        public StairGathering Stair { get; } = new StairGathering();
+
+        /// <summary>Somebody waits at the stair, and this player is not there yet.</summary>
+        public bool IsAwaitedAtStair(Mage mage, out Vector2 stair)
+        {
+            stair = Floor != null ? FloorNumbers.Stair : default;
+            return Floor != null && Stair.IsWaiting && !mage.IsDown && !StairGathering.IsAt(mage, FloorNumbers);
+        }
+
         /// <summary>The room or the dungeon floor the fight is in, counted from 0.</summary>
         public int RoomNumber { get; private set; }
         public RoomSettings Room => settings.Swarm.Rooms[RoomNumber];
@@ -484,6 +494,7 @@ namespace ConceptGames.FourMages
         /// <summary>Upgrades and what is left to choose from go along to the next floor.</summary>
         private void BeginFloor()
         {
+            Stair.Clear();
             Floor = new FloorRun(FloorNumbers, Crowd, random, Floor?.Boons);
             Weight = new HangingWeight(FloorNumbers.Weight, threats);
             Paths = new PartyPaths(FloorNumbers.Grid, Mages);
@@ -541,7 +552,11 @@ namespace ConceptGames.FourMages
                 Floor.Reward();
                 events.Add(new BattleEvent { Kind = BattleEventKind.RoomCleared });
             }
-            else if (Phase == BattlePhase.Exploring && Floor.IsStairOpen && IsPlayerAtStair())
+            else if (Phase != BattlePhase.Exploring || !Floor.IsStairOpen)
+            {
+                Stair.Clear();
+            }
+            else if (Stair.Tick(Mages, FloorNumbers, settings.Swarm.GatherSeconds, deltaSeconds))
             {
                 if (IsLastFloor)
                 {
@@ -550,19 +565,6 @@ namespace ConceptGames.FourMages
                 }
                 Travel(RoomNumber + 1);
             }
-        }
-
-        private bool IsPlayerAtStair()
-        {
-            float reach = FloorNumbers.StairReach * FloorNumbers.StairReach;
-            foreach (Mage mage in Mages)
-            {
-                if (mage.IsHuman && !mage.IsDown && (mage.Position - FloorNumbers.Stair).sqrMagnitude <= reach)
-                {
-                    return true;
-                }
-            }
-            return false;
         }
 
         /// <summary>The first player at an exit decides for everybody.</summary>

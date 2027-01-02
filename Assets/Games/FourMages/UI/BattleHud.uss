@@ -180,6 +180,15 @@
     -unity-text-align: upper-right;
 }
 
+/* Somebody waits at the stairs: readable over bright walls */
+.top--gather {
+    left: auto;
+    right: auto;
+    align-self: center;
+    padding: 6px 28px 10px 28px;
+    background-color: rgba(14, 12, 24, 0.88);
+}
+
 /* Nobody needs the spells on the way to a door, so the text takes their place */
 .top--low {
     top: auto;
@@ -277,7 +286,13 @@
     padding: 26px 32px;
 }
 
+.casting--faded {
+    opacity: 0.4;
+}
+
 .casting {
+    transition-property: opacity;
+    transition-duration: 0.15s;
     position: absolute;
     bottom: 2px;
     left: 0;

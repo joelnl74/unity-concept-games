@@ -18,6 +18,8 @@ namespace ConceptGames.FourMages
         private float exitReach = 2f;
         [SerializeField, Min(0.1f), Tooltip("How long the screen takes to go dark on the way to the next room, seconds.")]
         private float travelSeconds = 0.4f;
+        [SerializeField, Min(0f), Tooltip("How long the stairs of a dungeon floor wait for the other players after the first one is there, seconds.")]
+        private float gatherSeconds = 10f;
 
         public string TitleOf(int room) => rooms[room].title;
 
@@ -31,7 +33,8 @@ namespace ConceptGames.FourMages
                 Dummies = (Vector2[])dummies.Clone(),
                 RestSeconds = restSeconds,
                 ExitReach = exitReach,
-                TravelSeconds = travelSeconds
+                TravelSeconds = travelSeconds,
+                GatherSeconds = gatherSeconds
             };
         }
     }

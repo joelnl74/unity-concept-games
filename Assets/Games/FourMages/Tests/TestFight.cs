@@ -13,6 +13,7 @@ namespace ConceptGames.FourMages.Tests
         public const int TeamUpSteps = 3;
         public const float TeamUpSeconds = 4f;
         public const float TeamUpPower = 3f;
+        public const float GatherSeconds = 3f;
 
         public static Battle Create(params Vector2[] dummies) => Create(new SwarmWave[0], dummies);
 
@@ -177,7 +178,7 @@ namespace ConceptGames.FourMages.Tests
             };
             var swarm = new SwarmSettings
             {
-                Rooms = rooms, Dummies = dummies, RestSeconds = 0.1f, ExitReach = 1.5f, TravelSeconds = 0.2f
+                Rooms = rooms, Dummies = dummies, RestSeconds = 0.1f, ExitReach = 1.5f, TravelSeconds = 0.2f, GatherSeconds = GatherSeconds
             };
             return new Battle(new BattleSettings(mage, enemy, combo, swarm, spells, floors, party, Warrior(), Talents), players, 1);
         }

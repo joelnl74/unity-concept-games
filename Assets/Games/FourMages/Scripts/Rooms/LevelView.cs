@@ -10,13 +10,16 @@ namespace ConceptGames.FourMages
         [SerializeField] private CameraFollow follow;
 
         private Battle battle;
+        private int ownSlot;
         private int shownRoom = -1;
 
         public RoomView Current => rooms[shownRoom];
 
-        public void Init(Battle shownBattle)
+        public void Init(Battle shownBattle, int slot, Transform ownHero)
         {
             battle = shownBattle;
+            ownSlot = slot;
+            follow.Follow(ownHero);
             Show(0f);
         }
 
@@ -29,7 +32,7 @@ namespace ConceptGames.FourMages
                 {
                     rooms[i].gameObject.SetActive(i == shownRoom);
                 }
-                follow.Enter(battle.ArenaHalfSize, battle.Floor == null ? battle.Room.entrance : battle.Mages[0].Position);
+                follow.Enter(battle.ArenaHalfSize, battle.Floor == null ? battle.Room.entrance : battle.Mages[ownSlot].Position);
             }
             bool canLeave = battle.Phase == BattlePhase.Leaving || battle.Phase == BattlePhase.Travelling ||
                 (battle.Floor != null && battle.Floor.IsStairOpen);

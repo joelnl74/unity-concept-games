@@ -11,6 +11,9 @@ namespace ConceptGames.FourMages
         /// <summary>One that lands this much sooner is an earlier one, seconds.</summary>
         private const float EarlierSeconds = 0.1f;
 
+        /// <summary>Half the width of the narrowest warning, metres.</summary>
+        private const float LookEvery = 0.5f;
+
         [SerializeField] private ThreatView threatPrefab;
         [SerializeField] private Transform arrowPrefab;
         [SerializeField, Min(1), Tooltip("With this many circles at once the red inside gets calmer.")]
@@ -72,6 +75,31 @@ namespace ConceptGames.FourMages
                 if (isNear && threat.IsActive && !threat.IsHarmless)
                 {
                     return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>A red area can be seen somewhere in this part of the world.</summary>
+        public bool LiesUnder(in Rect part)
+        {
+            WalkGrid grid = battle.Arena.Grid;
+            foreach (Threat threat in battle.Threats)
+            {
+                if (!threat.IsActive || threat.IsHarmless)
+                {
+                    continue;
+                }
+                for (float x = part.xMin; x <= part.xMax; x += LookEvery)
+                {
+                    for (float y = part.yMin; y <= part.yMax; y += LookEvery)
+                    {
+                        var place = new Vector2(x, y);
+                        if (threat.Covers(place, 0f) && (grid == null || !grid.StopsShots(place)))
+                        {
+                            return true;
+                        }
+                    }
                 }
             }
             return false;
