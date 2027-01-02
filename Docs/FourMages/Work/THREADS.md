@@ -13,7 +13,7 @@ The task list says what is open and how far it is. This page says who may change
 | Every figure at least 90 (MODELS) | its own, from the art branch | The figures in `Art/WardStyleA`: brute, archer, boss, mages, and the warrior last. Nothing goes into the game before the owner has seen it. Draws only, so it can run beside the code threads; the combining thread puts new sheets in |
 | Organize Four Mages like Orangutan | `claude/project-thread-5g3s10` | This folder, `.claude/agents/mages-*`, `.claude/skills/mages-*` |
 
-Playtest 12 has the second part of READ and all of EFFECTS, and the second try for a guest if it is ready. HUD can start now: it changes the same look and HUD code as READ.
+Playtest 12 is public, with the second part of READ and all of EFFECTS. Playtest 13 gets the second try for a guest. HUD can start now: it changes the same look and HUD code as READ.
 
 READ is merged and its thread is done; where to tune it stands in [HANDOFF](HANDOFF.md), under "How a crowded fight stays readable". EFFECTS (all spells drawn closer to our reference art) belongs to the art review thread and is finished.
 
