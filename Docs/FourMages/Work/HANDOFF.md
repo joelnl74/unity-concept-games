@@ -10,13 +10,14 @@ One test version that the owner, the second tester and two computer friends play
 
 - Three dungeon floors with connected rooms, and the boss. Mages and a warrior, 22 plain and 18 secret spells, combos, a team-up spell, upgrades during a run, levels 1 to 4 with six talents.
 - Alone, or online with a party code. Keyboard and controller. The old arena is a second card in the hub.
-- Public: [playtest 11](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-11), commit ec63a41. Older versions cannot join it.
-- New in playtest 11: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991). Only looks changed. It was won online by two computer-played windows on one PC, over the real connection, never out of step.
-- Combined for playtest 12, not public yet: fights that are easier to read (READ, pull request 8) and all redrawn spells (EFFECTS, copied from 566399a8).
+- Public: [playtest 12](https://github.com/joelnl74/unity-concept-games/releases/tag/four-mages-playtest-12), commit 223fa24. Older versions cannot join it.
+- New in playtest 11: the brighter dungeon (READ, pull request 7) and round 1 of the redrawn spells (EFFECTS, copied from 67886991).
+- New in playtest 12: fights that are easier to read (READ, pull request 8) and all spells redrawn (EFFECTS, copied from 566399a8). Only looks changed. It was won online by two computer-played windows on one PC, over the real connection, never out of step.
 - Every ordinary room has a landmark, and light on the floor belongs to a window. The party takes the stairs together.
 - New in playtest 10: computer friends that choose a class, the blink of the mage and hidden spells, calmer pictures in the floors, and coming back at once after a lost connection. The warrior hits a quarter to a third harder. Next: the gold frame interface, a tutorial and a test room. The task list has the order.
 - Playtest 10 was won online by two computer-played windows on one PC, over the real connection, without getting out of step. A guest who was closed by force came back in 3 of 3 cases, once only at the second try. With four windows and a direct connection it was won in all four full runs, never out of step: also with 80 ms delay, with guests who left or were cut off and came back, and with four warriors. Four warriors took 573 s, the other three runs 212 to 243 s.
-- Never tested: levels saved by an older build in playtest 10 or 11 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
+- Next: playtest 13 with the second try for a guest who comes back (NET4, still being tested), then the gold frame interface (HUD).
+- Never tested: levels saved by an older build in playtest 10, 11 or 12 (the code that saves them did not change), two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
 
 ## How a crowded fight stays readable
 
@@ -47,9 +48,12 @@ The seven points of the last art review are in the game since READ. Where to cha
 - New test versions may be published and posted in Discord without asking each time.
 - Redrawing the warrior, brute, archer and boss is approved, as the same characters. The warrior follows the knight with the lion shield in `Heroes.png`, with a sword. It has the lowest priority of the figures: its design as a character is not finished.
 - The first talent of the paladin and of the priest stays a talent. Their bigger steps come from the town, as a specialisation.
-- The first level stays short. If the town comes, winning the first level opens it, and nobody has to repeat that level every session.
+- The first level stays short. Winning the first level opens the town, and nobody has to repeat that level every session.
 - Won levels and unlocks are saved on every player's own PC, for now, not on a server. The host's state counts in a shared session. An older or shorter save is carried over, never replaced by an empty one. This is the task SAVE, after the plan for the town.
-- A town in the style of Diablo 2 and Hades gets a design and a plan as soon as the second tester agrees, before the warrior is redrawn. Nothing is built before that.
+- A town between runs, in the style of Diablo 2 and Hades: both testers agreed on 2 January. It opens when the first level is won, and starts small, with talents, a test room and one new inhabitant. It gets a design and a plan now (HUB). It is built after the new fights and rewards.
+- Specialisations come from the town: meet a condition, somebody moves in, do a short task, then swap one slot. The paladin comes first. A talent improves a slot, a specialisation replaces one.
+- The four elements open one by one on the first floor, and then stay open.
+- The second tester also agrees with this advice, the owner has not chosen yet: an own team-up spell per pair of classes, a setting in which spells push friends without hurting them, and a serious abbey that is funny through what goes wrong. The game has no name yet.
 - Buy nothing. Use what is left of the drawing plan. Online stays on the free service, no new accounts.
 - Art from elsewhere needs an open licence, or the line "replace later" in [ART_SOURCES](../ART_SOURCES.md).
 - No pull request into `main` until the owner asks.
