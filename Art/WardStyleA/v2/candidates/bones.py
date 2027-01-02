@@ -6,7 +6,7 @@ from PIL import Image
 INK = (18, 10, 26); C = {'k': INK, 'w': (240, 214, 196), 'h': (216, 178, 163), 'm': (178, 138, 134), 'd': (130, 98, 110), 'D': (84, 60, 78), 'r': (205, 104, 72), 'R': (150, 72, 66), 'o': (226, 160, 126)}
 NEAR, MID, FAR = ('w', 'h', 'm'), ('h', 'm', 'd'), ('m', 'd', 'D')
 SIDE = ["..hwwh..", ".hwwwwh.", "hhwwwwwh", "mhhwkkwk", "dmhhkkhk", ".dmhhwhh", "..kkhkhk", "...mhhh."]
-FRONT = [".hwwhm.", "hwwwwhm", "hwwhhhm", "hkkhkkm", "hkkhkkd", ".hhkhm.", ".hkhkd."]
+FRONT = [".hwwhm.", "hwwwwhm", "hwwhhhm", "hkkhkkm", "hkkwkkd", ".hhkhm.", ".mdddm.", "..hhm.."]
 BACK = [".hwwhm.", "hwwwhhm", "hwwhhhm", "hhhhhmm", "mhhhmmd", ".mhmmd.", ".dmmdD."]
 RIBSIDE = [".hwwh....", "hkkkwhm..", "hwwhkkhm.", "mkkkwhhm.", "mwwhkkkm.", ".kkkwhmd.", "..mmd...."]
 RIBFRONT = ["hwwhhmm", "kkkhkkk", "hwwhhmm", "kkkhkkk", ".hwhhm.", "..kmk.."]
@@ -63,14 +63,14 @@ def side(head, chest, hip, near, far, sword_arm, free_arm, tip, lead='far'):
     if lead == 'near': o = limb(o, *free_arm, FAR)
     o = limb(o, *far, MID, 'foot')
     if lead == 'far': o = limb(o, *sword_arm, MID); o = hand(sword(o, sword_arm[2], tip), sword_arm[2])
-    o = rows(o, PELVIS, *hip); o = limb(o, *near, NEAR, 'foot'); o = rows(o, RIBSIDE, *chest); o = rows(o, SIDE, *head)
+    o = rows(o, PELVIS, *hip); o = limb(o, *near, NEAR, 'foot'); o = rows(o, RIBSIDE, *chest); o = rows(o, SIDE, head[0], head[1]+1)
     if lead == 'far': return limb(o, *free_arm, NEAR)
     o = limb(o, *sword_arm, NEAR); return hand(sword(o, sword_arm[2], tip), sword_arm[2])
 def front(head, chest, hip, legL, legR, armL, armR, tip, back=False):
     o = new(); o = limb(o, *legL, NEAR, 'toe', thin=True); o = limb(o, *legR, MID, 'toe', thin=True); S, E = (armR, armL) if back else (armL, armR)
     if back: o = limb(o, *S, MID, thin=True); o = hand(sword(o, S[2], tip), S[2])
     o = rows(o, PELVISFRONT, *hip); o = rows(o, RIBBACK if back else RIBFRONT, *chest); o = limb(o, *E, NEAR if back else MID, thin=True)
-    x, y = chest; o = rows(o, ['hm', 'md'], x+2, y-2); o = rows(o, BACK if back else FRONT, head[0], head[1]-1)
+    x, y = chest; o = rows(o, ['hm', 'md'], x+2, y-2); o = rows(o, BACK if back else FRONT, *head)
     if not back: o = limb(o, *S, NEAR, thin=True); o = hand(sword(o, S[2], tip), S[2])
     return o
 def poses():
@@ -81,14 +81,14 @@ def poses():
     P['Ew'] = side((18, 11), (12, 17), (13, 24), ((14, 26), (15, 30), (10, 34)), ((17, 26), (22, 29), (21, 34)), ((14, 19), (10, 20), (10, 15)), ((20, 20), (22, 24), (25, 26)), (15, 6), 'near')
     P['E1'] = side((19, 9), (12, 16), (12, 22), ((13, 24), (12, 29), (5, 34)), ((17, 24), (22, 28), (21, 34)), ((20, 18), (24, 19), (29, 19)), ((12, 18), (7, 20), (3, 23)), (39, 18), 'far')
     P['E2'] = side((20, 12), (13, 18), (12, 24), ((13, 26), (12, 30), (5, 34)), ((17, 26), (22, 29), (21, 34)), ((21, 21), (24, 24), (26, 27)), ((12, 20), (7, 21), (3, 19)), (35, 33), 'far')
-    f = lambda y, l, r, tip, a=((13, 17), (11, 21), (12, 25)), b=((25, 17), (27, 21), (26, 25)): front((16, 8+y), (16, 16+y), (16, 22+y), l, r, dy(a, y), dy(b, y), (tip[0], tip[1]+y))
+    f = lambda y, l, r, tip, a=((13, 16), (11, 20), (12, 25)), b=((25, 16), (27, 20), (26, 25)): front((16, 8+y), (16, 16+y), (16, 22+y), l, r, dy(a, y), dy(b, y), (tip[0], tip[1]+y))
     L, R = ((17, 24), (15, 28), (15, 34)), ((21, 24), (23, 28), (23, 34)); up = lambda A, n: (A[0], (A[1][0], A[1][1]-1), (A[2][0], A[2][1]-n))
     P['S'] = [f(0, L, up(R, 2), (10, 33)), f(1, L, R, (10, 32)), f(0, up(L, 2), R, (10, 33))]
     wl, wr = ((17, 26), (13, 29), (13, 34)), ((21, 26), (25, 29), (25, 34))
     P['Sw'] = front((16, 11), (16, 19), (16, 25), wl, wr, ((13, 20), (10, 20), (10, 15)), ((25, 20), (27, 23), (27, 26)), (14, 6))
     P['S1'] = front((16, 10), (16, 18), (16, 24), wl, wr, ((13, 19), (11, 21), (9, 24)), ((25, 19), (27, 22), (27, 25)), (4, 34))
     P['S2'] = front((16, 11), (16, 19), (16, 25), wl, wr, ((13, 20), (13, 24), (18, 26)), ((25, 20), (27, 23), (27, 26)), (29, 28))
-    n = lambda y, l, r, tip: front((16, 8+y), (16, 16+y), (16, 22+y), l, r, ((13, 17+y), (11, 21+y), (12, 25+y)), ((25, 17+y), (27, 21+y), (26, 25+y)), (tip[0], tip[1]+y), True)
+    n = lambda y, l, r, tip: front((16, 8+y), (16, 16+y), (16, 22+y), l, r, ((13, 16+y), (11, 20+y), (12, 25+y)), ((25, 16+y), (27, 20+y), (26, 25+y)), (tip[0], tip[1]+y), True)
     P['N'] = [n(0, L, up(R, 2), (30, 33)), n(1, L, R, (30, 32)), n(0, up(L, 2), R, (30, 33))]
     P['Nw'] = front((16, 11), (16, 19), (16, 25), wl, wr, ((13, 20), (11, 23), (11, 26)), ((25, 20), (29, 20), (28, 15)), (25, 6), True)
     P['N1'] = front((16, 10), (16, 18), (16, 24), wl, wr, ((13, 19), (12, 22), (11, 25)), ((25, 19), (27, 16), (28, 12)), (30, 2), True)

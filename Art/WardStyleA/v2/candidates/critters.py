@@ -14,9 +14,9 @@ def traced(*t):
 OUT=sys.argv[1] if len(sys.argv)>1 else 'out1'
 WARM=[(222,200,174),(192,167,145),(152,126,116),(108,82,88),(70,48,62)]
 TO=dict(zip(BONE,WARM))
-def warm(im):
+def warm(im,more={}):
     a=np.array(im)
-    for p,q in TO.items(): a[(a[...,:3]==p).all(2)&(a[...,3]>0)]=(*q,255)
+    for p,q in {**TO,**more}.items(): a[(a[...,:3]==p).all(2)&(a[...,3]>0)]=(*q,255)
     return Image.fromarray(a)
 C={'k':INK,'w':BONE[0],'h':BONE[1],'m':BONE[2],'d':BONE[3],'D':BONE[4],'1':CLOTH[0],'2':CLOTH[1],'3':CLOTH[2],'4':CLOTH[3],'5':IRON[0],'6':IRON[1],'7':IRON[2],'8':IRON[3],'f':FIRE[0],'F':FIRE[1],'r':FIRE[2],'t':(84,62,58),'e':(244,152,44)}
 NEAR,FAR=('w','h','m'),('m','d','D')
@@ -82,7 +82,7 @@ def rside(k):
     sx=[15,14,15,14][k]; sy=[6,8,10,3][k]; q=grid(q,["kk","kk"],sx,sy+4,False)
     if k==3:
         q2=new(q.width+2,q.height); q2.paste(q,(0,0)); q=q2; h=q.height; a=np.array(q); a[h-14:h-4,17:]=0; q=main(edge_(a)); h=q.height
-        q3=new(q.width,h+10); q3.paste(q,(0,10)); q=limb(q3,((11,h-3),(6,h-6),(6,h-11)),NEAR,None); q=limb(q,((7,h-6),(7,h-11)),("h","m","d"),None); q=grid(q,["...w.w.","w..w.w.","hw.w.w.",".hhwhwh",".mhhhh.","..mhh.."],4,h-17); q=grid(q,BITE,13,sy+10); return cell(main(q),24)
+        q3=new(q.width,h+10); q3.paste(q,(0,10)); q=limb(q3,((12,h-3),(7,h-6),(7,h-11)),NEAR,None); q=grid(q,["..w.w.",".hw.w.","w.hwhw",".hhhh."],5,h-15); q=grid(q,BITE,13,sy+10); return cell(main(q),24)
     if k==0: q=limb(q,((18,q.height-7),(21,q.height-4)),('m','d','D'),None)
     return cell(main(grid(q,SK,sx,sy)),24)
 def rfront(k,back=False):
@@ -98,7 +98,7 @@ def rfront(k,back=False):
     if not back:
         o=grid(o,hump,4,11+u); o=limb(o,la,NEAR,'claw' if hot else 'hand'); o=limb(o,ra,('h','m','d'),'claw' if hot else 'hand'); o=grid(o,FRE if hot else FR,7,17+u); return cell_(o)
     o=limb(o,la,NEAR,'claw' if hot else 'hand'); o=limb(o,ra,('h','m','d'),'claw' if hot else 'hand'); o=grid(o,BK,7,10+u)
-    B=["....1122222...","..111kwhk223..",".1112khmk2223.","11212kwhk23233","11212khmk32234","21322kwhk33234","21332khmk32344","213.3kwhk3.34.","2.3..khmk.3.4.","..3...kk...3.."]
+    B=["....1122222...", "..111kwhk223..", ".1112kmhk2223.", "11212kkkk23233", "11212kwhk32234", "21322khmk33234", "21332kkkk32344", "213.3kwhk3.34.", "2.3..khmk.3.4.", "..3...kk...3.."]
     o=grid(o,B,5,15+u); return cell_(o)
 def main(im):
     a=np.array(im); m=a[...,3]>0; best=None; seen=np.zeros_like(m)
@@ -132,6 +132,15 @@ def bomb(im,cx,cy,r=8,hot=False,lit=0,fuse=True,side=1):
 SKS=["...hwwwh...",".hwwwwwwhh.",".wwwwwwwwhm","hwwwwwwwhhh","hhwwwwhkkhh","mhhwwhhkkhk","dmhhhhhhhkh",".dmmhhhhhhh","..ddkmhkhk.","....dmhhhm."]
 SKF=["...hwwwh...",".hwwwwwhhm.",".wwwwwwwhm.","hhkkhwhkkhm","hkkkhhhkkkm","mhkkhkhkkhd",".mhhkhkhhd.","..hhhhhhm..","..hkhkhkm..","...mhhhm..."]
 SKB=["...hwwwh...",".hwwwwwhhm.",".wwwwwwhhm.","hwwwwwhhhmm","hhwwhhhhhmm","hhhhhhhhmmd","mhhhhhhmmmd",".mmhhmmmmd.","..ddmmmdd..","....dmd...."]
+def shade(R):
+    """one tone darker along the lower right of the skull"""
+    o=[]
+    for i,r in enumerate(R):
+        q=list(r); k=[j for j,c in enumerate(q) if c in 'hm']
+        for j in k[-2 if i<7 else -3:] if i>2 else []: q[j]={'h':'m','m':'d'}[q[j]]
+        o.append(''.join(q))
+    return o
+SKS,SKF,SKB=[shade(R) for R in(SKS,SKF,SKB)]
 RIB=["hhhwhhm","hkkwkkm",".hhwhm.","hkkwkkm",".hhwhm.","..hhm.."]
 def bside(k):
     o=new(32,34); hot=k==3; u=[-1,-2,-1,0][k]
@@ -139,20 +148,21 @@ def bside(k):
     side=["hhhwhm.","hkkkhhm","hhhwwhm","hkkkhhm","hhhhhm.",".hhhmd."]
     o=limb(o,far,FAR,'foot')
     if hot:
-        o=limb(o,((14,18),(18,17),(20,13)),FAR,None); o=grid(o,side,9,18); o=limb(o,near,NEAR,'foot'); o=bomb(o,21,10,6,True); o=grid(o,[r.replace('hkkh','hekh') if i==5 else r for i,r in enumerate(SKS)],5,8); return cell_(limb(o,((11,20),(14,22),(20,17)),NEAR,'grip'))
+        o=limb(o,((14,18),(18,17),(20,13)),FAR,None); o=grid(o,side,9,18); o=limb(o,near,NEAR,'foot'); o=bomb(o,21,10,6,True); o=grid(o,[r.replace('kk','ek',1) if i==5 else r for i,r in enumerate(SKS)],5,8); return cell_(limb(o,((11,20),(14,22),(20,17)),NEAR,'grip'))
     o=grid(o,side,9,17+u); o=limb(o,near,NEAR,'foot'); o=bomb(o,21,19+u,7,False,k); o=grid(o,SKS,6,6+u); o=limb(o,((11,18+u),(10,22+u),(15,24+u)),NEAR,None); return cell_(grid(o,['w.w.','hwhw','.hhm'],16,22+u))
 def bfront(k,back=False):
     o=new(32,34); hot=k==3; u=[0,-1,0,0][k]; l,r=[(0,-2),(0,0),(-2,0),(0,0)][k]; s=1 if hot else 0
     L,R=((13,24),(11-s,27),(11-s,30+l)),((18,24),(20+s,27),(19+s,30+r)); D=('h','m','d')
+    if hot: L,R=((13,26),(10,28),(10,30)),((18,26),(21,28),(20,30))
     if back and not hot: o=bomb(o,16,19+u,8,False,k)
     o=limb(o,L,NEAR,'foot'); o=limb(o,R,D,'foot')
     if hot:
-        o=grid(o,RIB,12,20); o=bomb(o,15,7,6,False,1,False); o=grid(o,["..t","tt."],20,3); o=grid(o,["F.f.F",".fwf.","fwwwf",".fwf.","F.f.F"],23,0,False); o=limb(o,((10,23),(5,18),(7,9)),NEAR,'grip'); o=limb(o,((21,23),(26,18),(23,9)),D,'grip')
-        return cell_(grid(o,SKB if back else [r.replace('hkkkhhhkkkm','hkekhhhkekm') if i==4 else r for i,r in enumerate(SKF)],10,14))
+        o=grid(o,RIB[:5],12,21); o=bomb(o,15,7,6,False,1,False); o=grid(o,["..t","tt."],20,3); o=grid(o,["F.f.F",".fwf.","fwwwf",".fwf.","F.f.F"],23,0,False); o=limb(o,((10,22),(5,17),(7,9)),NEAR,'grip'); o=limb(o,((21,22),(26,17),(23,9)),D,'grip')
+        return cell_(grid(o,SKB if back else [r.replace('kkk','kek') if i==4 else r for i,r in enumerate(SKF)],10,11))
     o=grid(o,RIB,13,17+u)
     if back:
         o=limb(o,((11,18+u),(8,21+u),(8,24+u)),NEAR,'grip'); o=limb(o,((20,18+u),(23,21+u),(22,24+u)),D,'grip'); return cell_(grid(o,SKB,11,6+u))
-    o=bomb(o,16,22+u,6,False,k); o=grid(o,["....hm.....","hwwhkkhhhmm","mh.......md"],11,13+u); o=grid(o,SKF,11,3+u)
+    o=bomb(o,16,22+u,6,False,k); o=grid(o,SKF,11,3+u); o=grid(o,[".....dD....","..hwmdhhm..","hh.......md"],11,13+u); o=grid(o,SKF,11,3+u,False)
     o=limb(o,((10,16+u),(7,20+u),(10,24+u)),NEAR,'grip'); return cell_(limb(o,((21,16+u),(24,20+u),(21,24+u)),D,'grip'))
 def west(im,ramps):
     """mirrored, with every ramp turned back to light on the left"""
@@ -181,21 +191,11 @@ def bfall():
     def heap(y,lit):
         o=new(24,34); o=bomb(o,16,25,5,False,lit); o=limb(o,((1,30),(4,30)),FAR,None); o=grid(o,SKS[:9],1,y); return limb(o,((9,30),(13,30)),NEAR,None)
     return [S0]+[cell_(i) for i in(a,b,heap(20,0),heap(21,1))]
-LINING=(128,117,158)
-def clothedge(im):
-    """the cloth gets a pale upper edge and no black hem, so that it stands clear of the violet floor"""
-    a=np.array(im); m=np.pad(a[...,3]>0,3); H,W=a.shape[:2]; cl={c:i for i,c in enumerate(CLOTH)}; o=a.copy()
-    for y in range(H):
-        for x in range(W):
-            i=cl.get(tuple(int(v) for v in a[y,x,:3])) if a[y,x,3] else None
-            if i is None: continue
-            if not m[y+1,x+3] or not m[y+3,x+1]: o[y,x,:3]=LINING if i<2 else CLOTH[1]
-            elif not m[y+5,x+3] or not m[y+3,x+5] or i==3: o[y,x,:3]=CLOTH[max(i-1,0)]
-    return Image.fromarray(o)
+COOL={BONE[2]:(146,123,126),BONE[3]:(98,78,98),BONE[4]:(62,46,68)}          # the bomber's bone has cooler shadows
 def sheet(w,fs,name):
     o=new(w*len(fs[0]),32*len(fs))
     for r,R in enumerate(fs):
-        for c,f in enumerate(R): o.paste(warm(clothedge(f) if 'Runner' in name else f),(c*w,r*32))
+        for c,f in enumerate(R): o.paste(warm(f,COOL if 'Bomber' in name else {}),(c*w,r*32))
     o.save(f'{OUT}/{name}.png',optimize=True); return o
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True); E=[rside(k) for k in range(4)]; a=sheet(24,[[rfront(k) for k in range(4)],[west(i,RAMPS) for i in E],E,[rfront(k,True) for k in range(4)]],'Runner')
