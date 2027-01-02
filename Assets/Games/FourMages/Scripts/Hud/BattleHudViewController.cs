@@ -57,6 +57,9 @@ namespace ConceptGames.FourMages
         /// <summary>So that you can see what lies under the keys.</summary>
         public void FadeKeys(bool isFaded) => view?.FadeKeys(isFaded);
 
+        /// <summary>The same for the list of the party.</summary>
+        public void FadeParty(bool isFaded) => view?.FadeParty(isFaded);
+
         /// <param name="playerNames">One per slot, only online. Null in it: the computer plays that mage.</param>
         public void ShowNames(string[] playerNames)
         {

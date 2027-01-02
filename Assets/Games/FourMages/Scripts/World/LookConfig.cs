@@ -83,8 +83,20 @@ namespace ConceptGames.FourMages
         private Vector2 bossCover = new Vector2(2.2f, 5f);
         [SerializeField, Min(0f), Tooltip("Your own hero still stands in front of the boss this far behind its feet, metres.")]
         private float besideBoss = 1f;
-        [SerializeField, Tooltip("Where the keys are, as shares of the screen from the lower left. They fade while a warning lies under them.")]
-        private Rect keysArea = new Rect(0.25f, 0f, 0.5f, 0.13f);
+        [SerializeField, Range(0f, 1f), Tooltip("What an older spell keeps when a newer one lands on it.")]
+        private float underNewer = 0.3f;
+
+        [Header("Clear of the keys and panels")]
+        [SerializeField, Tooltip("Where the keys are, as shares of the screen from the lower left. They fade while a warning, an enemy or a hero is under them.")]
+        private Rect keysArea = new Rect(0.23f, 0f, 0.54f, 0.15f);
+        [SerializeField, Tooltip("The same for the list of the party.")]
+        private Rect partyArea = new Rect(0f, 0.6f, 0.2f, 0.4f);
+        [SerializeField, Min(0f), Tooltip("They come back this long after the last one left, seconds.")]
+        private float panelHoldSeconds = 0.6f;
+        [SerializeField, Min(0f), Tooltip("How much darkness the picture shows below the lowest floor, metres. The keys are about 3 high.")]
+        private float belowFloor = 5f;
+
+        [Header("Times")]
         [SerializeField, Min(0.05f), Tooltip("How long a burst stays on screen, seconds.")]
         private float burstSeconds = 0.3f;
         [SerializeField, Min(0.05f), Tooltip("How long a spell that lands is animated, seconds.")]
@@ -125,7 +137,11 @@ namespace ConceptGames.FourMages
         public float OverBossStrength => overBossStrength;
         public Vector2 BossCover => bossCover;
         public float BesideBoss => besideBoss;
+        public float UnderNewer => underNewer;
         public Rect KeysArea => keysArea;
+        public Rect PartyArea => partyArea;
+        public float PanelHoldSeconds => panelHoldSeconds;
+        public float BelowFloor => belowFloor;
         public float BurstSeconds => burstSeconds;
         public float ComboSeconds => comboSeconds;
         public float SealSeconds => sealSeconds;

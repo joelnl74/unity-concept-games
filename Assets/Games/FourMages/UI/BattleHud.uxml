@@ -3,7 +3,7 @@
     <Style src="BattleHud.uss" />
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
         <ui:VisualElement name="fade" class="fade" picking-mode="Ignore" />
-        <ui:VisualElement class="party" picking-mode="Ignore">
+        <ui:VisualElement name="party" class="party" picking-mode="Ignore">
             <ui:VisualElement name="mage0" class="mage">
                 <ui:VisualElement name="portrait" class="mage__portrait" />
                 <ui:VisualElement class="mage__info">
@@ -79,7 +79,6 @@
         </ui:VisualElement>
         <ui:Label name="controls" class="controls" picking-mode="Ignore" />
         <ui:VisualElement name="casting" class="casting" picking-mode="Ignore">
-            <ui:Label name="spellName" class="casting__spell" />
             <ui:VisualElement class="casting__keys">
                 <ui:VisualElement name="key0" class="key">
                     <ui:Label name="next" class="key__next" />
@@ -109,6 +108,7 @@
                     <ui:Label name="key" class="key__label" />
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:Label name="spellName" class="casting__spell" />
         </ui:VisualElement>
         <ui:VisualElement name="boons" class="boons is-hidden" picking-mode="Ignore">
             <ui:Label name="boonsTitle" class="boons__title" />

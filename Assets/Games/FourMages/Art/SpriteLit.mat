@@ -41,10 +41,13 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Calm: 0.35
+    - _BrightFrom: 0.2
+    - _DarkBelow: 0.12
+    - _Depth: 0.7
     - _EnableExternalAlpha: 0
     - _Least: 0.5
-    - _Most: 1.95
+    - _Most: 2.3
+    - _MostOfBright: 1.2
     - _ZWrite: 0
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}

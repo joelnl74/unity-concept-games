@@ -16,17 +16,18 @@ One test version that the owner, the second tester and two computer friends play
 - Playtest 9 was won online by two computer-played windows on one PC, over the real connection, without getting out of step.
 - Never tested: two homes, three or four people, a real controller, a real Steam Deck, a slow PC, the sound by ear, the difficulty with people.
 
-## Left from the last art review
+## How a crowded fight stays readable
 
-For the task READ, worst first. All seven are in the game, not in the drawings.
+The seven points of the last art review are in the game since READ. Where to change each:
 
-1. The game is darker than its own reference art, so enemies sink into the floor. Open floor measures 22 to 38 of 255 in the game and 57 to 64 in the reference; the drawings themselves are 39 in the middle, so the light darkens them. Raise the violet base light until open floor goes towards 55. Enemies and heroes stay clearly brighter than the floor, also in corridors. Lamps and windows stay accents. If that washes out the colours, the art thread draws the floors lighter. Details: `Art/WardStyleA/v2/HANDOVER.md` on the art branch.
-2. Spells pile up on the hero. A new reaction quickly fades older effects on the ground to about 30%.
-3. Braziers and skeletons show between the keys. One dark plate behind the whole bar.
-4. The name of a reaction covers the fight. Move it under the top edge.
-5. The party panel hides the left corner. Fade it while something important is behind it.
-6. The boss is burnt out in one place and dull in another. Limit the light on him both ways.
-7. Small rooms at the lower edge show half a picture of darkness. Keep the camera further inside the floor.
+| What | Where |
+|---|---|
+| Brightness of the floor, enemies, heroes and boss, and the limits of the light on the boss | [STYLE](../STYLE.md), under brightness; measure with `tools/Brightness.cs` |
+| A new spell fades older ones on the floor to 30%, and they stay faint | `UnderNewer` in `LookConfig`, rule in `GroundLayers` |
+| The keys and the party list fade while a warning, an enemy or a hero is behind them | `KeysArea`, `PartyArea` and `PanelHoldSeconds` in `LookConfig`, rule in `Coverage`. Move a panel, and its area has to move too |
+| One dark plate behind all keys, the name of a reaction under the top edge | `BattleHud.uss` |
+| The picture shows at most 5 m of darkness below the lowest floor | `BelowFloor` in `LookConfig`, rule in `FloorFrame` |
+| The picture moves up to show something tall on a wall whole, now only the gate in the Sluice hall | `Sights` of the room in `NorthWalk.unity` |
 
 ## Decided
 
@@ -108,5 +109,5 @@ Only the multiplayer thread does this, when the combining thread asks. About hal
 - Short effects are over before a picture at triple speed is taken. Play the effect alone.
 - To bring a hero to the front, move its SortingGroup, not its parts.
 - The scene has two `ParticleStage` objects. Use `BattleEffectsView.particles`.
-- Rooms, enemies and heroes all use `Art/LitFigure.shader`, each with its own material and limits (`SpriteLit`, `FigureLit`, `BossLit`, `HeroLit`). A light that seems to do nothing is held back by `_Most` of that material, not by the light.
+- Rooms, enemies and heroes all use `Art/LitFigure.shader`, each with its own material and limits (`SpriteLit`, `FigureLit`, `BossLit`, `HeroLit`). A light that seems to do nothing is held back by `_Most` of that material, not by the light. `game.sh compile` does not name shader errors: look for "Shader error" in the log of the Editor.
 - The source package of the floors is not in the repository, because the owner has not said that its pictures may be public. A fresh PC cannot rebuild the floors.

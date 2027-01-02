@@ -563,6 +563,8 @@ MonoBehaviour:
   bossShare: 0.4
   largestBossShift: 4
   bossShiftSpeed: 5
+  largestSightShift: 3
+  floorShiftSpeed: 6
   largestShake: 0.35
   shakeSeconds: 0.25
 --- !u!114 &29893619
@@ -13382,6 +13384,14 @@ MonoBehaviour:
   - {fileID: 255045064}
   weight: {fileID: 539585469}
   chest: {fileID: 1942100975}
+  sights:
+  - zone:
+      serializedVersion: 2
+      x: -20
+      y: 1
+      width: 20
+      height: 5.5
+    top: 14
 --- !u!4 &349776671
 Transform:
   m_ObjectHideFlags: 0
@@ -87068,6 +87078,7 @@ MonoBehaviour:
   - {fileID: 66024187}
   weight: {fileID: 1384334579}
   chest: {fileID: 849035209}
+  sights: []
 --- !u!1 &1873135757
 GameObject:
   m_ObjectHideFlags: 0
@@ -94975,6 +94986,7 @@ MonoBehaviour:
   - {fileID: 1017650044}
   weight: {fileID: 1078153800}
   chest: {fileID: 1557972134}
+  sights: []
 --- !u!1 &2136322381
 GameObject:
   m_ObjectHideFlags: 0
